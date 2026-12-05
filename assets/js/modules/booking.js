@@ -1,7 +1,6 @@
 import { translations } from '../translations.js';
 
 const $ = (selector) => document.querySelector(selector);
-const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 export function initBooking() {
 const audienceItems = [...document.querySelectorAll('.audience-item')];
