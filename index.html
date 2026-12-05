@@ -662,7 +662,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   transform-origin: center;
   transition: opacity .16s ease, transform .24s cubic-bezier(.2,.8,.25,1.25);
 }
-.form-consent input[type="checkbox"]:hover {
+.form-consent input[type="checkbox"].is-pointer-over {
   border-color: var(--bronze);
   box-shadow: 0 0 0 3px rgba(166,138,102,.10);
 }
@@ -672,7 +672,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   box-shadow: none;
   animation: consent-checkbox-pop .28s cubic-bezier(.2,.8,.25,1);
 }
-.form-consent input[type="checkbox"]:checked:hover {
+.form-consent input[type="checkbox"]:checked.is-pointer-over {
   box-shadow: 0 0 0 4px rgba(166,138,102,.13);
 }
 .form-consent input[type="checkbox"]:checked::after {
@@ -1600,6 +1600,19 @@ section[id], footer[id] { scroll-margin-top: 104px; }
     nativeSelect.addEventListener('change',syncSelection);
     syncSelection();
   }
+  // Track hover only while the pointer is physically over the checkbox itself,
+  // not over the surrounding consent label text.
+  const consentCheckbox = document.querySelector('.form-consent input[type="checkbox"]');
+  if (consentCheckbox) {
+    const clearConsentPointerState = () => consentCheckbox.classList.remove('is-pointer-over');
+    consentCheckbox.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') consentCheckbox.classList.add('is-pointer-over');
+    });
+    consentCheckbox.addEventListener('pointerleave', clearConsentPointerState);
+    consentCheckbox.addEventListener('pointercancel', clearConsentPointerState);
+    window.addEventListener('blur', clearConsentPointerState);
+  }
+
   const bookingForm = $('#bookingForm');
   if (bookingForm) {
     bookingForm.addEventListener('submit', async event => {
