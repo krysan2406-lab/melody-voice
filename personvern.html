@@ -20,7 +20,7 @@
     .wrap{width:min(820px,calc(100% - 40px));margin:0 auto}
     header{border-bottom:1px solid var(--line);padding:18px 0}
     .header-inner{display:flex;align-items:center;justify-content:space-between;gap:20px}
-    .brand{font:italic 30px/1 'Cormorant Garamond',Georgia,serif;text-decoration:none}
+    .brand{display:inline-flex;align-items:center;justify-content:flex-start;flex:0 0 auto;text-decoration:none;line-height:0}.brand img{display:block;width:clamp(104px,28vw,132px);height:auto;max-width:100%}
     .language-switch{display:flex;gap:6px;align-items:center}
     .language-switch button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 12px;font:600 11px Manrope,Arial,sans-serif;cursor:pointer}
     .language-switch button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -40,7 +40,7 @@
 </head>
 <body>
   <header><div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="Melody Voice">Melody Voice</a>
+    <a class="brand" href="/" aria-label="Melody Voice"><img src="/assets/images/melody-voice-logo.svg" alt="Melody Voice" width="208" height="209"></a>
     <nav class="language-switch" aria-label="Velg språk">
       <button type="button" data-lang="no" aria-pressed="true">Norsk</button>
       <button type="button" data-lang="uk" aria-pressed="false">Українська</button>
