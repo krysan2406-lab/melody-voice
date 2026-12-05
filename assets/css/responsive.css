@@ -1,0 +1,288 @@
+/* Responsive system refinement — small phones, large phones, tablets and desktop */
+:root {
+  --page-gutter: clamp(16px, 4.5vw, 56px);
+  --section-space: clamp(64px, 8vw, 96px);
+}
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-width: 280px; overflow-x: clip; }
+img, iframe, video, svg { max-width: 100%; }
+.wrap { width: min(1180px, calc(100% - (var(--page-gutter) * 2))); }
+section[id], footer[id] { scroll-margin-top: 104px; }
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  nav { grid-template-columns: 64px minmax(0, 1fr) 70px 210px; column-gap: 16px; height: 82px; }
+  .logo svg { width: 62px; height: 62px; }
+  .links { gap: clamp(10px, 1.4vw, 18px); font-size: 9px; letter-spacing: .08em; }
+  .languages, .language-trigger { width: 70px; height: 46px; }
+  .languages { flex-basis: 70px; }
+  .header-cta.btn { flex-basis: 210px; width: 210px; min-width: 210px; padding-inline: 8px; font-size: 8px; }
+  .hero { gap: clamp(28px, 4vw, 46px); min-height: 520px; }
+  .hero h1 { font-size: clamp(50px, 5.8vw, 68px); }
+  .visual { width:100%; height: clamp(430px, 52vw, 530px); margin-bottom:22px; }
+  .visual img { border-radius:28px; }
+  .photo-note { right:-10px; bottom:-22px; width:220px; padding:18px 21px; font-size:25px; }
+  .aboutgrid { gap: clamp(36px, 6vw, 70px); }
+  .contact-layout { gap: clamp(28px, 5vw, 52px); }
+}
+
+@media (max-width: 800px) {
+  :root { --page-gutter: 18px; --section-space: 66px; }
+  nav {
+    width: calc(100% - 32px); height: auto; min-height: 76px; padding: 8px 0;
+    grid-template-columns: minmax(40px, 1fr) 72px clamp(132px, 27vw, 174px);
+    column-gap: clamp(8px, 2vw, 14px); align-items: center;
+  }
+  .logo { min-width: 0; display: flex; align-items: center; }
+  .logo svg { width: clamp(48px, 8vw, 66px); height: auto; }
+  .links { display: none; }
+  .languages { width: 72px; flex-basis: 72px; justify-self: end; }
+  .language-trigger { width: 72px; min-height: 44px; height: 44px; }
+  .language-menu { right: 0; max-width: min(190px, calc(100vw - 24px)); }
+  .header-cta.btn {
+    flex: 0 0 auto; width: clamp(132px, 27vw, 174px); min-width: 0; min-height: 46px;
+    padding: 10px 8px; font-size: clamp(7.5px, 1.55vw, 9px); letter-spacing: .035em; white-space: nowrap;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 5vw, 34px);
+    padding: clamp(34px, 6vw, 46px) 0 clamp(44px, 7vw, 58px); min-height: 0;
+  }
+  .hero > .reveal { min-width: 0; }
+  .hero h1 { max-width: 680px; font-size: clamp(50px, 9.2vw, 72px); line-height: .96; margin: 14px 0 18px; }
+  .hero p { max-width: 620px; font-size: 14px; line-height: 1.8; margin-bottom: 22px; }
+  .actions { gap: 12px 16px; }
+  .visual { width: 100%; height: clamp(340px, 64vw, 470px); min-height: 0; }
+  .photo-note { right: 16px; bottom: 16px; padding: 14px 16px; width: min(190px, 55%); font-size: clamp(20px, 3.4vw, 23px); }
+  .stats { margin-bottom: 48px; padding: 22px 0; }
+  .stat strong { font-size: clamp(32px, 6vw, 42px); }
+  .stat span { font-size: clamp(8px, 1.3vw, 9px); letter-spacing: .11em; }
+  .section { padding: var(--section-space) 0; }
+  .aboutgrid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .copy h2, .contact-intro h2 { font-size: clamp(42px, 7.5vw, 60px); }
+  .copy p, .contact-intro p { font-size: 14px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .card { padding: 23px; min-height: 0; }
+  .contact-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .contact-intro { position: static; }
+  .booking-form { padding: clamp(20px, 4vw, 30px); }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pricing-section { padding: var(--section-space) 0; }
+  .pricing-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .price-feature { min-height: 320px; }
+  .price-packages { padding: 26px clamp(20px, 4vw, 30px); }
+  .quote-brand { padding: 60px 0; }
+  .quote-layout { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .quote-copy h2 { font-size: clamp(38px, 7.5vw, 54px); }
+  .quote-logo-mark { width: 116px; height: 116px; margin: 0 auto; }
+  .reviews-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .studio-location { margin-top: 46px; }
+  .studio-location-heading { align-items: flex-start; flex-direction: column; }
+  .studio-google-map, .studio-map-frame { height: clamp(280px, 48vw, 360px); }
+  .foot.footer-redesign { align-items: flex-start; flex-direction: column; gap: 26px; }
+  .footer-redesign .footer-brand { gap: 16px; }
+  .footer-redesign .footer-logo { width: 92px; height: 92px; flex-basis: 92px; }
+  .footer-redesign .footer-details { align-items: flex-start; max-width: 100%; text-align: left; }
+  .footer-redesign .footer-contact { width: auto; }
+}
+
+@media (max-width: 600px) {
+  :root { --page-gutter: 17px; --section-space: 58px; }
+  nav { width: calc(100% - 28px); min-height: 70px; padding: 7px 0; }
+  .hero { gap: 24px; padding-top: 30px; padding-bottom: 42px; }
+  .hero h1 { font-size: clamp(44px, 11.7vw, 62px); line-height: .95; letter-spacing: -.045em; }
+  .hero p { font-size: 13.5px; line-height: 1.78; margin-bottom: 20px; }
+  .hero .actions { align-items: stretch; }
+  .hero .actions .btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+  .hero .actions .textlink { min-height: 44px; display: inline-flex; align-items: center; }
+  .visual { height: auto; aspect-ratio: 4 / 5; max-height: 520px; min-height: 0; margin-bottom: 16px; }
+  .visual img { object-position: center 36%; border-radius:22px; }
+  .photo-note { right: 10px; bottom: -14px; width: min(190px, 68%); padding: 13px 15px; font-size: 22px; }
+  .stats { margin-bottom: 36px; padding: 18px 0; }
+  .stat strong { font-size: 32px; }
+  .stat span { display: block; padding: 0 3px; font-size: 8px; line-height: 1.45; letter-spacing: .08em; }
+  .section { padding: var(--section-space) 0; }
+  .aboutgrid { gap: 24px; }
+  .copy h2, .contact-intro h2 { font-size: clamp(40px, 10vw, 54px); }
+  .cards { grid-template-columns: minmax(0, 1fr); margin-top: 26px; }
+  .card { padding: 22px; }
+  .card h3 { font-size: 28px; }
+  .audience-heading h2 { font-size: clamp(39px, 9.5vw, 54px); }
+  .audience-heading p { font-size: 13px; }
+  .audience-trigger { min-height: 58px; padding: 12px 10px; font-size: 20px; }
+  .audience-panel p { padding: 0 12px 20px; font-size: 13px; }
+  .pricing-head h2, .reviews-heading h2 { font-size: clamp(40px, 10vw, 56px); }
+  .pricing-head p, .reviews-heading p { font-size: 13px; }
+  .price-feature, .price-packages { padding: 23px 20px; }
+  .price-feature { min-height: 300px; }
+  .price-feature h3 { font-size: 31px; }
+  .price-amount { font-size: 42px; }
+  .price-row { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 17px 0; }
+  .price-row span { font-size: 17px; overflow-wrap: anywhere; }
+  .price-row strong { font-size: 29px; }
+  .quote-brand { padding: 52px 0; }
+  .quote-copy h2 { font-size: clamp(35px, 9vw, 48px); }
+  .quote-attribution { font-size: 9px; letter-spacing: .12em; }
+  .reviews-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .review-card { padding: 22px 19px; border-radius: 12px; }
+  .review-card blockquote { font-size: 20px; }
+  .contact-layout { gap: 22px; }
+  .booking-form { padding: 21px 16px; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .form-field.full { grid-column: auto; }
+  .form-field label, .form-label { font-size: 11px; }
+  .form-field input:not([type="radio"]), .form-field select, .form-field textarea { min-height: 48px; padding: 12px 13px; font-size: 16px; }
+  .form-field textarea { min-height: 112px; }
+  .form-choice-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .form-choice { min-height: 48px; padding: 10px; font-size: 11px; }
+  .form-consent { font-size: 11px; gap: 10px; }
+  .form-consent input { width: 18px; height: 18px; flex-basis: 18px; }
+  .form-submit { min-height: 52px; }
+  .studio-location { margin-top: 38px; }
+  .studio-location-heading h3 { font-size: clamp(32px, 8vw, 42px); }
+  .map-actions { width: 100%; gap: 10px; }
+  .map-route-link, .map-secondary-link { width: auto; min-width: 0; max-width: none; flex: 1 1 145px; height: 44px; padding: 0 10px; font-size: 8px; letter-spacing: .06em; }
+  .studio-google-map, .studio-map-frame { height: 270px; }
+  .google-map-brand-marker { transform: translate(-50%, -72%); }
+  .google-map-mic { width: 42px; height: 42px; }
+  .map-caption { left: 10px; bottom: 10px; max-width: calc(100% - 20px); font-size: 8px; letter-spacing: .08em; }
+  footer { padding: 40px 0; }
+  .footer-redesign .footer-brand { align-items: center; gap: 13px; }
+  .footer-redesign .footer-logo { width: 78px; height: 78px; flex-basis: 78px; }
+  .footer-redesign .footer-brand-name { font-size: 25px; }
+  .footer-brand-copy > small { font-size: 10px; }
+  .footer-redesign .foot-social { flex-wrap: wrap; gap: 12px; }
+  .footer-redesign .footer-details { gap: 10px; }
+  .footer-redesign .footer-contact, .footer-redesign .footer-phone, .footer-redesign .footer-email { font-size: 11px; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 380px) {
+  :root { --page-gutter: 14px; --section-space: 50px; }
+  nav {
+    width: calc(100% - 24px);
+    grid-template-columns: minmax(34px, 1fr) 62px 118px;
+    column-gap: 8px; min-height: 66px;
+  }
+  .logo svg { width: 46px; }
+  .languages, .language-trigger { width: 62px; }
+  .languages { flex-basis: 62px; }
+  .language-trigger { min-height: 42px; height: 42px; padding-inline: 8px; }
+  .header-cta.btn { width: 118px; min-height: 42px; padding: 8px 6px; font-size: 7.2px; letter-spacing: .015em; }
+  .hero h1 { font-size: clamp(42px, 11.2vw, 48px); }
+  .hero .actions { flex-direction: column; align-items: stretch; }
+  .hero .actions .btn, .hero .actions .textlink { width: 100%; justify-content: center; text-align: center; }
+  .visual { aspect-ratio: 3.8 / 5; }
+  .stat strong { font-size: 29px; }
+  .stat span { font-size: 7.5px; }
+  .form-choice-group { grid-template-columns: minmax(0, 1fr); }
+  .price-row strong { font-size: 27px; }
+  .map-route-link, .map-secondary-link { flex-basis: 100%; }
+}
+
+@media (max-width: 800px) and (orientation: landscape) and (max-height: 520px) {
+  nav { min-height: 62px; }
+  .hero { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 24px; padding: 28px 0 36px; }
+  .hero h1 { font-size: clamp(38px, 6vw, 54px); }
+  .visual { height: min(68vh, 340px); aspect-ratio: auto; }
+  .hero .actions { flex-direction: row; flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }.visual img{ transform: none !important; }
+}
+
+
+/* Focused iPhone portrait refinements: location breathing room + centered brand name */
+.mobile-brand-name { display: none; }
+
+.studio-location {
+  width: min(1180px, calc(100% - 56px));
+  max-width: 1180px;
+  box-sizing: border-box;
+  margin: 64px auto 0;
+}
+.studio-location-heading > div:first-child { min-width: 0; }
+.studio-location-heading h3,
+.studio-address { overflow-wrap: anywhere; }
+
+@media (max-width: 800px) {
+  .studio-location {
+    width: calc(100% - 36px);
+    margin: 42px auto 0;
+  }
+}
+
+@media (max-width: 800px) and (orientation: portrait) {
+  .mobile-brand-name {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--ink);
+    font: italic 500 clamp(15px, 4vw, 20px)/1.02 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: -.025em;
+    overflow-wrap: normal;
+  }
+}
+
+@media (max-width: 380px) and (orientation: portrait) {
+  header nav {
+    grid-template-columns: 42px minmax(54px, 1fr) 60px 112px;
+    column-gap: 5px;
+  }
+  .languages, .language-trigger { width: 60px; }
+  .languages { flex-basis: 60px; }
+  .header-cta.btn {
+    width: 112px;
+    min-width: 0;
+    flex-basis: 112px;
+    padding: 8px 5px;
+    font-size: 7px;
+  }
+  .mobile-brand-name { font-size: clamp(13px, 4vw, 15px); }
+}
+
+
+/* iPhone portrait header fix: wrapped translated CTA + closer brand wordmark */
+@media (max-width: 800px) and (orientation: portrait) {
+  header nav {
+    grid-template-columns:
+      clamp(44px, 12vw, 58px)
+      minmax(54px, 1fr)
+      clamp(62px, 16vw, 72px)
+      clamp(118px, 34vw, 174px);
+    column-gap: clamp(6px, 1.8vw, 10px);
+  }
+
+  .mobile-brand-name {
+    justify-content: flex-start;
+    text-align: left;
+    margin-left: -5px;
+    padding-left: clamp(2px, .8vw, 5px);
+    white-space: nowrap;
+    font-size: clamp(14px, 3.7vw, 18px);
+  }
+
+  .header-cta.btn {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    height: auto;
+    padding: 8px 7px;
+    font-size: clamp(7px, 1.7vw, 8px);
+    line-height: 1.25;
+    letter-spacing: .005em;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    text-wrap: balance;
+    flex: 0 1 auto;
+  }
+}
+
+/* Keep the existing header exactly as designed in landscape orientation. */
+@media (max-width: 800px) and (orientation: landscape) {
+  .mobile-brand-name { display: none; }
+}
+
+
