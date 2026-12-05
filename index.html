@@ -870,8 +870,8 @@ section[id], footer[id] { scroll-margin-top: 104px; }
         </a>
       </div>
     </div>
-    <!-- IMPORTANT: connect a real Formspree form ID before publishing; the placeholder below does not deliver submissions. -->
-    <form class="booking-form" id="bookingForm" action="https://formspree.io/f/REPLACE_WITH_FORM_ID" method="POST">
+    <!-- Netlify Forms handles booking requests and sends notifications configured in the Netlify dashboard. -->
+    <form class="booking-form" id="bookingForm" name="melody-voice-booking" action="/" method="POST" data-netlify="true" data-netlify-honeypot="_gotcha">
       <h3 class="form-heading" data-i18n="formTitle">Bestill en prøvetime</h3>
       <p class="form-subheading" data-i18n="formIntro">Fortell oss litt om deg, så tar vi kontakt snart.</p>
       <div class="form-section-title" data-i18n="formPersonal">Kontaktinformasjon</div>
@@ -1522,14 +1522,8 @@ section[id], footer[id] { scroll-margin-top: 104px; }
       const submit = bookingForm.querySelector('[type="submit"]');
       const lang = document.documentElement.lang || 'no';
       const t = translations[lang] || translations.no;
-      if (bookingForm.action.includes('REPLACE_WITH_FORM_ID')) {
-        status.textContent = t.formNeedsSetup;
-        status.setAttribute('role','status');
-        return;
-      }
       const experience = $('#experience');
       if (experience && !experience.value) {
-        const lang = document.documentElement.lang || 'no';
         const messages = {no:'Velg et alternativ.',uk:'Будь ласка, обери варіант.',ru:'Пожалуйста, выбери вариант.'};
         $('#experienceSelect .elegant-select-trigger').focus();
         $('#experienceSelect .elegant-select-trigger').setAttribute('aria-invalid','true');
@@ -1541,10 +1535,11 @@ section[id], footer[id] { scroll-margin-top: 104px; }
       submit.disabled = true;
       status.textContent = '';
       try {
-        const response = await fetch(bookingForm.action, {
+        const formData = new FormData(bookingForm);
+        const response = await fetch('/', {
           method: 'POST',
-          body: new FormData(bookingForm),
-          headers: { 'Accept': 'application/json' }
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(formData).toString()
         });
         if (!response.ok) throw new Error('Submission failed');
         bookingForm.reset();
