@@ -584,6 +584,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   .mobile-brand-name {
     justify-content: flex-start;
     text-align: left;
+    margin-left: -5px;
     padding-left: clamp(2px, .8vw, 5px);
     white-space: nowrap;
     font-size: clamp(14px, 3.7vw, 18px);
