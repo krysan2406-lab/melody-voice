@@ -61,8 +61,7 @@ if (!form) {
     for (const [, id] of body.matchAll(/\bid=["']([^"']+)["']/g)) wrappedLabelControls.add(id);
     for (const [, name] of body.matchAll(/\bname=["']([^"']+)["']/g)) wrappedLabelNames.add(name);
   }
-  for (const [, tag] of form.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
-    const attrs = tag;
+  for (const [, tagName, attrs] of form.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
     if (/\btype=["']hidden["']/.test(attrs) || /\bname=["']_gotcha["']/.test(attrs) || /\baria-hidden=["']true["']/.test(attrs)) continue;
     const id = attrs.match(/\bid=["']([^"']+)["']/)?.[1];
     const name = attrs.match(/\bname=["']([^"']+)["']/)?.[1];
