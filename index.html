@@ -954,6 +954,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
     <!-- Netlify Forms handles booking requests and sends notifications configured in the Netlify dashboard. -->
     <form class="booking-form" id="bookingForm" name="melody-voice-booking" action="/" method="POST" data-netlify="true" data-netlify-honeypot="_gotcha">
       <input type="hidden" name="form-name" value="melody-voice-booking">
+      <input type="hidden" name="subject" data-remove-prefix value="Ny forespørsel om prøvetime – Melody Voice">
       <h3 class="form-heading" data-i18n="formTitle">Bestill en prøvetime</h3>
       <p class="form-subheading" data-i18n="formIntro">Fortell oss litt om deg, så tar vi kontakt snart.</p>
       <div class="form-section-title" data-i18n="formPersonal">Kontaktinformasjon</div>
@@ -980,16 +981,16 @@ section[id], footer[id] { scroll-margin-top: 104px; }
         <div class="form-field full">
           <span class="form-label" data-i18n="formForWhom">Hvem er undervisningen for?</span>
           <div class="form-choice-group">
-            <label class="form-choice"><input type="radio" name="lesson_for" value="child" required><span data-i18n="formChild">Et barn</span></label>
-            <label class="form-choice"><input type="radio" name="lesson_for" value="teen"><span data-i18n="formTeen">En ungdom</span></label>
-            <label class="form-choice"><input type="radio" name="lesson_for" value="adult"><span data-i18n="formAdult">Meg selv (voksen)</span></label>
+            <label class="form-choice"><input type="radio" name="lesson_for" value="Et barn" required><span data-i18n="formChild">Et barn</span></label>
+            <label class="form-choice"><input type="radio" name="lesson_for" value="En ungdom"><span data-i18n="formTeen">En ungdom</span></label>
+            <label class="form-choice"><input type="radio" name="lesson_for" value="Meg selv (voksen)"><span data-i18n="formAdult">Meg selv (voksen)</span></label>
           </div>
         </div>
         <div class="form-field full">
           <span class="form-label" data-i18n="formFormat">Ønsket undervisningsformat</span>
           <div class="form-choice-group">
-            <label class="form-choice"><input type="radio" name="format" value="in-person" required><span data-i18n="formInPerson">På stedet i Oslo</span></label>
-            <label class="form-choice"><input type="radio" name="format" value="online"><span data-i18n="formOnline">Online</span></label>
+            <label class="form-choice"><input type="radio" name="format" value="På stedet i Oslo" required><span data-i18n="formInPerson">På stedet i Oslo</span></label>
+            <label class="form-choice"><input type="radio" name="format" value="Online"><span data-i18n="formOnline">Online</span></label>
           </div>
         </div>
         <div class="form-field full">
@@ -997,18 +998,18 @@ section[id], footer[id] { scroll-margin-top: 104px; }
           <div class="elegant-select" id="experienceSelect">
             <select id="experience" name="experience" tabindex="-1" aria-hidden="true">
               <option value="" selected disabled data-i18n="formChoose">Velg et alternativ</option>
-              <option value="beginner" data-i18n="formBeginner">Nybegynner</option>
-              <option value="some" data-i18n="formSome">Har litt erfaring</option>
-              <option value="experienced" data-i18n="formExperienced">Har sunget lenge</option>
+              <option value="Nybegynner" data-i18n="formBeginner">Nybegynner</option>
+              <option value="Har litt erfaring" data-i18n="formSome">Har litt erfaring</option>
+              <option value="Har sunget lenge" data-i18n="formExperienced">Har sunget lenge</option>
             </select>
             <button class="elegant-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="experienceOptions">
               <span class="elegant-select-value" data-i18n="formChoose">Velg et alternativ</span>
               <svg class="elegant-select-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
             </button>
             <div class="elegant-select-menu" id="experienceOptions" role="listbox" aria-label="Erfaring med sang" hidden>
-              <button type="button" class="elegant-select-option" role="option" data-value="beginner" data-i18n="formBeginner">Nybegynner</button>
-              <button type="button" class="elegant-select-option" role="option" data-value="some" data-i18n="formSome">Har litt erfaring</button>
-              <button type="button" class="elegant-select-option" role="option" data-value="experienced" data-i18n="formExperienced">Har sunget lenge</button>
+              <button type="button" class="elegant-select-option" role="option" data-value="Nybegynner" data-i18n="formBeginner">Nybegynner</button>
+              <button type="button" class="elegant-select-option" role="option" data-value="Har litt erfaring" data-i18n="formSome">Har litt erfaring</button>
+              <button type="button" class="elegant-select-option" role="option" data-value="Har sunget lenge" data-i18n="formExperienced">Har sunget lenge</button>
             </div>
           </div>
         </div>
@@ -1017,7 +1018,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
           <textarea id="studentMessage" name="message" data-i18n-placeholder="formMessagePlaceholder" placeholder="Fortell gjerne litt om hva du ønsker å jobbe med..."></textarea>
         </div>
       </div>
-      <label class="form-consent"><input type="checkbox" name="consent" value="yes" required><span data-i18n="formConsent">Jeg samtykker til at opplysningene mine brukes for å besvare denne henvendelsen.</span></label>
+      <label class="form-consent"><input type="checkbox" name="consent" value="Ja" required><span data-i18n="formConsent">Jeg samtykker til at opplysningene mine brukes for å besvare denne henvendelsen.</span></label>
       <div class="form-honeypot" aria-hidden="true"><label>La dette feltet stå tomt<input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn form-submit" type="submit" data-i18n="formSubmit">Send forespørsel</button>
       <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
