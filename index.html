@@ -624,6 +624,84 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   .mobile-brand-name { display: none !important; }
 }
 
+
+/* Consent checkbox — subtle bronze fill and animated check */
+.form-consent input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  min-height: 19px;
+  flex: 0 0 19px;
+  margin: 1px 0 0;
+  padding: 0;
+  border: 1.5px solid #cfc4b5;
+  border-radius: 5px;
+  background: #fffdfa;
+  box-shadow: 0 1px 2px rgba(41,39,34,.05);
+  cursor: pointer;
+  transition:
+    background-color .22s ease,
+    border-color .22s ease,
+    box-shadow .25s ease,
+    transform .22s cubic-bezier(.2,.7,.25,1);
+}
+.form-consent input[type="checkbox"]::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border-left: 2px solid #fffdfa;
+  border-bottom: 2px solid #fffdfa;
+  opacity: 0;
+  transform: rotate(-45deg) scale(.25);
+  transform-origin: center;
+  transition: opacity .16s ease, transform .24s cubic-bezier(.2,.8,.25,1.25);
+}
+.form-consent input[type="checkbox"]:hover {
+  border-color: var(--bronze);
+  box-shadow: 0 0 0 3px rgba(166,138,102,.10);
+}
+.form-consent input[type="checkbox"]:checked {
+  border-color: var(--bronze);
+  background: var(--bronze);
+  box-shadow: 0 0 0 4px rgba(166,138,102,.13);
+  animation: consent-checkbox-pop .28s cubic-bezier(.2,.8,.25,1);
+}
+.form-consent input[type="checkbox"]:checked::after {
+  opacity: 1;
+  transform: rotate(-45deg) scale(1);
+  animation: consent-check-draw .3s cubic-bezier(.2,.8,.25,1.2);
+}
+.form-consent input[type="checkbox"]:active {
+  transform: scale(.9);
+}
+.form-consent input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--bronze);
+  outline-offset: 3px;
+}
+@keyframes consent-checkbox-pop {
+  0% { transform: scale(.88); }
+  55% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes consent-check-draw {
+  0% { opacity: 0; transform: rotate(-45deg) scale(.3); }
+  65% { opacity: 1; transform: rotate(-45deg) scale(1.18); }
+  100% { opacity: 1; transform: rotate(-45deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .form-consent input[type="checkbox"],
+  .form-consent input[type="checkbox"]::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 </style></head><body>
 <header><nav class="wrap">
 <a class="logo" href="#" aria-label="Melody Voice logo"><svg width="208" height="209" viewBox="0 0 208 209" fill="none" xmlns="http://www.w3.org/2000/svg">
