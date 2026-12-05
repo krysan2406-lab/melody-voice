@@ -810,6 +810,35 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   }
 }
 
+
+/* Meet Alona portrait: preserve the original vertical photograph at every breakpoint. */
+#about .aboutgrid .aboutvisual{
+  width:min(100%, 390px) !important;
+  height:auto !important;
+  aspect-ratio:719 / 1280 !important;
+  max-height:none !important;
+  justify-self:center;
+  overflow:hidden;
+  background:transparent;
+  border-radius:3px;
+}
+#about .aboutgrid .aboutvisual img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+  transform:none !important;
+}
+@media(max-width:800px){
+  #about .aboutgrid .aboutvisual{
+    width:min(100%, 360px) !important;
+    height:auto !important;
+    aspect-ratio:719 / 1280 !important;
+    max-height:none !important;
+  }
+}
+
 </style></head><body>
 <header><nav class="wrap">
 <a class="logo" href="#" aria-label="Melody Voice logo"><svg width="208" height="209" viewBox="0 0 208 209" fill="none" xmlns="http://www.w3.org/2000/svg">
