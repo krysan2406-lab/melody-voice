@@ -18,6 +18,25 @@
 <meta name="twitter:description" content="Personlig sangundervisning i Oslo med Alona Krysan.">
 <meta name="twitter:image" content="https://www.melodyvoice.no/assets/alona-about.webp">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  "name": "Melody Voice",
+  "url": "https://www.melodyvoice.no/",
+  "description": "Personlig sang- og vokalundervisning i Oslo for barn, ungdom og voksne.",
+  "email": "melodyvoice.no@mail.com",
+  "telephone": "+4796686017",
+  "areaServed": {
+    "@type": "City",
+    "name": "Oslo"
+  },
+  "sameAs": [
+    "https://www.instagram.com/melody_voice__vocalstudio/",
+    "https://www.facebook.com/share/1CTkXEHra7/"
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -849,6 +868,11 @@ section[id], footer[id] { scroll-margin-top: 104px; }
 @media (prefers-reduced-motion:reduce){
   .skip-link{transition:none}
 }
+.form-privacy-note{margin:10px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.form-privacy-note a,.footer-privacy-link{color:var(--ink);text-decoration:underline;text-decoration-color:var(--bronze);text-underline-offset:3px}
+.form-privacy-note a:hover,.footer-privacy-link:hover{color:var(--bronze)}
+.footer-privacy-link{font-size:10px}
+@media(prefers-reduced-motion:reduce){.form-privacy-note a,.footer-privacy-link{transition:none}}
 </style></head><body id="top">
 <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
 <header><nav class="wrap">
@@ -1166,6 +1190,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
         </div>
       </div>
       <label class="form-consent"><input type="checkbox" name="consent" value="Ja" required><span data-i18n="formConsent">Jeg samtykker til at opplysningene mine brukes for å besvare denne henvendelsen.</span></label>
+      <p class="form-privacy-note">Les hvordan vi behandler personopplysninger i vår <a href="/personvern.html">personvernerklæring</a>.</p>
       <div class="form-honeypot" aria-hidden="true"><label>La dette feltet stå tomt<input name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
       <button class="btn form-submit" type="submit" data-i18n="formSubmit">Send forespørsel</button>
       <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
@@ -1343,6 +1368,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
       <a class="footer-phone" href="tel:+4796686017">+47 966 86 017</a>
       <a class="footer-email" href="mailto:melodyvoice.no@mail.com">melodyvoice.no@mail.com</a>
       <small class="footer-contact" data-i18n="footerLocation">Undervisning i leide lokaler hos Øvingshotellet · Trondheimsveien 2 H · Oslo</small>
+      <a class="footer-privacy-link" href="/personvern.html">Personvern</a>
     </div>
   </div>
 </footer>
@@ -1586,7 +1612,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   function applyLanguage(lang) {
     const t = translations[lang] || translations.no;
     document.documentElement.lang = lang;
-    document.title = lang === 'no' ? 'Melody Voice — Vokalundervisning i Oslo' : lang === 'uk' ? 'Melody Voice — Уроки вокалу в Осло' : 'Melody Voice — Уроки вокала в Осло';
+    document.title = lang === 'no' ? 'Melody Voice | Sangundervisning i Oslo med Alona Krysan' : lang === 'uk' ? 'Melody Voice — Уроки вокалу в Осло' : 'Melody Voice — Уроки вокала в Осло';
     $$('.links a').forEach((el,i) => el.textContent = t.nav[i]);
     const languageCodes = {no:'NO',uk:'UA',ru:'RU'};
     const trigger = $('.language-trigger');
