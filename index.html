@@ -878,10 +878,14 @@ section[id], footer[id] { scroll-margin-top: 104px; }
       <div class="form-section-title" data-i18n="formPersonal">Kontaktinformasjon</div>
       <div class="form-grid">
         <div class="form-field">
-          <label for="studentName" data-i18n="formName">Navn</label>
-          <input id="studentName" name="name" type="text" autocomplete="name" required data-i18n-placeholder="formNamePlaceholder" placeholder="Ditt navn">
+          <label for="studentName" data-i18n="formName">Fornavn</label>
+          <input id="studentName" name="first_name" type="text" autocomplete="given-name" required data-i18n-placeholder="formNamePlaceholder" placeholder="Fornavn">
         </div>
         <div class="form-field">
+          <label for="studentSurname" data-i18n="formSurname">Etternavn</label>
+          <input id="studentSurname" name="last_name" type="text" autocomplete="family-name" required data-i18n-placeholder="formSurnamePlaceholder" placeholder="Etternavn">
+        </div>
+        <div class="form-field full">
           <label for="studentEmail" data-i18n="formEmail">E-post</label>
           <input id="studentEmail" name="email" type="email" autocomplete="email" required placeholder="navn@eksempel.no">
         </div>
@@ -1160,7 +1164,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
       formTitle: 'Bestill en prøvetime',
       formIntro: 'Fortell oss litt om deg, så tar vi kontakt snart.',
       formPersonal: 'Kontaktinformasjon',
-      formName: 'Navn', formNamePlaceholder: 'Ditt navn', formEmail: 'E-post', formPhone: 'Telefon (valgfritt)',
+      formName: 'Fornavn', formNamePlaceholder: 'Fornavn', formSurname: 'Etternavn', formSurnamePlaceholder: 'Etternavn', formEmail: 'E-post', formPhone: 'Telefon (valgfritt)',
       formLesson: 'Om undervisningen', formForWhom: 'Hvem er undervisningen for?',
       formChild: 'Et barn', formTeen: 'En ungdom', formAdult: 'Meg selv (voksen)',
       formFormat: 'Ønsket undervisningsformat', formInPerson: 'På stedet i Oslo', formOnline: 'Online',
@@ -1232,7 +1236,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
       formTitle: 'Запис на пробне заняття',
       formIntro: 'Розкажи трохи про себе, і ми скоро тобі відповімо.',
       formPersonal: 'Контактна інформація',
-      formName: 'Ім’я та прізвище', formNamePlaceholder: 'Як до тебе звертатися?', formEmail: 'Електронна пошта', formPhone: 'Телефон (необов’язково)',
+      formName: 'Ім’я', formNamePlaceholder: 'Твоє ім’я', formSurname: 'Прізвище', formSurnamePlaceholder: 'Твоє прізвище', formEmail: 'Електронна пошта', formPhone: 'Телефон (необов’язково)',
       formLesson: 'Про заняття', formForWhom: 'Для кого заняття?',
       formChild: 'Для дитини', formTeen: 'Для підлітка', formAdult: 'Для себе (дорослий)',
       formFormat: 'Бажаний формат занять', formInPerson: 'Очно в Осло', formOnline: 'Онлайн',
@@ -1304,7 +1308,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
       formTitle: 'Запись на пробное занятие',
       formIntro: 'Расскажи немного о себе, и мы скоро тебе ответим.',
       formPersonal: 'Контактная информация',
-      formName: 'Имя и фамилия', formNamePlaceholder: 'Как к тебе обращаться?', formEmail: 'Электронная почта', formPhone: 'Телефон (необязательно)',
+      formName: 'Имя', formNamePlaceholder: 'Твоё имя', formSurname: 'Фамилия', formSurnamePlaceholder: 'Твоя фамилия', formEmail: 'Электронная почта', formPhone: 'Телефон (необязательно)',
       formLesson: 'О занятии', formForWhom: 'Для кого занятие?',
       formChild: 'Для ребёнка', formTeen: 'Для подростка', formAdult: 'Для себя (взрослый)',
       formFormat: 'Предпочтительный формат занятий', formInPerson: 'Очно в Осло', formOnline: 'Онлайн',
