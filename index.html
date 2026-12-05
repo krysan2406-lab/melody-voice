@@ -873,6 +873,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
 .form-privacy-note a:hover,.footer-privacy-link:hover{color:var(--bronze)}
 .footer-privacy-link{font-size:10px}
 @media(prefers-reduced-motion:reduce){.form-privacy-note a,.footer-privacy-link{transition:none}}
+.form-fieldset{min-width:0;border:0;padding:0;margin:0}
 </style></head><body id="top">
 <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
 <header><nav class="wrap">
@@ -1147,23 +1148,23 @@ section[id], footer[id] { scroll-margin-top: 104px; }
       </div>
       <div class="form-section-title" data-i18n="formLesson">Om undervisningen</div>
       <div class="form-grid">
-        <div class="form-field full">
-          <span class="form-label" data-i18n="formForWhom">Hvem er undervisningen for?</span>
+        <fieldset class="form-field full form-fieldset">
+          <legend class="form-label" id="lessonForLegend" data-i18n="formForWhom">Hvem er undervisningen for?</legend>
           <div class="form-choice-group">
             <label class="form-choice"><input type="radio" name="lesson_for" value="Et barn" required><span data-i18n="formChild">Et barn</span></label>
             <label class="form-choice"><input type="radio" name="lesson_for" value="En ungdom"><span data-i18n="formTeen">En ungdom</span></label>
             <label class="form-choice"><input type="radio" name="lesson_for" value="Meg selv (voksen)"><span data-i18n="formAdult">Meg selv (voksen)</span></label>
           </div>
-        </div>
-        <div class="form-field full">
-          <span class="form-label" data-i18n="formFormat">Ønsket undervisningsformat</span>
+        </fieldset>
+        <fieldset class="form-field full form-fieldset">
+          <legend class="form-label" id="lessonFormatLegend" data-i18n="formFormat">Ønsket undervisningsformat</legend>
           <div class="form-choice-group">
             <label class="form-choice"><input type="radio" name="format" value="På stedet i Oslo" required><span data-i18n="formInPerson">På stedet i Oslo</span></label>
             <label class="form-choice"><input type="radio" name="format" value="Online"><span data-i18n="formOnline">Online</span></label>
           </div>
-        </div>
+        </fieldset>
         <div class="form-field full">
-          <label for="experience" data-i18n="formExperience">Erfaring med sang</label>
+          <label id="experienceLabel" data-i18n="formExperience">Erfaring med sang</label>
           <div class="elegant-select" id="experienceSelect">
             <select id="experience" name="experience" tabindex="-1" aria-hidden="true">
               <option value="" selected disabled data-i18n="formChoose">Velg et alternativ</option>
@@ -1172,11 +1173,11 @@ section[id], footer[id] { scroll-margin-top: 104px; }
               <option value="Viderekommen" data-i18n="formExperienced">Viderekommen</option>
               <option value="Profesjonell" data-i18n="formProfessional">Profesjonell</option>
             </select>
-            <button class="elegant-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="experienceOptions">
+            <button class="elegant-select-trigger" type="button" aria-labelledby="experienceLabel" aria-haspopup="listbox" aria-expanded="false" aria-controls="experienceOptions">
               <span class="elegant-select-value" data-i18n="formChoose">Velg et alternativ</span>
               <svg class="elegant-select-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
             </button>
-            <div class="elegant-select-menu" id="experienceOptions" role="listbox" aria-label="Erfaring med sang" hidden>
+            <div class="elegant-select-menu" id="experienceOptions" role="listbox" aria-labelledby="experienceLabel" hidden>
               <button type="button" class="elegant-select-option" role="option" data-value="Nybegynner" data-i18n="formBeginner">Nybegynner</button>
               <button type="button" class="elegant-select-option" role="option" data-value="Middels nivå" data-i18n="formSome">Middels nivå</button>
               <button type="button" class="elegant-select-option" role="option" data-value="Viderekommen" data-i18n="formExperienced">Viderekommen</button>
