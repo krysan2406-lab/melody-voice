@@ -669,8 +669,11 @@ section[id], footer[id] { scroll-margin-top: 104px; }
 .form-consent input[type="checkbox"]:checked {
   border-color: var(--bronze);
   background: var(--bronze);
-  box-shadow: 0 0 0 4px rgba(166,138,102,.13);
+  box-shadow: none;
   animation: consent-checkbox-pop .28s cubic-bezier(.2,.8,.25,1);
+}
+.form-consent input[type="checkbox"]:checked:hover {
+  box-shadow: 0 0 0 4px rgba(166,138,102,.13);
 }
 .form-consent input[type="checkbox"]:checked::after {
   opacity: 1;
