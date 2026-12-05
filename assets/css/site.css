@@ -822,7 +822,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
 @media (prefers-reduced-motion:reduce){
   .skip-link{transition:none}
 }
-.form-privacy-note{margin:10px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.form-privacy-note{margin:18px 0 22px;color:var(--muted);font-size:10px;line-height:1.7}
 .form-privacy-note a,.footer-privacy-link{color:var(--ink);text-decoration:underline;text-decoration-color:var(--bronze);text-underline-offset:3px}
 .form-privacy-note a:hover,.footer-privacy-link:hover{color:var(--bronze)}
 .footer-privacy-link{font-size:10px}
