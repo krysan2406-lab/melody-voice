@@ -872,6 +872,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
     </div>
     <!-- Netlify Forms handles booking requests and sends notifications configured in the Netlify dashboard. -->
     <form class="booking-form" id="bookingForm" name="melody-voice-booking" action="/" method="POST" data-netlify="true" data-netlify-honeypot="_gotcha">
+      <input type="hidden" name="form-name" value="melody-voice-booking">
       <h3 class="form-heading" data-i18n="formTitle">Bestill en prøvetime</h3>
       <p class="form-subheading" data-i18n="formIntro">Fortell oss litt om deg, så tar vi kontakt snart.</p>
       <div class="form-section-title" data-i18n="formPersonal">Kontaktinformasjon</div>
