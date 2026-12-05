@@ -1,10 +1,27 @@
 <!doctype html>
 <html lang="no"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Melody Voice — Artistic Fusion</title>
+<title>Melody Voice | Sangundervisning i Oslo med Alona Krysan</title>
+<meta name="description" content="Personlig sangundervisning i Oslo for barn, ungdom og voksne. Utvikle teknikk, musikalitet og ditt eget musikalske uttrykk med vokalpedagog Alona Krysan.">
+<link rel="canonical" href="https://www.melodyvoice.no/">
+<meta name="theme-color" content="#fbf9f5">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Melody Voice">
+<meta property="og:title" content="Melody Voice | Sangundervisning i Oslo">
+<meta property="og:description" content="Personlig sangundervisning i Oslo for barn, ungdom og voksne. Finn en friere og sterkere stemme med Alona Krysan.">
+<meta property="og:url" content="https://www.melodyvoice.no/">
+<meta property="og:image" content="https://www.melodyvoice.no/assets/alona-about.webp">
+<meta property="og:image:width" content="500">
+<meta property="og:image:height" content="890">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Melody Voice | Sangundervisning i Oslo">
+<meta name="twitter:description" content="Personlig sangundervisning i Oslo med Alona Krysan.">
+<meta name="twitter:image" content="https://www.melodyvoice.no/assets/alona-about.webp">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+.skip-link{position:fixed;left:16px;top:12px;z-index:1000;padding:12px 16px;background:var(--ink);color:#fff;transform:translateY(-160%);transition:transform .2s ease;border-radius:2px;font-size:12px;letter-spacing:.04em}.skip-link:focus{transform:translateY(0)}
 :root{--paper:#f4f0e9;--cream:#fbf9f5;--ink:#292722;--muted:#746e65;--bronze:#a68a66;--line:#ddd5c9}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font:14px/1.8 Manrope,Arial,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1180px,calc(100% - 56px));margin:auto}
 header{position:sticky;top:0;z-index:5;background:#fbf9f5ed;backdrop-filter:blur(14px);border-bottom:1px solid #e7e0d6}
@@ -38,19 +55,17 @@ h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;line-hei
 @media(max-width:700px){.about.is-expanded .about-more{margin-top:14px;padding-top:13px}.about .about-more p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.about .about-more,.about .about-more-toggle,.about .about-bio-preview{transition:none!important;transform:none!important}}.visual{width:min(100%,585px);height:590px;justify-self:end;position:relative;margin-bottom:26px;background:linear-gradient(145deg,#e8e0d5 0%,#d9cfc1 100%);overflow:visible;isolation:isolate}.visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 36%;display:block;filter:saturate(.78);z-index:0;border-radius:30px}.photo-note{position:absolute;right:-18px;bottom:-26px;z-index:2;box-sizing:border-box;background:var(--cream);border:1px solid var(--line);border-top:2px solid var(--bronze);padding:20px 25px 18px;width:238px;max-width:calc(100% - 28px);font:italic 27px/1.04 'Cormorant Garamond',serif;letter-spacing:-.015em;color:var(--ink);box-shadow:0 16px 38px #29272212;opacity:1;transform:none;}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:27px 0;margin-bottom:85px}.stat{text-align:center;border-right:1px solid var(--line)}.stat:last-child{border:0}.stat strong{display:block;font:42px/1 'Cormorant Garamond',serif}.stat span{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.section{padding:90px 0}.about{background:var(--paper)}.aboutgrid{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}.aboutvisual{width:min(100%,360px);aspect-ratio:719/1280;height:auto;max-height:none;justify-self:center;background:#1c1b1a;overflow:hidden;border-radius:2px}.aboutvisual img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}.copy h2{font-size:clamp(44px,5vw,65px);margin:18px 0}.copy p{color:var(--muted);max-width:480px}
+.section{padding:90px 0}.about{background:var(--paper)}.aboutgrid{display:grid;grid-template-columns:1fr 1fr;gap:90px;align-items:center}.copy h2{font-size:clamp(44px,5vw,65px);margin:18px 0}.copy p{color:var(--muted);max-width:480px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:38px}.card{border:1px solid var(--line);padding:28px;background:#fffdfa;min-height:190px}.card .num{font:36px 'Cormorant Garamond',serif;color:var(--bronze)}.card h3{font-size:31px;margin:12px 0}.card p{color:var(--muted);font-size:12px}
 .quote{background:var(--ink);color:#f7f1e8;padding:85px 0;text-align:center}.quote h2{font-size:clamp(42px,6vw,70px);max-width:820px;margin:0 auto 18px}.quote p{color:#c5b9a8;font-size:11px;letter-spacing:.15em;text-transform:uppercase}
 footer{padding:55px 0;background:#eee8df}.foot{display:flex;justify-content:space-between;align-items:center;gap:20px}.footmark{font:italic 35px 'Cormorant Garamond',serif}.foot-social{display:flex;align-items:center;gap:18px}.foot-social a{font-size:10px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--bronze);padding:5px 0}.foot-social a:hover{color:var(--bronze)}.foot small{color:var(--muted)}
 .js .reveal{opacity:0;transform:translateY(30px);transition:opacity .85s ease,transform .85s cubic-bezier(.2,.65,.25,1);will-change:opacity,transform}
-.js .reveal.is-visible{opacity:1;transform:translateY(0)}
-.js .visual.reveal img,.js .aboutvisual.reveal img{transform:scale(1.045);transition:transform 1.2s cubic-bezier(.2,.65,.25,1)}
-.js .visual.reveal.is-visible img,.js .aboutvisual.reveal.is-visible img{transform:scale(1)}
+.js .reveal.is-visible{opacity:1;transform:translateY(0)}.js .visual.reveal img{transform:scale(1.045);transition:transform 1.2s cubic-bezier(.2,.65,.25,1)}.js .visual.reveal.is-visible img{transform:scale(1)}
 .js .visual.reveal .photo-note{opacity:0;transform:translateY(18px);transition:opacity .8s ease .28s,transform .9s cubic-bezier(.2,.65,.25,1) .28s}
 .js .visual.reveal.is-visible .photo-note{opacity:1;transform:translateY(0)}
 .js .reveal-delay-1{transition-delay:.12s}.js .reveal-delay-2{transition-delay:.24s}.js .reveal-delay-3{transition-delay:.36s}
-@media(prefers-reduced-motion:reduce){.js .reveal,.js .visual.reveal img,.js .aboutvisual.reveal img,.js .visual.reveal .photo-note{transition:none!important;transform:none!important;opacity:1!important}}
-@media(max-width:800px){nav{grid-template-columns:minmax(48px,1fr) 76px 174px;column-gap:12px}.links{display:none}.hero{grid-template-columns:1fr;gap:30px;padding:42px 0 55px;min-height:0}.hero h1{font-size:clamp(52px,12vw,72px);max-width:560px}.visual{width:100%;height:min(115vw,470px);min-height:340px;margin-bottom:18px}.visual img{border-radius:26px}.photo-note{right:14px;bottom:-18px;width:min(218px,70%);padding:17px 20px;font-size:25px}.stats{margin-bottom:40px}.aboutgrid{grid-template-columns:1fr;gap:35px}.aboutvisual{width:min(100%,420px);height:auto;aspect-ratio:719/1280;max-height:none;justify-self:center}.cards{grid-template-columns:1fr}.section{padding:60px 0}.wrap{width:min(100% - 36px,1180px)}.header-cta.btn{flex:0 0 174px;width:174px;min-width:174px;min-height:46px;padding:9px 8px;font-size:8px;line-height:1.2;letter-spacing:.035em;white-space:nowrap}.languages{flex-basis:76px;width:76px}.language-trigger{width:76px}}
+@media(prefers-reduced-motion:reduce){.js .reveal, .js .visual.reveal img, .js .visual.reveal .photo-note{transition:none!important;transform:none!important;opacity:1!important}}
+@media(max-width:800px){nav{grid-template-columns:minmax(48px,1fr) 76px 174px;column-gap:12px}.links{display:none}.hero{grid-template-columns:1fr;gap:30px;padding:42px 0 55px;min-height:0}.hero h1{font-size:clamp(52px,12vw,72px);max-width:560px}.visual{width:100%;height:min(115vw,470px);min-height:340px;margin-bottom:18px}.visual img{border-radius:26px}.photo-note{right:14px;bottom:-18px;width:min(218px,70%);padding:17px 20px;font-size:25px}.stats{margin-bottom:40px}.aboutgrid{grid-template-columns:1fr;gap:35px}.cards{grid-template-columns:1fr}.section{padding:60px 0}.wrap{width:min(100% - 36px,1180px)}.header-cta.btn{flex:0 0 174px;width:174px;min-width:174px;min-height:46px;padding:9px 8px;font-size:8px;line-height:1.2;letter-spacing:.035em;white-space:nowrap}.languages{flex-basis:76px;width:76px}.language-trigger{width:76px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 
 .contact-layout{display:grid;grid-template-columns:.78fr 1.22fr;gap:70px;align-items:start}
@@ -384,7 +399,6 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   .stat span { font-size: clamp(8px, 1.3vw, 9px); letter-spacing: .11em; }
   .section { padding: var(--section-space) 0; }
   .aboutgrid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .aboutvisual { height: clamp(280px, 58vw, 390px); }
   .copy h2, .contact-intro h2 { font-size: clamp(42px, 7.5vw, 60px); }
   .copy p, .contact-intro p { font-size: 14px; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -429,7 +443,6 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   .stat span { display: block; padding: 0 3px; font-size: 8px; line-height: 1.45; letter-spacing: .08em; }
   .section { padding: var(--section-space) 0; }
   .aboutgrid { gap: 24px; }
-  .aboutvisual { height: auto; aspect-ratio: 4 / 3; max-height: 350px; }
   .copy h2, .contact-intro h2 { font-size: clamp(40px, 10vw, 54px); }
   .cards { grid-template-columns: minmax(0, 1fr); margin-top: 26px; }
   .card { padding: 22px; }
@@ -515,8 +528,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .visual img, .aboutvisual img { transform: none !important; }
+  html { scroll-behavior: auto; }.visual img{ transform: none !important; }
 }
 
 
@@ -809,15 +821,18 @@ section[id], footer[id] { scroll-margin-top: 104px; }
     will-change: auto !important;
   }
 }
+@media(max-width:800px){
+}
 
 
-/* Meet Alona portrait: preserve the original vertical photograph at every breakpoint. */
+/* MØT ALONA portrait: one source of truth for every viewport. */
 #about .aboutgrid .aboutvisual{
-  width:min(100%, 390px) !important;
-  height:auto !important;
-  aspect-ratio:719 / 1280 !important;
-  max-height:none !important;
+  width:min(100%,390px);
+  height:auto;
+  aspect-ratio:719 / 1280;
+  max-height:none;
   justify-self:center;
+  align-self:start;
   overflow:hidden;
   background:transparent;
   border-radius:3px;
@@ -826,22 +841,22 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   display:block;
   width:100%;
   height:100%;
-  object-fit:cover;
+  object-fit:contain;
   object-position:center;
   transform:none !important;
 }
-@media(max-width:800px){
+@media (max-width:800px){
   #about .aboutgrid .aboutvisual{
-    width:min(100%, 360px) !important;
-    height:auto !important;
-    aspect-ratio:719 / 1280 !important;
-    max-height:none !important;
+    width:min(100%,360px);
   }
 }
-
-</style></head><body>
+@media (prefers-reduced-motion:reduce){
+  .skip-link{transition:none}
+}
+</style></head><body id="top">
+<a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
 <header><nav class="wrap">
-<a class="logo" href="#" aria-label="Melody Voice logo"><svg width="208" height="209" viewBox="0 0 208 209" fill="none" xmlns="http://www.w3.org/2000/svg">
+<a class="logo" href="#top" aria-label="Melody Voice — tilbake til toppen"><svg width="208" height="209" viewBox="0 0 208 209" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M207.101 114.339L207.092 114.489L205.307 113.611L196.745 109.436L196.751 109.316L207.581 105.427L207.515 106.655L198.216 110.011L199.607 110.673L207.101 114.339Z" fill="#333333"/>
 <path d="M206.104 120.466C206.427 123.364 204.23 125.962 201.299 126.216C198.402 126.537 195.766 124.376 195.494 121.441C195.174 118.528 197.321 115.953 200.29 115.659C203.224 115.39 205.815 117.543 206.104 120.466ZM205.983 120.461C205.751 117.836 202.765 116.682 200.401 116.91C198.068 117.127 195.354 118.817 195.603 121.429C195.832 124.068 198.848 125.227 201.193 125.027C203.572 124.802 206.269 123.125 205.983 120.461Z" fill="#333333"/>
 <path d="M203.29 132.767C203.329 130.106 200.486 128.603 198.138 128.511C195.76 128.472 192.882 129.881 192.833 132.524C192.8 134.249 193.987 135.486 195.483 136.142L193.655 135.608C193.047 134.743 192.725 133.648 192.752 132.531C192.76 129.549 195.211 127.296 198.173 127.318C201.113 127.411 203.471 129.835 203.399 132.768C203.344 136.237 200.85 137.133 200.85 137.133L199.353 136.695C199.353 136.695 203.256 136.164 203.29 132.767Z" fill="#333333"/>
@@ -983,15 +998,15 @@ section[id], footer[id] { scroll-margin-top: 104px; }
   </div>
 </div><a class="btn header-cta" href="#contact">Bestill prøvetime</a>
 </nav></header>
-<main>
+<main id="main-content" tabindex="-1">
 <section class="hero wrap">
 <div class="reveal"><h1>Finn din <em>stemme.</em><br>Uttrykk din<br><em>historie.</em></h1>
 <p>Individuell vokalundervisning med fokus på teknikk, musikalitet og personlig uttrykk. Et trygt rom for å utvikle stemmen din.</p>
 <div class="actions"><a class="btn" href="#contact">Bestill prøvetime</a><a class="textlink" href="#lessons">Utforsk undervisningen</a></div></div>
-<div class="visual reveal"><img src="https://static.wixstatic.com/media/0156c0_b9df812a212c4e92b61549e23fe51c7d~mv2.png/v1/fill/w_980%2Ch_552%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/IMG_3487_PNG.png" alt="Vokalundervisning hos Melody Voice"><div class="photo-note">Stemmen din er ditt mest personlige instrument.</div></div>
+<div class="visual reveal"><img src="https://static.wixstatic.com/media/0156c0_b9df812a212c4e92b61549e23fe51c7d~mv2.png/v1/fill/w_980%2Ch_552%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01%2Cenc_avif%2Cquality_auto/IMG_3487_PNG.png" alt="Vokalundervisning hos Melody Voice" width="980" height="552" loading="eager" fetchpriority="high" decoding="async"><div class="photo-note">Stemmen din er ditt mest personlige instrument.</div></div>
 </section>
 <div class="wrap"><div class="stats reveal"><div class="stat"><strong>100+</strong><span>Elever</span></div><div class="stat"><strong>6+</strong><span>Års erfaring</span></div><div class="stat"><strong>1:1</strong><span>Personlig undervisning</span></div></div></div>
-<section id="about" class="about section"><div class="wrap aboutgrid"><div class="aboutvisual reveal"><img src="/assets/alona-about.webp" alt="Vocal coach"></div><div class="copy reveal reveal-delay-1"><div class="kicker">MØT ALONA</div><h2>En friere og <em>sterkere</em> stemme</h2><p>Personlig sangundervisning med fokus på å utforske stemmen, bygge trygghet og utvikle ditt eget musikalske uttrykk. Undervisningen tilpasses deg, dine mål og ditt nivå.</p><p class="about-bio-preview"></p><button class="textlink about-more-toggle about-expand" type="button" aria-expanded="false" aria-controls="alonaBio">Les mer om Alona</button>
+<section id="about" class="about section"><div class="wrap aboutgrid"><div class="aboutvisual reveal"><img src="/assets/alona-about.webp" alt="Alona Krysan, vokalpedagog hos Melody Voice" width="500" height="890" loading="lazy" decoding="async"></div><div class="copy reveal reveal-delay-1"><div class="kicker">MØT ALONA</div><h2>En friere og <em>sterkere</em> stemme</h2><p>Personlig sangundervisning med fokus på å utforske stemmen, bygge trygghet og utvikle ditt eget musikalske uttrykk. Undervisningen tilpasses deg, dine mål og ditt nivå.</p><p class="about-bio-preview"></p><button class="textlink about-more-toggle about-expand" type="button" aria-expanded="false" aria-controls="alonaBio">Les mer om Alona</button>
 <div class="about-more" id="alonaBio" aria-hidden="true">
   <div class="about-more-inner">
     <p class="about-bio"></p>
@@ -1189,7 +1204,7 @@ section[id], footer[id] { scroll-margin-top: 104px; }
 </main><footer>
   <div class="wrap foot footer-redesign">
     <div class="footer-brand">
-      <a class="footer-logo" href="#" aria-label="Melody Voice — tilbake til toppen"><svg width="112" height="112" viewBox="0 0 208 209" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <a class="footer-logo" href="#top" aria-label="Melody Voice — tilbake til toppen"><svg width="112" height="112" viewBox="0 0 208 209" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M207.101 114.339L207.092 114.489L205.307 113.611L196.745 109.436L196.751 109.316L207.581 105.427L207.515 106.655L198.216 110.011L199.607 110.673L207.101 114.339Z" fill="#333333"/>
 <path d="M206.104 120.466C206.427 123.364 204.23 125.962 201.299 126.216C198.402 126.537 195.766 124.376 195.494 121.441C195.174 118.528 197.321 115.953 200.29 115.659C203.224 115.39 205.815 117.543 206.104 120.466ZM205.983 120.461C205.751 117.836 202.765 116.682 200.401 116.91C198.068 117.127 195.354 118.817 195.603 121.429C195.832 124.068 198.848 125.227 201.193 125.027C203.572 124.802 206.269 123.125 205.983 120.461Z" fill="#333333"/>
 <path d="M203.29 132.767C203.329 130.106 200.486 128.603 198.138 128.511C195.76 128.472 192.882 129.881 192.833 132.524C192.8 134.249 193.987 135.486 195.483 136.142L193.655 135.608C193.047 134.743 192.725 133.648 192.752 132.531C192.76 129.549 195.211 127.296 198.173 127.318C201.113 127.411 203.471 129.835 203.399 132.768C203.344 136.237 200.85 137.133 200.85 137.133L199.353 136.695C199.353 136.695 203.256 136.164 203.29 132.767Z" fill="#333333"/>
