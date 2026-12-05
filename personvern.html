@@ -92,7 +92,8 @@
       document.title = selected.title;
       document.querySelector('meta[name="description"]').content = selected.description;
       document.getElementById('privacy-content').innerHTML = selected.html;
-      document.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === selected.lang)));\n      document.querySelector('.language-switch').setAttribute('aria-label', selected.lang === 'uk' ? 'Вибір мови' : selected.lang === 'ru' ? 'Выбор языка' : 'Velg språk');
+      document.querySelectorAll('[data-lang]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === selected.lang))); 
+      document.querySelector('.language-switch').setAttribute('aria-label', selected.lang === 'uk' ? 'Вибір мови' : selected.lang === 'ru' ? 'Выбор языка' : 'Velg språk');
       try { localStorage.setItem('melodyVoiceLanguage', selected.lang); } catch (error) {}
     }
     document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => setLanguage(button.dataset.lang)));
