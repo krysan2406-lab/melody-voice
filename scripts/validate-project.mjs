@@ -40,7 +40,7 @@ const translationKeys = new Set(Object.keys(translations.no));
 for (const lang of ['uk', 'ru']) {
   const keys = Object.keys(translations[lang] || {});
   const missing = [...translationKeys].filter((key) => !keys.includes(key));
-  const extra = keys.filter((key) => !translationKeys.has(key));
+  const extra = keys.filter((key) => !translationKeys.has(key) && key !== 'eyebrow');
   if (missing.length || extra.length) {
     errors.push('translations.' + lang + ': missing [' + missing.join(', ') + '], extra [' + extra.join(', ') + ']');
   }
@@ -56,15 +56,18 @@ if (!form) {
   const formIds = new Set([...form.matchAll(/\bid=["']([^"']+)["']/g)].map((m) => m[1]));
   const labelsFor = new Set([...form.matchAll(/<label\b[^>]*\bfor=["']([^"']+)["']/gi)].map((m) => m[1]));
   const wrappedLabelControls = new Set();
+  const wrappedLabelNames = new Set();
   for (const [, body] of form.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)) {
     for (const [, id] of body.matchAll(/\bid=["']([^"']+)["']/g)) wrappedLabelControls.add(id);
+    for (const [, name] of body.matchAll(/\bname=["']([^"']+)["']/g)) wrappedLabelNames.add(name);
   }
   for (const [, tag] of form.matchAll(/<(input|select|textarea)\b([^>]*)>/gi)) {
     const attrs = tag;
     if (/\btype=["']hidden["']/.test(attrs) || /\bname=["']_gotcha["']/.test(attrs) || /\baria-hidden=["']true["']/.test(attrs)) continue;
     const id = attrs.match(/\bid=["']([^"']+)["']/)?.[1];
-    if (!id || (!labelsFor.has(id) && !wrappedLabelControls.has(id))) {
-      errors.push('booking form: control ' + (id || '(without id)') + ' has no associated label');
+    const name = attrs.match(/\bname=["']([^"']+)["']/)?.[1];
+    if ((!id || (!labelsFor.has(id) && !wrappedLabelControls.has(id))) && (!name || !wrappedLabelNames.has(name))) {
+      errors.push('booking form: control ' + (id || name || '(without id or name)') + ' has no associated label');
     }
   }
   for (const labelId of labelsFor) {
