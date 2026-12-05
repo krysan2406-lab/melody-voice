@@ -288,33 +288,33 @@ footer{padding:55px 0;background:#eee8df}.foot{display:flex;justify-content:spac
 
 /* CTA refinement: rounded silhouette and restrained interaction states */
 .btn{
-  border-radius:999px !important;
+  border-radius:999px;
   border:1px solid transparent;
   background:var(--ink);
   color:#fbf9f5;
   box-shadow:0 2px 0 rgba(41,39,34,.04);
-  transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease,transform .24s ease !important;
+  transition:background-color .24s ease,color .24s ease,border-color .24s ease,box-shadow .24s ease,transform .24s ease;
   cursor:pointer;
 }
 .btn:hover{
-  background:var(--bronze) !important;
-  color:#fffdf9 !important;
+  background:var(--bronze);
+  color:#fffdf9;
   border-color:var(--bronze);
   box-shadow:0 7px 18px rgba(166,138,102,.22);
-  transform:translateY(-2px) !important;
+  transform:translateY(-2px);
 }
 .btn:active{
-  background:#806849 !important;
+  background:#806849;
   border-color:#806849;
   box-shadow:0 2px 7px rgba(41,39,34,.14);
-  transform:translateY(0) scale(.985) !important;
+  transform:translateY(0) scale(.985);
 }
 .btn:focus-visible{
   outline:2px solid var(--bronze);
   outline-offset:4px;
 }
 @media(prefers-reduced-motion:reduce){
-  .btn{transition:none !important}
+  .btn{transition:none}
 }
 
 
