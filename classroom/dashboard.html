@@ -13,8 +13,9 @@
   <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-3">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <script src="./assets/js/language.js?v=20261206-16" defer></script>
+  <script src="./assets/js/language.js?v=20261206-19" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
+<link rel="stylesheet" href="./assets/css/student-materials.css?v=20261206-1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -28,9 +29,9 @@
       </div>
 
       <div class="sidebar-user">
-        <div class="avatar avatar-large">A</div>
+        <div class="avatar avatar-large">E</div>
         <div class="sidebar-user-copy">
-          <strong>Anna Berg</strong>
+          <strong>Emma Larsen</strong>
           <span>Elevprofil <i class="demo-dot"></i></span>
         </div>
         <span class="user-menu-mark" aria-hidden="true">⌄</span>
@@ -258,28 +259,10 @@
         </section>
 
         <section class="materials-section" id="materials">
-          <div class="section-heading">
-            <div><p class="eyebrow">DINE RESSURSER</p><h2>Fortsett å utforske.</h2></div>
-            <a href="#practice" class="text-link">Se alt materiell <span>↗</span></a>
-          </div>
-          <div class="material-grid" id="practice">
-            <article class="material-card search-item" data-search="pust støtte teknikk lyd øvelse">
-              <div class="material-art art-breath"><span class="art-number">01</span><span class="art-word">Pust<br><em>& støtte</em></span><span class="art-line"></span></div>
-              <div class="material-meta"><span>TEKNIKK · 8 MIN</span><span class="material-type">LYD + GUIDE</span></div>
-              <h3>Pust og støtte</h3><p>Finn en rolig og stabil pust i sangen.</p>
-            </article>
-            <article class="material-card search-item" data-search="resonans stemme øvelse vokal">
-              <div class="material-art art-resonance"><span class="art-number">02</span><span class="resonance-rings"></span><span class="art-word">Finn<br><em>klangen</em></span></div>
-              <div class="material-meta"><span>RESONANS · 6 MIN</span><span class="material-type">ØVELSE</span></div>
-              <h3>Resonans og klang</h3><p>Utforsk en friere og klarere stemme.</p>
-            </article>
-            <article class="material-card search-item" data-search="noter repertoar sang låt dokument">
-              <div class="material-art art-notes"><span class="art-number">03</span><span class="music-lines">♪ ♫ ♪</span><span class="art-word">Ditt<br><em>repertoar</em></span></div>
-              <div class="material-meta"><span>REPERTOAR · PDF</span><span class="material-type">NOTER</span></div>
-              <h3>Noter og repertoar</h3><p>Samlet materiale til sangene du jobber med.</p>
-            </article>
-          </div>
-        </section>
+<div class="section-heading"><div><p class="eyebrow">DINE RESSURSER</p><h2>Materiell fra læreren din.</h2></div><span class="student-library-count" id="studentMaterialCount">00 RESSURSER</span></div>
+<div class="student-material-feed" id="studentMaterialFeed" aria-live="polite"></div>
+<div class="student-material-empty" id="studentMaterialEmpty" hidden><span>▤</span><h3>Ingen nye ressurser ennå</h3><p>Når læreren din deler øvelser, noter eller annet materiell med deg, vises det her.</p></div>
+</section>
 
         <section class="bottom-grid">
           <article class="panel message-panel" id="messages">
@@ -302,6 +285,34 @@
 
   <script>
     (() => {
+      const MATERIALS_KEY='melodyVoiceMaterialsDemoV1';
+      const CURRENT_STUDENT_ID='emma-larsen';
+      const materialFeed=document.getElementById('studentMaterialFeed');
+      const materialEmpty=document.getElementById('studentMaterialEmpty');
+      function renderSharedMaterials(){
+        let resources=[];
+        try{
+          const saved=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');
+          resources=Array.isArray(saved)?saved.filter(item=>item.teacherId==='alona-demo'&&item.published&&item.url&&(item.assignedTo==='all'||(Array.isArray(item.studentIds)&&item.studentIds.includes(CURRENT_STUDENT_ID)))):[];
+        }catch{resources=[]}
+        if(!materialFeed)return;
+        materialFeed.innerHTML=resources.map(item=>{
+          const subject=item.subject==='piano'?'Piano':'Vokal';
+          const kind=({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Lenke',exercise:'Øvelse',midi:'MIDI'})[item.type]||'Ressurs';
+          const icon=item.subject==='piano'?'♬':'♫';
+          const url=String(item.url).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+          const title=String(item.title).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+          const description=String(item.description||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+          return '<a class="student-shared-material" href="'+url+'" target="_blank" rel="noopener noreferrer"><span class="student-shared-icon '+(item.subject==='piano'?'piano':'voice')+'">'+icon+'</span><span class="student-shared-copy"><small>'+subject+' · '+kind+'</small><strong>'+title+'</strong><span>'+description+'</span></span><span class="student-shared-open">Åpne ↗</span></a>';
+        }).join('');
+        materialFeed.hidden=resources.length===0;
+        materialEmpty.hidden=resources.length>0;
+        const count=document.getElementById('studentMaterialCount');
+        if(count)count.textContent=String(resources.length).padStart(2,'0')+' RESSURSER';
+      }
+      renderSharedMaterials();
+      window.addEventListener('storage',event=>{if(event.key===MATERIALS_KEY)renderSharedMaterials()});
+      window.addEventListener('melody:materials-updated',renderSharedMaterials);
       const menuButton = document.getElementById('mobileMenu');
       const sidebar = document.getElementById('sidebar');
       const search = document.getElementById('dashboardSearch');
