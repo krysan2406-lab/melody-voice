@@ -633,3 +633,4 @@ body{font-size:15px;line-height:1.7}
 .student-teacher-social a>b{color:var(--bronze);font-size:11px;font-weight:500}
 .student-teacher-social a:hover{transform:translateY(-2px);border-color:var(--bronze);color:var(--bronze-dark);background:var(--white)}
 @media(max-width:600px){.student-teacher-social{margin-left:0}}
+.message-open-link{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:9px;border-top:1px solid var(--line);color:#8d704e;font-size:9px;font-weight:700;text-decoration:none}.message-open-link span{font-size:14px;transition:transform .2s}.message-open-link:hover span{transform:translate(2px,-2px)}
