@@ -77,3 +77,47 @@
 .lesson-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:13px}
 .lesson-cancel-button{min-height:36px;padding:0 15px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:transparent;font:700 8px Manrope,Arial,sans-serif;cursor:pointer}
 @media(max-width:600px){.calendar-toolbar-actions{gap:7px}.calendar-add-button{min-height:34px;padding:0 10px;font-size:7px}.lesson-modal{padding:10px}.lesson-modal-card{padding:24px 18px}.lesson-form-grid{grid-template-columns:1fr}}
+
+/* Refined Melody Voice appointment modal */
+.lesson-modal{opacity:0;transition:opacity .24s ease}
+.lesson-modal:not([hidden]){opacity:1}
+.lesson-modal-backdrop{animation:lessonBackdropIn .28s ease both}
+.lesson-modal-card{transform:translateY(16px) scale(.985);opacity:0;animation:lessonCardIn .38s cubic-bezier(.2,.8,.2,1) .04s both}
+@keyframes lessonBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes lessonCardIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.lesson-modal-card form>label,.lesson-modal-card form>.student-picker,.lesson-modal-card form>.lesson-form-grid,.lesson-modal-card form>.time-input-wrap,.lesson-modal-card form>.lesson-form-error,.lesson-modal-card form>.lesson-form-actions{animation:lessonFieldIn .36s ease both}
+.lesson-modal-card form>*:nth-child(1){animation-delay:.06s}.lesson-modal-card form>*:nth-child(2){animation-delay:.1s}.lesson-modal-card form>*:nth-child(3){animation-delay:.14s}.lesson-modal-card form>*:nth-child(4){animation-delay:.18s}.lesson-modal-card form>*:nth-child(5){animation-delay:.22s}.lesson-modal-card form>*:nth-child(6){animation-delay:.26s}
+@keyframes lessonFieldIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.student-picker{position:relative}
+.student-picker-trigger{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;text-align:left;background:var(--white);cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.student-picker-trigger:hover,.student-picker.is-open .student-picker-trigger{border-color:#ad8c61;box-shadow:0 0 0 3px rgba(173,140,97,.09)}
+.student-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(150,120,83,.2);border-radius:50%;color:#67503b;background:#eee3d4;font:500 16px 'Cormorant Garamond',Georgia,serif}
+.student-avatar-empty{color:#9a7953;background:#f4eee6;font-size:17px}
+.avatar-rose{background:#f0e3df;color:#8b655b}.avatar-lilac{background:#e9e5ef;color:#71627f}.avatar-sage{background:#e3e9df;color:#62755f}.avatar-sand{background:#eee5d8;color:#886b49}
+.student-picker-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.student-picker-copy strong{color:var(--ink);font-size:10px;font-weight:600}
+.student-picker-copy small{color:var(--muted);font-size:8px}
+.student-picker-chevron,.time-input-chevron{color:#9a7953;font-size:18px}
+.student-picker-options{position:absolute;z-index:12;top:calc(100% + 7px);left:0;right:0;display:none;padding:5px;border:1px solid var(--line);border-radius:5px;background:var(--white);box-shadow:0 14px 35px rgba(40,30,20,.13)}
+.student-picker.is-open .student-picker-options{display:grid;animation:lessonCardIn .18s ease both}
+.student-option{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:3px;text-align:left;background:transparent;cursor:pointer}
+.student-option:hover,.student-option.is-selected{background:#f5f0e9}
+.student-option>span:nth-child(2){display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
+.student-option strong{color:var(--ink);font-size:9px;font-weight:600}
+.student-option small{color:var(--muted);font-size:7px}
+.student-option>i{opacity:0;color:#9a7953;font-size:12px;font-style:normal}
+.student-option.is-selected>i{opacity:1}
+.duration-options{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.duration-options button{min-height:42px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--white);font:600 11px Manrope,Arial,sans-serif;cursor:pointer;transition:all .18s}
+.duration-options button small{font-size:8px;font-weight:400}
+.duration-options button:hover{border-color:#ad8c61}
+.duration-options button.is-selected{border-color:#9b7951;color:#fffaf2;background:#9b7951;box-shadow:0 4px 10px rgba(130,96,57,.15)}
+.date-input-wrap,.time-input-wrap{position:relative;display:flex;align-items:center}
+.lesson-modal-card .date-input-wrap input{padding-right:12px;color-scheme:light}
+.lesson-modal-card .date-input-wrap input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.65}
+.lesson-modal-card .time-input-wrap select{appearance:none;padding-left:38px;padding-right:35px;font-variant-numeric:tabular-nums;cursor:pointer}
+.time-input-icon{position:absolute;left:13px;z-index:1;color:#9b7951;font-size:18px;pointer-events:none}
+.time-input-chevron{position:absolute;right:13px;pointer-events:none}
+.lesson-modal-card input:focus,.lesson-modal-card select:focus{outline:0;border-color:#ad8c61;box-shadow:0 0 0 3px rgba(173,140,97,.11)}
+.lesson-modal-close{transition:transform .2s,background .2s}.lesson-modal-close:hover{transform:rotate(90deg);background:#f4eee6}
+@media(prefers-reduced-motion:reduce){.lesson-modal,.lesson-modal *{animation:none!important;transition:none!important}}
