@@ -4,6 +4,7 @@
 
   const dictionaries = {
   "no": {
+    "Avlyst av elev": "Avlyst av elev", "Avlyst": "Avlyst", "Ikke trukket fra pakken": "Ikke trukket fra pakken", "Eleven avlyste denne timen": "Eleven avlyste denne timen", "Tidspunkt ikke registrert": "Tidspunkt ikke registrert",
     "FULL KALENDER": "FULL KALENDER",
     "Timeplan for undervisningen": "Timeplan for undervisningen",
     "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.": "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.",
@@ -19,6 +20,7 @@
     "timer": "timer"
   },
   "uk": {
+    "Avlyst av elev": "Скасовано учнем", "Avlyst": "Скасовано", "Ikke trukket fra pakken": "Не списано з пакета", "Eleven avlyste denne timen": "Учень скасував це заняття", "Tidspunkt ikke registrert": "Час скасування не записано",
     "FULL KALENDER": "ПОВНИЙ КАЛЕНДАР",
     "Timeplan for undervisningen": "Розклад занять",
     "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.": "Тут відображаються всі заплановані заняття: учень, дата, час і тривалість.",
@@ -494,6 +496,7 @@
     "timer": "занять"
   },
   "ru": {
+    "Avlyst av elev": "Отменено учеником", "Avlyst": "Отменено", "Ikke trukket fra pakken": "Не списано из пакета", "Eleven avlyste denne timen": "Ученик отменил это занятие", "Tidspunkt ikke registrert": "Время отмены не записано",
     "FULL KALENDER": "ПОЛНЫЙ КАЛЕНДАРЬ",
     "Timeplan for undervisningen": "Расписание занятий",
     "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.": "Здесь отображаются все запланированные занятия: ученик, дата, время и продолжительность.",
