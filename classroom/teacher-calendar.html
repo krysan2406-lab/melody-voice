@@ -185,7 +185,17 @@
       'Markus Dahl': { completed: 1, total: 4 },
     };
     const getPackageProgress = name => {
-      const progress = packageProgressByStudent[name] || { completed: 0, total: 4 };
+      let progress = packageProgressByStudent[name] || { completed: 0, total: 4 };
+      try {
+        const packages = JSON.parse(localStorage.getItem('melodyVoiceTeacherPackagesDemoV1') || '[]');
+        const active = Array.isArray(packages) ? packages.find(item => item.studentName === name && item.status === 'active') : null;
+        if (active) progress = { completed: active.completed, total: active.total };
+        else {
+          const students = JSON.parse(localStorage.getItem('melodyVoiceTeacherStudentsDemoV1') || '[]');
+          const student = Array.isArray(students) ? students.find(item => item.name === name) : null;
+          if (student) progress = { completed: student.completed, total: student.total };
+        }
+      } catch {}
       const total = Math.max(1, Number(progress.total) || 4);
       const completed = Math.max(0, Math.min(total, Number(progress.completed) || 0));
       return { completed, total, percent: Math.round(completed / total * 100) };
