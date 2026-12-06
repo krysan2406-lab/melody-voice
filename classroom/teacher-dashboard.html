@@ -146,11 +146,11 @@
             <div class="stat-foot stat-foot-text"><span>4 elever nærmer seg siste time</span><span class="teacher-stat-trend">!</span></div>
             <p>Pakker med gjenstående timer</p>
           </article>
-          <article class="stat-card stat-card-soft teacher-search-item" data-search="omsetning betaling måned">
-            <div class="stat-top"><span>PAKKER SOLGT DENNE MÅNEDEN</span><span class="stat-icon">↗</span></div>
-            <div class="stat-value">07</div>
-            <div class="stat-foot stat-foot-text"><span>Basert på eksempeldata</span><span class="teacher-stat-trend">↗</span></div>
-            <p>Oversikt over nye elevpakker</p>
+          <article class="stat-card stat-card-soft teacher-search-item teacher-renewal-card" data-search="pakker snart ferdig siste betalte time forny elev" role="link" tabindex="0" aria-label="Se elever med én betalt time igjen" id="teacherRenewalCard">
+            <div class="stat-top"><span>PAKKER NÆRMER SEG SLUTTEN</span><span class="stat-icon">↗</span></div>
+            <div class="stat-value" id="teacherOneLessonLeftCount">0</div>
+            <div class="stat-foot stat-foot-text"><span>Elever med én betalt time igjen</span><span class="teacher-stat-trend">↗</span></div>
+            <p>Åpne elevlisten for oppfølging</p>
           </article>
         </section>
 
@@ -292,7 +292,38 @@
       const form = document.getElementById('teacherAddStudentForm');
       const tableBody = document.getElementById('teacherStudentsBody');
       const studentCount = document.getElementById('teacherStudentCount');
+      const renewalCard = document.getElementById('teacherRenewalCard');
+      const renewalCount = document.getElementById('teacherOneLessonLeftCount');
       const feedback = document.getElementById('teacherFormFeedback');
+
+      function updateRenewalCount() {
+        const key = 'melodyVoiceTeacherStudentsDemoV1';
+        const fallback = [
+          {completed:1,total:4},{completed:3,total:4},{completed:2,total:4}
+        ];
+        try {
+          const saved = JSON.parse(localStorage.getItem(key));
+          const students = Array.isArray(saved) ? saved : fallback;
+          const count = students.filter(student => Number(student.total) - Number(student.completed) === 1).length;
+          if (renewalCount) renewalCount.textContent = String(count).padStart(2, '0');
+        } catch {
+          if (renewalCount) renewalCount.textContent = '01';
+        }
+      }
+      function openRenewalList() {
+        window.location.href = './teacher-students.html?filter=one-left';
+      }
+      renewalCard?.addEventListener('click', openRenewalList);
+      renewalCard?.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openRenewalList();
+        }
+      });
+      updateRenewalCount();
+      window.addEventListener('storage', event => {
+        if (event.key === 'melodyVoiceTeacherStudentsDemoV1') updateRenewalCount();
+      });
 
       function closeModal() {
         if (modal) modal.hidden = true;
