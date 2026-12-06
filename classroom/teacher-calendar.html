@@ -205,8 +205,8 @@
     let datePickerCursor = new Date();
     const dateMonthNames = () => Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{month:"long"}).format(new Date(2026,i,1)));
     function displayDate(value) {
-      if (!value) return "Velg dato";
-      return dateOf(value).toLocaleDateString("no-NO",{day:"numeric",month:"long",year:"numeric"});
+      if (!value) return window.classroomTranslateText?.("Velg dato") || "Velg dato";
+      return dateOf(value).toLocaleDateString(calendarLocale(),{day:"numeric",month:"long",year:"numeric"});
     }
     function updateDatePickerValue() {
       datePickerValue.textContent = displayDate(dateInput.value);
