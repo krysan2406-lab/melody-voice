@@ -4,6 +4,13 @@
 
   const dictionaries = {
   "no": {
+    "VOKAL- OG PIANOUNDERVISNING": "VOKAL- OG PIANOUNDERVISNING",
+    "Vokal- og pianopedagog": "Vokal- og pianopedagog",
+    "Vokal- og pianopedagog": "Vokal- og pianopedagog",
+    "Et rolig, personlig rom for vokal- og pianoundervisning — der musikken og din utvikling får plass.": "Et rolig, personlig rom for vokal- og pianoundervisning — der musikken og din utvikling får plass.",
+    "De viktigste delene av vokal- og pianoundervisningen — samlet i ditt eget digitale rom.": "De viktigste delene av vokal- og pianoundervisningen — samlet i ditt eget digitale rom.",
+    "Jobb videre mellom undervisningstimene": "Jobb videre mellom undervisningstimene",
+    "Din musikkpedagog": "Din musikkpedagog",
     "Undervisningsfag": "Undervisningsfag", "Vokal": "Vokal", "Piano": "Piano", "Vokalundervisning": "Vokalundervisning", "Pianoundervisning": "Pianoundervisning", "Pianoteknikk": "Pianoteknikk", "Piano · Grunnteknikk": "Piano · Grunnteknikk",
     "Avlyste time": "Avlyse time",
     "Avlyst av lærer": "Avlyst av lærer",
@@ -25,6 +32,12 @@
     "timer": "timer"
   },
   "uk": {
+    "VOKAL- OG PIANOUNDERVISNING": "ЗАНЯТТЯ З ВОКАЛУ ТА ПІАНІНО",
+    "Vokal- og pianopedagog": "Викладачка вокалу та піаніно",
+    "Et rolig, personlig rom for vokal- og pianoundervisning — der musikken og din utvikling får plass.": "Затишний особистий простір для занять вокалом і піаніно, де музика та ваш розвиток — у центрі уваги.",
+    "De viktigste delene av vokal- og pianoundervisningen — samlet i ditt eget digitale rom.": "Усе найважливіше для занять вокалом і піаніно — у вашому особистому цифровому просторі.",
+    "Jobb videre mellom undervisningstimene": "Продовжуйте практикуватися між заняттями",
+    "Din musikkpedagog": "Ваш музичний педагог",
     "Undervisningsfag": "Напрям навчання", "Vokal": "Вокал", "Piano": "Піаніно", "Vokalundervisning": "Заняття з вокалу", "Pianoundervisning": "Заняття з піаніно", "Pianoteknikk": "Техніка гри на піаніно", "Piano · Grunnteknikk": "Піаніно · Базова техніка",
     "Avlyste time": "Скасувати урок",
     "Avlyst av lærer": "Скасовано викладачем",
@@ -506,6 +519,12 @@
     "timer": "занять"
   },
   "ru": {
+    "VOKAL- OG PIANOUNDERVISNING": "ЗАНЯТИЯ ВОКАЛОМ И ИГРОЙ НА ПИАНИНО",
+    "Vokal- og pianopedagog": "Преподаватель вокала и фортепиано",
+    "Et rolig, personlig rom for vokal- og pianoundervisning — der musikken og din utvikling får plass.": "Уютное личное пространство для занятий вокалом и пианино, где музыка и ваше развитие — в центре внимания.",
+    "De viktigste delene av vokal- og pianoundervisningen — samlet i ditt eget digitale rom.": "Всё необходимое для занятий вокалом и пианино — в вашем личном цифровом пространстве.",
+    "Jobb videre mellom undervisningstimene": "Продолжайте практиковаться между занятиями",
+    "Din musikkpedagog": "Ваш музыкальный педагог",
     "Undervisningsfag": "Направление обучения", "Vokal": "Вокал", "Piano": "Пианино", "Vokalundervisning": "Уроки вокала", "Pianoundervisning": "Уроки игры на пианино", "Pianoteknikk": "Техника игры на пианино", "Piano · Grunnteknikk": "Пианино · Базовая техника",
     "Avlyste time": "Отменить урок",
     "Avlyst av lærer": "Отменено преподавателем",
