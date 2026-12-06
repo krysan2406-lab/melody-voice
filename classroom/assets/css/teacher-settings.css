@@ -146,3 +146,34 @@
 @media(max-width:1000px){.teacher-settings-layout{grid-template-columns:1fr}.teacher-settings-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.teacher-settings-nav a:hover{transform:translateY(-2px)}}
 @media(max-width:650px){.teacher-settings-wrap{padding-top:21px}.teacher-settings-heading h1{font-size:42px}.settings-heading-mark{width:48px;height:48px;font-size:26px}.teacher-settings-card{padding:19px 16px}.teacher-settings-card-head h2{font-size:27px}.teacher-settings-nav a{min-height:40px}.teacher-settings-savebar{backdrop-filter:blur(10px)}}
 @media(prefers-reduced-motion:reduce){.teacher-settings-wrap *, .teacher-settings-wrap *:before,.teacher-settings-wrap *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.teacher-settings-card.reveal-pending{opacity:1;transform:none}}
+
+
+/* Privacy & data status panel — compact, intentional status rows */
+#privacy .teacher-settings-card-head{align-items:center;margin-bottom:24px}
+#privacy .settings-card-icon{width:43px;height:43px;flex-basis:43px;border-color:rgba(166,138,102,.28);background:var(--cream)}
+#privacy .settings-card-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+#privacy .data-status-list{display:grid;gap:0;margin:0 0 20px;border-top:1px solid var(--line)}
+#privacy .data-status-list>div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:13px;min-height:68px;padding:12px 13px;border-bottom:1px solid var(--line);background:transparent;transition:background .22s ease,padding .22s ease}
+#privacy .data-status-list>div:hover{padding-right:17px;padding-left:17px;background:var(--cream)}
+#privacy .data-status-list>div>.data-status-dot{display:block;width:8px;height:8px;flex:none;border-radius:50%;background:#829477;box-shadow:0 0 0 4px rgba(130,148,119,.13)}
+#privacy .data-status-list>div>.data-status-dot.is-pending{background:#b89a70;box-shadow:0 0 0 4px rgba(184,154,112,.14)}
+#privacy .data-status-list>div>span:nth-child(2){display:grid;min-width:0;gap:4px;flex:initial}
+#privacy .data-status-list strong{color:var(--ink);font-size:12px;font-weight:700;line-height:1.4}
+#privacy .data-status-list small{color:var(--muted);font-size:11px;line-height:1.5}
+#privacy .data-status-list b{justify-self:end;min-width:76px;padding:6px 9px;border:1px solid var(--line);border-radius:3px;text-align:center;font-size:8px;font-weight:700;letter-spacing:.12em}
+#privacy .data-status-list b.status-active{border-color:#d5dfd0;color:#687d60;background:#eef3eb}
+#privacy .data-status-list b.status-planned{border-color:#e5d8c4;color:#987c57;background:#f7f1e7}
+#privacy .settings-caution{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:0 4px 4px 0;background:linear-gradient(110deg,var(--cream),var(--white))}
+#privacy .settings-caution strong{font-size:12px}
+#privacy .settings-caution p{font-size:11px;line-height:1.7}
+#privacy .teacher-secondary-button{min-height:40px;margin:0 10px 0 0;padding:10px 15px;border-color:#d9cbb8;background:var(--white)}
+#privacy .teacher-secondary-button:hover{background:var(--cream)}
+#privacy .teacher-text-button{min-height:40px;margin:0;padding:8px 12px;border-radius:3px;text-decoration:none}
+#privacy .teacher-text-button:hover{background:var(--cream)}
+@media(max-width:650px){
+ #privacy .data-status-list>div{grid-template-columns:9px minmax(0,1fr);gap:10px;padding:12px 8px}
+ #privacy .data-status-list b{grid-column:2;justify-self:start;min-width:0;margin-top:3px}
+ #privacy .settings-caution{padding:13px}
+ #privacy .teacher-secondary-button{width:100%;margin:0 0 8px}
+ #privacy .teacher-text-button{width:100%;text-align:center}
+}
