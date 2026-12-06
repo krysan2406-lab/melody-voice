@@ -386,24 +386,36 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .calendar-legend .legend-demo { margin-left: auto; color: #a48f72; font-size: 6px; font-weight: 700; letter-spacing: .13em; }
 
 .right-column { display: grid; grid-template-rows: auto 1fr; gap: 15px; }
-.course-panel { padding: 16px; animation: reveal-up .7s cubic-bezier(.2,.65,.25,1) .25s both; }
+.package-panel { padding: 16px; animation: reveal-up .7s cubic-bezier(.2,.65,.25,1) .25s both; }
 .compact-heading { margin-bottom: 12px; }
 .compact-heading h2 { font-size: 25px; }
-.more-link { color: #a18a6b; font-size: 7px; font-weight: 700; letter-spacing: .12em; }
-.course-visual { position: relative; height: 104px; overflow: hidden; border-radius: 4px; background: #4a4238; }
-.course-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 31%; filter: saturate(.75) brightness(.8); }
-.course-image-shade { position: absolute; inset: 0; background: linear-gradient(90deg,rgba(30,27,23,.58),transparent 90%),linear-gradient(0deg,rgba(30,27,23,.47),transparent 70%); }
-.course-image-label { position: absolute; top: 12px; left: 13px; color: #e8d8c1; font-size: 6px; font-weight: 700; letter-spacing: .18em; }
-.course-image-title { position: absolute; bottom: 10px; left: 13px; color: #fffaf2; font: 500 25px 'Cormorant Garamond', Georgia, serif; }
-.course-info { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 9px; }
-.course-info > div { display: flex; flex-direction: column; gap: 2px; }
-.course-info strong { color: #474139; font-size: 8px; }
-.course-info span { color: #92887c; font-size: 7px; }
-.course-info .course-status { padding: 3px 6px; border: 1px solid #dce6d9; border-radius: 2px; color: #71866f; background: #f1f6ef; font-size: 6px; font-weight: 700; letter-spacing: .1em; }
-.course-progress { display: flex; align-items: center; gap: 8px; color: #8f8579; font-size: 7px; }
-.progress-track { height: 4px; flex: 1; overflow: hidden; border-radius: 10px; background: #eee9e1; }
-.progress-track i { display: block; height: 100%; border-radius: inherit; background: #a88b65; }
-.text-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 11px; color: #806849; font-size: 8px; font-weight: 700; transition: gap .2s ease, color .2s ease; }
+.package-status { padding: 4px 7px; border: 1px solid #dce6d9; border-radius: 2px; color: #71866f; background: #f1f6ef; font-size: 6px; font-weight: 700; letter-spacing: .1em; }
+.package-summary { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 12px; border: 1px solid #ebe3d8; border-radius: 4px; background: linear-gradient(125deg,#f4eee4,#faf7f1); }
+.package-duration-block { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.package-kicker { color: #97856c; font-size: 6px; font-weight: 700; letter-spacing: .15em; }
+.package-duration { color: #40382e; font: 500 31px/.95 'Cormorant Garamond',Georgia,serif; letter-spacing: -.02em; }
+.package-duration small { color: #8f806d; font: 700 7px 'Manrope',Arial,sans-serif; letter-spacing: .12em; }
+.package-subtitle { color: #60584e; font-size: 7px; font-weight: 700; }
+.package-teacher { color: #978c7d; font-size: 7px; }
+.package-remaining { display: flex; min-width: 76px; flex-direction: column; align-items: center; justify-content: center; padding: 9px 10px; border-left: 1px solid #e1d6c7; }
+.remaining-label { color: #9a8669; font-size: 6px; font-weight: 700; letter-spacing: .11em; white-space: nowrap; }
+.remaining-number { margin: 2px 0 -3px; color: #8e704b; font: 500 35px/.95 'Cormorant Garamond',Georgia,serif; }
+.remaining-caption { color: #877d71; font-size: 7px; white-space: nowrap; }
+.package-progress-block { margin-top: 14px; }
+.package-progress-copy { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.package-progress-copy span { color: #a18d72; font-size: 6px; font-weight: 700; letter-spacing: .14em; }
+.package-progress-copy strong { color: #74695b; font-size: 7px; font-weight: 600; }
+.package-progress-track { height: 5px; overflow: hidden; border-radius: 10px; background: #eee8df; }
+.package-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#a88b65,#c2a47c); }
+.package-lesson-scale { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin-top: 8px; }
+.package-lesson { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 6px 5px; border: 1px solid #e9e2d8; border-radius: 3px; background: #fffdfa; }
+.package-lesson b { color: #9b907f; font: 500 12px 'Cormorant Garamond',Georgia,serif; }
+.package-lesson small { overflow: hidden; color: #a49a8d; font-size: 5px; font-weight: 700; letter-spacing: .05em; text-overflow: ellipsis; }
+.package-lesson.is-complete { border-color: #cdbb9e; background: #f3ece1; }
+.package-lesson.is-complete b { color: #856b49; }
+.package-lesson.is-complete small { color: #8a7557; }
+.package-options-note { margin: 10px 0 0; color: #9a9083; font-size: 6.5px; line-height: 1.6; }
+.text-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; color: #806849; font-size: 8px; font-weight: 700; transition: gap .2s ease, color .2s ease; }
 .text-link:hover { gap: 11px; color: #53432e; }
 .text-link span { font-size: 12px; }
 
