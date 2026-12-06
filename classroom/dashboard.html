@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/css/dashboard.css">
+  <link rel="stylesheet" href="./assets/css/theme.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -65,6 +66,10 @@
       </nav>
 
       <div class="sidebar-bottom">
+        <a class="nav-link" href="./settings.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg>
+          <span>Innstillinger</span>
+        </a>
         <a class="nav-link" href="#messages" data-nav-link>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.4-1.8 3M12 17.5v.1"></path></svg>
           <span>Hjelp og støtte</span>
@@ -97,10 +102,19 @@
             <span class="search-shortcut">⌘ K</span>
           </label>
           <span class="preview-pill"><i></i> DEMO-KONTO</span>
-          <div class="top-profile">
-            <div class="avatar">A</div>
-            <div class="top-profile-copy"><strong>Anna Berg</strong><span>Elev</span></div>
-            <span class="profile-chevron">⌄</span>
+          <div class="profile-menu-wrap">
+            <button class="top-profile" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown">
+              <span class="avatar">A</span>
+              <span class="top-profile-copy"><strong>Anna Berg</strong><span>Elev</span></span>
+              <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown" role="menu" hidden>
+              <div class="dropdown-user"><span class="avatar">A</span><span><strong>Anna Berg</strong><small>Demo-elevkonto</small></span></div>
+              <a href="./settings.html#account" role="menuitem"><span class="dropdown-icon">◉</span> Kontoinnstillinger</a>
+              <a href="./settings.html#appearance" role="menuitem"><span class="dropdown-icon">◐</span> Personlige innstillinger</a>
+              <div class="dropdown-divider"></div>
+              <a href="./index.html" role="menuitem"><span class="dropdown-icon">↪</span> Logg ut</a>
+            </div>
           </div>
         </div>
       </header>
@@ -259,6 +273,21 @@
       const searchable = [...document.querySelectorAll('.search-item')];
       const empty = document.getElementById('searchEmpty');
       const navLinks = [...document.querySelectorAll('[data-nav-link]')];
+      const profileButton = document.getElementById('profileMenuButton');
+      const profileDropdown = document.getElementById('profileDropdown');
+
+      profileButton?.addEventListener('click', () => {
+        const isOpen = profileDropdown?.hidden;
+        if (profileDropdown) profileDropdown.hidden = !isOpen;
+        profileButton.setAttribute('aria-expanded', String(Boolean(isOpen)));
+      });
+
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.profile-menu-wrap')) {
+          if (profileDropdown) profileDropdown.hidden = true;
+          profileButton?.setAttribute('aria-expanded', 'false');
+        }
+      });
 
       menuButton?.addEventListener('click', () => {
         const isOpen = sidebar.classList.toggle('is-open');
@@ -291,6 +320,8 @@
           search?.focus();
         }
         if (event.key === 'Escape') {
+          if (profileDropdown) profileDropdown.hidden = true;
+          profileButton?.setAttribute('aria-expanded', 'false');
           sidebar.classList.remove('is-open');
           menuButton?.setAttribute('aria-expanded', 'false');
         }
