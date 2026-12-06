@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-4">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-4">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-5">
   <script src="./assets/js/language.js?v=20261206-16" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
@@ -135,6 +135,7 @@
       {id:1,name:'Emma Larsen',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online'},
       {id:3,name:'Julia Berg',date:'2026-12-07',time:'14:30',minutes:30,place:'Online',topic:'Pust og støtte',level:'Oppfølging',kind:'online'},
       {id:5,name:'Ingrid Moen',date:'2026-12-10',time:'16:00',minutes:45,place:'Online',topic:'Repertoar',level:'Oppfølging',kind:'online'},
+      {id:6,name:'Markus Dahl',date:'2026-12-08',time:'12:00',minutes:60,place:'Online',topic:'Sangundervisning',level:'Oppfølging',kind:'online',status:'cancelled',cancelledBy:'student',cancelledAt:'2026-12-06T12:30:00'},
     ];
     
     // Demonstration package progress, keyed by student (completed lessons / package size).
@@ -179,7 +180,10 @@
     const lessonsFor=s=>events.filter(e=>e.date===s&&(!selectedStudent||e.name===selectedStudent)).sort((a,b)=>a.time.localeCompare(b.time));
     const endTime=e=>{const [h,m]=e.time.split(':').map(Number),total=h*60+m+e.minutes;return pad(Math.floor(total/60))+':'+pad(total%60)};
     const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
-    function eventCard(e){return '<button type="button" class="calendar-event '+e.kind+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small></button>'}
+    function eventCard(e){
+      const cancelled=e.status==='cancelled';
+      return '<button type="button" class="calendar-event '+e.kind+(cancelled?' is-cancelled':'')+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small>'+(cancelled?'<em class="calendar-cancelled-badge">'+tr('Avlyst av elev')+'</em>':'')+'</button>';
+    }
     function renderMonth(){
       const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first),offset=(first.getDay()+6)%7;start.setDate(first.getDate()-offset);
       let out=dayNames().map(n=>'<div class="calendar-day-name">'+n+'</div>').join('');
@@ -196,10 +200,15 @@
     }
     function renderUpcoming(){
       const list=events.filter(e=>!selectedStudent||e.name===selectedStudent).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-      count.textContent=String(list.length).padStart(2,'0');
+      const plannedCount=list.filter(e=>e.status!=='cancelled').length;
+      count.textContent=String(plannedCount).padStart(2,'0');
       upcoming.innerHTML=list.map(e=>{
+        const cancelled=e.status==='cancelled';
         const progress=getPackageProgress(e.name);
-        return '<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span></div><div class="upcoming-progress" aria-label="'+progress.completed+' / '+progress.total+' '+tr('gjennomført')+'"><strong>'+progress.completed+' / '+progress.total+'</strong><span>'+tr('gjennomført')+'</span><div class="upcoming-progress-track"><i style="width:'+progress.percent+'%"></i></div></div><i class="upcoming-kind '+e.kind+'"></i></article>';
+        const statusMarkup=cancelled
+          ? '<div class="upcoming-cancelled-status"><strong>'+tr('Avlyst av elev')+'</strong><span>'+tr('Avlyst')+': '+(e.cancelledAt?new Date(e.cancelledAt).toLocaleString(calendarLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('Tidspunkt ikke registrert'))+'</span><small>'+tr('Ikke trukket fra pakken')+'</small></div>'
+          : '<div class="upcoming-progress" aria-label="'+progress.completed+' / '+progress.total+' '+tr('gjennomført')+'"><strong>'+progress.completed+' / '+progress.total+'</strong><span>'+tr('gjennomført')+'</span><div class="upcoming-progress-track"><i style="width:'+progress.percent+'%"></i></div></div>';
+        return '<article class="upcoming-row '+(cancelled?'is-cancelled':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr('Eleven avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+e.kind+'"></i></article>';
       }).join('');
     }
     function render(){
