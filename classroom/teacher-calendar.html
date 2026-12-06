@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-3">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-4">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-7">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-6">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-8">
   <script src="./assets/js/language.js?v=20261206-16" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
@@ -91,12 +91,19 @@
                 <span class="student-picker-chevron">⌄</span>
               </button>
               <div class="student-picker-options" id="studentPickerOptions" role="listbox" aria-label="Velg elev">
-                <button type="button" class="student-option" role="option" data-student="Emma Larsen" data-email="emma.larsen@email.no"><span class="student-avatar avatar-rose">E</span><span><strong>Emma Larsen</strong><small>emma.larsen@email.no</small></span><i>✓</i></button>
-                <button type="button" class="student-option" role="option" data-student="Julia Berg" data-email="julia.berg@email.no"><span class="student-avatar avatar-lilac">J</span><span><strong>Julia Berg</strong><small>julia.berg@email.no</small></span><i>✓</i></button>
-                <button type="button" class="student-option" role="option" data-student="Ingrid Moen" data-email="ingrid.moen@email.no"><span class="student-avatar avatar-sage">I</span><span><strong>Ingrid Moen</strong><small>ingrid.moen@email.no</small></span><i>✓</i></button>
-                <button type="button" class="student-option" role="option" data-student="Markus Dahl" data-email="markus.dahl@email.no"><span class="student-avatar avatar-sand">M</span><span><strong>Markus Dahl</strong><small>markus.dahl@email.no</small></span><i>✓</i></button>
+                <button type="button" class="student-option" role="option" data-student="Emma Larsen" data-email="emma.larsen@email.no" data-subject="voice"><span class="student-avatar avatar-rose">E</span><span><strong>Emma Larsen</strong><small>emma.larsen@email.no</small></span><i>✓</i></button>
+                <button type="button" class="student-option" role="option" data-student="Julia Berg" data-email="julia.berg@email.no" data-subject="voice"><span class="student-avatar avatar-lilac">J</span><span><strong>Julia Berg</strong><small>julia.berg@email.no</small></span><i>✓</i></button>
+                <button type="button" class="student-option" role="option" data-student="Ingrid Moen" data-email="ingrid.moen@email.no" data-subject="piano"><span class="student-avatar avatar-sage">I</span><span><strong>Ingrid Moen</strong><small>ingrid.moen@email.no</small></span><i>✓</i></button>
+                <button type="button" class="student-option" role="option" data-student="Markus Dahl" data-email="markus.dahl@email.no" data-subject="piano"><span class="student-avatar avatar-sand">M</span><span><strong>Markus Dahl</strong><small>markus.dahl@email.no</small></span><i>✓</i></button>
               </div>
               <input id="lessonStudent" name="student" type="hidden" required>
+            </div>
+            <div class="lesson-subject-field">
+              <label for="lessonSubject">Undervisningsfag</label>
+              <select id="lessonSubject" name="subject" class="lesson-form-select" required>
+                <option value="voice">Vokalundervisning</option>
+                <option value="piano">Pianoundervisning</option>
+              </select>
             </div>
             <div class="lesson-form-grid">
               <div><label>Varighet</label><div class="duration-options" id="durationOptions" role="group" aria-label="Varighet"><button type="button" data-duration="30">30 <small>min</small></button><button type="button" class="is-selected" data-duration="45">45 <small>min</small></button><button type="button" data-duration="60">60 <small>min</small></button></div><input id="lessonDuration" name="duration" type="hidden" value="45" required></div>
@@ -132,10 +139,10 @@
   (() => {
     const STORAGE_KEY = "melodyVoiceTeacherCalendarEvents";
     const seedEvents = [
-      {id:1,name:'Emma Larsen',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online'},
-      {id:3,name:'Julia Berg',date:'2026-12-07',time:'14:30',minutes:30,place:'Online',topic:'Pust og støtte',level:'Oppfølging',kind:'online'},
-      {id:5,name:'Ingrid Moen',date:'2026-12-10',time:'16:00',minutes:45,place:'Online',topic:'Repertoar',level:'Oppfølging',kind:'online'},
-      {id:6,name:'Markus Dahl',date:'2026-12-08',time:'12:00',minutes:60,place:'Online',topic:'Sangundervisning',level:'Oppfølging',kind:'online',status:'cancelled',cancelledBy:'student',cancelledAt:'2026-12-06T12:30:00'},
+      {id:1,name:'Emma Larsen',subject:'voice',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online'},
+      {id:3,name:'Julia Berg',subject:'voice',date:'2026-12-07',time:'14:30',minutes:30,place:'Online',topic:'Pust og støtte',level:'Oppfølging',kind:'online'},
+      {id:5,name:'Ingrid Moen',subject:'piano',date:'2026-12-10',time:'16:00',minutes:45,place:'Online',topic:'Pianoteknikk',level:'Oppfølging',kind:'online'},
+      {id:6,name:'Markus Dahl',subject:'piano',date:'2026-12-08',time:'12:00',minutes:60,place:'Online',topic:'Piano · Grunnteknikk',level:'Oppfølging',kind:'online',status:'cancelled',cancelledBy:'student',cancelledAt:'2026-12-06T12:30:00'},
     ];
     
     // Demonstration package progress, keyed by student (completed lessons / package size).
@@ -185,7 +192,7 @@
     const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
     function eventCard(e){
       const cancelled=e.status==='cancelled';
-      return '<button type="button" class="calendar-event '+e.kind+(cancelled?' is-cancelled':'')+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small>'+(cancelled?'<em class="calendar-cancelled-badge">'+tr('Avlyst av elev')+'</em>':'')+'</button>';
+      return '<button type="button" class="calendar-event '+e.kind+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+(cancelled?' is-cancelled':'')+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small>'+(cancelled?'<em class="calendar-cancelled-badge">'+tr('Avlyst av elev')+'</em>':'')+'</button>';
     }
     function renderMonth(){
       const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first),offset=(first.getDay()+6)%7;start.setDate(first.getDate()-offset);
@@ -208,13 +215,14 @@
       upcoming.innerHTML=list.map(e=>{
         const cancelled=e.status==='cancelled';
         const progress=getPackageProgress(e.name);
+        const subjectLabel=e.subject==='piano'?'Piano':'Vokal';
         const progressMarkup='<div class="upcoming-progress" aria-label="'+progress.completed+' / '+progress.total+' '+tr('gjennomført')+'"><strong>'+progress.completed+' / '+progress.total+'</strong><span>'+tr('gjennomført')+'</span><div class="upcoming-progress-track"><i style="width:'+progress.percent+'%"></i></div></div>';
         const cancelledByStudent=e.cancelledBy==='student'||!e.cancelledBy;
         const cancelledLabel=cancelled?(cancelledByStudent?'Avlyst av elev':'Avlyst av lærer'):'';
         const statusMarkup=cancelled
           ? '<div class="upcoming-cancelled-status"><strong>'+tr(cancelledLabel)+'</strong><span>'+tr('Avlyst')+': '+(e.cancelledAt?new Date(e.cancelledAt).toLocaleString(calendarLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('Tidspunkt ikke registrert'))+'</span><small>'+tr('Ikke trukket fra pakken')+'</small></div>'
           : '<button type="button" class="upcoming-cancel-button" data-cancel-event="'+e.id+'">'+tr('Avlyste time')+'</button>';
-        return '<article class="upcoming-row '+(cancelled?'is-cancelled':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div>'+progressMarkup+'<div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr(cancelledByStudent?'Eleven avlyste denne timen':'Læreren avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+e.kind+'"></i></article>';
+        return '<article class="upcoming-row '+(cancelled?'is-cancelled':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div>'+progressMarkup+'<div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(subjectLabel)+' · '+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr(cancelledByStudent?'Eleven avlyste denne timen':'Læreren avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+e.kind+'"></i></article>';
       }).join('');
     }
     function render(){
@@ -412,7 +420,8 @@
       if (!option) return;
       studentInput.value = option.dataset.student;
       selectedStudentName.textContent = option.dataset.student;
-      selectedStudentMeta.textContent = option.dataset.email;
+      selectedStudentMeta.textContent = option.dataset.email+' · '+(option.dataset.subject==='piano'?'Piano':'Vokal');
+      document.getElementById('lessonSubject').value=option.dataset.subject||'voice';
       selectedStudentAvatar.textContent = option.dataset.student.charAt(0);
       selectedStudentAvatar.className = "student-avatar " + option.querySelector(".student-avatar").className.replace("student-avatar ", "");
       closeStudentPicker();
@@ -433,6 +442,7 @@
       closeStudentPicker();
       selectedStudentName.textContent = "Velg elev";
       selectedStudentMeta.textContent = "Velg hvem timen er for";
+      document.getElementById("lessonSubject").value="voice";
       selectedStudentAvatar.textContent = "♫";
       selectedStudentAvatar.className = "student-avatar student-avatar-empty";
       studentOptions.querySelectorAll(".student-option").forEach(item => item.classList.remove("is-selected"));
@@ -459,6 +469,7 @@
       const date = dateInput.value;
       const time = timeInput.value;
       const minutes = Number(durationInput.value);
+      const subject = document.getElementById("lessonSubject").value;
       if (!name || !date || !time || ![30, 45, 60].includes(minutes)) {
         formError.textContent = "Fyll ut alle feltene.";
         formError.hidden = false;
@@ -468,7 +479,7 @@
       const startMinutes = parts[0] * 60 + parts[1];
       const endMinutes = startMinutes + minutes;
       const overlaps = events.some(item => {
-        if (item.date !== date) return false;
+        if (item.date !== date || item.status === "cancelled") return false;
         const other = item.time.split(":").map(Number);
         const otherStart = other[0] * 60 + other[1];
         const otherEnd = otherStart + item.minutes;
@@ -481,8 +492,8 @@
       }
       const previous = events.filter(item => item.name === name).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))[0];
       events.push({
-        id: Date.now(), name, date, time, minutes, place: "Online",
-        topic: previous ? previous.topic : "Sangundervisning",
+        id: Date.now(), name, subject, date, time, minutes, place: "Online",
+        topic: subject==="piano" ? (previous?.subject==="piano"?previous.topic:"Pianoteknikk") : (previous?.subject==="voice"?previous.topic:"Vokalteknikk"),
         level: previous ? previous.level : "Elev",
         kind: "online"
       });
