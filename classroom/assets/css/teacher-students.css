@@ -73,3 +73,13 @@ body.modal-open{overflow:hidden}
 @media(max-width:900px){.students-page-content{padding:24px 18px}.students-table{min-width:780px}.students-list-heading{align-items:flex-start;flex-direction:column}.students-search{width:100%}}
 @media(max-width:620px){.students-page-content{padding:20px 13px}.students-welcome{align-items:stretch;flex-direction:column;gap:15px}.students-welcome h1{font-size:38px}.students-welcome p:last-child{font-size:12px}.students-add-button{align-self:flex-start}.students-summary{grid-template-columns:1fr 1fr;gap:8px}.students-summary-card{padding:12px}.students-summary-card>span{font-size:8px;line-height:1.5}.students-summary-card strong{font-size:29px}.students-summary-card small{font-size:9px}.students-list-panel{padding:16px 12px}.students-list-heading h2{font-size:26px}.students-list-heading p:last-child{font-size:11px}.students-table{min-width:720px}.students-table th{font-size:9px}.students-table td{padding:12px 8px}.students-list-footer{font-size:9px}.student-admin-card,.student-delete-card{padding:25px 19px}.student-form-grid{grid-template-columns:1fr}.student-modal-actions{flex-wrap:wrap}.students-demo-note{font-size:10px}}
 @media(max-width:370px){.students-summary{grid-template-columns:1fr}.students-welcome h1{font-size:34px}.students-list-footer{flex-direction:column}}
+
+.students-summary-card{position:relative;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
+.students-summary-card:hover{border-color:var(--bronze);box-shadow:0 7px 22px rgba(83,65,44,.08);transform:translateY(-2px)}
+.students-summary-card:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
+.students-summary-card.is-selected{border-color:var(--bronze);box-shadow:inset 0 0 0 1px var(--bronze),0 5px 18px rgba(83,65,44,.07)}
+.summary-card-hint{margin-top:3px;color:var(--bronze);font-size:9px;font-style:normal;font-weight:700;letter-spacing:.06em;opacity:0;transition:opacity .2s}
+.students-summary-card:hover .summary-card-hint,.students-summary-card:focus-visible .summary-card-hint,.students-summary-card.is-selected .summary-card-hint{opacity:1}
+.students-reset-filter{display:inline-flex;margin-top:8px;padding:0;border:0;color:var(--bronze-dark);background:transparent;font:inherit;font-size:11px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.students-reset-filter[hidden]{display:none}
+@media(max-width:620px){.summary-card-hint{opacity:1;font-size:8px}}
