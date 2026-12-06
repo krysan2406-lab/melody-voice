@@ -330,3 +330,9 @@ body.modal-open{overflow:hidden}
 .student-subject-tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 .student-subject-tag.is-voice{color:#8b6a45;background:#f2eadd}
 .student-subject-tag.is-piano{color:#6f638d;background:#ece9f4}
+
+
+/* Light monochrome logo for the dark teacher sidebar */
+.teacher-app-shell .sidebar-brand .brand-mark img{filter:brightness(0) invert(1);opacity:.94;}
+.teacher-app-shell .sidebar-brand .brand-caption{text-transform:none;color:rgba(255,255,255,.92);font-size:10px;letter-spacing:.13em;line-height:1.65;font-weight:600;}
+@media(max-width:720px){.teacher-app-shell .sidebar-brand .brand-caption{font-size:9px;letter-spacing:.12em}}
