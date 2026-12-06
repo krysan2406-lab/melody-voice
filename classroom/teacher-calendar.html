@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-6">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-9">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-10">
   <script src="./assets/js/language.js?v=20261206-17" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
@@ -257,6 +257,19 @@
     const selectedStudentMeta = document.getElementById("selectedStudentMeta");
     const selectedStudentAvatar = document.getElementById("selectedStudentAvatar");
     const durationOptions = document.getElementById("durationOptions");
+    function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+    function syncStudentPicker(){
+      try{
+        const saved=JSON.parse(localStorage.getItem('melodyVoiceTeacherStudentsDemoV1')||'null');
+        if(!Array.isArray(saved)||!saved.length)return;
+        studentOptions.innerHTML=saved.map((student,index)=>{
+          const name=escapeHtml(student.name),email=escapeHtml(student.email||''),subject=student.subject==='piano'?'piano':'voice';
+          const duration=[30,45,60].includes(Number(student.duration))?Number(student.duration):45;
+          return '<button type="button" class="student-option" role="option" data-student="'+name+'" data-email="'+email+'" data-subject="'+subject+'" data-duration="'+duration+'"><span class="student-avatar '+(['avatar-rose','avatar-lilac','avatar-sage','avatar-sand'][index%4])+'">'+name.trim().charAt(0).toUpperCase()+'</span><span><strong>'+name+'</strong><small>'+email+' · '+(subject==='piano'?'Piano':'Vokal')+'</small></span><i>✓</i></button>';
+        }).join('');
+      }catch{/* Keep the built-in demo student list if local data is unavailable. */}
+    }
+    syncStudentPicker();
     const datePickerWrap = document.getElementById("datePickerWrap");
     const datePickerTrigger = document.getElementById("datePickerTrigger");
     const datePickerPopover = document.getElementById("datePickerPopover");
@@ -427,6 +440,10 @@
       selectedStudentName.textContent = option.dataset.student;
       selectedStudentMeta.textContent = option.dataset.email+' · '+(option.dataset.subject==='piano'?'Piano':'Vokal');
       document.getElementById('lessonSubject').value=option.dataset.subject||'voice';
+      if([30,45,60].includes(Number(option.dataset.duration))){
+        durationInput.value=option.dataset.duration;
+        durationOptions.querySelectorAll('button').forEach(item=>item.classList.toggle('is-selected',item.dataset.duration===option.dataset.duration));
+      }
       selectedStudentAvatar.textContent = option.dataset.student.charAt(0);
       selectedStudentAvatar.className = "student-avatar " + option.querySelector(".student-avatar").className.replace("student-avatar ", "");
       closeStudentPicker();
