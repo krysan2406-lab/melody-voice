@@ -48,6 +48,17 @@
     "timer": "timer"
   },
   "uk": {
+    "LÆRINGSBIBLIOTEK": "НАВЧАЛЬНА БІБЛІОТЕКА",
+    "Samle, organiser og del ressurser med elevene dine — for både vokal og piano.": "Збирайте, впорядковуйте та діліться матеріалами з учнями — для вокалу й піаніно.",
+    "Legg til materiell": "Додати матеріал", "Alle ressurser": "Усі матеріали", "I ditt bibliotek": "У вашій бібліотеці",
+    "Publisert": "Опубліковано", "Utkast": "Чернетка", "Vokal": "Вокал", "Piano": "Піаніно",
+    "Søk i materiell...": "Пошук матеріалів...", "Ingen materiell ennå": "Матеріалів поки немає",
+    "Hvem skal få tilgang?": "Хто матиме доступ?", "Alle mine elever": "Усі мої учні",
+    "Publiser med en gang": "Опублікувати одразу", "Lagre materiell": "Зберегти матеріал",
+    "Kort beskrivelse": "Короткий опис", "Type ressurs": "Тип матеріалу", "Kategori": "Категорія",
+    "Lenke til fil eller ressurs": "Посилання на файл або матеріал", "Avbryt": "Скасувати",
+    "Ingen nye ressurser ennå": "Поки немає нових матеріалів",
+    "Materiell fra læreren din.": "Матеріали від вашого викладача."
     "KONFIGURER DITT ARBEIDSOMRÅDE": "НАЛАШТУЙТЕ СВІЙ РОБОЧИЙ ПРОСТІР",
     "Samle profil, undervisning, booking, regler og kontovalg på ett sted.": "Керуйте профілем, уроками, записом, правилами та налаштуваннями облікового запису в одному місці.",
     "Demonstrasjonsinnstillinger": "Демонстраційні налаштування",
@@ -551,6 +562,17 @@
     "timer": "занять"
   },
   "ru": {
+    "LÆRINGSBIBLIOTEK": "УЧЕБНАЯ БИБЛИОТЕКА",
+    "Samle, organiser og del ressurser med elevene dine — for både vokal og piano.": "Собирайте, упорядочивайте и делитесь материалами с учениками — для вокала и пианино.",
+    "Legg til materiell": "Добавить материал", "Alle ressurser": "Все материалы", "I ditt bibliotek": "В вашей библиотеке",
+    "Publisert": "Опубликовано", "Utkast": "Черновик", "Vokal": "Вокал", "Piano": "Пианино",
+    "Søk i materiell...": "Поиск материалов...", "Ingen materiell ennå": "Материалов пока нет",
+    "Hvem skal få tilgang?": "Кто получит доступ?", "Alle mine elever": "Все мои ученики",
+    "Publiser med en gang": "Опубликовать сразу", "Lagre materiell": "Сохранить материал",
+    "Kort beskrivelse": "Краткое описание", "Type ressurs": "Тип материала", "Kategori": "Категория",
+    "Lenke til fil eller ressurs": "Ссылка на файл или материал", "Avbryt": "Отмена",
+    "Ingen nye ressurser ennå": "Пока нет новых материалов",
+    "Materiell fra læreren din.": "Материалы от вашего преподавателя."
     "KONFIGURER DITT ARBEIDSOMRÅDE": "НАСТРОЙТЕ СВОЁ РАБОЧЕЕ ПРОСТРАНСТВО",
     "Samle profil, undervisning, booking, regler og kontovalg på ett sted.": "Управляйте профилем, уроками, записью, правилами и настройками аккаунта в одном месте.",
     "Demonstrasjonsinnstillinger": "Демонстрационные настройки",
