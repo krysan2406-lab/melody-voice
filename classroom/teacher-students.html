@@ -50,7 +50,7 @@
         <a class="nav-link is-active" href="./teacher-students.html" data-teacher-nav>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg>
           <span>Elever</span>
-          <span class="nav-count">18</span>
+          <span class="nav-count" id="teacherActiveNavCount">03</span>
         </a>
         <a class="nav-link" href="./teacher-dashboard.html#packages" data-teacher-nav>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12v9m-4-15 8 4.5"></path></svg>
@@ -230,7 +230,7 @@
       document.querySelectorAll('[data-student-filter]').forEach(card=>{const selected=card.dataset.studentFilter===currentFilter;card.classList.toggle('is-selected',selected);card.setAttribute('aria-pressed',String(selected));});
       $('studentsListCount').textContent=tr('Viser')+' '+filtered.length+' '+tr('av')+' '+students.length+' '+tr('elever');
       const navCount=document.querySelector('.side-nav .nav-count');
-      if(navCount)navCount.textContent=students.length;
+      if(navCount)navCount.textContent=String(students.filter(s=>Number(s.total)>Number(s.completed)).length).padStart(2,'0');
     }
     function openModal(){modal.hidden=false;document.body.classList.add('modal-open');$('studentNameInput').focus();}
     function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');}
