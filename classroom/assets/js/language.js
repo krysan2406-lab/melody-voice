@@ -474,7 +474,8 @@
     "Fjerne elev?": "Видалити учня?",
     "Eleven fjernes fra denne demooversikten.": "Учня буде видалено з цього демонстраційного списку.",
     "Fjern elev": "Видалити учня",
-    "Eleven": "Учень"
+    "Eleven": "Учень",
+    "fjernes fra elevlisten i denne demonstrasjonen.": "буде видалений зі списку учнів у цій демонстрації."
   },
   "ru": {
     "FULL KALENDER": "ПОЛНЫЙ КАЛЕНДАРЬ",
@@ -985,7 +986,8 @@
     "Fjerne elev?": "Удалить ученика?",
     "Eleven fjernes fra denne demooversikten.": "Ученик будет удалён из этого демонстрационного списка.",
     "Fjern elev": "Удалить ученика",
-    "Eleven": "Ученик"
+    "Eleven": "Ученик",
+    "fjernes fra elevlisten i denne demonstrasjonen.": "будет удалён из списка учеников в этой демонстрации."
   }
 };;
 
