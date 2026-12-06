@@ -24,7 +24,7 @@ button,input{font:inherit}
 .public-hero{padding:57px 0 35px;animation:rise-in .75s ease .07s both}
 .eyebrow{margin:0;color:var(--bronze);font-size:8px;font-weight:700;letter-spacing:.2em;line-height:1.6}
 .public-hero h1{margin:12px 0 8px;font:400 clamp(48px,6.2vw,76px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.045em}
-.public-hero h1 em,.rules-heading h2 em,.login-cta h2 em,.login-intro h1 em{color:var(--bronze);font-weight:400}
+.public-hero h1 em,.benefits-heading h2 em,.login-cta h2 em,.login-intro h1 em{color:var(--bronze);font-weight:400}
 .public-hero>p:last-child{margin:0;color:var(--muted);font-size:12px}
 .landing-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,.82fr);align-items:start;gap:22px;animation:rise-in .8s ease .16s both}
 .landing-main,.landing-aside{min-width:0}
@@ -76,18 +76,20 @@ button,input{font:inherit}
 .aside-mantra .eyebrow{font-size:6px}
 .aside-mantra h3{margin:3px 0;font:500 22px/1.1 'Cormorant Garamond',Georgia,serif}
 .aside-mantra p:last-child{margin:0;color:#898075;font-size:7px}
-.rules-section{margin-top:51px;padding-top:28px;border-top:1px solid var(--line);animation:rise-in .8s ease .24s both}
-.rules-heading{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:17px}
-.rules-heading h2,.login-cta h2{margin:5px 0 0;font:500 36px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
-.rules-heading>p{max-width:395px;margin:0;color:var(--muted);font-size:9px;line-height:1.7}
-.rules-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.rule-card{position:relative;min-height:168px;padding:17px 17px 15px;border:1px solid var(--line);background:rgba(255,253,250,.8);transition:transform .25s,box-shadow .25s}
-.rule-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(41,39,34,.06)}
-.rule-number{position:absolute;top:12px;right:14px;color:#c3b7a7;font:500 18px 'Cormorant Garamond',Georgia,serif}
-.rule-icon{display:grid;place-items:center;width:31px;height:31px;margin-bottom:10px;border:1px solid rgba(166,138,102,.28);border-radius:50%;color:var(--bronze);background:#f8f4ee;font:16px 'Cormorant Garamond',Georgia,serif}
-.rule-card h3{margin:0 0 5px;font:500 22px/1.05 'Cormorant Garamond',Georgia,serif}
-.rule-card p{margin:0;color:#81796e;font-size:8px;line-height:1.75}
-.rules-footnote{margin:11px 0 0;color:#a0978b;font-size:7px}
+.benefits-section{margin-top:51px;padding-top:28px;border-top:1px solid var(--line);animation:rise-in .8s ease .24s both}
+.benefits-heading{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:17px}
+.benefits-heading h2,.login-cta h2{margin:5px 0 0;font:500 36px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
+.benefits-heading h2 em{color:var(--bronze);font-weight:400}
+.benefits-heading>p{max-width:440px;margin:0;color:var(--muted);font-size:9px;line-height:1.8}
+.benefits-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.benefit-card{position:relative;min-height:186px;padding:19px 18px 17px;border:1px solid var(--line);background:rgba(255,253,250,.84);transition:transform .25s,box-shadow .25s,border-color .25s}
+.benefit-card:hover{transform:translateY(-3px);border-color:#cdbda7;box-shadow:0 12px 28px rgba(41,39,34,.06)}
+.benefit-number{position:absolute;top:13px;right:15px;color:#c3b7a7;font:500 18px 'Cormorant Garamond',Georgia,serif}
+.benefit-icon{display:grid;place-items:center;width:35px;height:35px;margin-bottom:12px;border:1px solid rgba(166,138,102,.3);border-radius:50%;color:var(--bronze);background:#f8f4ee}
+.benefit-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.benefit-card h3{margin:0 0 7px;font:500 23px/1.05 'Cormorant Garamond',Georgia,serif}
+.benefit-card p{max-width:340px;margin:0;color:#81796e;font-size:8px;line-height:1.85}
+.benefits-footnote{margin:11px 0 0;color:#a0978b;font-size:7px}
 .login-cta{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:35px;padding:22px 24px;border:1px solid #ded3c2;background:linear-gradient(110deg,#f2ece2,#f8f4ed)}
 .login-cta h2{font-size:33px}
 .login-cta>div>p:last-child{margin:6px 0 0;color:#81796e;font-size:8px}
@@ -165,13 +167,15 @@ button,input{font:inherit}
   .stage-foot-mark{display:none}
   .landing-aside{grid-template-columns:minmax(0,1fr)}
   .features-card{padding:20px 18px 15px}
-  .rules-section{margin-top:37px;padding-top:23px}
-  .rules-heading h2{font-size:31px}
-  .rules-grid{grid-template-columns:minmax(0,1fr);gap:8px}
-  .rule-card{min-height:0;padding:14px 15px}
-  .rule-icon{float:left;margin:0 11px 8px 0}
-  .rule-card h3{padding-top:5px}
-  .rule-card p{clear:both}
+  .benefits-section{margin-top:37px;padding-top:23px}
+  .benefits-heading{align-items:flex-start;flex-direction:column;gap:9px}
+  .benefits-heading h2{font-size:31px}
+  .benefits-heading>p{max-width:none}
+  .benefits-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .benefit-card{min-height:0;padding:15px}
+  .benefit-icon{float:left;margin:0 11px 8px 0}
+  .benefit-card h3{padding-top:5px}
+  .benefit-card p{clear:both}
   .login-cta{align-items:flex-start;flex-direction:column;padding:19px}
   .login-cta h2{font-size:29px}
   .login-cta .primary-cta{width:100%}
