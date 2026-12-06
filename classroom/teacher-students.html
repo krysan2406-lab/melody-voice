@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-4">
-  <link rel="stylesheet" href="./assets/css/teacher-students.css?v=20261206-1">
+  <link rel="stylesheet" href="./assets/css/teacher-students.css?v=20261206-2">
   <script src="./assets/js/language.js?v=20261206-16" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head><body>
@@ -124,7 +124,7 @@
           <div class="students-list-heading"><div><p class="eyebrow">OVERSIKT</p><h2 id="studentsListTitle">Alle elever</h2><p id="studentsListDescription">Se undervisningslengde, fremdrift og administrer elevlisten.</p><button class="students-reset-filter" id="resetStudentFilter" type="button" hidden>Vis alle elever</button></div><label class="students-search"><span aria-hidden="true">⌕</span><input id="studentsSearch" type="search" placeholder="Søk etter elev…" aria-label="Søk etter elev"></label></div>
           <div class="students-table-wrap">
             <table class="students-table">
-              <thead><tr><th>ELEV</th><th>VARIGHET PER TIME</th><th>GJENNOMFØRT</th><th>NESTE TIME</th><th>STATUS</th><th><span class="sr-only">HANDLINGER</span></th></tr></thead>
+              <thead><tr><th>ELEV</th><th>FAG</th><th>VARIGHET PER TIME</th><th>GJENNOMFØRT</th><th>NESTE TIME</th><th>STATUS</th><th><span class="sr-only">HANDLINGER</span></th></tr></thead>
               <tbody id="studentsTableBody"></tbody>
             </table>
           </div>
@@ -148,6 +148,14 @@
       <form id="studentAdminForm">
         <label for="studentNameInput">Elevens navn</label><input id="studentNameInput" name="name" required maxlength="70" placeholder="Fornavn Etternavn">
         <label for="studentEmailInput">E-postadresse</label><input id="studentEmailInput" name="email" type="email" required placeholder="elev@email.no">
+        <fieldset class="student-choice-field student-subject-field">
+          <legend>Undervisningsfag</legend>
+          <div class="student-choice-options student-subject-options" data-choice-for="studentSubjectInput">
+            <button type="button" class="student-choice-option is-selected" data-value="voice" aria-pressed="true"><strong>♫</strong><span>Vokal</span></button>
+            <button type="button" class="student-choice-option" data-value="piano" aria-pressed="false"><strong>♬</strong><span>Piano</span></button>
+          </div>
+          <select class="student-choice-native" id="studentSubjectInput" name="subject" aria-label="Undervisningsfag" tabindex="-1"><option value="voice" selected>Vokal</option><option value="piano">Piano</option></select>
+        </fieldset>
         <div class="student-form-grid student-choice-grid">
           <fieldset class="student-choice-field">
             <legend>Varighet per time</legend>
@@ -186,9 +194,9 @@
   (() => {
     const STORE_KEY = 'melodyVoiceTeacherStudentsDemoV1';
     const initialStudents = [
-      {id:'emma-larsen',name:'Emma Larsen',email:'emma.larsen@email.no',duration:60,completed:1,total:4,next:'7. des. · 09:00',status:'AKTIV'},
-      {id:'julia-berg',name:'Julia Berg',email:'julia.berg@email.no',duration:45,completed:3,total:4,next:'7. des. · 14:30',status:'AKTIV'},
-      {id:'markus-dahl',name:'Markus Dahl',email:'markus.dahl@email.no',duration:60,completed:2,total:4,next:'Ikke planlagt',status:'FØLG OPP'}
+      {id:'emma-larsen',name:'Emma Larsen',email:'emma.larsen@email.no',subject:'voice',duration:60,completed:1,total:4,next:'7. des. · 09:00',status:'AKTIV'},
+      {id:'julia-berg',name:'Julia Berg',email:'julia.berg@email.no',subject:'voice',duration:45,completed:3,total:4,next:'7. des. · 14:30',status:'AKTIV'},
+      {id:'markus-dahl',name:'Markus Dahl',email:'markus.dahl@email.no',subject:'piano',duration:60,completed:2,total:4,next:'Ikke planlagt',status:'FØLG OPP'}
     ];
     const $ = id => document.getElementById(id);
     const tbody=$('studentsTableBody'), search=$('studentsSearch'), globalSearch=$('teacherSearch'), empty=$('studentsEmpty');
@@ -202,13 +210,13 @@
     function esc(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
     function render(){
       const q=(search?.value||'').trim().toLocaleLowerCase();
-      const matching=students.filter(s=>(s.name+' '+s.email).toLocaleLowerCase().includes(q));
+      const matching=students.filter(s=>(s.name+' '+s.email+' '+(s.subject==='piano'?'Piano': 'Vokal')).toLocaleLowerCase().includes(q));
       const filtered=matching.filter(s=>currentFilter==='active'?s.completed<s.total:currentFilter==='completed'?Number(s.completed)>0:currentFilter==='ending'?s.total-s.completed<=2:currentFilter==='one-left'?s.total-s.completed===1:true);
       tbody.innerHTML=filtered.map(s=>{
         const percent=Math.min(100,Math.round((s.completed/Math.max(1,s.total))*100));
         const status=s.completed>=s.total?'PAKKE FULLFØRT':s.total-s.completed<=2?'FORNY PAKKE':s.status;
         const tone=status==='FORNY PAKKE'?'warning':status==='PAKKE FULLFØRT'?'complete':'active';
-        return '<tr><td><span class="student-identity"><i class="student-avatar">'+esc(s.name.trim().charAt(0).toUpperCase())+'</i><span><strong>'+esc(s.name)+'</strong><small>'+esc(s.email)+'</small></span></span></td><td><span class="student-duration">'+Number(s.duration)+' min</span></td><td><span class="student-progress"><strong>'+Number(s.completed)+' / '+Number(s.total)+'</strong><small>'+Math.max(0,Number(s.total)-Number(s.completed))+' igjen</small></span><span class="student-progress-track"><i style="width:'+percent+'%"></i></span></td><td class="student-next-lesson">'+esc(s.next||'Ikke planlagt')+'</td><td><span class="student-state '+tone+'">'+esc(status)+'</span></td><td><button class="student-remove-button" type="button" data-remove-student="'+esc(s.id)+'" aria-label="Fjern '+esc(s.name)+'">Fjern</button></td></tr>';
+        return '<tr><td><span class="student-identity"><i class="student-avatar">'+esc(s.name.trim().charAt(0).toUpperCase())+'</i><span><strong>'+esc(s.name)+'</strong><small>'+esc(s.email)+'</small></span></span></td><td><span class="student-subject-tag '+(s.subject==='piano'?'is-piano':'is-voice')+'">'+esc(s.subject==='piano'?'Piano':'Vokal')+'</span></td><td><span class="student-duration">'+Number(s.duration)+' min</span></td><td><span class="student-progress"><strong>'+Number(s.completed)+' / '+Number(s.total)+'</strong><small>'+Math.max(0,Number(s.total)-Number(s.completed))+' igjen</small></span><span class="student-progress-track"><i style="width:'+percent+'%"></i></span></td><td class="student-next-lesson">'+esc(s.next||'Ikke planlagt')+'</td><td><span class="student-state '+tone+'">'+esc(status)+'</span></td><td><button class="student-remove-button" type="button" data-remove-student="'+esc(s.id)+'" aria-label="Fjern '+esc(s.name)+'">Fjern</button></td></tr>';
       }).join('');
       empty.hidden=filtered.length!==0;
       $('activeStudentCount').textContent=students.filter(s=>s.completed<s.total).length;
@@ -249,7 +257,7 @@
       event.preventDefault();
       const data=new FormData(form),name=String(data.get('name')||'').trim(),email=String(data.get('email')||'').trim();
       if(!name||!email)return;
-      students.unshift({id:'student-'+Date.now(),name,email,duration:Number(data.get('duration')),completed:0,total:Number(data.get('total')),next:'Ikke planlagt',status:'AKTIV'});
+      students.unshift({id:'student-'+Date.now(),name,email,subject:String(data.get('subject')||'voice'),duration:Number(data.get('duration')),completed:0,total:Number(data.get('total')),next:'Ikke planlagt',status:'AKTIV'});
       save();render();form.reset();closeModal();
     });
     tbody.addEventListener('click',event=>{
