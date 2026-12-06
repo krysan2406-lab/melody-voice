@@ -99,7 +99,20 @@
             </div>
             <div class="lesson-form-grid">
               <div><label>Varighet</label><div class="duration-options" id="durationOptions" role="group" aria-label="Varighet"><button type="button" data-duration="30">30 <small>min</small></button><button type="button" class="is-selected" data-duration="45">45 <small>min</small></button><button type="button" data-duration="60">60 <small>min</small></button></div><input id="lessonDuration" name="duration" type="hidden" value="45" required></div>
-              <div><label for="lessonDate">Dato</label><div class="date-input-wrap"><icon></icon><input id="lessonDate" name="date" type="date" required></div></div>
+              <div class="date-picker-field"><label for="datePickerTrigger">Dato</label>
+                <div class="date-picker-wrap" id="datePickerWrap">
+                  <button class="date-picker-trigger" id="datePickerTrigger" type="button" aria-expanded="false" aria-haspopup="dialog">
+                    <span class="date-picker-trigger-icon">▦</span><span id="datePickerValue">Velg dato</span><span class="date-picker-trigger-chevron">⌄</span>
+                  </button>
+                  <div class="date-picker-popover" id="datePickerPopover" role="dialog" aria-label="Velg dato" hidden>
+                    <div class="date-picker-header"><button type="button" id="datePickerPrev" aria-label="Forrige måned">‹</button><strong id="datePickerMonth"></strong><button type="button" id="datePickerNext" aria-label="Neste måned">›</button></div>
+                    <div class="date-picker-weekdays"><span>Ma</span><span>Ti</span><span>On</span><span>To</span><span>Fr</span><span>Lø</span><span>Sø</span></div>
+                    <div class="date-picker-grid" id="datePickerGrid"></div>
+                    <div class="date-picker-footer"><button type="button" id="datePickerClear">Nullstill</button><button type="button" id="datePickerToday">I dag</button></div>
+                  </div>
+                  <input id="lessonDate" name="date" type="hidden" required>
+                </div>
+              </div>
             </div>
             <label for="lessonTime">Starttid</label>
             <div class="time-input-wrap"><span class="time-input-icon">◷</span><select id="lessonTime" name="time" required aria-label="Velg starttid"></select><span class="time-input-chevron">⌄</span></div>
@@ -173,6 +186,70 @@
     const selectedStudentMeta = document.getElementById("selectedStudentMeta");
     const selectedStudentAvatar = document.getElementById("selectedStudentAvatar");
     const durationOptions = document.getElementById("durationOptions");
+    const datePickerWrap = document.getElementById("datePickerWrap");
+    const datePickerTrigger = document.getElementById("datePickerTrigger");
+    const datePickerPopover = document.getElementById("datePickerPopover");
+    const datePickerMonth = document.getElementById("datePickerMonth");
+    const datePickerGrid = document.getElementById("datePickerGrid");
+    const datePickerValue = document.getElementById("datePickerValue");
+    let datePickerCursor = new Date();
+    const dateMonthNames = ["Januar","Februar","Mars","April","Mai","Juni","Juli","August","September","Oktober","November","Desember"];
+    function displayDate(value) {
+      if (!value) return "Velg dato";
+      return dateOf(value).toLocaleDateString("no-NO",{day:"numeric",month:"long",year:"numeric"});
+    }
+    function updateDatePickerValue() {
+      datePickerValue.textContent = displayDate(dateInput.value);
+      datePickerTrigger.classList.toggle("has-value", Boolean(dateInput.value));
+    }
+    function renderDatePicker() {
+      const year = datePickerCursor.getFullYear(), month = datePickerCursor.getMonth();
+      datePickerMonth.textContent = dateMonthNames[month] + " " + year;
+      const first = new Date(year,month,1);
+      const offset = (first.getDay()+6)%7;
+      const start = new Date(year,month,1-offset);
+      const today = iso(new Date()), selectedDate = dateInput.value;
+      let cells = "";
+      for (let index=0; index<42; index++) {
+        const day = new Date(start.getFullYear(),start.getMonth(),start.getDate()+index);
+        const key = iso(day);
+        const outside = day.getMonth() !== month;
+        const classes = ["date-picker-day",outside?"is-outside":"",key===today?"is-today":"",key===selectedDate?"is-selected":""].filter(Boolean).join(" ");
+        cells += '<button type="button" class="'+classes+'" data-date="'+key+'" aria-pressed="'+(key===selectedDate)+'">'+day.getDate()+'</button>';
+      }
+      datePickerGrid.innerHTML = cells;
+    }
+    function openDatePicker() {
+      const current = dateInput.value ? dateOf(dateInput.value) : new Date();
+      datePickerCursor = new Date(current.getFullYear(),current.getMonth(),1);
+      renderDatePicker();
+      datePickerPopover.hidden = false;
+      datePickerTrigger.setAttribute("aria-expanded","true");
+    }
+    function closeDatePicker() {
+      datePickerPopover.hidden = true;
+      datePickerTrigger.setAttribute("aria-expanded","false");
+    }
+    datePickerTrigger.addEventListener("click",()=>datePickerPopover.hidden?openDatePicker():closeDatePicker());
+    document.getElementById("datePickerPrev").addEventListener("click",()=>{datePickerCursor=new Date(datePickerCursor.getFullYear(),datePickerCursor.getMonth()-1,1);renderDatePicker()});
+    document.getElementById("datePickerNext").addEventListener("click",()=>{datePickerCursor=new Date(datePickerCursor.getFullYear(),datePickerCursor.getMonth()+1,1);renderDatePicker()});
+    datePickerGrid.addEventListener("click",event=>{
+      const day=event.target.closest("[data-date]");
+      if(!day)return;
+      dateInput.value=day.dataset.date;
+      updateDatePickerValue();
+      closeDatePicker();
+    });
+    document.getElementById("datePickerToday").addEventListener("click",()=>{
+      dateInput.value=iso(new Date());datePickerCursor=new Date();updateDatePickerValue();closeDatePicker();
+    });
+    document.getElementById("datePickerClear").addEventListener("click",()=>{
+      dateInput.value="";updateDatePickerValue();renderDatePicker();
+    });
+    document.addEventListener("click",event=>{
+      if(!datePickerWrap.contains(event.target))closeDatePicker();
+    });
+
     const timeChoices = [];
     for (let hour = 8; hour <= 21; hour++) {
       for (let minute = 0; minute < 60; minute += 15) {
@@ -220,6 +297,8 @@
       durationInput.value = "45";
       durationOptions.querySelectorAll("button").forEach(item => item.classList.toggle("is-selected", item.dataset.duration === "45"));
       dateInput.value = selected && selected >= todayKey ? selected : todayKey;
+      updateDatePickerValue();
+      closeDatePicker();
       timeInput.value = "10:00";
       modal.hidden = false;
       studentInput.focus();
@@ -280,7 +359,7 @@
     const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
     document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal()}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal();closeDatePicker()}});
     render();
   })();
   </script>
