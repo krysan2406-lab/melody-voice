@@ -254,8 +254,8 @@
         </section>
 
         <section class="teacher-settings-strip" id="teacherSettings">
-          <div><p class="eyebrow">LÆREROMRÅDE</p><strong>Din undervisning. Ditt digitale arbeidsrom.</strong><span>Profil, språk og utseende kan tilpasses i kontoinnstillingene.</span></div>
-          <a href="./settings.html">Kontoinnstillinger <span>↗</span></a>
+          <div><p class="eyebrow">LÆREROMRÅDE</p><strong>Din undervisning. Ditt digitale arbeidsrom.</strong><span>Profil, språk og utseende samles her når lærerinnstillingene er klare.</span></div>
+          <a href="#subscription">Se abonnementsplan <span>↗</span></a>
         </section>
 
         <div class="teacher-search-empty" id="teacherSearchEmpty" hidden>Ingen treff. Prøv et annet søkeord.</div>
@@ -377,13 +377,18 @@
         const balanceCell = document.createElement('td');
         balanceCell.innerHTML = '<span class="lesson-balance"><b>4</b> / 4</span>';
         const nextCell = document.createElement('td');
-        nextCell.textContent = 'Ikke planlagt';
+        const translate = window.classroomTranslateText || (value => value);
+        nextCell.textContent = translate('Ikke planlagt');
         const statusCell = document.createElement('td');
-        statusCell.innerHTML = '<span class="student-status status-active">AKTIV</span>';
+        const status = document.createElement('span');
+        status.className = 'student-status status-active';
+        status.textContent = translate('AKTIV');
+        statusCell.append(status);
+        packageCell.textContent = translate(packageName);
         row.append(cell,packageCell,balanceCell,nextCell,statusCell);
         tableBody.prepend(row);
         if (studentCount) studentCount.textContent = String(Number(studentCount.textContent || 18) + 1);
-        feedback.textContent = 'Eleven er lagt til i demo-listen.';
+        feedback.textContent = window.classroomTranslateText ? window.classroomTranslateText('Eleven er lagt til i demo-listen.') : 'Eleven er lagt til i demo-listen.';
         form.reset();
         window.setTimeout(() => {
           closeModal();
