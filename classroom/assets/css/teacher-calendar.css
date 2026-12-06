@@ -52,8 +52,13 @@
 .upcoming-info{display:flex;min-width:0;flex:1;flex-direction:column;gap:2px}
 .upcoming-info strong{color:var(--ink);font-size:9px}
 .upcoming-info span{color:var(--muted);font-size:7px}
+.upcoming-progress{display:flex;min-width:58px;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto}
+.upcoming-progress strong{color:var(--bronze-dark);font:600 12px 'Cormorant Garamond',Georgia,serif;white-space:nowrap}
+.upcoming-progress>span{color:var(--muted);font-size:6px;line-height:1.2;text-transform:uppercase;letter-spacing:.04em}
+.upcoming-progress-track{width:42px;height:3px;overflow:hidden;border-radius:99px;background:var(--line)}
+.upcoming-progress-track i{display:block;height:100%;border-radius:inherit;background:var(--bronze)}
 @media(max-width:900px){.calendar-day{min-height:90px;padding:5px}.week-view{overflow-x:auto;grid-template-columns:repeat(7,minmax(110px,1fr))}.calendar-toolbar{align-items:flex-start;flex-direction:column}}
-@media(max-width:600px){.calendar-content{padding:20px 12px 0}.calendar-panel{padding:12px}.calendar-month-control h2{min-width:145px;font-size:25px}.calendar-toolbar-actions{width:100%;justify-content:space-between}.calendar-day-name{padding:7px 2px;font-size:5px}.calendar-day{min-height:74px;padding:4px 3px}.calendar-day-number{font-size:8px}.calendar-mini-event{padding:3px 2px;font-size:5px}.calendar-back-link{font-size:7px}.calendar-welcome{flex-direction:column;align-items:flex-start}.calendar-legend{font-size:6px}.upcoming-panel{padding:14px}.upcoming-info span{font-size:6px}}
+@media(max-width:600px){.upcoming-row{gap:9px}.upcoming-date{min-width:54px}.upcoming-progress{min-width:48px}.upcoming-progress-track{width:36px}.calendar-content{padding:20px 12px 0}.calendar-panel{padding:12px}.calendar-month-control h2{min-width:145px;font-size:25px}.calendar-toolbar-actions{width:100%;justify-content:space-between}.calendar-day-name{padding:7px 2px;font-size:5px}.calendar-day{min-height:74px;padding:4px 3px}.calendar-day-number{font-size:8px}.calendar-mini-event{padding:3px 2px;font-size:5px}.calendar-back-link{font-size:7px}.calendar-welcome{flex-direction:column;align-items:flex-start}.calendar-legend{font-size:6px}.upcoming-panel{padding:14px}.upcoming-info span{font-size:6px}}
 :root[data-theme="dark"] .calendar-day,:root[data-theme="dark"] .calendar-day:hover,:root[data-theme="dark"] .calendar-day.is-selected,:root[data-theme="dark"] .calendar-day.is-muted,:root[data-theme="dark"] .calendar-day-focus,:root[data-theme="dark"] .calendar-month-control>button,:root[data-theme="dark"] .calendar-today-button{color:var(--ink);background:var(--white)}
 :root[data-theme="dark"] .calendar-mini-event{color:#e7d5b9;background:#493c2e}
 :root[data-theme="dark"] :root[data-theme="dark"] .calendar-event{color:#f0dfc6;background:#493c2e}
