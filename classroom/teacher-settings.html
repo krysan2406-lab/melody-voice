@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#292722">
+  <meta name="description" content="Innstillinger for Melody Voice Lærerstudio.">
+  <title>Innstillinger | Melody Voice Lærerstudio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-3">
+  <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-6">
+  <link rel="stylesheet" href="./assets/css/teacher-settings.css?v=20261206-1">
+  <script src="./assets/js/language.js?v=20261206-17" defer></script>
+  <script src="./assets/js/preferences.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+<div class="app-shell teacher-app-shell">
+  <aside class="sidebar" id="teacherSidebar">
+    <div class="sidebar-brand"><a href="./teacher-dashboard.html" class="brand-mark" aria-label="Melody Voice Lærerstudio"><img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52"></a><div class="brand-caption">Melody Voice<br>Lærerstudio</div></div>
+    <div class="sidebar-user teacher-sidebar-user"><div class="teacher-side-avatar"><img src="../assets/alona-about.webp" alt=""></div><div class="sidebar-user-copy"><strong>Alona Krysan</strong><span>Lærerkonto <i class="demo-dot"></i></span></div><span class="user-menu-mark" aria-hidden="true">⌄</span></div>
+    <nav class="side-nav" aria-label="Hovedmeny">
+      <p class="nav-label">ARBEIDSOMRÅDE</p>
+      <a class="nav-link" href="./teacher-dashboard.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg><span>Oversikt</span></a>
+      <a class="nav-link" href="./teacher-calendar.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><span>Kalender</span></a>
+      <a class="nav-link" href="./teacher-students.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg><span>Elever</span></a>
+      <a class="nav-link" href="./teacher-dashboard.html#packages" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12v9"></path></svg><span>Undervisningspakker</span></a>
+      <p class="nav-label nav-label-spaced">UNDERVISNING</p>
+      <a class="nav-link" href="./teacher-dashboard.html#materials" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"></path></svg><span>Materiell</span></a>
+      <a class="nav-link" href="./teacher-dashboard.html#messages" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"></path></svg><span>Meldinger</span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="nav-link" href="./teacher-dashboard.html#subscription" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18M7 15h4"></path></svg><span>Abonnement</span></a>
+      <a class="nav-link is-active" href="./teacher-settings.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19 13 2 2-2 3-2-.6-2 1-.4 2h-3.5l-.4-2-2-1-2 .6-2-3 2-2v-2L5 9l2-3 2 .6 2-1 .4-2h3.5l.4 2 2 1 2-.6 2 3-2 2z"></path></svg><span>Innstillinger</span></a>
+      <a class="nav-link" href="./index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg><span>Logg ut</span></a>
+      <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> DEMO</span></div>
+    </div>
+  </aside>
+  <main class="main-area" id="main-content">
+    <header class="topbar">
+      <button class="mobile-menu" id="teacherMobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+      <div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>INNSTILLINGER</span></div>
+      <div class="topbar-actions"><span class="preview-pill"><i></i> DEMO-LÆRER</span><div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button><div class="language-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button><button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button><button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button></div></div><div class="teacher-top-profile"><div class="teacher-top-avatar"><img src="../assets/alona-about.webp" alt=""></div><div><strong>Alona Krysan</strong><span>Vokal- og pianopedagog</span></div></div></div>
+    </header>
+    <div class="content-wrap teacher-settings-wrap">
+      <div class="teacher-settings-heading"><div><p class="eyebrow">KONFIGURER DITT ARBEIDSOMRÅDE</p><h1>Innstillinger<span>.</span></h1><p>Samle profil, undervisning, booking, regler og kontovalg på ett sted.</p></div><span class="settings-heading-mark">M</span></div>
+      <div class="settings-demo-note"><span>✳</span><div><strong>Demonstrasjonsinnstillinger</strong><p>Valgene lagres lokalt i denne nettleseren. De påvirker ikke elevenes kalender eller kontoer før en felles database er koblet til.</p></div><span class="demo-note-tag">DEMO</span></div>
+      <div class="teacher-settings-layout">
+        <nav class="teacher-settings-nav" aria-label="Innstillingsmeny">
+          <a href="#profile" class="is-current"><span>◉</span> Profil og studio</a>
+          <a href="#teaching"><span>♫</span> Undervisning</a>
+          <a href="#booking"><span>▦</span> Booking og tilgjengelighet</a>
+          <a href="#packages"><span>◇</span> Pakker og priser</a>
+          <a href="#policies"><span>≡</span> Regler og vilkår</a>
+          <a href="#notifications"><span>♧</span> Varsler</a>
+          <a href="#appearance"><span>◐</span> Utseende og språk</a>
+          <a href="#privacy"><span>⌑</span> Personvern og data</a>
+          <a href="#subscription"><span>◎</span> Abonnement</a>
+        </nav>
+        <div class="teacher-settings-sections">
+          <section class="teacher-settings-card" id="profile">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">OFFENTLIG LÆRERPROFIL</p><h2>Profil og studio</h2><p>Informasjonen som kan vises på lærerens bookingprofil.</p></div><span class="settings-card-icon">◉</span></div>
+            <div class="teacher-profile-preview"><div class="teacher-settings-avatar"><img src="../assets/alona-about.webp" alt=""></div><div><strong>Alona Krysan</strong><span>Vokal- og pianopedagog · Oslo</span></div><span class="profile-demo-badge">LÆRERPROFIL</span></div>
+            <div class="teacher-settings-form-grid">
+              <label class="teacher-field">Visningsnavn<input name="displayName" data-setting value="Alona Krysan" autocomplete="name"></label>
+              <label class="teacher-field">Studio / virksomhet<input name="studioName" data-setting value="Melody Voice" placeholder="Navn på studio"></label>
+              <label class="teacher-field">E-post for henvendelser<input name="contactEmail" data-setting type="email" value="melodyvoice.no@mail.com" placeholder="navn@eksempel.no"></label>
+              <label class="teacher-field">Sted<input name="location" data-setting value="Oslo, Norge"></label>
+              <label class="teacher-field field-wide">Kort presentasjon<textarea name="bio" data-setting rows="3" placeholder="Fortell kort om din undervisning og erfaring."></textarea></label>
+              <label class="teacher-field">Instagram<input name="instagram" data-setting placeholder="https://instagram.com/..."></label>
+              <label class="teacher-field">Nettside<input name="website" data-setting type="url" value="https://www.melodyvoice.no/"></label>
+            </div>
+          </section>
+          <section class="teacher-settings-card" id="teaching">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">FAGOMRÅDER</p><h2>Undervisning</h2><p>Velg hvilke undervisningstilbud denne lærerkontoen tilbyr.</p></div><span class="settings-card-icon">♫</span></div>
+            <div class="teacher-check-grid">
+              <label class="teacher-check-card"><input type="checkbox" data-setting name="subjectVoice" checked><span class="check-symbol">♫</span><span><strong>Vokal</strong><small>Sangteknikk, pust, klang, repertoar og scenetrening</small></span></label>
+              <label class="teacher-check-card"><input type="checkbox" data-setting name="subjectPiano" checked><span class="check-symbol">♬</span><span><strong>Piano</strong><small>Grunnteknikk, noter, gehør og repertoar</small></span></label>
+            </div>
+            <div class="teacher-settings-form-grid compact-grid">
+              <label class="teacher-field">Standard varighet<select name="defaultDuration" data-setting><option value="30">30 minutter</option><option value="45" selected>45 minutter</option><option value="60">60 minutter</option><option value="90">90 minutter</option></select></label>
+              <label class="teacher-field">Undervisningsformat<select name="lessonFormat" data-setting><option value="online">Online</option><option value="studio">I studio</option><option value="both" selected>Online og i studio</option></select></label>
+            </div>
+          </section>
+          <section class="teacher-settings-card" id="booking">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">TIMEPLAN OG BOOKING</p><h2>Booking og tilgjengelighet</h2><p>Definer når elever kan sende forespørsel om undervisning.</p></div><span class="settings-card-icon">▦</span></div>
+            <div class="teacher-settings-form-grid compact-grid">
+              <label class="teacher-field">Tidligste bookingfrist<select name="bookingNotice" data-setting><option value="12">12 timer før</option><option value="24" selected>24 timer før</option><option value="48">48 timer før</option><option value="72">72 timer før</option></select></label>
+              <label class="teacher-field">Maks. frem i kalenderen<select name="bookingWindow" data-setting><option value="30">30 dager</option><option value="60" selected>60 dager</option><option value="90">90 dager</option></select></label>
+              <label class="teacher-field">Pause mellom timer<select name="bufferTime" data-setting><option value="0">Ingen</option><option value="5">5 minutter</option><option value="10" selected>10 minutter</option><option value="15">15 minutter</option><option value="30">30 minutter</option></select></label>
+              <label class="teacher-field">Tidssone<select name="timezone" data-setting><option value="Europe/Oslo" selected>Europe/Oslo (CET/CEST)</option><option value="Europe/Kyiv">Europe/Kyiv</option><option value="UTC">UTC</option></select></label>
+            </div>
+            <p class="settings-subheading">Vanlig tilgjengelighet</p>
+            <div class="availability-grid">
+              <label><input type="checkbox" data-setting name="dayMon" checked><span>Man</span></label><label><input type="checkbox" data-setting name="dayTue" checked><span>Tir</span></label><label><input type="checkbox" data-setting name="dayWed" checked><span>Ons</span></label><label><input type="checkbox" data-setting name="dayThu" checked><span>Tor</span></label><label><input type="checkbox" data-setting name="dayFri" checked><span>Fre</span></label><label><input type="checkbox" data-setting name="daySat"><span>Lør</span></label><label><input type="checkbox" data-setting name="daySun"><span>Søn</span></label>
+            </div>
+            <div class="teacher-settings-form-grid compact-grid availability-hours"><label class="teacher-field">Fra<input type="time" name="availableFrom" data-setting value="10:00"></label><label class="teacher-field">Til<input type="time" name="availableTo" data-setting value="18:00"></label></div>
+            <p class="settings-footnote">Dette er standardtilgjengelighet. Faktiske ledige tider skal senere beregnes mot kalenderen og allerede bookede timer.</p>
+          </section>
+          <section class="teacher-settings-card" id="packages">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">UNDERVISNING OG BETALING</p><h2>Pakker og priser</h2><p>Sett standardinnstillinger for undervisningspakker og betaling.</p></div><span class="settings-card-icon">◇</span></div>
+            <div class="teacher-settings-form-grid compact-grid">
+              <label class="teacher-field">Standard pakkestørrelse<select name="packageSize" data-setting><option value="4" selected>4 timer</option><option value="5">5 timer</option><option value="8">8 timer</option><option value="10">10 timer</option></select></label>
+              <label class="teacher-field">Pakkens gyldighet<select name="packageValidity" data-setting><option value="60">60 dager</option><option value="90" selected>90 dager</option><option value="120">120 dager</option><option value="180">180 dager</option></select></label>
+              <label class="teacher-field">Betalingsmåte<select name="paymentMethod" data-setting><option value="invoice" selected>Faktura</option><option value="vipps">Vipps</option><option value="bank">Bankoverføring</option><option value="other">Avtales individuelt</option></select></label>
+              <label class="teacher-field">Valuta<select name="currency" data-setting><option value="NOK" selected>NOK · Norske kroner</option><option value="EUR">EUR · Euro</option><option value="USD">USD · Amerikanske dollar</option></select></label>
+              <label class="teacher-field">Pris vokal per standardpakke<input type="number" name="voicePrice" data-setting min="0" step="50" placeholder="For eksempel 2400"></label>
+              <label class="teacher-field">Pris piano per standardpakke<input type="number" name="pianoPrice" data-setting min="0" step="50" placeholder="For eksempel 2400"></label>
+            </div>
+            <p class="settings-footnote">Prisene er valgfrie demo-felt. Betaling, faktura og automatisk fornyelse er ikke aktivert.</p>
+          </section>
+          <section class="teacher-settings-card" id="policies">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">FORVENTNINGER OG AVTALER</p><h2>Regler og vilkår</h2><p>Gjør avbestilling, betaling og pakkevilkår tydelige før en elev booker.</p></div><span class="settings-card-icon">≡</span></div>
+            <div class="teacher-settings-form-grid compact-grid">
+              <label class="teacher-field">Frist for avbestilling<select name="cancellationHours" data-setting><option value="6">6 timer</option><option value="12" selected>12 timer</option><option value="24">24 timer</option><option value="48">48 timer</option></select></label>
+              <label class="teacher-field">Overføringer per måned<select name="monthlyTransfers" data-setting><option value="0">Ingen</option><option value="1" selected>1 overføring</option><option value="2">2 overføringer</option><option value="unlimited">Etter avtale</option></select></label>
+              <label class="teacher-field">Gebyr ved sen avbestilling<input type="number" name="lateCancellationFee" data-setting min="0" step="50" value="0"></label>
+              <label class="teacher-field">Gebyr ved flytting av time<input type="number" name="rescheduleFee" data-setting min="0" step="50" value="100"></label>
+            </div>
+            <label class="teacher-field policy-text-field">Regler som vises til elever<textarea name="policyText" data-setting rows="5">Avbestilling må meldes senest 12 timer før avtalt time. Ved senere avbestilling kan timen belastes i henhold til avtalen. Én overføring av time per måned kan avtales. Pakker og betaling avtales før oppstart.</textarea></label>
+            <div class="settings-caution"><strong>Viktig før publisering</strong><p>Dette er redigerbare utkast, ikke juridisk kvalitetssikrede vilkår. Kontroller reglene mot norsk forbrukerrett, personvernregler og eventuelle regler for undervisningslokalet før de tas i bruk.</p></div>
+          </section>
+          <section class="teacher-settings-card" id="notifications">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">HOLD DEG OPPDATERT</p><h2>Varsler</h2><p>Velg hvilke hendelser du ønsker å følge opp.</p></div><span class="settings-card-icon">♧</span></div>
+            <label class="teacher-setting-toggle"><span><strong>Ny bookingforespørsel</strong><small>Når en elev ber om en ny time.</small></span><input type="checkbox" name="notifyBooking" data-setting checked><i></i></label>
+            <label class="teacher-setting-toggle"><span><strong>Avbestilling fra elev</strong><small>Når en elev avbestiller eller flytter en time.</small></span><input type="checkbox" name="notifyCancellation" data-setting checked><i></i></label>
+            <label class="teacher-setting-toggle"><span><strong>Nye meldinger</strong><small>Når en elev sender deg en melding.</small></span><input type="checkbox" name="notifyMessages" data-setting checked><i></i></label>
+            <label class="teacher-setting-toggle"><span><strong>Pakke nærmer seg slutten</strong><small>Påminnelse når eleven har én betalt time igjen.</small></span><input type="checkbox" name="notifyPackage" data-setting checked><i></i></label>
+            <label class="teacher-setting-toggle"><span><strong>Daglig timeplan</strong><small>En oversikt over dagens undervisning.</small></span><input type="checkbox" name="notifyDaily" data-setting><i></i></label>
+            <p class="settings-footnote">Varsler lagres som preferanser i denne demoen. E-post og push-varsler må kobles til senere.</p>
+          </section>
+          <section class="teacher-settings-card" id="appearance">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">DIN ARBEIDSFLATE</p><h2>Utseende og språk</h2><p>Tilpass grensesnittet til hvordan du arbeider.</p></div><span class="settings-card-icon">◐</span></div>
+            <div class="teacher-settings-form-grid compact-grid">
+              <label class="teacher-field">Fargetema<select name="theme" id="teacherThemeSetting"><option value="light">Lyst tema</option><option value="dark">Mørkt tema</option></select></label>
+              <label class="teacher-field">Språk<select name="language" id="teacherLanguageSetting"><option value="no">Norsk bokmål</option><option value="uk">Українська</option><option value="ru">Русский</option></select></label>
+            </div>
+            <p class="settings-footnote">Språk og tema kan også endres fra menyen øverst. Innstillingen synkroniseres senere på tvers av alle enheter via kontoen.</p>
+          </section>
+          <section class="teacher-settings-card" id="privacy">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">SIKKERHET OG DATA</p><h2>Personvern og data</h2><p>Grunnleggende informasjon om hvordan lærerdata håndteres.</p></div><span class="settings-card-icon">⌑</span></div>
+            <div class="data-status-list"><div><span class="data-status-dot"></span><span><strong>Demolagring</strong><small>Innstillinger lagres kun lokalt i nettleseren.</small></span><b>AKTIV</b></div><div><span class="data-status-dot is-pending"></span><span><strong>Innlogging og tilgangskontroll</strong><small>Autentisering og lærerroller kobles til senere.</small></span><b>PLANLAGT</b></div><div><span class="data-status-dot is-pending"></span><span><strong>Sikker database og sikkerhetskopi</strong><small>Supabase, tilgangsregler og backup er ikke aktivert.</small></span><b>PLANLAGT</b></div></div>
+            <div class="settings-caution"><strong>Ikke legg inn ekte elevsensitiv informasjon ennå</strong><p>Demoen har ingen serverbasert tilgangskontroll eller databehandleravtale. Bruk kun testdata frem til sikker innlogging, tilgangsregler og GDPR-rutiner er implementert.</p></div>
+            <button type="button" class="teacher-secondary-button" id="exportSettings">Eksporter innstillinger (JSON)</button>
+            <button type="button" class="teacher-text-button" id="resetSettings">Tilbakestill lokale innstillinger</button>
+          </section>
+          <section class="teacher-settings-card" id="subscription">
+            <div class="teacher-settings-card-head"><div><p class="eyebrow">MELODY VOICE CLASSROOM</p><h2>Abonnement</h2><p>Oversikt over planen som er tenkt for denne plattformen.</p></div><span class="settings-card-icon">◎</span></div>
+            <div class="teacher-plan-preview"><div><span>DEMO-PLAN</span><strong>Teacher Studio</strong><small>Planlagt pris for fremtidige lærerkontoer</small></div><div class="plan-price">$15<small> / måned</small></div></div>
+            <p class="settings-footnote">Dette er kun en produktforhåndsvisning. Betaling, abonnementshåndtering og fakturering er ikke aktivert.</p>
+          </section>
+          <div class="teacher-settings-savebar"><span id="settingsSaveStatus" role="status" aria-live="polite">Endringer lagres automatisk i denne nettleseren.</span><button type="button" id="saveTeacherSettings">Lagre innstillinger</button></div>
+        </div>
+      </div>
+      <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO · DEMONSTRASJON</span></footer>
+    </div>
+  </main>
+</div>
+<script>
+(() => {
+ const STORE='melodyVoiceTeacherSettingsDemoV1';
+ const sidebar=document.getElementById('teacherSidebar');
+ const menu=document.getElementById('teacherMobileMenu');
+ const fields=[...document.querySelectorAll('[data-setting]')];
+ const status=document.getElementById('settingsSaveStatus');
+ const themeSelect=document.getElementById('teacherThemeSetting');
+ const languageSelect=document.getElementById('teacherLanguageSetting');
+ const translate=(value)=>window.classroomTranslateText?window.classroomTranslateText(value):value;
+ function read(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch{return {}}}
+ function collect(){const values={};fields.forEach(field=>{values[field.name]=field.type==='checkbox'?field.checked:field.value});return values}
+ function apply(values){fields.forEach(field=>{if(Object.prototype.hasOwnProperty.call(values,field.name)){if(field.type==='checkbox')field.checked=Boolean(values[field.name]);else field.value=values[field.name]}})}
+ function save(show=true){try{localStorage.setItem(STORE,JSON.stringify(collect()));if(show)status.textContent=translate('Innstillingene er lagret i denne nettleseren.')}catch{status.textContent=translate('Kunne ikke lagre. Kontroller nettleserens lagringsinnstillinger.')}}
+ apply(read());
+ fields.forEach(field=>field.addEventListener('change',()=>save()));
+ fields.forEach(field=>{if(field.tagName==='TEXTAREA'||field.type==='text'||field.type==='email'||field.type==='url'||field.type==='number')field.addEventListener('input',()=>{status.textContent=translate('Ulagrede endringer');});});
+ document.getElementById('saveTeacherSettings').addEventListener('click',()=>save());
+ themeSelect.addEventListener('change',()=>{localStorage.setItem('melodyVoiceClassroomTheme',themeSelect.value);document.documentElement.dataset.theme=themeSelect.value;});
+ languageSelect.addEventListener('change',()=>{localStorage.setItem('melodyVoiceLanguage',languageSelect.value);window.location.reload();});
+ document.getElementById('resetSettings').addEventListener('click',()=>{if(!confirm(translate('Er du sikker på at du vil tilbakestille alle lokale innstillinger?')))return;localStorage.removeItem(STORE);location.reload();});
+ document.getElementById('exportSettings').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='melody-voice-teacher-settings.json';link.click();URL.revokeObjectURL(url);status.textContent=translate('Innstillingene er eksportert.');});
+ menu.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open));});
+ document.querySelectorAll('[data-teacher-nav]').forEach(link=>link.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}));
+ document.querySelectorAll('.teacher-settings-nav a').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.teacher-settings-nav a').forEach(item=>item.classList.remove('is-current'));link.classList.add('is-current')}));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'){sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}});
+})();
+</script>
+</body>
+</html>
