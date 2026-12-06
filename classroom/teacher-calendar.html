@@ -88,7 +88,7 @@
             <input id="rescheduleDate" type="hidden" required>
 <div class="studio-date-picker" id="rescheduleDatePicker"><button type="button" class="studio-date-trigger" id="rescheduleDateTrigger" aria-haspopup="dialog" aria-expanded="false"><span id="rescheduleDateLabel">Velg dato</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></button><div class="studio-date-popover" id="rescheduleDatePopover" role="dialog" aria-label="Velg dato" hidden><div class="studio-date-head"><button type="button" id="reschedulePrevMonth" aria-label="Forrige måned">‹</button><strong id="rescheduleMonthLabel"></strong><button type="button" id="rescheduleNextMonth" aria-label="Neste måned">›</button></div><div class="studio-date-weekdays" id="rescheduleWeekdays"></div><div class="studio-date-days" id="rescheduleDays"></div><div class="studio-date-foot"><button type="button" id="rescheduleToday">I dag</button></div></div></div>
             <label for="rescheduleSlot">Ledige tidspunkt</label>
-            <select id="rescheduleSlot" required><option value="">Velg dato først</option></select>
+            <select id="rescheduleSlot" required hidden><option value="">Velg dato først</option></select><div class="studio-time-picker" id="rescheduleTimePicker"><p class="studio-time-empty">Velg først en dato for å se ledige timer</p></div>
             <p class="reschedule-availability-note" id="rescheduleAvailabilityNote">Tidspunktene beregnes fra lærerens tilgjengelighet og eksisterende timer.</p>
             <p class="reschedule-error" id="rescheduleError" role="alert" hidden></p>
             <div class="reschedule-actions"><button type="button" class="reschedule-secondary" id="cancelReschedule">Avbryt</button><button type="submit" class="reschedule-primary">Bekreft ny tid <span>↗</span></button></div>
@@ -612,11 +612,25 @@
       if(!eventToReschedule)return;
       const slots=getFreeSlots(rescheduleDate.value,eventToReschedule);
       rescheduleSlot.innerHTML=slots.length?'<option value="">Velg ledig tidspunkt</option>'+slots.map(time=>'<option value="'+time+'">'+time+'</option>').join(''):'<option value="">Ingen ledige tider denne dagen</option>';
+      const picker=document.getElementById('rescheduleTimePicker');
+      if(!slots.length){picker.innerHTML='<p class="studio-time-empty">Ingen ledige tider denne dagen</p>';}
+      else{
+        const selected=rescheduleSlot.value;
+        const groups=[{label:'Formiddag',test:t=>Number(t.slice(0,2))<12},{label:'Ettermiddag',test:t=>Number(t.slice(0,2))>=12&&Number(t.slice(0,2))<17},{label:'Kveld',test:t=>Number(t.slice(0,2))>=17}];
+        picker.innerHTML=groups.map(group=>{const times=slots.filter(group.test);return times.length?'<section class="studio-time-group"><h3>'+group.label+'</h3><div class="studio-time-options">'+times.map(time=>'<button type="button" class="studio-time-option'+(time===selected?' is-selected':'')+'" data-reschedule-time="'+time+'" aria-pressed="'+(time===selected)+'">'+time+'</button>').join('')+'</div></section>':''}).join('');
+        if(!selected)picker.insertAdjacentHTML('afterbegin','<p class="studio-time-hint">Velg et tidspunkt som passer</p>');
+      }
       rescheduleError.hidden=true;
       const settings=readTeacherAvailability();
       const dayAvailable=dateIsAvailable(rescheduleDate.value,settings);
       document.getElementById('rescheduleAvailabilityNote').textContent=dayAvailable?'Ledige tider basert på lærerens ukentlige tilgjengelighet, varighet og kalender.':'Læreren har ikke satt opp undervisning denne ukedagen.';
     }
+    document.getElementById('rescheduleTimePicker').addEventListener('click',event=>{
+      const button=event.target.closest('[data-reschedule-time]');if(!button)return;
+      rescheduleSlot.value=button.dataset.rescheduleTime;
+      document.querySelectorAll('.studio-time-option').forEach(option=>{const active=option===button;option.classList.toggle('is-selected',active);option.setAttribute('aria-pressed',String(active))});
+      rescheduleError.hidden=true;
+    });
     function closeReschedule(){rescheduleModal.hidden=true;eventToReschedule=null;document.body.classList.remove('modal-open')}
     function openReschedule(item){
       eventToReschedule=item;
