@@ -245,3 +245,40 @@
   padding-left:0;
   text-align:left;
 }
+
+/* Final alignment pass: center dropdown chevrons by positioning them against the full control box. */
+.student-picker-trigger,
+.date-picker-trigger,
+.time-picker-trigger{
+  position:relative;
+  box-sizing:border-box;
+  padding-right:42px;
+}
+.student-picker-trigger .student-picker-chevron,
+.date-picker-trigger .date-picker-trigger-chevron,
+.time-picker-trigger .time-input-chevron{
+  position:absolute;
+  top:50%;
+  right:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  align-self:auto;
+  flex:none;
+  width:18px;
+  height:18px;
+  margin:0;
+  padding:0;
+  line-height:18px;
+  text-align:center;
+  transform:translateY(-50%);
+}
+.student-picker-trigger .student-picker-chevron,
+.date-picker-trigger .date-picker-trigger-chevron{
+  font-family:Arial,sans-serif;
+  font-size:16px;
+}
+.time-picker-trigger .time-input-chevron{
+  font-family:Arial,sans-serif;
+  font-size:15px;
+}
