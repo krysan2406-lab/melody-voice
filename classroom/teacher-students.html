@@ -174,7 +174,7 @@
       {id:'markus-dahl',name:'Markus Dahl',email:'markus.dahl@email.no',duration:60,completed:2,total:4,next:'Ikke planlagt',status:'FØLG OPP'}
     ];
     const $ = id => document.getElementById(id);
-    const tbody=$('studentsTableBody'), search=$('studentsSearch'), empty=$('studentsEmpty');
+    const tbody=$('studentsTableBody'), search=$('studentsSearch'), globalSearch=$('teacherSearch'), empty=$('studentsEmpty');
     const modal=$('studentAdminModal'), deleteModal=$('studentDeleteModal'), form=$('studentAdminForm');
     let students=loadStudents(), pendingDelete=null;
     function loadStudents(){
@@ -208,6 +208,7 @@
     $('closeStudentAdmin').addEventListener('click',closeModal);
     modal.querySelectorAll('[data-close-student-modal]').forEach(el=>el.addEventListener('click',closeModal));
     search.addEventListener('input',render);
+    globalSearch?.addEventListener('input',()=>{search.value=globalSearch.value;render();});
     form.addEventListener('submit',event=>{
       event.preventDefault();
       const data=new FormData(form),name=String(data.get('name')||'').trim(),email=String(data.get('email')||'').trim();
