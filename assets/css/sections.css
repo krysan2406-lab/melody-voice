@@ -488,7 +488,8 @@
   transform-origin: center;
   transition: transform .42s cubic-bezier(.2,.65,.25,1), box-shadow .42s ease;
 }
-.classroom-teaser-visual:hover {
+.classroom-teaser-visual:hover,
+.js #classroom-preview.is-visible .classroom-teaser-visual:hover {
   transform: translateY(-4px) rotate(0);
   box-shadow: 0 28px 58px #2927222b;
 }
