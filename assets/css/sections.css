@@ -488,29 +488,31 @@
   transform-origin: center;
   transition: transform .42s cubic-bezier(.2,.65,.25,1), box-shadow .42s ease;
 }
-.classroom-teaser-visual:hover,
-.js #classroom-preview.is-visible .classroom-teaser-visual:hover {
-  transform: translateY(-4px) rotate(0);
-  box-shadow: 0 28px 58px #2927222b;
+@media (hover: hover) and (pointer: fine) {
+  .classroom-teaser-visual:hover,
+  .js #classroom-preview.is-visible .classroom-teaser-visual:hover {
+    transform: translateY(-4px) rotate(0);
+    box-shadow: 0 28px 58px #2927222b;
+  }
+  .classroom-teaser-visual:hover .classroom-preview-teacher img { transform: scale(1.035); }
+  .classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(1) { transform: translateY(-2px); }
+  .classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(2) { transform: translateY(-2px); transition-delay: .04s; }
+  .classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(3) { transform: translateY(-2px); transition-delay: .08s; }
+  .classroom-teaser-visual:hover .classroom-preview-tools span {
+    border-color: #c5a77d66;
+    background: #ffffff08;
+  }
 }
 .classroom-preview-teacher img {
   transform: scale(1.045);
   transition: transform 1.25s cubic-bezier(.2,.65,.25,1), filter .7s ease;
 }
 .classroom-teaser.is-visible .classroom-preview-teacher img { transform: scale(1); }
-.classroom-teaser-visual:hover .classroom-preview-teacher img { transform: scale(1.035); }
 .classroom-preview-monogram {
   animation: classroom-monogram-float 4.8s ease-in-out infinite;
 }
 .classroom-preview-tools span {
   transition: border-color .28s ease, background-color .28s ease, transform .28s ease;
-}
-.classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(1) { transform: translateY(-2px); }
-.classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(2) { transform: translateY(-2px); transition-delay: .04s; }
-.classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(3) { transform: translateY(-2px); transition-delay: .08s; }
-.classroom-teaser-visual:hover .classroom-preview-tools span {
-  border-color: #c5a77d66;
-  background: #ffffff08;
 }
 @keyframes classroom-monogram-float {
   0%, 100% { transform: translateY(0); }
