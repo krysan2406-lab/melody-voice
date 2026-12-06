@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-4">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-6">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-7">
   <script src="./assets/js/language.js?v=20261206-16" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
@@ -208,10 +208,13 @@
       upcoming.innerHTML=list.map(e=>{
         const cancelled=e.status==='cancelled';
         const progress=getPackageProgress(e.name);
+        const progressMarkup='<div class="upcoming-progress" aria-label="'+progress.completed+' / '+progress.total+' '+tr('gjennomført')+'"><strong>'+progress.completed+' / '+progress.total+'</strong><span>'+tr('gjennomført')+'</span><div class="upcoming-progress-track"><i style="width:'+progress.percent+'%"></i></div></div>';
+        const cancelledByStudent=e.cancelledBy==='student'||!e.cancelledBy;
+        const cancelledLabel=cancelled?(cancelledByStudent?'Avlyst av elev':'Avlyst av lærer'):'';
         const statusMarkup=cancelled
-          ? '<div class="upcoming-cancelled-status"><strong>'+tr('Avlyst av elev')+'</strong><span>'+tr('Avlyst')+': '+(e.cancelledAt?new Date(e.cancelledAt).toLocaleString(calendarLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('Tidspunkt ikke registrert'))+'</span><small>'+tr('Ikke trukket fra pakken')+'</small></div>'
-          : '<div class="upcoming-progress" aria-label="'+progress.completed+' / '+progress.total+' '+tr('gjennomført')+'"><strong>'+progress.completed+' / '+progress.total+'</strong><span>'+tr('gjennomført')+'</span><div class="upcoming-progress-track"><i style="width:'+progress.percent+'%"></i></div></div>';
-        return '<article class="upcoming-row '+(cancelled?'is-cancelled':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr('Eleven avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+e.kind+'"></i></article>';
+          ? '<div class="upcoming-cancelled-status"><strong>'+tr(cancelledLabel)+'</strong><span>'+tr('Avlyst')+': '+(e.cancelledAt?new Date(e.cancelledAt).toLocaleString(calendarLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('Tidspunkt ikke registrert'))+'</span><small>'+tr('Ikke trukket fra pakken')+'</small></div>'
+          : '<button type="button" class="upcoming-cancel-button" data-cancel-event="'+e.id+'">'+tr('Avlyste time')+'</button>';
+        return '<article class="upcoming-row '+(cancelled?'is-cancelled':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div>'+progressMarkup+'<div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr(cancelledByStudent?'Eleven avlyste denne timen':'Læreren avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+e.kind+'"></i></article>';
       }).join('');
     }
     function render(){
@@ -504,6 +507,19 @@
     document.getElementById('calendarNext').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(view==='month'?1:0),cursor.getDate()+(view==='week'?7:0));selected=iso(cursor);render()});
     document.getElementById('calendarToday').addEventListener('click',()=>{cursor=new Date();selected=iso(cursor);render()});
     document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x===b));render()}));
+    upcoming.addEventListener('click',event=>{
+      const button=event.target.closest('[data-cancel-event]');
+      if(!button)return;
+      const item=events.find(entry=>String(entry.id)===button.dataset.cancelEvent);
+      if(!item||item.status==='cancelled')return;
+      const confirmed=window.confirm(tr('Er du sikker på at du vil avlyse denne timen?'));
+      if(!confirmed)return;
+      item.status='cancelled';
+      item.cancelledBy='teacher';
+      item.cancelledAt=new Date().toISOString();
+      saveEvents();
+      render();
+    });
     grid.addEventListener('click',e=>{const d=e.target.closest('[data-date]');if(d){selected=d.dataset.date;cursor=dateOf(selected);view='day';document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));render();return;}const ev=e.target.closest('[data-event]');if(ev){const item=events.find(x=>x.id===Number(ev.dataset.event));if(item)alert(item.name+'\n'+fmtDate(item.date)+' · '+item.time+'–'+endTime(item)+'\n'+item.minutes+' min · '+item.place+'\n'+item.topic+' · '+item.level)}});
     const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
