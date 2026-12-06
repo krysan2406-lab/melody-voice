@@ -406,7 +406,8 @@
       "Profil, språk og utseende samles her når lærerinnstillingene er klare.":"Налаштування профілю, мови та вигляду будуть доступні тут, коли завершимо розробку кабінету викладача.",
       "ELEV":"УЧЕНЬ",
       "DEMO":"ДЕМО",
-      "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — робочий простір викладача для учнів, занять і навчальних матеріалів."
+      "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — робочий простір викладача для учнів, занять і навчальних матеріалів.",
+      "Melody Voice Classroom":"Melody Voice Classroom"
     },
     ru: {
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
@@ -807,7 +808,8 @@
       "Profil, språk og utseende samles her når lærerinnstillingene er klare.":"Настройки профиля, языка и внешнего вида появятся здесь, когда кабинет преподавателя будет готов.",
       "ELEV":"УЧЕНИК",
       "DEMO":"ДЕМО",
-      "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — рабочее пространство преподавателя для учеников, занятий и учебных материалов."
+      "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — рабочее пространство преподавателя для учеников, занятий и учебных материалов.",
+      "Melody Voice Classroom":"Melody Voice Classroom"
     }
   };
 
