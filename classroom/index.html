@@ -4,150 +4,294 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#fbf9f5">
-  <meta name="description" content="Melody Voice Classroom — privat forhåndsvisning av det digitale undervisningsrommet.">
-  <title>Classroom | Melody Voice</title>
+  <meta name="theme-color" content="#292722">
+  <meta name="description" content="Melody Voice Classroom — ditt personlige rom for sangundervisning.">
+  <title>Oversikt | Melody Voice Classroom</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/classroom.css">
+  <link rel="stylesheet" href="./assets/css/dashboard.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="./index.html" class="brand-mark" aria-label="Melody Voice Classroom">
+          <img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52">
+        </a>
+        <div class="brand-caption">PERSONLIG<br>SANGUNDERVISNING</div>
+      </div>
 
-  <div class="page-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Melody Voice Classroom">
-        <img src="../assets/images/melody-voice-logo.svg" alt="" width="64" height="64">
-      </a>
-      <div class="topbar-note">PERSONLIG SANGUNDERVISNING <span>·</span> OSLO</div>
-      <div class="preview-status"><span class="status-dot"></span> PRIVAT FORHÅNDSVISNING</div>
-    </header>
+      <div class="sidebar-user">
+        <div class="avatar avatar-large">A</div>
+        <div class="sidebar-user-copy">
+          <strong>Anna Berg</strong>
+          <span>Elevprofil <i class="demo-dot"></i></span>
+        </div>
+        <span class="user-menu-mark" aria-hidden="true">⌄</span>
+      </div>
 
-    <main id="main-content">
-      <section class="intro">
-        <p class="eyebrow">MELODY VOICE · ONLINE STUDIO</p>
-        <h1>Et rom for å <em>finne tonen.</em></h1>
-        <p class="intro-copy">Et rolig, personlig rom for sangundervisning — der du og stemmen din får plass.</p>
-      </section>
+      <nav class="side-nav" aria-label="Hovedmeny">
+        <p class="nav-label">ARBEIDSOMRÅDE</p>
+        <a class="nav-link is-active" href="#overview" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>
+          <span>Oversikt</span>
+        </a>
+        <a class="nav-link" href="#calendar" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"></path></svg>
+          <span>Kalender</span>
+        </a>
+        <a class="nav-link" href="./lesson.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg>
+          <span>Undervisningsrom</span>
+          <span class="nav-arrow">↗</span>
+        </a>
 
-      <section class="lesson-layout" aria-label="Forhåndsvisning av undervisningsrommet">
-        <div class="lesson-main">
-          <div class="lesson-heading">
-            <div>
-              <p class="eyebrow">UNDERVISNINGSROM</p>
-              <h2>Velkommen til timen</h2>
-            </div>
-            <span class="demo-label">DEMO · IKKE LIVE</span>
-          </div>
+        <p class="nav-label nav-label-spaced">LÆRINGSMATERIELL</p>
+        <a class="nav-link" href="#materials" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"></path><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h7"></path></svg>
+          <span>Materiell</span>
+        </a>
+        <a class="nav-link" href="#practice" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          <span>Øvelser og noter</span>
+        </a>
+        <a class="nav-link" href="#messages" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"></path><path d="M8 9h8M8 13h5"></path></svg>
+          <span>Meldinger</span>
+          <span class="nav-count">2</span>
+        </a>
+      </nav>
 
-          <section class="video-stage" aria-label="Forhåndsvisning av videorommet">
-            <div class="stage-topline">
-              <span class="stage-label"><span class="stage-mark"></span> PRIVAT LEKSJON</span>
-              <span class="stage-caption">VIDEOOMRÅDE</span>
-            </div>
+      <div class="sidebar-bottom">
+        <a class="nav-link" href="#help" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.4-1.8 3M12 17.5v.1"></path></svg>
+          <span>Hjelp og støtte</span>
+        </a>
+        <div class="sidebar-footer">
+          <span>MELODY VOICE</span>
+          <span>CLASSROOM <b>·</b> 01</span>
+        </div>
+      </div>
+    </aside>
 
-            <div class="participants">
-              <figure class="participant teacher">
-                <img class="teacher-photo" src="../assets/alona-about.webp" alt="Alona Krysan, vokalpedagog">
-                <figcaption class="participant-caption">
-                  <span class="participant-name">ALONA KRYSAN</span>
-                  <span class="participant-role">VOKALPEDAGOG</span>
-                </figcaption>
-                <span class="participant-state">FORHÅNDSVISNING</span>
-              </figure>
-
-              <figure class="participant student">
-                <div class="student-backdrop" aria-hidden="true">
-                  <span class="student-orbit orbit-one"></span>
-                  <span class="student-orbit orbit-two"></span>
-                  <span class="student-monogram">DU</span>
-                  <span class="student-hint">KAMERA ER IKKE TILKOBLET</span>
-                </div>
-                <figcaption class="participant-caption">
-                  <span class="participant-name">DIN PLASS</span>
-                  <span class="participant-role">ELEV</span>
-                </figcaption>
-                <span class="participant-state">DEMO</span>
-              </figure>
-            </div>
-
-            <div class="stage-bottom">
-              <p><span class="stage-dot"></span> Videotilkobling kommer i neste utviklingsfase</p>
-              <div class="control-preview" aria-label="Eksempler på samtalekontroller">
-                <span class="control-icon" title="Mikrofon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3m-4 0h8"></path></svg>
-                </span>
-                <span class="control-icon" title="Kamera" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3"></path></svg>
-                </span>
-                <span class="control-icon" title="Del skjerm" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8m-4-4v4m0-13v6m-3-3 3-3 3 3"></path></svg>
-                </span>
-              </div>
-            </div>
-          </section>
-
-          <div class="room-note">
-            <span class="note-mark">✳</span>
-            <p><strong>Et trygt rom for utvikling.</strong> Video, lyd og undervisningsverktøy kobles til når Classroom er ferdig utviklet.</p>
+    <main class="main-area" id="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+        <div class="topbar-context">
+          <span class="context-overline">MELODY VOICE</span>
+          <span class="context-divider">/</span>
+          <span>CLASSROOM</span>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="dashboardSearch" type="search" placeholder="Søk i Classroom" aria-label="Søk i Classroom">
+            <span class="search-shortcut">⌘ K</span>
+          </label>
+          <span class="preview-pill"><i></i> DEMO-KONTO</span>
+          <div class="top-profile">
+            <div class="avatar">A</div>
+            <div class="top-profile-copy"><strong>Anna Berg</strong><span>Elev</span></div>
+            <span class="profile-chevron">⌄</span>
           </div>
         </div>
+      </header>
 
-        <aside class="lesson-aside">
-          <section class="tools-card" aria-labelledby="tools-title">
-            <p class="eyebrow">ALT PÅ ETT STED</p>
-            <h2 id="tools-title">Verktøy for timen.</h2>
-            <p class="tools-intro">De viktigste hjelpemidlene — samlet i ett enkelt undervisningsrom.</p>
+      <div class="content-wrap">
+        <section class="welcome-row" id="overview">
+          <div>
+            <p class="eyebrow">MANDAG · DIN LÆRINGSOVERSIKT</p>
+            <h1>Hei, Anna <em>♡</em></h1>
+            <p class="welcome-copy">Velkommen tilbake. Her finner du alt du trenger til neste sangtime.</p>
+          </div>
+          <div class="welcome-date">
+            <span class="date-label">DENNE UKEN</span>
+            <strong>07—13 <small>DES</small></strong>
+          </div>
+        </section>
 
-            <div class="tool-list">
-              <div class="tool-item">
-                <span class="tool-icon piano-icon" aria-hidden="true">
-                  <svg viewBox="0 0 32 32"><rect x="3" y="8" width="26" height="16" rx="2"></rect><path d="M9 8v10m6-10v10m6-10v10m-12 0h18"></path><path d="M12 8v6m6-6v6m6-6v6"></path></svg>
-                </span>
-                <span class="tool-copy"><strong>Interaktivt piano</strong><small>Spill og øv sammen</small></span>
-                <span class="tool-soon">SNART</span>
-              </div>
-              <div class="tool-item">
-                <span class="tool-icon board-icon" aria-hidden="true">
-                  <svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="19" rx="2"></rect><path d="m10 17 5-6 3 3 4-5m-10 18h8m-4-5v5"></path></svg>
-                </span>
-                <span class="tool-copy"><strong>Felles tavle</strong><small>Tegn, skriv og forklar</small></span>
-                <span class="tool-soon">SNART</span>
-              </div>
-              <div class="tool-item">
-                <span class="tool-icon sheet-icon" aria-hidden="true">
-                  <svg viewBox="0 0 32 32"><path d="M8 4h12l5 5v19H8z"></path><path d="M20 4v6h5M12 15h9m-9 5h9m-9 5h6"></path></svg>
-                </span>
-                <span class="tool-copy"><strong>Noter og øvelser</strong><small>Del materiale til timen</small></span>
-                <span class="tool-soon">SNART</span>
-              </div>
-              <div class="tool-item">
-                <span class="tool-icon chat-icon" aria-hidden="true">
-                  <svg viewBox="0 0 32 32"><path d="M5 7h22v16H14l-7 5v-5H5z"></path><path d="M10 13h12m-12 5h8"></path></svg>
-                </span>
-                <span class="tool-copy"><strong>Chat</strong><small>Små beskjeder underveis</small></span>
-                <span class="tool-soon">SNART</span>
-              </div>
+        <div class="demo-notice">
+          <span class="notice-icon">✳</span>
+          <p><strong>Forhåndsvisning av elevkonto.</strong> Innhold og tall er eksempeldata og blir erstattet med personlige opplysninger når innlogging og elevdata kobles til.</p>
+          <span class="notice-tag">DEMO</span>
+        </div>
+
+        <section class="stat-grid" aria-label="Din læringsstatus">
+          <article class="stat-card stat-card-feature search-item" data-search="timer gjennomført undervisning">
+            <div class="stat-top"><span>GJENNOMFØRTE TIMER</span><span class="stat-icon">◷</span></div>
+            <div class="stat-value">12<span class="stat-unit">/ 16</span></div>
+            <div class="stat-foot"><span class="mini-progress"><i style="width:75%"></i></span><span>75 %</span></div>
+            <p>Du er godt i gang med utviklingen din</p>
+          </article>
+          <article class="stat-card search-item" data-search="øvelser hjemmelekser fullført">
+            <div class="stat-top"><span>ØVELSER FULLFØRT</span><span class="stat-icon">♪</span></div>
+            <div class="stat-value">08<span class="stat-unit">/ 12</span></div>
+            <div class="stat-foot"><span class="mini-progress progress-sage"><i style="width:66%"></i></span><span>66 %</span></div>
+            <p>Små steg gir stor utvikling</p>
+          </article>
+          <article class="stat-card search-item" data-search="materiell noter dokumenter">
+            <div class="stat-top"><span>TILGJENGELIG MATERIELL</span><span class="stat-icon">▤</span></div>
+            <div class="stat-value">06</div>
+            <div class="stat-foot stat-foot-text"><span>Materialer fra Alona</span><span class="stat-arrow">↗</span></div>
+            <p>Noter, lydfiler og øvelser samlet</p>
+          </article>
+          <article class="stat-card stat-card-soft search-item" data-search="ukentlig øving aktivitet">
+            <div class="stat-top"><span>ØVING DENNE UKEN</span><span class="stat-icon">✳</span></div>
+            <div class="stat-value">03<span class="stat-unit"> t</span></div>
+            <div class="stat-foot stat-foot-text"><span>+ 25 min siden sist uke</span><span class="stat-arrow">↗</span></div>
+            <p>En god rytme å bygge videre på</p>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel calendar-panel search-item" id="calendar" data-search="kalender ukeplan time sangtime timeplan">
+            <div class="panel-heading">
+              <div><p class="eyebrow">PLANLEGGING</p><h2>Min timeplan</h2></div>
+              <div class="calendar-tools"><span class="week-caption">7.—13. desember</span><div class="calendar-switch"><span class="selected">Uke</span><span>Måned</span></div></div>
             </div>
-          </section>
-
-          <section class="next-card">
-            <span class="next-symbol" aria-hidden="true">M</span>
-            <div>
-              <p class="eyebrow">MELODY VOICE CLASSROOM</p>
-              <h3>Din stemme. Ditt rom.</h3>
-              <p>Et digitalt supplement til den personlige undervisningen.</p>
+            <div class="week-calendar" aria-label="Eksempel på ukeplan">
+              <div class="week-corner"></div>
+              <div class="day-heading"><span>MAN</span><strong>07</strong></div>
+              <div class="day-heading"><span>TIR</span><strong>08</strong></div>
+              <div class="day-heading"><span>ONS</span><strong>09</strong></div>
+              <div class="day-heading"><span>TOR</span><strong>10</strong></div>
+              <div class="day-heading"><span>FRE</span><strong>11</strong></div>
+              <div class="time-label">09:00</div>
+              <div class="calendar-cell"></div>
+              <div class="calendar-cell"><div class="calendar-event event-sand"><b>Vokaloppvarming</b><small>09:00 · Øvelse</small></div></div>
+              <div class="calendar-cell"></div>
+              <div class="calendar-cell"></div>
+              <div class="calendar-cell"><div class="calendar-event event-sage"><b>Pust og støtte</b><small>09:00 · Øvelse</small></div></div>
+              <div class="time-label">11:00</div>
+              <div class="calendar-cell"></div>
+              <div class="calendar-cell"></div>
+              <div class="calendar-cell"><div class="calendar-event event-rose"><b>Sangtime</b><small>11:00 · Eksempel</small></div></div>
+              <div class="calendar-cell"></div>
+              <div class="calendar-cell"></div>
+              <div class="time-label">16:00</div>
+              <div class="calendar-cell"><div class="calendar-event event-lilac"><b>Repertoar</b><small>16:00 · Øvelse</small></div></div>
+              <div class="calendar-cell"></div>
+              <div class="calendar-cell"></div>
+              <div class="calendar-cell"><div class="calendar-event event-sand"><b>Sangtime</b><small>16:00 · Eksempel</small></div></div>
+              <div class="calendar-cell"></div>
             </div>
-          </section>
-        </aside>
-      </section>
+            <div class="calendar-legend"><span><i class="legend-dot dot-bronze"></i>Undervisning</span><span><i class="legend-dot dot-sage"></i>Egentrening</span><span class="legend-demo">EKSEMPELPLAN</span></div>
+          </article>
+
+          <div class="right-column">
+            <article class="panel course-panel search-item" data-search="mine kurs sangundervisning vokalpedagog alona">
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">DIN UNDERVISNING</p><h2>Mitt kurs</h2></div><span class="more-link">01</span></div>
+              <div class="course-visual">
+                <img src="../assets/alona-about.webp" alt="Alona Krysan, vokalpedagog">
+                <div class="course-image-shade"></div>
+                <span class="course-image-label">MELODY VOICE</span>
+                <span class="course-image-title">Vokalutvikling</span>
+              </div>
+              <div class="course-info"><div><strong>Individuell sangundervisning</strong><span>Med Alona Krysan</span></div><span class="course-status">AKTIV</span></div>
+              <div class="course-progress"><div class="progress-track"><i style="width:68%"></i></div><span>68 %</span></div>
+              <a href="./lesson.html" class="text-link">Gå til undervisningsrommet <span>↗</span></a>
+            </article>
+
+            <article class="panel tasks-panel search-item" data-search="kommende oppgaver hjemmelekser øvelser">
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">HUSK Å ØVE</p><h2>Oppgaver</h2></div><a class="more-link" href="#practice">SE ALLE ↗</a></div>
+              <a class="task-row" href="#practice"><span class="task-symbol task-symbol-lilac">♫</span><span class="task-copy"><strong>Vokaloppvarming</strong><small>7. desember · 10 min</small></span><span class="task-chevron">›</span></a>
+              <a class="task-row" href="#practice"><span class="task-symbol task-symbol-sage">✳</span><span class="task-copy"><strong>Pust og støtte</strong><small>9. desember · 15 min</small></span><span class="task-chevron">›</span></a>
+            </article>
+          </div>
+        </section>
+
+        <section class="materials-section" id="materials">
+          <div class="section-heading">
+            <div><p class="eyebrow">DINE RESSURSER</p><h2>Fortsett å utforske.</h2></div>
+            <a href="#practice" class="text-link">Se alt materiell <span>↗</span></a>
+          </div>
+          <div class="material-grid">
+            <article class="material-card search-item" data-search="pust støtte teknikk lyd øvelse">
+              <div class="material-art art-breath"><span class="art-number">01</span><span class="art-word">Pust<br><em>& støtte</em></span><span class="art-line"></span></div>
+              <div class="material-meta"><span>TEKNIKK · 8 MIN</span><span class="material-type">LYD + GUIDE</span></div>
+              <h3>Pust og støtte</h3><p>Finn en rolig og stabil pust i sangen.</p>
+            </article>
+            <article class="material-card search-item" data-search="resonans stemme øvelse vokal">
+              <div class="material-art art-resonance"><span class="art-number">02</span><span class="resonance-rings"></span><span class="art-word">Finn<br><em>klangen</em></span></div>
+              <div class="material-meta"><span>RESONANS · 6 MIN</span><span class="material-type">ØVELSE</span></div>
+              <h3>Resonans og klang</h3><p>Utforsk en friere og klarere stemme.</p>
+            </article>
+            <article class="material-card search-item" data-search="noter repertoar sang låt dokument">
+              <div class="material-art art-notes"><span class="art-number">03</span><span class="music-lines">♪ ♫ ♪</span><span class="art-word">Ditt<br><em>repertoar</em></span></div>
+              <div class="material-meta"><span>REPERTOAR · PDF</span><span class="material-type">NOTER</span></div>
+              <h3>Noter og repertoar</h3><p>Samlet materiale til sangene du jobber med.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="panel message-panel" id="messages">
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Siste melding</h2></div><span class="message-unread">2 NYE</span></div>
+            <div class="message-preview"><div class="teacher-avatar"><img src="../assets/alona-about.webp" alt=""></div><div class="message-copy"><strong>Alona Krysan</strong><span>Husk å varme opp stemmen før neste time. Vi sees snart!</span><small>Eksempelmelding · 10:24</small></div><span class="message-indicator"></span></div>
+          </article>
+          <article class="panel encouragement-panel">
+            <span class="encouragement-mark">“</span>
+            <p class="eyebrow">EN LITEN PÅMINNELSE</p>
+            <h2>Stemmen din utvikler seg, én øvelse om gangen.</h2>
+            <span class="encouragement-signature">Melody Voice</span>
+          </article>
+        </section>
+
+        <div class="search-empty" id="searchEmpty" hidden>Ingen treff. Prøv et annet søkeord.</div>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>ET PERSONLIG ROM FOR UTVIKLING <b>·</b> OSLO</span></footer>
+      </div>
     </main>
-
-    <footer class="footer">
-      <span>MELODY VOICE</span>
-      <span>ET PRIVAT UTVIKLINGSPROSJEKT</span>
-    </footer>
   </div>
+
+  <script>
+    (() => {
+      const menuButton = document.getElementById('mobileMenu');
+      const sidebar = document.getElementById('sidebar');
+      const search = document.getElementById('dashboardSearch');
+      const searchable = [...document.querySelectorAll('.search-item')];
+      const empty = document.getElementById('searchEmpty');
+      const navLinks = [...document.querySelectorAll('[data-nav-link]')];
+
+      menuButton?.addEventListener('click', () => {
+        const isOpen = sidebar.classList.toggle('is-open');
+        menuButton.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          navLinks.forEach(item => item.classList.remove('is-active'));
+          link.classList.add('is-active');
+          sidebar.classList.remove('is-open');
+          menuButton?.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      search?.addEventListener('input', () => {
+        const query = search.value.trim().toLocaleLowerCase('no');
+        let visible = 0;
+        searchable.forEach(item => {
+          const matches = !query || (item.dataset.search || item.textContent).toLocaleLowerCase('no').includes(query);
+          item.hidden = !matches;
+          if (matches) visible++;
+        });
+        if (empty) empty.hidden = visible !== 0;
+      });
+
+      document.addEventListener('keydown', event => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          search?.focus();
+        }
+        if (event.key === 'Escape') {
+          sidebar.classList.remove('is-open');
+          menuButton?.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
