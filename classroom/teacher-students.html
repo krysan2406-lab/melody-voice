@@ -118,7 +118,7 @@
         <section class="students-summary" aria-label="Elevstatistikk">
           <button class="students-summary-card" type="button" data-student-filter="active" aria-pressed="false"><span>AKTIVE ELEVER</span><strong id="activeStudentCount">3</strong><small>Elever i undervisning</small><i class="summary-card-hint">Vis elever ↗</i></button>
           <button class="students-summary-card" type="button" data-student-filter="completed" aria-pressed="false"><span>GJENNOMFØRTE TIMER</span><strong id="completedLessonCount">6</strong><small>Registrert i demooversikten</small><i class="summary-card-hint">Vis elever ↗</i></button>
-          <button class="students-summary-card" type="button" data-student-filter="ending" aria-pressed="false"><span>PAKKER SOM NÆRMER SEG SLUTT</span><strong id="lowPackageCount">2</strong><small>To eller færre timer igjen</small><i class="summary-card-hint">Vis elever ↗</i></button>
+          <button class="students-summary-card" type="button" data-student-filter="one-left" aria-pressed="false"><span>PAKKER NÆRMER SEG SLUTTEN</span><strong id="oneLessonLeftCount">1</strong><small>Én betalt time igjen</small><i class="summary-card-hint">Vis elever ↗</i></button>
         </section>
         <section class="panel students-list-panel" id="studentsListPanel">
           <div class="students-list-heading"><div><p class="eyebrow">OVERSIKT</p><h2 id="studentsListTitle">Alle elever</h2><p id="studentsListDescription">Se undervisningslengde, fremdrift og administrer elevlisten.</p><button class="students-reset-filter" id="resetStudentFilter" type="button" hidden>Vis alle elever</button></div><label class="students-search"><span aria-hidden="true">⌕</span><input id="studentsSearch" type="search" placeholder="Søk etter elev…" aria-label="Søk etter elev"></label></div>
@@ -193,7 +193,7 @@
     const $ = id => document.getElementById(id);
     const tbody=$('studentsTableBody'), search=$('studentsSearch'), globalSearch=$('teacherSearch'), empty=$('studentsEmpty');
     const modal=$('studentAdminModal'), deleteModal=$('studentDeleteModal'), form=$('studentAdminForm');
-    let students=loadStudents(), pendingDelete=null, currentFilter='all';
+    let students=loadStudents(), pendingDelete=null, currentFilter=new URLSearchParams(window.location.search).get('filter')==='one-left'?'one-left':'all';
     function loadStudents(){
       try { const saved=JSON.parse(localStorage.getItem(STORE_KEY)); return Array.isArray(saved)?saved:initialStudents; }
       catch { return initialStudents; }
@@ -203,7 +203,7 @@
     function render(){
       const q=(search?.value||'').trim().toLocaleLowerCase();
       const matching=students.filter(s=>(s.name+' '+s.email).toLocaleLowerCase().includes(q));
-      const filtered=matching.filter(s=>currentFilter==='active'?s.completed<s.total:currentFilter==='completed'?Number(s.completed)>0:currentFilter==='ending'?s.total-s.completed<=2:true);
+      const filtered=matching.filter(s=>currentFilter==='active'?s.completed<s.total:currentFilter==='completed'?Number(s.completed)>0:currentFilter==='ending'?s.total-s.completed<=2:currentFilter==='one-left'?s.total-s.completed===1:true);
       tbody.innerHTML=filtered.map(s=>{
         const percent=Math.min(100,Math.round((s.completed/Math.max(1,s.total))*100));
         const status=s.completed>=s.total?'PAKKE FULLFØRT':s.total-s.completed<=2?'FORNY PAKKE':s.status;
@@ -213,9 +213,9 @@
       empty.hidden=filtered.length!==0;
       $('activeStudentCount').textContent=students.filter(s=>s.completed<s.total).length;
       $('completedLessonCount').textContent=students.reduce((sum,s)=>sum+Number(s.completed||0),0);
-      $('lowPackageCount').textContent=students.filter(s=>s.total-s.completed<=2).length;
+      $('oneLessonLeftCount').textContent=students.filter(s=>Number(s.total)-Number(s.completed)===1).length;
       const tr = window.classroomTranslateText || (value => value);
-      const titles={all:['Alle elever','Se undervisningslengde, fremdrift og administrer elevlisten.'],active:['Aktive elever','Elever som fortsatt har timer igjen i pakken sin.'],completed:['Elever med gjennomførte timer','Elever med minst én registrert undervisningstime.'],ending:['Pakker som nærmer seg slutten','Elever med to eller færre timer igjen i undervisningspakken.']};
+      const titles={all:['Alle elever','Se undervisningslengde, fremdrift og administrer elevlisten.'],active:['Aktive elever','Elever som fortsatt har timer igjen i pakken sin.'],completed:['Elever med gjennomførte timer','Elever med minst én registrert undervisningstime.'],ending:['Pakker som nærmer seg slutten','Elever med to eller færre timer igjen i undervisningspakken.'],'one-left':['Elever med én betalt time igjen','Viser elever som har nøyaktig én betalt undervisningstime igjen i pakken.']};
       $('studentsListTitle').textContent=tr(titles[currentFilter][0]);
       $('studentsListDescription').textContent=tr(titles[currentFilter][1]);
       $('resetStudentFilter').hidden=currentFilter==='all';
@@ -272,6 +272,7 @@
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open));});
     document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');}));
     render();
+    if(currentFilter==='one-left') requestAnimationFrame(()=> $('studentsListPanel')?.scrollIntoView({behavior:'smooth',block:'start'}));
   })();
   </script>
 
