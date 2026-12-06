@@ -58,7 +58,7 @@
     "Kort beskrivelse": "Короткий опис", "Type ressurs": "Тип матеріалу", "Kategori": "Категорія",
     "Lenke til fil eller ressurs": "Посилання на файл або матеріал", "Avbryt": "Скасувати",
     "Ingen nye ressurser ennå": "Поки немає нових матеріалів",
-    "Materiell fra læreren din.": "Матеріали від вашого викладача."
+    "Materiell fra læreren din.": "Матеріали від вашого викладача.",
     "KONFIGURER DITT ARBEIDSOMRÅDE": "НАЛАШТУЙТЕ СВІЙ РОБОЧИЙ ПРОСТІР",
     "Samle profil, undervisning, booking, regler og kontovalg på ett sted.": "Керуйте профілем, уроками, записом, правилами та налаштуваннями облікового запису в одному місці.",
     "Demonstrasjonsinnstillinger": "Демонстраційні налаштування",
@@ -572,7 +572,7 @@
     "Kort beskrivelse": "Краткое описание", "Type ressurs": "Тип материала", "Kategori": "Категория",
     "Lenke til fil eller ressurs": "Ссылка на файл или материал", "Avbryt": "Отмена",
     "Ingen nye ressurser ennå": "Пока нет новых материалов",
-    "Materiell fra læreren din.": "Материалы от вашего преподавателя."
+    "Materiell fra læreren din.": "Материалы от вашего преподавателя.",
     "KONFIGURER DITT ARBEIDSOMRÅDE": "НАСТРОЙТЕ СВОЁ РАБОЧЕЕ ПРОСТРАНСТВО",
     "Samle profil, undervisning, booking, regler og kontovalg på ett sted.": "Управляйте профилем, уроками, записью, правилами и настройками аккаунта в одном месте.",
     "Demonstrasjonsinnstillinger": "Демонстрационные настройки",
