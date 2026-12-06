@@ -45,8 +45,13 @@ for (const lang of ['uk', 'ru']) {
     errors.push('translations.' + lang + ': missing [' + missing.join(', ') + '], extra [' + extra.join(', ') + ']');
   }
 }
-for (const [, key] of index.matchAll(/\bdata-i18n(?:-html|-placeholder)?=["']([^"']+)["']/g)) {
+for (const [, key] of index.matchAll(/\bdata-i18n(?:-html|-placeholder|-aria-label|-title|-alt)?=["']([^"']+)["']/g)) {
   if (!translationKeys.has(key)) errors.push('index.html: translation key not found: ' + key);
+}
+
+const languageModule = fs.readFileSync('assets/js/modules/language.js', 'utf8');
+if (!languageModule.includes("$('[data-i18n]')") || languageModule.includes("footer .foot > div > small")) {
+  errors.push('language module: generic translation pass or safe footer handling check failed');
 }
 
 const form = index.match(/<form\b[\s\S]*?<\/form>/i)?.[0];
