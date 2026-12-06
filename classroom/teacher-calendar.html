@@ -75,6 +75,25 @@
     </main>
   </div>
 
+      <div class="reschedule-modal" id="rescheduleModal" hidden>
+        <div class="reschedule-backdrop" data-close-reschedule></div>
+        <section class="reschedule-card" role="dialog" aria-modal="true" aria-labelledby="rescheduleTitle">
+          <button type="button" class="reschedule-close" id="closeReschedule" aria-label="Lukk">×</button>
+          <p class="eyebrow">ENDRE UNDERVISNINGSTID</p>
+          <h2 id="rescheduleTitle">Flytt undervisningstime</h2>
+          <p class="reschedule-intro" id="rescheduleLessonSummary"></p>
+          <div class="reschedule-current"><span>NÅVÆRENDE TID</span><strong id="rescheduleOldTime">—</strong></div>
+          <form id="rescheduleForm">
+            <label for="rescheduleDate">Velg ny dato</label>
+            <input id="rescheduleDate" type="date" required>
+            <label for="rescheduleSlot">Ledige tidspunkt</label>
+            <select id="rescheduleSlot" required><option value="">Velg dato først</option></select>
+            <p class="reschedule-availability-note" id="rescheduleAvailabilityNote">Tidspunktene beregnes fra lærerens tilgjengelighet og eksisterende timer.</p>
+            <p class="reschedule-error" id="rescheduleError" role="alert" hidden></p>
+            <div class="reschedule-actions"><button type="button" class="reschedule-secondary" id="cancelReschedule">Avbryt</button><button type="submit" class="reschedule-primary">Bekreft ny tid <span>↗</span></button></div>
+          </form>
+        </section>
+      </div>
       <div class="lesson-modal" id="lessonModal" hidden>
         <div class="lesson-modal-backdrop" data-close-lesson-modal></div>
         <section class="lesson-modal-card" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
@@ -237,7 +256,7 @@
         const cancelledLabel=cancelled?(cancelledByStudent?'Avlyst av elev':'Avlyst av lærer'):'';
         const statusMarkup=cancelled
           ? '<div class="upcoming-cancelled-status"><strong>'+tr(cancelledLabel)+'</strong><span>'+tr('Avlyst')+': '+(e.cancelledAt?new Date(e.cancelledAt).toLocaleString(calendarLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('Tidspunkt ikke registrert'))+'</span><small>'+tr('Ikke trukket fra pakken')+'</small></div>'
-          : '<button type="button" class="upcoming-cancel-button" data-cancel-event="'+e.id+'">'+tr('Avlyste time')+'</button>';
+          : '<div class="upcoming-action-group"><button type="button" class="upcoming-reschedule-button" data-reschedule-event="'+e.id+'">'+tr('Flytt time')+'</button><button type="button" class="upcoming-cancel-button" data-cancel-event="'+e.id+'">'+tr('Avlys')+'</button></div>';
         return '<article class="upcoming-row '+(cancelled?'is-cancelled':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div>'+progressMarkup+'<div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(subjectLabel)+' · '+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr(cancelledByStudent?'Eleven avlyste denne timen':'Læreren avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+e.kind+'"></i></article>';
       }).join('');
     }
@@ -551,24 +570,95 @@
     document.getElementById('calendarNext').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(view==='month'?1:0),cursor.getDate()+(view==='week'?7:0));selected=iso(cursor);render()});
     document.getElementById('calendarToday').addEventListener('click',()=>{cursor=new Date();selected=iso(cursor);render()});
     document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x===b));render()}));
+    const rescheduleModal=document.getElementById('rescheduleModal');
+    const rescheduleForm=document.getElementById('rescheduleForm');
+    const rescheduleDate=document.getElementById('rescheduleDate');
+    const rescheduleSlot=document.getElementById('rescheduleSlot');
+    const rescheduleError=document.getElementById('rescheduleError');
+    let eventToReschedule=null;
+    function readTeacherAvailability(){
+      const defaults={dayMon:true,dayTue:true,dayWed:true,dayThu:true,dayFri:true,daySat:false,daySun:false,availableFrom:'10:00',availableTo:'18:00',bufferTime:'10'};
+      try{return {...defaults,...JSON.parse(localStorage.getItem('melodyVoiceTeacherSettingsDemoV1')||'{}')}}catch{return defaults}
+    }
+    function dateIsAvailable(date,settings){
+      const day=(dateOf(date).getDay()+6)%7;
+      const keys=['dayMon','dayTue','dayWed','dayThu','dayFri','daySat','daySun'];
+      return Boolean(settings[keys[day]]);
+    }
+    function getFreeSlots(date,item){
+      const settings=readTeacherAvailability();
+      if(!dateIsAvailable(date,settings))return [];
+      const start=Number(String(settings.availableFrom||'10:00').slice(0,2))*60+Number(String(settings.availableFrom||'10:00').slice(3,5));
+      const finish=Number(String(settings.availableTo||'18:00').slice(0,2))*60+Number(String(settings.availableTo||'18:00').slice(3,5));
+      const buffer=Math.max(0,Number(settings.bufferTime)||0),duration=Number(item.minutes)||45,slots=[];
+      const today=new Date();today.setHours(0,0,0,0);
+      const selectedDate=dateOf(date);
+      if(selectedDate<today)return [];
+      for(let minute=start;minute+duration<=finish;minute+=30){
+        const h=String(Math.floor(minute/60)).padStart(2,'0'),m=String(minute%60).padStart(2,'0'),time=h+':'+m;
+        if(date===item.date&&time===item.time)continue;
+        const end=minute+duration;
+        const conflict=events.some(other=>{
+          if(other.id===item.id||other.status==='cancelled'||other.date!==date)return false;
+          const [oh,om]=other.time.split(':').map(Number),otherStart=oh*60+om,otherEnd=otherStart+Number(other.minutes||45);
+          return minute<otherEnd+buffer&&end+buffer>otherStart;
+        });
+        if(!conflict)slots.push(time);
+      }
+      return slots;
+    }
+    function refreshRescheduleSlots(){
+      if(!eventToReschedule)return;
+      const slots=getFreeSlots(rescheduleDate.value,eventToReschedule);
+      rescheduleSlot.innerHTML=slots.length?'<option value="">Velg ledig tidspunkt</option>'+slots.map(time=>'<option value="'+time+'">'+time+'</option>').join(''):'<option value="">Ingen ledige tider denne dagen</option>';
+      rescheduleError.hidden=true;
+      const settings=readTeacherAvailability();
+      const dayAvailable=dateIsAvailable(rescheduleDate.value,settings);
+      document.getElementById('rescheduleAvailabilityNote').textContent=dayAvailable?'Ledige tider basert på lærerens ukentlige tilgjengelighet, varighet og kalender.':'Læreren har ikke satt opp undervisning denne ukedagen.';
+    }
+    function closeReschedule(){rescheduleModal.hidden=true;eventToReschedule=null;document.body.classList.remove('modal-open')}
+    function openReschedule(item){
+      eventToReschedule=item;
+      document.getElementById('rescheduleLessonSummary').textContent=item.name+' · '+tr(item.subject==='piano'?'Piano':'Vokal')+' · '+item.minutes+' '+tr('min');
+      document.getElementById('rescheduleOldTime').textContent=fmtDate(item.date)+' · '+item.time;
+      const minDate=iso(new Date());
+      rescheduleDate.min=minDate;
+      rescheduleDate.value=item.date>=minDate?item.date:minDate;
+      refreshRescheduleSlots();
+      rescheduleModal.hidden=false;document.body.classList.add('modal-open');rescheduleDate.focus();
+    }
+    rescheduleDate.addEventListener('change',refreshRescheduleSlots);
+    document.getElementById('closeReschedule').addEventListener('click',closeReschedule);
+    document.getElementById('cancelReschedule').addEventListener('click',closeReschedule);
+    rescheduleModal.querySelectorAll('[data-close-reschedule]').forEach(el=>el.addEventListener('click',closeReschedule));
+    rescheduleForm.addEventListener('submit',event=>{
+      event.preventDefault();if(!eventToReschedule)return;
+      const slots=getFreeSlots(rescheduleDate.value,eventToReschedule);
+      if(!slots.includes(rescheduleSlot.value)){rescheduleError.textContent='Dette tidspunktet er ikke lenger ledig. Velg et annet tidspunkt.';rescheduleError.hidden=false;refreshRescheduleSlots();return}
+      const previous={date:eventToReschedule.date,time:eventToReschedule.time};
+      eventToReschedule.date=rescheduleDate.value;eventToReschedule.time=rescheduleSlot.value;
+      eventToReschedule.rescheduledAt=new Date().toISOString();
+      eventToReschedule.previousDate=previous.date;eventToReschedule.previousTime=previous.time;
+      eventToReschedule.status='rescheduled';
+      saveEvents();closeReschedule();render();
+    });
     upcoming.addEventListener('click',event=>{
+      const moveButton=event.target.closest('[data-reschedule-event]');
+      if(moveButton){const item=events.find(entry=>String(entry.id)===moveButton.dataset.rescheduleEvent);if(item&&item.status!=='cancelled')openReschedule(item);return}
       const button=event.target.closest('[data-cancel-event]');
       if(!button)return;
       const item=events.find(entry=>String(entry.id)===button.dataset.cancelEvent);
       if(!item||item.status==='cancelled')return;
       const confirmed=window.confirm(tr('Er du sikker på at du vil avlyse denne timen?'));
       if(!confirmed)return;
-      item.status='cancelled';
-      item.cancelledBy='teacher';
-      item.cancelledAt=new Date().toISOString();
-      saveEvents();
-      render();
+      item.status='cancelled';item.cancelledBy='teacher';item.cancelledAt=new Date().toISOString();
+      saveEvents();render();
     });
     grid.addEventListener('click',e=>{const d=e.target.closest('[data-date]');if(d){selected=d.dataset.date;cursor=dateOf(selected);view='day';document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));render();return;}const ev=e.target.closest('[data-event]');if(ev){const item=events.find(x=>x.id===Number(ev.dataset.event));if(item)alert(item.name+'\n'+fmtDate(item.date)+' · '+item.time+'–'+endTime(item)+'\n'+item.minutes+' min · '+item.place+'\n'+item.topic+' · '+item.level)}});
     const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
     document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal();closeDatePicker();closeTimePicker()}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal();if(!rescheduleModal.hidden)closeReschedule();closeDatePicker();closeTimePicker()}});
     document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));
     render();
   })();
