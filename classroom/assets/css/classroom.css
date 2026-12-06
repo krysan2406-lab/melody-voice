@@ -548,3 +548,12 @@ a { color: inherit; text-decoration: none; }
     transition-duration: .01ms !important;
   }
 }
+
+/* Readable lesson-room controls with fluid sizing across screens */
+body{font-size:15px}
+.topbar-note,.preview-status,.stage-label,.stage-caption,.demo-label{font-size:11px}
+.intro-copy{font-size:15px}
+.tool-item,.room-note,.next-card p{font-size:13px}
+@media(min-width:1600px){.page-shell{width:min(1500px,calc(100% - 96px))}.intro-copy{font-size:16px}}
+@media(max-width:720px){body{font-size:14px}.intro-copy{font-size:13px}.stage-bottom p{font-size:11px}}
+@media(max-width:430px){body{font-size:13px}.intro-copy{font-size:12px}}
