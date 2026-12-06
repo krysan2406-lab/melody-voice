@@ -1,54 +1,558 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
-
 :root {
-  color-scheme: dark;
-  --bg: #10100f;
-  --panel: #191917;
-  --panel-soft: #22211e;
-  --text: #f3f0e9;
-  --muted: #aaa49a;
-  --accent: #c5a77d;
-  --line: rgba(232, 222, 207, .13);
+  --paper: #f4f0e9;
+  --cream: #fbf9f5;
+  --ink: #292722;
+  --muted: #746e65;
+  --bronze: #a68a66;
+  --line: #ddd5c9;
+  --soft-white: #fffdfa;
+  --deep: #292722;
+  --deep-soft: #38332d;
 }
+
 * { box-sizing: border-box; }
+
+html { min-width: 320px; scroll-behavior: smooth; }
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: radial-gradient(ellipse at 50% -20%, #30291f 0, var(--bg) 55%);
-  color: var(--text);
-  font-family: 'DM Sans', sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% -35%, rgba(166, 138, 102, .11), transparent 55%),
+    var(--cream);
+  font: 14px/1.8 'Manrope', Arial, sans-serif;
 }
-.classroom-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
-.topbar { min-height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
-.wordmark { color: var(--text); text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: .16em; }
-.wordmark span { color: var(--accent); }
-.session-state, .eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .19em; }
-.session-state { display: flex; align-items: center; gap: 9px; }
-.state-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px #c5a77d88; }
-.welcome { padding: 66px 0 36px; }
-.welcome h1 { margin: 13px 0 10px; font: 500 clamp(42px, 7vw, 68px)/1.04 'Playfair Display', Georgia, serif; letter-spacing: -.035em; }
-.welcome h1 em { color: var(--accent); }
-.intro { color: var(--muted); font-size: 15px; }
-.room-card { padding: clamp(20px, 4vw, 36px); border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, #1d1c19, #151513); box-shadow: 0 24px 80px #0005; }
-.room-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-.room-heading h2 { margin: 8px 0 0; font: 500 28px 'Playfair Display', Georgia, serif; }
-.demo-tag { padding: 7px 10px; border: 1px solid #c5a77d66; border-radius: 999px; color: var(--accent); font-size: 9px; font-weight: 700; letter-spacing: .13em; }
-.room-preview { min-height: 300px; margin-top: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(ellipse at center, #302b23, #141412 70%); text-align: center; }
-.avatar-mark { width: 62px; height: 62px; display: grid; place-items: center; border: 1px solid #c5a77d88; border-radius: 50%; color: var(--accent); font: 500 20px 'Playfair Display', Georgia, serif; }
-.room-preview p { margin: 18px 0 5px; font-size: 16px; font-weight: 600; }
-.room-preview span { color: var(--muted); font-size: 12px; }
-.room-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.tool-chip { padding: 11px 15px; border: 1px solid var(--line); border-radius: 9px; color: #d8d1c6; font-size: 12px; }
-.tool-chip span { margin-right: 7px; color: var(--accent); }
-.prototype-note { margin: 18px 0 0; color: var(--muted); font-size: 11px; }
-footer { display: flex; justify-content: space-between; gap: 18px; padding: 28px 0 36px; color: #777168; font-size: 9px; font-weight: 700; letter-spacing: .16em; }
-@media (max-width: 600px) {
-  .classroom-shell { width: min(100% - 32px, 1120px); }
-  .topbar { min-height: 68px; }
-  .welcome { padding: 48px 0 28px; }
-  .room-preview { min-height: 230px; }
-  .room-heading h2 { font-size: 23px; }
-  footer { flex-direction: column; }
+
+a { color: inherit; text-decoration: none; }
+
+.skip-link {
+  position: fixed;
+  z-index: 50;
+  top: 12px;
+  left: 16px;
+  padding: 10px 14px;
+  color: var(--soft-white);
+  background: var(--ink);
+  transform: translateY(-150%);
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
+.skip-link:focus { transform: translateY(0); }
+
+.page-shell {
+  width: min(1240px, calc(100% - 64px));
+  margin: 0 auto;
+}
+
+.topbar {
+  min-height: 86px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  border-bottom: 1px solid rgba(221, 213, 201, .9);
+  animation: header-in .7s ease both;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+}
+.brand img { width: 48px; height: 48px; object-fit: contain; }
+.brand-name {
+  font: 500 23px/1 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -.025em;
+}
+.brand-name em { color: var(--bronze); font-weight: 500; }
+
+.topbar-note,
+.preview-status {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  text-align: center;
+}
+.topbar-note span { color: var(--bronze); padding: 0 4px; }
+
+.preview-status {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+.status-dot,
+.stage-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--bronze);
+}
+.status-dot { animation: status-breathe 2.8s ease-in-out infinite; }
+
+.intro {
+  padding: 64px 0 38px;
+  animation: rise-in .8s cubic-bezier(.2,.65,.25,1) .08s both;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--bronze);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .21em;
+  line-height: 1.5;
+}
+.intro h1 {
+  max-width: 780px;
+  margin: 13px 0 8px;
+  font: 400 clamp(48px, 6.2vw, 76px)/.98 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -.045em;
+}
+.intro h1 em { color: var(--bronze); font-weight: 400; }
+.intro-copy {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(300px, .82fr);
+  align-items: start;
+  gap: 24px;
+  animation: rise-in .85s cubic-bezier(.2,.65,.25,1) .2s both;
+}
+.lesson-main { min-width: 0; }
+
+.lesson-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 17px;
+}
+.lesson-heading h2,
+.tools-card h2 {
+  margin: 8px 0 0;
+  font: 500 32px/1.04 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -.025em;
+}
+.demo-label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(166, 138, 102, .42);
+  border-radius: 2px;
+  color: #806849;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+
+.video-stage {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid rgba(221, 213, 201, .18);
+  border-radius: 10px;
+  color: #f7f1e8;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(166,138,102,.25), transparent 48%),
+    linear-gradient(145deg, #34302a, #25231f 72%);
+  box-shadow: 0 18px 45px rgba(41, 39, 34, .12);
+  transition: box-shadow .35s ease, transform .35s ease;
+}
+.video-stage:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 22px 52px rgba(41, 39, 34, .16);
+}
+.stage-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 15px;
+}
+.stage-label,
+.stage-caption {
+  color: #d9cfc1;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+.stage-label { display: inline-flex; align-items: center; gap: 8px; }
+.stage-mark {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bronze);
+  box-shadow: 0 0 10px rgba(197, 167, 125, .35);
+}
+.stage-caption { color: #a69c8e; }
+
+.participants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.participant {
+  position: relative;
+  min-width: 0;
+  min-height: 300px;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 6px;
+  background: #494138;
+}
+.teacher-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: saturate(.78) brightness(.84);
+  transform: scale(1.045);
+  animation: portrait-settle 1.4s cubic-bezier(.2,.65,.25,1) .48s both;
+}
+.teacher::after,
+.student::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+  background: linear-gradient(180deg, rgba(20,18,15,.06) 38%, rgba(20,18,15,.78) 100%);
+}
+.participant-caption {
+  position: absolute;
+  right: 15px;
+  bottom: 14px;
+  left: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.participant-name {
+  color: #fffaf2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+.participant-role {
+  color: #d0c5b5;
+  font-size: 8px;
+  letter-spacing: .14em;
+}
+.participant-state {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 2px;
+  color: #f4eee5;
+  background: rgba(30,28,24,.38);
+  backdrop-filter: blur(8px);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .11em;
+}
+.student-backdrop {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 43%, rgba(166,138,102,.34), transparent 37%),
+    linear-gradient(145deg, #5b5144, #292722 78%);
+}
+.student-orbit {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border: 1px solid rgba(216,196,165,.17);
+  border-radius: 50%;
+  animation: orbit-breathe 7s ease-in-out infinite;
+}
+.orbit-two { width: 172px; height: 172px; animation-delay: -3.5s; }
+.student-monogram {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(216,196,165,.55);
+  border-radius: 50%;
+  color: #e3c9a4;
+  background: rgba(35,32,28,.3);
+  font: 500 30px 'Cormorant Garamond', Georgia, serif;
+  box-shadow: 0 0 40px rgba(166,138,102,.12);
+}
+.student-hint {
+  position: absolute;
+  top: calc(50% + 58px);
+  color: #c7bba9;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: .14em;
+}
+.student::after { background: linear-gradient(180deg, transparent 35%, rgba(20,18,15,.7)); }
+
+.stage-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 2px 0;
+}
+.stage-bottom p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #c9beb0;
+  font-size: 9px;
+  line-height: 1.5;
+}
+.stage-dot { width: 6px; height: 6px; flex-basis: 6px; opacity: .9; }
+.control-preview { display: flex; align-items: center; gap: 7px; }
+.control-icon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 4px;
+  color: #d3c5b1;
+  background: rgba(255,255,255,.045);
+}
+.control-icon svg,
+.tool-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.room-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 15px 17px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--bronze);
+  background: rgba(244,240,233,.58);
+  transition: border-color .3s ease, transform .3s ease;
+}
+.room-note:hover { transform: translateY(-2px); border-color: #c9b79f; }
+.note-mark { color: var(--bronze); font-size: 16px; line-height: 1.4; }
+.room-note p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.room-note strong { color: var(--ink); font-weight: 700; }
+
+.lesson-aside { display: grid; gap: 16px; min-width: 0; }
+.tools-card {
+  padding: 25px 23px 20px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--soft-white);
+  box-shadow: 0 14px 36px rgba(41,39,34,.055);
+  transition: box-shadow .35s ease, transform .35s ease;
+}
+.tools-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgba(41,39,34,.09);
+}
+.tools-card h2 { font-size: 30px; }
+.tools-intro {
+  margin: 9px 0 20px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+.tool-list { display: grid; }
+.tool-item {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 70px;
+  border-top: 1px solid #eee8df;
+  transition: background-color .25s ease, padding .25s ease;
+}
+.tool-item:hover {
+  padding-right: 5px;
+  padding-left: 5px;
+  background: #faf7f1;
+}
+.tool-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(166,138,102,.28);
+  border-radius: 4px;
+  color: var(--bronze);
+  background: #f8f4ee;
+  transition: color .25s ease, background-color .25s ease, transform .25s ease;
+}
+.tool-item:hover .tool-icon {
+  color: var(--soft-white);
+  background: var(--bronze);
+  transform: translateY(-1px);
+}
+.tool-icon svg { width: 19px; height: 19px; }
+.tool-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.tool-copy strong { color: var(--ink); font-size: 10px; font-weight: 700; }
+.tool-copy small { color: var(--muted); font-size: 9px; line-height: 1.4; }
+.tool-soon {
+  color: #8b785f;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+
+.next-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 19px 21px;
+  border: 1px solid #e7dfd3;
+  background: var(--paper);
+  transition: background-color .3s ease, transform .3s ease;
+}
+.next-card:hover { background: #eee7dc; transform: translateY(-2px); }
+.next-symbol {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 1px solid rgba(166,138,102,.5);
+  border-radius: 50%;
+  color: var(--bronze);
+  font: italic 20px 'Cormorant Garamond', Georgia, serif;
+}
+.next-card .eyebrow { margin: 1px 0 5px; font-size: 7px; }
+.next-card h3 {
+  margin: 0 0 4px;
+  font: 500 24px/1 'Cormorant Garamond', Georgia, serif;
+}
+.next-card p:last-child { margin: 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 36px;
+  padding: 20px 0 30px;
+  border-top: 1px solid var(--line);
+  color: #8a8277;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .17em;
+  animation: rise-in .8s ease .45s both;
+}
+
+@keyframes header-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes portrait-settle {
+  from { opacity: .65; transform: scale(1.07); }
+  to { opacity: 1; transform: scale(1.045); }
+}
+@keyframes status-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(166,138,102,.05); opacity: .75; }
+  50% { box-shadow: 0 0 0 5px rgba(166,138,102,.12); opacity: 1; }
+}
+@keyframes orbit-breathe {
+  0%, 100% { transform: scale(.96); opacity: .52; }
+  50% { transform: scale(1.04); opacity: .95; }
+}
+
+@media (max-width: 980px) {
+  .page-shell { width: min(100% - 40px, 760px); }
+  .topbar { grid-template-columns: 1fr auto; }
+  .topbar-note { display: none; }
+  .lesson-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .lesson-aside { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); align-items: stretch; }
+  .tools-card { padding: 22px; }
+  .tool-item { min-height: 66px; }
+}
+
+@media (max-width: 620px) {
+  .page-shell { width: calc(100% - 32px); }
+  .topbar { min-height: 72px; gap: 12px; }
+  .brand { gap: 8px; }
+  .brand img { width: 40px; height: 40px; }
+  .brand-name { font-size: 21px; }
+  .preview-status { font-size: 7px; letter-spacing: .1em; }
+  .intro { padding: 46px 0 27px; }
+  .intro h1 { font-size: clamp(43px, 11vw, 58px); line-height: .95; }
+  .intro-copy { max-width: 360px; font-size: 12px; }
+  .lesson-heading { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .lesson-heading h2 { font-size: 30px; }
+  .video-stage { padding: 12px; border-radius: 8px; }
+  .participants { gap: 8px; }
+  .participant { min-height: 230px; }
+  .participant-caption { right: 9px; bottom: 10px; left: 9px; }
+  .participant-name { font-size: 8px; letter-spacing: .09em; }
+  .participant-role { font-size: 7px; }
+  .participant-state { top: 8px; left: 8px; padding: 4px 6px; font-size: 6px; }
+  .student-monogram { width: 58px; height: 58px; font-size: 24px; }
+  .student-orbit { width: 170px; height: 170px; }
+  .orbit-two { width: 130px; height: 130px; }
+  .student-hint { top: calc(50% + 47px); font-size: 6px; }
+  .stage-bottom { align-items: flex-start; }
+  .stage-bottom p { max-width: 210px; font-size: 8px; }
+  .control-preview { gap: 4px; }
+  .control-icon { width: 27px; height: 27px; }
+  .control-icon svg { width: 14px; height: 14px; }
+  .room-note { padding: 12px; gap: 9px; }
+  .lesson-aside { grid-template-columns: minmax(0, 1fr); }
+  .tools-card { padding: 21px 18px 16px; }
+  .tools-card h2 { font-size: 29px; }
+  .tool-item { min-height: 64px; }
+  .next-card { padding: 17px; }
+  .footer { flex-direction: column; gap: 7px; margin-top: 28px; }
+}
+
+@media (max-width: 370px) {
+  .page-shell { width: calc(100% - 26px); }
+  .preview-status { max-width: 120px; white-space: normal; text-align: right; line-height: 1.5; }
+  .participant { min-height: 205px; }
+  .participant-name { font-size: 7px; }
+  .participant-state { font-size: 5px; }
+  .stage-bottom { flex-direction: column; }
+  .control-preview { align-self: flex-end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
