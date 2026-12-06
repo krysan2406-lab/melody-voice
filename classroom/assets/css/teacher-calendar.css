@@ -121,3 +121,34 @@
 .lesson-modal-card input:focus,.lesson-modal-card select:focus{outline:0;border-color:#ad8c61;box-shadow:0 0 0 3px rgba(173,140,97,.11)}
 .lesson-modal-close{transition:transform .2s,background .2s}.lesson-modal-close:hover{transform:rotate(90deg);background:#f4eee6}
 @media(prefers-reduced-motion:reduce){.lesson-modal,.lesson-modal *{animation:none!important;transition:none!important}}
+
+/* Custom editorial date picker — replaces browser-native calendar UI */
+.date-picker-field{min-width:0}
+.date-picker-wrap{position:relative}
+.date-picker-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--white);font:400 10px Manrope,Arial,sans-serif;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.date-picker-trigger:hover,.date-picker-trigger[aria-expanded="true"]{border-color:#ad8c61;box-shadow:0 0 0 3px rgba(173,140,97,.09)}
+.date-picker-trigger-icon{color:#a4845b;font-size:15px}
+.date-picker-trigger #datePickerValue{flex:1}
+.date-picker-trigger:not(.has-value) #datePickerValue{color:var(--muted)}
+.date-picker-trigger-chevron{color:#a4845b;font-size:17px}
+.date-picker-popover[hidden]{display:none}
+.date-picker-popover{position:absolute;z-index:30;top:calc(100% + 9px);left:0;width:min(320px,calc(100vw - 64px));padding:15px;border:1px solid #e7ddd0;border-radius:7px;background:#fffdfa;box-shadow:0 18px 48px rgba(47,37,26,.18);animation:datePickerIn .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes datePickerIn{from{opacity:0;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.date-picker-header{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:8px;margin-bottom:12px}
+.date-picker-header strong{text-align:center;color:#342c24;font:500 19px 'Cormorant Garamond',Georgia,serif}
+.date-picker-header button{width:30px;height:30px;border:1px solid #eee5da;border-radius:50%;color:#8c704e;background:#fffdfa;font-size:20px;line-height:1;cursor:pointer;transition:background .18s,border-color .18s}
+.date-picker-header button:hover{border-color:#b99a72;background:#f7f1e8}
+.date-picker-weekdays,.date-picker-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.date-picker-weekdays{margin-bottom:5px}
+.date-picker-weekdays span{display:grid;place-items:center;height:25px;color:#a18d77;font-size:8px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.date-picker-day{display:grid;place-items:center;aspect-ratio:1;min-width:0;border:1px solid transparent;border-radius:50%;color:#453a30;background:transparent;font:500 10px Manrope,Arial,sans-serif;cursor:pointer;transition:color .16s,background .16s,border-color .16s,transform .16s}
+.date-picker-day:hover{border-color:#d8c5aa;background:#f5eee4;transform:scale(1.06)}
+.date-picker-day.is-outside{color:#c9beb1}
+.date-picker-day.is-today{border-color:#b08c5e;color:#8c6840}
+.date-picker-day.is-selected{border-color:#9b7951;color:#fff;background:#9b7951;box-shadow:0 3px 9px rgba(130,96,57,.2)}
+.date-picker-day.is-selected.is-today{border-color:#9b7951}
+.date-picker-footer{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid #eee6dc}
+.date-picker-footer button{padding:5px 2px;border:0;color:#9b7951;background:transparent;font:600 9px Manrope,Arial,sans-serif;cursor:pointer}
+.date-picker-footer button:hover{color:#6f5130}
+@media(max-width:600px){.date-picker-popover{left:auto;right:0}}
+@media(prefers-reduced-motion:reduce){.date-picker-popover,.date-picker-day{animation:none!important;transition:none!important}}
