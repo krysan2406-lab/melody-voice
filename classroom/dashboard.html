@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-4">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <script src="./assets/js/language.js?v=20261206-19" defer></script>
+  <script src="./assets/js/language.js?v=20261206-20" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 <link rel="stylesheet" href="./assets/css/student-materials.css?v=20261206-1">
 </head>
@@ -62,10 +62,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
           <span>Øvelser og noter</span>
         </a>
-        <a class="nav-link" href="#messages" data-nav-link>
+        <a class="nav-link" href="./student-messages.html" data-nav-link>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"></path><path d="M8 9h8M8 13h5"></path></svg>
           <span>Meldinger</span>
-          <span class="nav-count">2</span>
+          <span class="nav-count" id="studentMessageNavCount">00</span>
         </a>
       </nav>
 
@@ -74,7 +74,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg>
           <span>Innstillinger</span>
         </a>
-        <a class="nav-link" href="#messages" data-nav-link>
+        <a class="nav-link" href="./student-messages.html" data-nav-link>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.4-1.8 3M12 17.5v.1"></path></svg>
           <span>Hjelp og støtte</span>
         </a>
@@ -268,6 +268,7 @@
           <article class="panel message-panel" id="messages">
             <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Siste melding</h2></div><span class="message-unread">2 NYE</span></div>
             <div class="message-preview"><div class="teacher-avatar"><img src="../assets/alona-about.webp" alt=""></div><div class="message-copy"><strong>Alona Krysan</strong><span>Husk å varme opp stemmen før neste time. Vi sees snart!</span><small>Eksempelmelding · 10:24</small></div><span class="message-indicator"></span></div>
+            <a class="message-open-link" href="./student-messages.html">Åpne meldinger <span>↗</span></a>
             <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
           </article>
           <article class="panel encouragement-panel">
