@@ -55,3 +55,15 @@
 :root[data-theme="dark"] .demo-label{border-color:#66553e;color:#d2b58c}
 :root[data-theme="dark"] .tools-intro,:root[data-theme="dark"] .room-note p{color:#b9afa1}
 :root[data-theme="dark"] .footer{border-color:var(--line);color:#a99f92}
+
+:root[data-theme="dark"] .package-summary{border-color:var(--line);background:linear-gradient(125deg,#393126,#302b24)}
+:root[data-theme="dark"] .package-duration,:root[data-theme="dark"] .remaining-number{color:#ead8bd}
+:root[data-theme="dark"] .package-subtitle,:root[data-theme="dark"] .package-progress-copy strong{color:#ddd1bf}
+:root[data-theme="dark"] .package-teacher,:root[data-theme="dark"] .remaining-caption,:root[data-theme="dark"] .package-options-note{color:#b9afa1}
+:root[data-theme="dark"] .package-status{border-color:#52634e;color:#b8cbb0;background:#293529}
+:root[data-theme="dark"] .package-progress-track{background:#4a4338}
+:root[data-theme="dark"] .package-lesson{border-color:var(--line);background:#25221e}
+:root[data-theme="dark"] .package-lesson b{color:#b9afa1}
+:root[data-theme="dark"] .package-lesson small{color:#a99f92}
+:root[data-theme="dark"] .package-lesson.is-complete{border-color:#786143;background:#403729}
+:root[data-theme="dark"] .package-lesson.is-complete b,:root[data-theme="dark"] .package-lesson.is-complete small{color:#e0c79f}
