@@ -4,6 +4,10 @@
 
   const dictionaries = {
   "no": {
+    "Avlyste time": "Avlyse time",
+    "Avlyst av lærer": "Avlyst av lærer",
+    "Læreren avlyste denne timen": "Læreren avlyste denne timen",
+    "Er du sikker på at du vil avlyse denne timen?": "Er du sikker på at du vil avlyse denne timen?",
     "Avlyst av elev": "Avlyst av elev", "Avlyst": "Avlyst", "Ikke trukket fra pakken": "Ikke trukket fra pakken", "Eleven avlyste denne timen": "Eleven avlyste denne timen", "Tidspunkt ikke registrert": "Tidspunkt ikke registrert",
     "FULL KALENDER": "FULL KALENDER",
     "Timeplan for undervisningen": "Timeplan for undervisningen",
@@ -20,6 +24,10 @@
     "timer": "timer"
   },
   "uk": {
+    "Avlyste time": "Скасувати урок",
+    "Avlyst av lærer": "Скасовано викладачем",
+    "Læreren avlyste denne timen": "Викладач скасував це заняття",
+    "Er du sikker på at du vil avlyse denne timen?": "Ви впевнені, що хочете скасувати це заняття?",
     "Avlyst av elev": "Скасовано учнем", "Avlyst": "Скасовано", "Ikke trukket fra pakken": "Не списано з пакета", "Eleven avlyste denne timen": "Учень скасував це заняття", "Tidspunkt ikke registrert": "Час скасування не записано",
     "FULL KALENDER": "ПОВНИЙ КАЛЕНДАР",
     "Timeplan for undervisningen": "Розклад занять",
@@ -496,6 +504,10 @@
     "timer": "занять"
   },
   "ru": {
+    "Avlyste time": "Отменить урок",
+    "Avlyst av lærer": "Отменено преподавателем",
+    "Læreren avlyste denne timen": "Преподаватель отменил это занятие",
+    "Er du sikker på at du vil avlyse denne timen?": "Вы уверены, что хотите отменить это занятие?",
     "Avlyst av elev": "Отменено учеником", "Avlyst": "Отменено", "Ikke trukket fra pakken": "Не списано из пакета", "Eleven avlyste denne timen": "Ученик отменил это занятие", "Tidspunkt ikke registrert": "Время отмены не записано",
     "FULL KALENDER": "ПОЛНЫЙ КАЛЕНДАРЬ",
     "Timeplan for undervisningen": "Расписание занятий",
