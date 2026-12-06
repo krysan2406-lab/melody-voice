@@ -13,8 +13,8 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-3">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-1">
-  <script src="./assets/js/language.js?v=20261206-13" defer></script>
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-2">
+  <script src="./assets/js/language.js?v=20261206-14" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
 <body>
@@ -135,6 +135,21 @@
       {id:3,name:'Julia Berg',date:'2026-12-07',time:'14:30',minutes:30,place:'Online',topic:'Pust og støtte',level:'Oppfølging',kind:'online'},
       {id:5,name:'Ingrid Moen',date:'2026-12-10',time:'16:00',minutes:45,place:'Online',topic:'Repertoar',level:'Oppfølging',kind:'online'},
     ];
+    
+    // Demonstration package progress, keyed by student (completed lessons / package size).
+    // In the production version this belongs to each student's package record.
+    const packageProgressByStudent = {
+      'Emma Larsen': { completed: 1, total: 4 },
+      'Julia Berg': { completed: 3, total: 4 },
+      'Ingrid Moen': { completed: 2, total: 4 },
+      'Markus Dahl': { completed: 1, total: 4 },
+    };
+    const getPackageProgress = name => {
+      const progress = packageProgressByStudent[name] || { completed: 0, total: 4 };
+      const total = Math.max(1, Number(progress.total) || 4);
+      const completed = Math.max(0, Math.min(total, Number(progress.completed) || 0));
+      return { completed, total, percent: Math.round(completed / total * 100) };
+    };
     const events = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -177,7 +192,10 @@
     function renderUpcoming(){
       const list=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
       count.textContent=String(list.length).padStart(2,'0');
-      upcoming.innerHTML=list.map(e=>'<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span></div><i class="upcoming-kind '+e.kind+'"></i></article>').join('');
+      upcoming.innerHTML=list.map(e=>{
+        const progress=getPackageProgress(e.name);
+        return '<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span></div><div class="upcoming-progress" aria-label="'+progress.completed+' / '+progress.total+' '+tr('gjennomført')+'"><strong>'+progress.completed+' / '+progress.total+'</strong><span>'+tr('gjennomført')+'</span><div class="upcoming-progress-track"><i style="width:'+progress.percent+'%"></i></div></div><i class="upcoming-kind '+e.kind+'"></i></article>';
+      }).join('');
     }
     function render(){heading.textContent=monthLabel(cursor);if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();renderUpcoming();window.classroomRefreshTranslations?.();}
     window.classroomRenderCalendar = render;
