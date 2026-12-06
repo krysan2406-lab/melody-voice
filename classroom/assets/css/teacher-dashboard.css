@@ -336,3 +336,19 @@ body.modal-open{overflow:hidden}
 .teacher-app-shell .sidebar-brand .brand-mark img{filter:brightness(0) invert(1);opacity:.94;}
 .teacher-app-shell .sidebar-brand .brand-caption{text-transform:none;color:rgba(255,255,255,.92);font-size:10px;letter-spacing:.13em;line-height:1.65;font-weight:600;}
 @media(max-width:720px){.teacher-app-shell .sidebar-brand .brand-caption{font-size:9px;letter-spacing:.12em}}
+
+/* Student inbox preview in the teacher dashboard */
+.teacher-inbox-preview{min-height:0}
+.teacher-inbox-preview .panel-heading h2{max-width:none}
+.teacher-inbox-list{display:grid;gap:0}
+.teacher-inbox-row{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 0;border-top:1px solid #f0ebe4;text-decoration:none;transition:background .18s}
+.teacher-inbox-row:hover{background:#faf7f1}
+.teacher-inbox-row .message-avatar{width:30px;height:30px;flex:0 0 30px}
+.teacher-inbox-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.teacher-inbox-copy strong{color:#50493f;font-size:8px;font-weight:600}
+.teacher-inbox-copy small{overflow:hidden;color:#91877b;font-size:7px;text-overflow:ellipsis;white-space:nowrap}
+.teacher-inbox-row time{color:#a69b8e;font-size:6px;white-space:nowrap}
+.teacher-inbox-row>i{color:#a18a6b;font-size:11px;font-style:normal}
+.teacher-inbox-preview .teacher-inline-link{margin-top:10px}
+:root[data-theme="dark"] .teacher-inbox-row:hover{background:rgba(255,255,255,.035)}
+@media(prefers-reduced-motion:reduce){.teacher-inbox-row{transition:none}}
