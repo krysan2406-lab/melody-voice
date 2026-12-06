@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#292722">
+  <meta name="description" content="Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.">
+  <title>Læreroversikt | Melody Voice Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-2">
+  <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css">
+  <script src="./assets/js/language.js?v=20261206-4" defer></script>
+  <script src="./assets/js/preferences.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+  <div class="app-shell teacher-app-shell">
+    <aside class="sidebar" id="teacherSidebar">
+      <div class="sidebar-brand">
+        <a href="./index.html" class="brand-mark" aria-label="Melody Voice Classroom">
+          <img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52">
+        </a>
+        <div class="brand-caption">MELODY VOICE<br>FOR LÆRERE</div>
+      </div>
+
+      <div class="sidebar-user teacher-sidebar-user">
+        <div class="teacher-side-avatar"><img src="../assets/alona-about.webp" alt=""></div>
+        <div class="sidebar-user-copy">
+          <strong>Alona Krysan</strong>
+          <span>Lærerkonto <i class="demo-dot"></i></span>
+        </div>
+        <span class="user-menu-mark" aria-hidden="true">⌄</span>
+      </div>
+
+      <nav class="side-nav" aria-label="Hovedmeny">
+        <p class="nav-label">ARBEIDSOMRÅDE</p>
+        <a class="nav-link is-active" href="#overview" data-teacher-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>
+          <span>Oversikt</span>
+        </a>
+        <a class="nav-link" href="#calendar" data-teacher-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"></path></svg>
+          <span>Kalender</span>
+        </a>
+        <a class="nav-link" href="#students" data-teacher-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg>
+          <span>Elever</span>
+          <span class="nav-count">18</span>
+        </a>
+        <a class="nav-link" href="#packages" data-teacher-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12v9m-4-15 8 4.5"></path></svg>
+          <span>Undervisningspakker</span>
+        </a>
+
+        <p class="nav-label nav-label-spaced">UNDERVISNING</p>
+        <a class="nav-link" href="#materials" data-teacher-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"></path><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h7"></path></svg>
+          <span>Materiell</span>
+        </a>
+        <a class="nav-link" href="#messages" data-teacher-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"></path><path d="M8 9h8M8 13h5"></path></svg>
+          <span>Meldinger</span>
+          <span class="nav-count">3</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="nav-link" href="#subscription" data-teacher-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18M7 15h4"></path></svg>
+          <span>Abonnement</span>
+        </a>
+        <a class="nav-link" href="#teacherSettings" data-teacher-nav>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg>
+          <span>Innstillinger</span>
+        </a>
+        <a class="nav-link" href="./index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+          <span>Logg ut</span>
+        </a>
+        <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> DEMO</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area" id="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="teacherMobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+        <div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>TEACHER STUDIO</span></div>
+        <div class="topbar-actions">
+          <label class="search-box teacher-search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="teacherSearch" type="search" placeholder="Søk etter elev eller time" aria-label="Søk etter elev eller time">
+            <span class="search-shortcut">⌘ K</span>
+          </label>
+          <span class="preview-pill"><i></i> DEMO-LÆRER</span>
+          <div class="languages">
+            <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
+            <div class="language-menu" role="menu" hidden>
+              <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
+              <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
+              <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
+            </div>
+          </div>
+          <div class="teacher-top-profile"><div class="teacher-top-avatar"><img src="../assets/alona-about.webp" alt=""></div><div><strong>Alona Krysan</strong><span>Vokalpedagog</span></div></div>
+        </div>
+      </header>
+
+      <div class="content-wrap teacher-content">
+        <section class="teacher-welcome" id="overview">
+          <div>
+            <p class="eyebrow">MANDAG · LÆREROVERSIKT</p>
+            <h1>God morgen, Alona <em>♡</em></h1>
+            <p class="teacher-welcome-copy">Her har du oversikten over elevene dine, dagens timer og det som trenger oppmerksomhet.</p>
+          </div>
+          <div class="teacher-date-card"><span>DENNE UKEN</span><strong>07—13 <small>DES</small></strong><i>Din undervisningsuke</i></div>
+        </section>
+
+        <div class="teacher-demo-notice">
+          <span>✳</span>
+          <p><strong>Forhåndsvisning av lærerområdet.</strong> Elever, timer og beløp er eksempeldata. I den ferdige plattformen får hver lærer sin egen konto og sine egne elevdata.</p>
+          <b>DEMO</b>
+        </div>
+
+        <section class="stat-grid teacher-stat-grid" aria-label="Lærerens oversikt">
+          <article class="stat-card stat-card-feature teacher-search-item" data-search="aktive elever studentliste">
+            <div class="stat-top"><span>AKTIVE ELEVER</span><span class="stat-icon">♧</span></div>
+            <div class="stat-value" id="teacherStudentCount">18</div>
+            <div class="stat-foot stat-foot-text"><span>Elever med aktiv undervisning</span><span class="teacher-stat-trend">↗</span></div>
+            <p>Din nåværende elevoversikt</p>
+          </article>
+          <article class="stat-card teacher-search-item" data-search="undervisning timer uke kalender">
+            <div class="stat-top"><span>TIMER DENNE UKEN</span><span class="stat-icon">◷</span></div>
+            <div class="stat-value">12</div>
+            <div class="stat-foot stat-foot-text"><span>6 timer gjenstår denne uken</span><span class="teacher-stat-trend">→</span></div>
+            <p>Planlagte individuelle timer</p>
+          </article>
+          <article class="stat-card teacher-search-item" data-search="pakker aktive saldo fire timer">
+            <div class="stat-top"><span>AKTIVE PAKKER</span><span class="stat-icon">▤</span></div>
+            <div class="stat-value">14</div>
+            <div class="stat-foot stat-foot-text"><span>4 elever nærmer seg siste time</span><span class="teacher-stat-trend">!</span></div>
+            <p>Pakker med gjenstående timer</p>
+          </article>
+          <article class="stat-card stat-card-soft teacher-search-item" data-search="omsetning betaling måned">
+            <div class="stat-top"><span>PAKKER SOLGT DENNE MÅNEDEN</span><span class="stat-icon">↗</span></div>
+            <div class="stat-value">07</div>
+            <div class="stat-foot stat-foot-text"><span>Basert på eksempeldata</span><span class="teacher-stat-trend">↗</span></div>
+            <p>Oversikt over nye elevpakker</p>
+          </article>
+        </section>
+
+        <section class="teacher-main-grid">
+          <article class="panel teacher-schedule-panel teacher-search-item" id="calendar" data-search="timeplan kalender dagens undervisning elev">
+            <div class="panel-heading">
+              <div><p class="eyebrow">MANDAG · 7. DESEMBER</p><h2>Dagens undervisning</h2></div>
+              <a href="#calendar-week" class="teacher-view-link">UKEOVERSIKT ↗</a>
+            </div>
+            <div class="teacher-timeline">
+              <div class="teacher-time-row">
+                <time>09:00</time><span class="timeline-line"></span>
+                <div class="teacher-lesson-card lesson-sand">
+                  <span class="lesson-time-label">60 MIN · ONLINE</span>
+                  <strong>Emma Larsen</strong><small>Vokalteknikk · Nybegynner</small>
+                  <span class="lesson-card-action">ÅPNE TIME <b>↗</b></span>
+                </div>
+              </div>
+              <div class="teacher-time-row">
+                <time>11:00</time><span class="timeline-line"></span>
+                <div class="teacher-lesson-card lesson-sage">
+                  <span class="lesson-time-label">45 MIN · ØVINGSHOTELLET</span>
+                  <strong>Sofia Nilsen</strong><small>Repertoar · Viderekommen</small>
+                  <span class="lesson-card-action">ÅPNE TIME <b>↗</b></span>
+                </div>
+              </div>
+              <div class="teacher-time-row">
+                <time>14:30</time><span class="timeline-line"></span>
+                <div class="teacher-lesson-card lesson-lilac">
+                  <span class="lesson-time-label">30 MIN · ONLINE</span>
+                  <strong>Julia Berg</strong><small>Pust og støtte · Oppfølging</small>
+                  <span class="lesson-card-action">ÅPNE TIME <b>↗</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="schedule-footer"><span><i></i> Neste ledige tidspunkt: onsdag kl. 10:00</span><a href="#students">Se elevoversikt ↗</a></div>
+          </article>
+
+          <div class="teacher-right-column">
+            <article class="panel teacher-attention-panel teacher-search-item" data-search="oppfølging varsler pakke timer igjen">
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">FØLG OPP</p><h2>Trenger din oppmerksomhet</h2></div><span class="teacher-attention-count">04</span></div>
+              <div class="attention-row"><span class="attention-mark attention-gold">!</span><div><strong>Emma Larsen</strong><small>1 time igjen i pakken</small></div><span class="attention-arrow">↗</span></div>
+              <div class="attention-row"><span class="attention-mark attention-sage">◷</span><div><strong>Markus Dahl</strong><small>Venter på ny time</small></div><span class="attention-arrow">↗</span></div>
+              <div class="attention-row"><span class="attention-mark attention-rose">✉</span><div><strong>Ingrid Moen</strong><small>Ny melding fra elev</small></div><span class="attention-arrow">↗</span></div>
+              <div class="attention-row"><span class="attention-mark attention-lilac">▤</span><div><strong>Lea Hansen</strong><small>Pakke må fornyes snart</small></div><span class="attention-arrow">↗</span></div>
+            </article>
+
+            <article class="teacher-plan-card teacher-search-item" id="subscription" data-search="abonnement teacher plan dollar pris måned">
+              <div class="teacher-plan-top"><span class="eyebrow">MELODY VOICE CLASSROOM</span><span class="teacher-plan-badge">PLANLAGT</span></div>
+              <h3>Teacher plan</h3>
+              <div class="teacher-plan-price"><strong>$15</strong><span>/ måned</span></div>
+              <p>Et eget digitalt arbeidsområde for din undervisning og dine elever.</p>
+              <div class="teacher-plan-features"><span>✓ Elevoversikt</span><span>✓ Kalender og pakker</span><span>✓ Materiell og meldinger</span></div>
+              <small>Foreslått pris · ikke aktivt abonnement</small>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel teacher-students-panel teacher-search-item" id="students" data-search="elever elevliste aktive sangtimer">
+          <div class="panel-heading teacher-students-heading">
+            <div><p class="eyebrow">OVERSIKT OVER ELEVENE DINE</p><h2>Elever</h2><p>Følg undervisningen og se hvor mye elevene har igjen av pakkene sine.</p></div>
+            <button class="teacher-primary-button" type="button" id="openAddStudent">+ Legg til elev</button>
+          </div>
+          <div class="teacher-table-wrap">
+            <table class="teacher-students-table">
+              <thead><tr><th>ELEV</th><th>PAKKE</th><th>GJENSTÅENDE</th><th>NESTE TIME</th><th>STATUS</th></tr></thead>
+              <tbody id="teacherStudentsBody">
+                <tr class="teacher-student-row"><td><span class="student-cell"><i class="student-avatar">E</i><span><strong>Emma Larsen</strong><small>emma.larsen@email.no</small></span></span></td><td>4 × 60 min</td><td><span class="lesson-balance"><b>1</b> / 4</span></td><td>7. des. · 09:00</td><td><span class="student-status status-active">AKTIV</span></td></tr>
+                <tr class="teacher-student-row"><td><span class="student-cell"><i class="student-avatar avatar-sage">S</i><span><strong>Sofia Nilsen</strong><small>sofia.nilsen@email.no</small></span></span></td><td>4 × 45 min</td><td><span class="lesson-balance"><b>3</b> / 4</span></td><td>7. des. · 11:00</td><td><span class="student-status status-active">AKTIV</span></td></tr>
+                <tr class="teacher-student-row"><td><span class="student-cell"><i class="student-avatar avatar-lilac">J</i><span><strong>Julia Berg</strong><small>julia.berg@email.no</small></span></span></td><td>4 × 30 min</td><td><span class="lesson-balance"><b>2</b> / 4</span></td><td>7. des. · 14:30</td><td><span class="student-status status-active">AKTIV</span></td></tr>
+                <tr class="teacher-student-row"><td><span class="student-cell"><i class="student-avatar avatar-rose">M</i><span><strong>Markus Dahl</strong><small>markus.dahl@email.no</small></span></span></td><td>4 × 60 min</td><td><span class="lesson-balance"><b>0</b> / 4</span></td><td>Ikke planlagt</td><td><span class="student-status status-followup">FØLG OPP</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="teacher-table-footer"><span>Viser 4 av 18 elever · demo</span><a href="#packages">Se alle undervisningspakker ↗</a></div>
+        </section>
+
+        <section class="teacher-lower-grid">
+          <article class="panel teacher-packages-panel teacher-search-item" id="packages" data-search="undervisningspakker 4 30 45 60 minutter">
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">PAKKER OG TIMER</p><h2>Pakkeoversikt</h2></div><a class="teacher-view-link" href="#students">SE ELEVER ↗</a></div>
+            <div class="package-breakdown-row"><span class="package-type-mark mark-30">30</span><div><strong>4 × 30 minutter</strong><small>3 aktive elevpakker</small></div><b>03</b></div>
+            <div class="package-breakdown-row"><span class="package-type-mark mark-45">45</span><div><strong>4 × 45 minutter</strong><small>5 aktive elevpakker</small></div><b>05</b></div>
+            <div class="package-breakdown-row"><span class="package-type-mark mark-60">60</span><div><strong>4 × 60 minutter</strong><small>6 aktive elevpakker</small></div><b>06</b></div>
+            <p class="teacher-panel-note">Pakkeoversikten viser aktive pakker i eksempeldataene.</p>
+          </article>
+
+          <article class="panel teacher-materials-panel teacher-search-item" id="materials" data-search="materiell noter lydfiler øvelser">
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">RESSURSER</p><h2>Sist brukt materiell</h2></div><span class="teacher-material-count">06</span></div>
+            <div class="teacher-resource-row"><span class="resource-icon">♫</span><span><strong>Pust og støtte</strong><small>Øvelse · Lyd + guide</small></span><time>I DAG</time></div>
+            <div class="teacher-resource-row"><span class="resource-icon resource-lilac">♬</span><span><strong>Resonans og klang</strong><small>Øvelse · 6 min</small></span><time>I GÅR</time></div>
+            <div class="teacher-resource-row"><span class="resource-icon resource-sage">▤</span><span><strong>Noter og repertoar</strong><small>Dokument · PDF</small></span><time>FRE</time></div>
+            <a href="#materials" class="teacher-inline-link">Åpne materiellbiblioteket ↗</a>
+          </article>
+        </section>
+
+        <section class="panel teacher-messages-panel teacher-search-item" id="messages" data-search="meldinger beskjed elev kommunikasjon">
+          <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Nylige meldinger</h2></div><span class="teacher-message-count">3 NYE</span></div>
+          <div class="teacher-message-row"><span class="message-avatar">I</span><span><strong>Ingrid Moen</strong><small>Hei Alona! Kan vi flytte neste time til torsdag?</small></span><time>10:24</time></div>
+          <div class="teacher-message-row"><span class="message-avatar message-avatar-sage">M</span><span><strong>Markus Dahl</strong><small>Jeg har fullført øvelsene du sendte. Takk!</small></span><time>I GÅR</time></div>
+          <div class="teacher-message-row"><span class="message-avatar message-avatar-lilac">L</span><span><strong>Lea Hansen</strong><small>Har du mulighet til å sende notene en gang til?</small></span><time>FRE</time></div>
+        </section>
+
+        <section class="teacher-settings-strip" id="teacherSettings">
+          <div><p class="eyebrow">LÆREROMRÅDE</p><strong>Din undervisning. Ditt digitale arbeidsrom.</strong><span>Profil, språk og utseende kan tilpasses i kontoinnstillingene.</span></div>
+          <a href="./settings.html">Kontoinnstillinger <span>↗</span></a>
+        </section>
+
+        <div class="teacher-search-empty" id="teacherSearchEmpty" hidden>Ingen treff. Prøv et annet søkeord.</div>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> DEMONSTRASJON</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="teacher-modal" id="teacherModal" hidden>
+    <div class="teacher-modal-backdrop" data-close-modal></div>
+    <section class="teacher-modal-card" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+      <button class="teacher-modal-close" type="button" id="closeTeacherModal" aria-label="Lukk">×</button>
+      <p class="eyebrow">DEMO · ELEVADMINISTRASJON</p>
+      <h2 id="teacherModalTitle">Legg til en elev</h2>
+      <p>Opprett en eksempelrad i denne demonstrasjonen. Informasjonen lagres ikke på en server.</p>
+      <form id="teacherAddStudentForm">
+        <label for="newStudentName">Elevens navn</label>
+        <input id="newStudentName" name="name" required maxlength="70" placeholder="Fornavn Etternavn">
+        <label for="newStudentEmail">E-postadresse</label>
+        <input id="newStudentEmail" name="email" type="email" required placeholder="elev@email.no">
+        <label for="newStudentPackage">Undervisningspakke</label>
+        <select id="newStudentPackage" name="package">
+          <option value="4 × 30 min">4 × 30 minutter</option>
+          <option value="4 × 45 min">4 × 45 minutter</option>
+          <option value="4 × 60 min" selected>4 × 60 minutter</option>
+        </select>
+        <button class="teacher-primary-button modal-submit" type="submit">Legg til i elevlisten <span>↗</span></button>
+        <p class="teacher-form-feedback" id="teacherFormFeedback" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const sidebar = document.getElementById('teacherSidebar');
+      const menuButton = document.getElementById('teacherMobileMenu');
+      const search = document.getElementById('teacherSearch');
+      const searchable = [...document.querySelectorAll('.teacher-search-item')];
+      const empty = document.getElementById('teacherSearchEmpty');
+      const modal = document.getElementById('teacherModal');
+      const addButton = document.getElementById('openAddStudent');
+      const closeButton = document.getElementById('closeTeacherModal');
+      const form = document.getElementById('teacherAddStudentForm');
+      const tableBody = document.getElementById('teacherStudentsBody');
+      const studentCount = document.getElementById('teacherStudentCount');
+      const feedback = document.getElementById('teacherFormFeedback');
+
+      function closeModal() {
+        if (modal) modal.hidden = true;
+        document.body.classList.remove('modal-open');
+      }
+      function openModal() {
+        if (modal) modal.hidden = false;
+        document.body.classList.add('modal-open');
+        document.getElementById('newStudentName')?.focus();
+      }
+
+      addButton?.addEventListener('click', openModal);
+      closeButton?.addEventListener('click', closeModal);
+      modal?.querySelector('[data-close-modal]')?.addEventListener('click', closeModal);
+
+      menuButton?.addEventListener('click', () => {
+        const open = sidebar.classList.toggle('is-open');
+        menuButton.setAttribute('aria-expanded', String(open));
+      });
+
+      document.querySelectorAll('[data-teacher-nav]').forEach(link => {
+        link.addEventListener('click', () => {
+          document.querySelectorAll('[data-teacher-nav]').forEach(item => item.classList.remove('is-active'));
+          link.classList.add('is-active');
+          sidebar.classList.remove('is-open');
+          menuButton?.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      search?.addEventListener('input', () => {
+        const query = search.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        searchable.forEach(item => {
+          const match = !query || (item.dataset.search || item.textContent).toLocaleLowerCase().includes(query);
+          item.hidden = !match;
+          if (match) visible++;
+        });
+        if (empty) {
+          empty.hidden = visible !== 0;
+          empty.textContent = window.classroomTranslateText
+            ? window.classroomTranslateText('Ingen treff. Prøv et annet søkeord.')
+            : 'Ingen treff. Prøv et annet søkeord.';
+        }
+      });
+
+      form?.addEventListener('submit', event => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const name = String(data.get('name') || '').trim();
+        const email = String(data.get('email') || '').trim();
+        const packageName = String(data.get('package') || '4 × 60 min');
+        if (!name || !email || !tableBody) return;
+
+        const firstName = name.charAt(0).toLocaleUpperCase();
+        const row = document.createElement('tr');
+        row.className = 'teacher-student-row teacher-new-student';
+        const cell = document.createElement('td');
+        const identity = document.createElement('span');
+        identity.className = 'student-cell';
+        const avatar = document.createElement('i');
+        avatar.className = 'student-avatar';
+        avatar.textContent = firstName;
+        const copy = document.createElement('span');
+        const strong = document.createElement('strong');
+        strong.textContent = name;
+        const small = document.createElement('small');
+        small.textContent = email;
+        copy.append(strong,small);
+        identity.append(avatar,copy);
+        cell.append(identity);
+        const packageCell = document.createElement('td');
+        packageCell.textContent = packageName;
+        const balanceCell = document.createElement('td');
+        balanceCell.innerHTML = '<span class="lesson-balance"><b>4</b> / 4</span>';
+        const nextCell = document.createElement('td');
+        nextCell.textContent = 'Ikke planlagt';
+        const statusCell = document.createElement('td');
+        statusCell.innerHTML = '<span class="student-status status-active">AKTIV</span>';
+        row.append(cell,packageCell,balanceCell,nextCell,statusCell);
+        tableBody.prepend(row);
+        if (studentCount) studentCount.textContent = String(Number(studentCount.textContent || 18) + 1);
+        feedback.textContent = 'Eleven er lagt til i demo-listen.';
+        form.reset();
+        window.setTimeout(() => {
+          closeModal();
+          feedback.textContent = '';
+        }, 900);
+      });
+
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          closeModal();
+          sidebar.classList.remove('is-open');
+          menuButton?.setAttribute('aria-expanded','false');
+        }
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          search?.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
