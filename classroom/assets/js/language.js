@@ -403,7 +403,10 @@
       "Jeg er lærer":"Я викладач",
       "Administrer elever, timeplan og undervisningspakker.":"Керуйте учнями, розкладом і пакетами занять.",
       "Se abonnementsplan":"Переглянути план підписки",
-      "Profil, språk og utseende samles her når lærerinnstillingene er klare.":"Налаштування профілю, мови та вигляду будуть доступні тут, коли завершимо розробку кабінету викладача."
+      "Profil, språk og utseende samles her når lærerinnstillingene er klare.":"Налаштування профілю, мови та вигляду будуть доступні тут, коли завершимо розробку кабінету викладача.",
+      "ELEV":"УЧЕНЬ",
+      "DEMO":"ДЕМО",
+      "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — робочий простір викладача для учнів, занять і навчальних матеріалів."
     },
     ru: {
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
@@ -801,7 +804,10 @@
       "Jeg er lærer":"Я преподаватель",
       "Administrer elever, timeplan og undervisningspakker.":"Управляйте учениками, расписанием и пакетами занятий.",
       "Se abonnementsplan":"Посмотреть план подписки",
-      "Profil, språk og utseende samles her når lærerinnstillingene er klare.":"Настройки профиля, языка и внешнего вида появятся здесь, когда кабинет преподавателя будет готов."
+      "Profil, språk og utseende samles her når lærerinnstillingene er klare.":"Настройки профиля, языка и внешнего вида появятся здесь, когда кабинет преподавателя будет готов.",
+      "ELEV":"УЧЕНИК",
+      "DEMO":"ДЕМО",
+      "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — рабочее пространство преподавателя для учеников, занятий и учебных материалов."
     }
   };
 
