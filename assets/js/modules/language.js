@@ -39,7 +39,9 @@ function applyLanguage(lang) {
     $('#lessons .kicker').textContent = t.lessonsKicker;
     $('#lessons h2').innerHTML = t.lessonsTitle;
     $('#lessons [data-i18n-html="lessonsTitle"]').innerHTML = t.lessonsTitle;
-    $$('#lessons [data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
+    $('#lessons [data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
+    $('#classroom-preview [data-i18n-html="classroomTitle"]').innerHTML = t.classroomTitle;
+    $('#classroom-preview [data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
     $('#prices [data-i18n="pricesKicker"]').textContent = t.pricesKicker;
     $('#prices [data-i18n-html="pricesTitle"]').innerHTML = t.pricesTitle;
     $('#prices [data-i18n="pricesIntro"]').textContent = t.pricesIntro;
