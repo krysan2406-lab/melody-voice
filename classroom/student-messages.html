@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#292722">
+  <meta name="description" content="Melody Voice Classroom — ditt personlige rom for sangundervisning.">
+  <title>Meldinger | Melody Voice Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-4">
+  <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <script src="./assets/js/language.js?v=20261206-19" defer></script>
+  <script src="./assets/js/preferences.js" defer></script>
+<link rel="stylesheet" href="./assets/css/student-materials.css?v=20261206-1">
+  <link rel="stylesheet" href="./assets/css/student-messages.css?v=20261206-1">\n</head>
+<body>
+  <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="./index.html" class="brand-mark" aria-label="Melody Voice Classroom">
+          <img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52">
+        </a>
+        <div class="brand-caption">PERSONLIG<br>SANGUNDERVISNING</div>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="avatar avatar-large">E</div>
+        <div class="sidebar-user-copy">
+          <strong>Emma Larsen</strong>
+          <span>Elevprofil <i class="demo-dot"></i></span>
+        </div>
+        <span class="user-menu-mark" aria-hidden="true">⌄</span>
+      </div>
+
+      <nav class="side-nav" aria-label="Hovedmeny">
+        <p class="nav-label">ARBEIDSOMRÅDE</p>
+        <a class="nav-link is-active" href="#overview" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>
+          <span>Oversikt</span>
+        </a>
+        <a class="nav-link" href="#calendar" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"></path></svg>
+          <span>Kalender</span>
+        </a>
+        <a class="nav-link" href="./lesson.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg>
+          <span>Undervisningsrom</span>
+          <span class="nav-arrow">↗</span>
+        </a>
+
+        <p class="nav-label nav-label-spaced">LÆRINGSMATERIELL</p>
+        <a class="nav-link" href="#materials" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"></path><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h7"></path></svg>
+          <span>Materiell</span>
+        </a>
+        <a class="nav-link" href="#practice" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          <span>Øvelser og noter</span>
+        </a>
+        <a class="nav-link" href="./student-messages.html" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"></path><path d="M8 9h8M8 13h5"></path></svg>
+          <span>Meldinger</span>
+          <span class="nav-count" id="studentMessageNavCount">00</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="nav-link" href="./settings.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg>
+          <span>Innstillinger</span>
+        </a>
+        <a class="nav-link" href="#messages" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.4-1.8 3M12 17.5v.1"></path></svg>
+          <span>Hjelp og støtte</span>
+        </a>
+        <a class="nav-link signout-link" href="./index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+          <span>Logg ut</span>
+        </a>
+        <div class="sidebar-footer">
+          <span>MELODY VOICE</span>
+          <span>CLASSROOM <b>·</b> 01</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area" id="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+        <div class="topbar-context">
+          <span class="context-overline">MELODY VOICE</span>
+          <span class="context-divider">/</span>
+          <span>CLASSROOM</span>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="dashboardSearch" type="search" placeholder="Søk i Classroom" aria-label="Søk i Classroom">
+            <span class="search-shortcut">⌘ K</span>
+          </label>
+          <span class="preview-pill"><i></i> DEMO-KONTO</span>
+          <div class="languages">
+  <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
+  <div class="language-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
+    <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
+    <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
+  </div>
+</div>
+          <div class="profile-menu-wrap">
+            <button class="top-profile" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown">
+              <span class="avatar">A</span>
+              <span class="top-profile-copy"><strong>Emma Larsen</strong><span>Elev</span></span>
+              <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown" role="menu" hidden>
+              <div class="dropdown-user"><span class="avatar">A</span><span><strong>Emma Larsen</strong><small>Demo-elevkonto</small></span></div>
+              <a href="./settings.html#account" role="menuitem"><span class="dropdown-icon">◉</span> Kontoinnstillinger</a>
+              <a href="./settings.html#appearance" role="menuitem"><span class="dropdown-icon">◐</span> Personlige innstillinger</a>
+              <div class="dropdown-divider"></div>
+              <a href="./index.html" role="menuitem"><span class="dropdown-icon">↪</span> Logg ut</a>
+            </div>
+          </div>
+        </div>
+      </header>
+<div class="student-messages-page"><section class="messages-welcome"><div><p class="eyebrow">KOMMUNIKASJON</p><h1>Meldinger</h1><p>Her kan du holde kontakten med Alona og følge med på oppdateringer.</p></div><span class="messages-secure-note"><i></i> Din private samtale</span></section>
+<section class="student-messages-workspace"><div class="student-message-tabs"><button class="is-active" data-student-tab="conversation" type="button">Samtale</button><button data-student-tab="updates" type="button">Oppdateringer <span id="studentUnreadNotice">00</span></button></div>
+<section class="student-message-conversation" id="studentConversation"><header class="student-message-teacher"><div class="teacher-avatar"><img src="../assets/alona-about.webp" alt=""></div><div><strong>Alona Krysan</strong><small>Vokal- og pianopedagog · Melody Voice</small></div><span>Din lærer</span></header><div class="student-message-feed" id="studentMessageFeed" aria-live="polite"></div><form class="messages-compose student-compose" id="studentMessageForm"><textarea id="studentMessageInput" rows="1" maxlength="2000" placeholder="Skriv en melding til Alona..." required></textarea><button type="submit"><span>Send</span><b>↗</b></button><small>Kun du og læreren din kan se denne samtalen.</small></form></section><section class="student-updates-panel" id="studentUpdates" hidden><div id="studentNoticeList"></div></section></section><p class="messages-demo-footnote">Demonstrasjon: Meldinger lagres lokalt i denne nettleseren. Sikker synkronisering mellom elev- og lærerkontoer aktiveres når databasen kobles til.</p></div></main>
+  </div>
+
+  <script>(()=>{const K='melodyVoiceMessagesDemoV1',ID='emma-larsen',$=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),stamp=v=>new Date(v).toLocaleString('no-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.threads))return d}catch{}return {threads:[],notices:[]}}let d=load();function save(){localStorage.setItem(K,JSON.stringify(d));window.dispatchEvent(new Event('melody:messages-updated'))}function thread(){return d.threads.find(t=>t.studentId===ID)}function badges(){const t=thread(),n=t?t.messages.filter(m=>m.from==='teacher'&&!m.readByStudent).length:0;$('studentMessageNavCount').textContent=String(n).padStart(2,'0')}function chat(){const t=thread();$('studentMessageFeed').innerHTML=t?t.messages.map(m=>'<article class="message-bubble-wrap '+(m.from==='student'?'is-outgoing':'is-incoming')+'"><div class="message-bubble">'+esc(m.text)+'</div><time>'+stamp(m.createdAt)+'</time></article>').join(''):'<p class="messages-empty-list">Ingen meldinger ennå. Skriv til læreren din for å starte en samtale.</p>';$('studentMessageFeed').scrollTop=$('studentMessageFeed').scrollHeight;if(t)t.messages.forEach(m=>{if(m.from==='teacher')m.readByStudent=true});save();badges()}function updates(){const ns=d.notices.filter(n=>n.studentId===ID).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('studentNoticeList').innerHTML=ns.map(n=>'<article class="student-notice"><span>'+(n.type==='material'?'▤':'◷')+'</span><div><strong>'+esc(n.title)+'</strong><p>'+esc(n.body)+'</p><small>'+stamp(n.createdAt)+'</small></div><i class="'+(n.readByStudent?'is-read':'')+'"></i></article>').join('')||'<p class="messages-empty-list">Ingen oppdateringer ennå.</p>';$('studentUnreadNotice').textContent=String(ns.filter(n=>!n.readByStudent).length).padStart(2,'0')}$('studentMessageForm').addEventListener('submit',e=>{e.preventDefault();const v=$('studentMessageInput').value.trim();if(!v)return;let t=thread();if(!t){t={studentId:ID,name:'Emma Larsen',subject:'voice',messages:[]};d.threads.push(t)}t.messages.push({id:'m'+Date.now(),from:'student',text:v,createdAt:new Date().toISOString(),readByTeacher:false,readByStudent:true});$('studentMessageInput').value='';save();chat()});document.querySelectorAll('[data-student-tab]').forEach(b=>b.addEventListener('click',()=>{const u=b.dataset.studentTab==='updates';document.querySelectorAll('[data-student-tab]').forEach(x=>x.classList.toggle('is-active',x===b));$('studentConversation').hidden=u;$('studentUpdates').hidden=!u;if(u){d.notices.filter(n=>n.studentId===ID).forEach(n=>n.readByStudent=true);save();updates()}}));window.addEventListener('storage',e=>{if(e.key===K){d=load();chat();updates()}});window.addEventListener('melody:messages-updated',()=>{updates();badges()});const menu=$('mobileMenu'),side=$('sidebar');menu?.addEventListener('click',()=>{const o=side.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(o))});chat();updates();badges()})();</script>
+</body>
+</html>
