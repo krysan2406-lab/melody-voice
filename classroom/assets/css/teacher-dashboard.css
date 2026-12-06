@@ -241,3 +241,10 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .teacher-primary-button{border-color:#c1a27a;color:#211f1c;background:#c1a27a}
 :root[data-theme="dark"] .teacher-modal-card{border-color:var(--line);background:var(--white)}
 :root[data-theme="dark"] .teacher-modal-card input,:root[data-theme="dark"] .teacher-modal-card select{border-color:var(--line);color:var(--ink);background:#25221e}
+
+/* Teacher Studio brand emphasis */
+.teacher-app-shell .sidebar-brand{min-height:112px;gap:12px;padding:8px 8px 25px;justify-content:flex-start}
+.teacher-app-shell .brand-mark{width:92px;height:92px;flex:0 0 92px}
+.teacher-app-shell .brand-mark img{width:92px;height:92px;max-width:none;object-fit:contain}
+.teacher-app-shell .brand-caption{font-size:7.5px;letter-spacing:.17em;line-height:1.9}
+@media(max-width:720px){.teacher-app-shell .sidebar-brand{min-height:94px;gap:12px;padding:0 10px 20px}.teacher-app-shell .brand-mark,.teacher-app-shell .brand-mark img{width:68px;height:68px}.teacher-app-shell .brand-mark{flex-basis:68px}}
