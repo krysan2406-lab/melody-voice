@@ -18,6 +18,7 @@
       "Måned":"Місяць","Uke":"Тиждень","Dag":"День","I dag":"Сьогодні","Kommende timer":"Найближчі заняття",
       "Ingen timer denne dagen.":"На цей день занять немає.","Tilbake til oversikten":"Назад до огляду",
       "Online":"Онлайн",
+    },
     ru: {
       "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
       "Timeplan for undervisningen":"Расписание занятий",
