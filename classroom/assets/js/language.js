@@ -26,6 +26,13 @@
       "Ingen timer denne dagen.":"На этот день занятий нет.","Tilbake til oversikten":"Назад к обзору",
       "Online":"Онлайн","Øvingshotellet":"Øvingshotellet",
 
+      "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
+      "Timeplan for undervisningen":"Расписание занятий",
+      "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Здесь отображаются все запланированные занятия: ученик, дата, время и длительность.",
+      "Måned":"Месяц","Uke":"Неделя","Dag":"День","I dag":"Сегодня","Kommende timer":"Ближайшие занятия",
+      "Ingen timer denne dagen.":"На этот день занятий нет.","Tilbake til oversikten":"Назад к обзору",
+      "Online":"Онлайн","Øvingshotellet":"Øvingshotellet",
+
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
       'Elevoversikt | Melody Voice Classroom':'Обзор ученика | Melody Voice Classroom',
       'Undervisningsrom | Melody Voice Classroom':'Учебная комната | Melody Voice Classroom',
