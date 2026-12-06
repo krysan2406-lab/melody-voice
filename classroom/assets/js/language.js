@@ -410,6 +410,7 @@
       "+ 25 min siden sist uke":"+ 25 хв порівняно з минулим тижнем",
       "7.—13. desember":"7–13 грудня",
       "Velg språk":"Оберіть мову",
+      "ET PRIVAT UTVIKLINGSPROSJEKT":"ПРИВАТНИЙ ПРОЄКТ У РОЗРОБЦІ",
       "MELODY VOICE CLASSROOM":"MELODY VOICE CLASSROOM",
       "MELODY VOICE · CLASSROOM":"MELODY VOICE · CLASSROOM",
       "ET PERSONLIG ROM FOR UTVIKLING":"ОСОБИСТИЙ ПРОСТІР ДЛЯ РОЗВИТКУ",
