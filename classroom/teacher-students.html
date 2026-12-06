@@ -189,12 +189,12 @@
       const filtered=matching.filter(s=>currentFilter==='active'?s.completed<s.total:currentFilter==='completed'?Number(s.completed)>0:currentFilter==='ending'?s.total-s.completed<=2:true);
       tbody.innerHTML=filtered.map(s=>{
         const percent=Math.min(100,Math.round((s.completed/Math.max(1,s.total))*100));
-        const status=s.completed>=s.total?'PAKKE FULLFØRT':s.total-s.completed<=1?'FORNY PAKKE':s.status;
+        const status=s.completed>=s.total?'PAKKE FULLFØRT':s.total-s.completed<=2?'FORNY PAKKE':s.status;
         const tone=status==='FORNY PAKKE'?'warning':status==='PAKKE FULLFØRT'?'complete':'active';
         return '<tr><td><span class="student-identity"><i class="student-avatar">'+esc(s.name.trim().charAt(0).toUpperCase())+'</i><span><strong>'+esc(s.name)+'</strong><small>'+esc(s.email)+'</small></span></span></td><td><span class="student-duration">'+Number(s.duration)+' min</span></td><td><span class="student-progress"><strong>'+Number(s.completed)+' / '+Number(s.total)+'</strong><small>'+Math.max(0,Number(s.total)-Number(s.completed))+' igjen</small></span><span class="student-progress-track"><i style="width:'+percent+'%"></i></span></td><td class="student-next-lesson">'+esc(s.next||'Ikke planlagt')+'</td><td><span class="student-state '+tone+'">'+esc(status)+'</span></td><td><button class="student-remove-button" type="button" data-remove-student="'+esc(s.id)+'" aria-label="Fjern '+esc(s.name)+'">Fjern</button></td></tr>';
       }).join('');
       empty.hidden=filtered.length!==0;
-      $('activeStudentCount').textContent=students.length;
+      $('activeStudentCount').textContent=students.filter(s=>s.completed<s.total).length;
       $('completedLessonCount').textContent=students.reduce((sum,s)=>sum+Number(s.completed||0),0);
       $('lowPackageCount').textContent=students.filter(s=>s.total-s.completed<=2).length;
       const tr = window.classroomTranslateText || (value => value);
