@@ -459,3 +459,12 @@
   font-weight:400;
   box-sizing:border-box;
 }
+
+
+/* Drag-and-drop lesson rescheduling directly in the calendar */
+.calendar-mini-event[draggable="true"],.calendar-event[draggable="true"]{cursor:grab;touch-action:pan-y}
+.calendar-mini-event[draggable="true"]:active,.calendar-event[draggable="true"]:active{cursor:grabbing}
+.calendar-mini-event.is-dragging,.calendar-event.is-dragging{opacity:.38}
+.calendar-day.is-drop-target,.calendar-week-day.is-drop-target,.calendar-day-focus.is-drop-target{outline:2px dashed #a88962;outline-offset:-4px;background:rgba(184,151,107,.12)}
+.calendar-day.is-drop-target .calendar-day-number,.calendar-week-day.is-drop-target .calendar-week-heading strong{color:#8e6c43}
+@media(prefers-reduced-motion:no-preference){.calendar-day,.calendar-week-day,.calendar-day-focus{transition:background .16s,outline-color .16s}}
