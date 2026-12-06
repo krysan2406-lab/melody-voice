@@ -370,7 +370,7 @@
       "Min pakke":"Мій пакет",
       "DIN AKTIVE PAKKE":"ВАШ АКТИВНИЙ ПАКЕТ",
       "Individuell sangundervisning":"Індивідуальні заняття з вокалу",
-      "Med Alona Krysan":"З Алona Krysan",
+      "Med Alona Krysan":"З Алонoю Крисан",
       "TIMER IGJEN":"ЗАНЯТЬ ЗАЛИШИЛОСЯ",
       "av 4 timer":"із 4 занять",
       "PAKKEFREMGANG":"ПРОГРЕС ПАКЕТА",
