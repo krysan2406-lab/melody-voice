@@ -286,3 +286,22 @@ section[id], footer[id] { scroll-margin-top: 104px; }
 }
 
 
+
+
+@media (max-width: 800px) {
+  .classroom-teaser { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .classroom-teaser-copy h2 { max-width: 620px; }
+  .classroom-teaser-visual { width: min(100%, 620px); justify-self: center; }
+}
+@media (max-width: 600px) {
+  .classroom-teaser { padding: 30px 22px; gap: 24px; }
+  .classroom-teaser-copy h2 { font-size: clamp(39px, 10vw, 52px); }
+  .classroom-teaser-copy > p:not(.kicker) { font-size: 12px; }
+  .classroom-teaser-features { grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 20px 0 22px; }
+  .classroom-teaser-visual { padding: 9px; }
+  .classroom-preview-window { padding: 9px; }
+  .classroom-preview-teacher, .classroom-preview-student,
+  .classroom-preview-teacher img { min-height: 155px; }
+  .classroom-preview-monogram { width: 43px; height: 43px; }
+  .classroom-preview-tools span { padding: 0 7px; }
+}
