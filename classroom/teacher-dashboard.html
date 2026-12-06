@@ -228,10 +228,8 @@
           </article>
 
           <article class="panel teacher-materials-panel teacher-search-item" id="materials" data-search="materiell noter lydfiler øvelser">
-            <div class="panel-heading compact-heading"><div><p class="eyebrow">RESSURSER</p><h2>Sist brukt materiell</h2></div><span class="teacher-material-count">06</span></div>
-            <div class="teacher-resource-row"><span class="resource-icon">♫</span><span><strong>Pust og støtte</strong><small>Øvelse · Lyd + guide</small></span><time>I DAG</time></div>
-            <div class="teacher-resource-row"><span class="resource-icon resource-lilac">♬</span><span><strong>Resonans og klang</strong><small>Øvelse · 6 min</small></span><time>I GÅR</time></div>
-            <div class="teacher-resource-row"><span class="resource-icon resource-sage">▤</span><span><strong>Noter og repertoar</strong><small>Dokument · PDF</small></span><time>FRE</time></div>
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">RESSURSER</p><h2>Sist lagt til materiell</h2></div><span class="teacher-material-count" id="teacherMaterialCount">00</span></div>
+            <div id="teacherRecentMaterials"><div class="teacher-resource-row"><span class="resource-icon">♫</span><span><strong>Materiellbiblioteket</strong><small>Administrer øvelser, noter og filer</small></span></div></div>
             <a href="./teacher-materials.html" class="teacher-inline-link">Åpne materiellbiblioteket ↗</a>
           </article>
         </section>
@@ -294,6 +292,24 @@
       const renewalCard = document.getElementById('teacherRenewalCard');
       const renewalCount = document.getElementById('teacherOneLessonLeftCount');
       const feedback = document.getElementById('teacherFormFeedback');
+
+      function renderTeacherMaterials(){
+        const key='melodyVoiceMaterialsDemoV1';
+        const host=document.getElementById('teacherRecentMaterials');
+        const count=document.getElementById('teacherMaterialCount');
+        if(!host)return;
+        let items=[];
+        try{const saved=JSON.parse(localStorage.getItem(key)||'[]');items=Array.isArray(saved)?saved.filter(item=>item.teacherId==='alona-demo').slice(0,3):[]}catch{}
+        if(count)count.textContent=String(items.length).padStart(2,'0');
+        host.innerHTML=items.length?items.map((item,index)=>{
+          const icon=item.subject==='piano'?'♬':(item.type==='pdf'?'▤':'♫');
+          const kind=({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Lenke',exercise:'Øvelse',midi:'MIDI'})[item.type]||'Ressurs';
+          return '<div class="teacher-resource-row"><span class="resource-icon '+(item.subject==='piano'?'resource-lilac':index===2?'resource-sage':'')+'">'+icon+'</span><span><strong>'+String(item.title).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))+'</strong><small>'+(item.subject==='piano'?'Piano':'Vokal')+' · '+kind+(item.published?' · Publisert':' · Utkast')+'</small></span></div>';
+        }).join(''):'<p class="teacher-panel-note">Du har ikke lagt til materiell ennå.</p>';
+      }
+      renderTeacherMaterials();
+      window.addEventListener('storage',event=>{if(event.key==='melodyVoiceMaterialsDemoV1')renderTeacherMaterials()});
+      window.addEventListener('melody:materials-updated',renderTeacherMaterials);
 
       function updateRenewalCount() {
         const key = 'melodyVoiceTeacherStudentsDemoV1';
