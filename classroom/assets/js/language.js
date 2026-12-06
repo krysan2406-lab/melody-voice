@@ -238,7 +238,33 @@
       'Kamera':'Камера',
       'Del skjerm':'Поділитися екраном',
       'Kalender':'Календар',
-      'Husk å varme opp stemmen før neste time. Vi sees snart!':'Не забудьте розігріти голос перед наступним заняттям. До зустрічі!'
+      'Husk å varme opp stemmen før neste time. Vi sees snart!':'Не забудьте розігріти голос перед наступним заняттям. До зустрічі!',
+      'Melody Voice Classroom — ditt personlige rom for sangundervisning.':'Melody Voice Classroom — ваш особистий простір для занять вокалом.',
+      'Et personlig digitalt rom for sangundervisning.':'Особистий цифровий простір для занять вокалом.',
+      'Melody Voice Classroom — privat forhåndsvisning av det digitale undervisningsrommet.':'Melody Voice Classroom — приватний попередній перегляд цифрового навчального простору.',
+      'Til oversikt':'До огляду','⌘ K':'⌘ K','t':'год',
+      '+ 25 min siden sist uke':'+ 25 хв порівняно з минулим тижнем',
+      '09:00 · Øvelse':'09:00 · Вправа','11:00 · Eksempel':'11:00 · Приклад',
+      '16:00 · Øvelse':'16:00 · Вправа','16:00 · Eksempel':'16:00 · Приклад',
+      'SE ALLE ↗':'ПЕРЕГЛЯНУТИ ВСЕ ↗','7. desember · 10 min':'7 грудня · 10 хв',
+      '9. desember · 15 min':'9 грудня · 15 хв','TEKNIKK · 8 MIN':'ТЕХНІКА · 8 ХВ',
+      'RESONANS · 6 MIN':'РЕЗОНАНС · 6 ХВ','REPERTOAR · PDF':'РЕПЕРТУАР · PDF',
+      'Eksempelmelding · 10:24':'Демонстраційне повідомлення · 10:24',
+      '© MELODY VOICE CLASSROOM':'© MELODY VOICE CLASSROOM',
+      'Tilbake til Melody Voice Classroom':'Назад до Melody Voice Classroom',
+      'Om Melody Voice Classroom':'Про Melody Voice Classroom',
+      'Forhåndsvisning av undervisningsrommet':'Попередній перегляд навчального простору',
+      'Forhåndsvisning av videorommet':'Попередній перегляд відеокімнати',
+      'Alona Krysan, vokalpedagog':'Алона Крисан, викладачка вокалу',
+      'Eksempler på samtalekontroller':'Приклади елементів керування дзвінком',
+      'Din læringsstatus':'Ваш навчальний прогрес','Eksempel på ukeplan':'Приклад тижневого розкладу',
+      'Innstillingsmeny':'Меню налаштувань','Velg fargetema':'Оберіть кольорову тему',
+      'Mørkt tema er aktivert og lagret i denne nettleseren.':'Темну тему ввімкнено та збережено в цьому браузері.',
+      'Lyst tema er aktivert og lagret i denne nettleseren.':'Світлу тему ввімкнено та збережено в цьому браузері.',
+      'Temaet er endret, men nettleseren tillater ikke lagring av valget.':'Тему змінено, але браузер не дозволяє зберегти цей вибір.',
+      'AKTIVT':'АКТИВНО',
+      'Velg NO, UA eller RU fra språkmenyen øverst på siden. Språkvalget synkroniseres mellom Classroom-sidene i denne nettleseren.':'Оберіть NO, UA або RU у мовному меню у верхній частині сторінки. Вибір мови синхронізується між сторінками Classroom у цьому браузері.'
+
     },
     ru: {
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
@@ -472,7 +498,32 @@
       'Hovedmeny':'Главное меню',
       'Mikrofon':'Микрофон',
       'Kamera':'Камера',
-      'Del skjerm':'Поделиться экраном'
+      'Del skjerm':'Поделиться экраном,
+      'Melody Voice Classroom — ditt personlige rom for sangundervisning.':'Melody Voice Classroom — ваше личное пространство для занятий вокалом.',
+      'Et personlig digitalt rom for sangundervisning.':'Личное цифровое пространство для занятий вокалом.',
+      'Melody Voice Classroom — privat forhåndsvisning av det digitale undervisningsrommet.':'Melody Voice Classroom — приватный предварительный просмотр цифрового учебного пространства.',
+      'Til oversikt':'К обзору','⌘ K':'⌘ K','t':'ч',
+      '+ 25 min siden sist uke':'+ 25 мин по сравнению с прошлой неделей',
+      '09:00 · Øvelse':'09:00 · Упражнение','11:00 · Eksempel':'11:00 · Пример',
+      '16:00 · Øvelse':'16:00 · Упражнение','16:00 · Eksempel':'16:00 · Пример',
+      'SE ALLE ↗':'ПОСМОТРЕТЬ ВСЁ ↗','7. desember · 10 min':'7 декабря · 10 мин',
+      '9. desember · 15 min':'9 декабря · 15 мин','TEKNIKK · 8 MIN':'ТЕХНИКА · 8 МИН',
+      'RESONANS · 6 MIN':'РЕЗОНАНС · 6 МИН','REPERTOAR · PDF':'РЕПЕРТУАР · PDF',
+      'Eksempelmelding · 10:24':'Демонстрационное сообщение · 10:24',
+      '© MELODY VOICE CLASSROOM':'© MELODY VOICE CLASSROOM',
+      'Tilbake til Melody Voice Classroom':'Назад в Melody Voice Classroom',
+      'Om Melody Voice Classroom':'О Melody Voice Classroom',
+      'Forhåndsvisning av undervisningsrommet':'Предпросмотр учебного пространства',
+      'Forhåndsvisning av videorommet':'Предпросмотр видеокомнаты',
+      'Alona Krysan, vokalpedagog':'Алона Крысан, преподаватель вокала',
+      'Eksempler på samtalekontroller':'Примеры элементов управления звонком',
+      'Din læringsstatus':'Ваш учебный прогресс','Eksempel på ukeplan':'Пример расписания на неделю',
+      'Innstillingsmeny':'Меню настроек','Velg fargetema':'Выберите цветовую тему',
+      'Mørkt tema er aktivert og lagret i denne nettleseren.':'Тёмная тема включена и сохранена в этом браузере.',
+      'Lyst tema er aktivert og lagret i denne nettleseren.':'Светлая тема включена и сохранена в этом браузере.',
+      'Temaet er endret, men nettleseren tillater ikke lagring av valget.':'Тема изменена, но браузер не позволяет сохранить этот выбор.',
+      'AKTIVT':'АКТИВЕН',
+      'Velg NO, UA eller RU fra språkmenyen øverst på siden. Språkvalget synkroniseres mellom Classroom-sidene i denne nettleseren.':'Выберите NO, UA или RU в языковом меню в верхней части страницы. Выбор языка синхронизируется между страницами Classroom в этом браузере.'
     }
   };
 
@@ -535,6 +586,12 @@
     document.querySelectorAll('.language-menu [data-lang]').forEach(button => {
       button.setAttribute('aria-current', String(button.dataset.lang === currentLanguage));
     });
+    const activeLanguageName = document.getElementById('activeLanguageName');
+    const activeLanguageNote = document.getElementById('activeLanguageNote');
+    const activeLanguageTag = document.getElementById('activeLanguageTag');
+    if (activeLanguageName) activeLanguageName.textContent = ({ no: 'Norsk bokmål', uk: 'Українська', ru: 'Русский' })[currentLanguage];
+    if (activeLanguageNote) activeLanguageNote.textContent = translateText('Aktivt demospråk');
+    if (activeLanguageTag) activeLanguageTag.textContent = translateText('AKTIVT');
 
     try { localStorage.setItem(LANGUAGE_KEY, currentLanguage); } catch {}
   }
