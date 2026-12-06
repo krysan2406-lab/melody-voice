@@ -65,3 +65,32 @@
 .settings-back-link span{font-size:12px}
 @media(max-width:900px){.settings-layout{grid-template-columns:1fr}.settings-anchor-nav{position:static;grid-template-columns:repeat(5,minmax(0,1fr))}.settings-anchor-nav a{justify-content:center;padding:0 5px;font-size:7px}.settings-anchor-nav a>span{display:none}}
 @media(max-width:620px){.settings-wrap{padding-top:21px}.settings-heading{margin-bottom:17px}.settings-heading-mark{width:43px;height:43px;font-size:25px}.settings-heading h1{font-size:39px}.settings-layout{gap:10px}.settings-anchor-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}.settings-anchor-nav a{min-height:34px;font-size:7px}.settings-card{padding:16px 14px}.settings-card-heading h2{font-size:24px}.theme-options{grid-template-columns:1fr}.account-details{gap:7px}.account-details>div{padding:8px}.account-status{font-size:5px}.settings-back-link{font-size:7px}}
+
+
+/* Settings: accessible text sizes, retaining compact responsive layout */
+.settings-heading>div>p:last-child{font-size:13px}
+.settings-anchor-nav a{font-size:12px}
+.settings-card-heading p:last-child{font-size:12px}
+.account-profile-copy strong{font-size:13px}
+.account-profile-copy span{font-size:11px}
+.account-status,.language-tag{font-size:9px}
+.account-details span{font-size:10px}
+.account-details strong{font-size:12px}
+.settings-footnote,.settings-card-heading p:last-child{line-height:1.65}
+.settings-footnote{font-size:10px}
+.theme-option-copy strong{font-size:13px}
+.theme-option-copy small{font-size:11px}
+.language-current strong{font-size:12px}
+.language-current small{font-size:10px}
+.privacy-copy{font-size:12px}
+.settings-back-link{font-size:11px}
+@media(max-width:900px){.settings-anchor-nav a{font-size:10px}}
+@media(max-width:620px){
+ .settings-heading>div>p:last-child{font-size:12px}
+ .settings-anchor-nav a{font-size:9px}
+ .settings-card-heading p:last-child{font-size:11px}
+ .account-details span{font-size:9px}
+ .account-details strong{font-size:10px}
+ .settings-footnote{font-size:9px}
+ .privacy-copy{font-size:11px}
+}
