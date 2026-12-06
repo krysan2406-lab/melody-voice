@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-6">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-8">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-9">
   <script src="./assets/js/language.js?v=20261206-17" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
@@ -197,12 +197,12 @@
     const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
     function eventCard(e){
       const cancelled=e.status==='cancelled';
-      return '<button type="button" class="calendar-event '+e.kind+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+(cancelled?' is-cancelled':'')+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small>'+(cancelled?'<em class="calendar-cancelled-badge">'+tr('Avlyst av elev')+'</em>':'')+'</button>';
+      return '<button type="button" class="calendar-event '+e.kind+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+(cancelled?' is-cancelled':'')+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+tr(e.subject==='piano'?'Piano':'Vokal')+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small>'+(cancelled?'<em class="calendar-cancelled-badge">'+tr('Avlyst av elev')+'</em>':'')+'</button>';
     }
     function renderMonth(){
       const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first),offset=(first.getDay()+6)%7;start.setDate(first.getDate()-offset);
       let out=dayNames().map(n=>'<div class="calendar-day-name">'+n+'</div>').join('');
-      for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);out+='<button type="button" class="calendar-day '+(d.getMonth()!==cursor.getMonth()?'is-muted ':'')+(key===selected?'is-selected':'')+'" data-date="'+key+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-events">'+items.map(e=>'<span class="calendar-mini-event '+e.kind+'">'+e.time+' · '+e.name+'</span>').join('')+'</span></button>'}
+      for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);out+='<button type="button" class="calendar-day '+(d.getMonth()!==cursor.getMonth()?'is-muted ':'')+(key===selected?'is-selected':'')+'" data-date="'+key+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-events">'+items.map(e=>'<span class="calendar-mini-event '+e.kind+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+'">'+e.time+' · '+(e.subject==='piano'?'Piano':'Vokal')+' · '+e.name+'</span>').join('')+'</span></button>'}
       grid.className='calendar-grid month-view';grid.innerHTML=out;
     }
     function weekStart(d){const x=new Date(d),offset=(x.getDay()+6)%7;x.setDate(x.getDate()-offset);return x}
