@@ -221,3 +221,27 @@
 }
 .time-picker-trigger{padding-right:38px}
 .lesson-modal-close{font-family:Arial,sans-serif;font-size:17px}
+
+/* Keep the clock icon in its own flex slot; never let it overlap the selected time. */
+.time-picker-trigger .time-input-icon{
+  position:static;
+  inset:auto;
+  z-index:auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  margin:0;
+  padding:0;
+  line-height:1;
+  transform:none;
+}
+.time-picker-trigger #timePickerValue{
+  display:block;
+  flex:1 1 auto;
+  min-width:0;
+  padding-left:0;
+  text-align:left;
+}
