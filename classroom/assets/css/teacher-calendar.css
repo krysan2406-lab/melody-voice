@@ -287,3 +287,68 @@
   font-family:Arial,sans-serif;
   font-size:15px;
 }
+
+
+/* Responsive calendar typography: readable at 32-inch desktop and compact without clipping on phones */
+.calendar-content{max-width:1760px}
+.calendar-back-link{font-size:12px}
+.calendar-today-button,.calendar-view-switch button{font-size:12px}
+.calendar-day-name{font-size:10px}
+.calendar-day-number{font-size:13px}
+.calendar-mini-event{font-size:10px;line-height:1.4;padding:5px 6px}
+.calendar-legend{font-size:11px}
+.calendar-week-heading{font-size:10px}
+.calendar-week-heading strong{font-size:18px}
+.calendar-event strong{font-size:11px}
+.calendar-event span,.calendar-event small{font-size:10px}
+.calendar-day-detail p{font-size:12px}
+.calendar-empty{font-size:13px}
+.upcoming-date strong{font-size:12px}
+.upcoming-date span{font-size:11px}
+.upcoming-info strong{font-size:13px}
+.upcoming-info span{font-size:11px}
+.upcoming-progress strong{font-size:15px}
+.upcoming-progress>span{font-size:9px}
+@media(min-width:1600px){
+ .calendar-content{max-width:1900px}
+ .calendar-panel{padding:26px}
+ .calendar-day{min-height:140px;padding:12px}
+ .calendar-day-name{font-size:11px;padding:12px}
+ .calendar-day-number{font-size:14px}
+ .calendar-mini-event{font-size:11px;padding:6px 7px}
+ .calendar-toolbar{gap:20px}
+ .calendar-month-control h2{font-size:36px}
+ .upcoming-panel{padding:22px 26px}
+ .upcoming-row{gap:18px;padding:15px 0}
+ .upcoming-info strong{font-size:14px}
+ .upcoming-info span{font-size:12px}
+}
+@media(max-width:900px){
+ .calendar-day{min-height:100px}
+ .calendar-mini-event{font-size:9px}
+ .calendar-event strong{font-size:10px}
+ .calendar-event span,.calendar-event small{font-size:9px}
+}
+@media(max-width:600px){
+ .calendar-back-link{font-size:10px}
+ .calendar-today-button,.calendar-view-switch button{font-size:10px}
+ .calendar-day-name{font-size:8px;letter-spacing:0;padding:6px 1px}
+ .calendar-day{min-height:76px;padding:4px 2px}
+ .calendar-day-number{font-size:10px}
+ .calendar-mini-event{font-size:7px;line-height:1.25;padding:3px 2px}
+ .calendar-legend{font-size:9px}
+ .upcoming-row{gap:8px}
+ .upcoming-date{min-width:52px}
+ .upcoming-date strong{font-size:10px}
+ .upcoming-date span{font-size:9px}
+ .upcoming-info strong{font-size:11px}
+ .upcoming-info span{font-size:9px}
+ .upcoming-progress strong{font-size:12px}
+ .upcoming-progress>span{font-size:7px}
+ .upcoming-progress-track{width:34px}
+}
+@media(max-width:370px){
+ .calendar-day-name{font-size:7px}
+ .calendar-mini-event{font-size:6px}
+ .upcoming-info span{font-size:8px}
+}
