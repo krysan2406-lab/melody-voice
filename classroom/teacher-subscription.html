@@ -53,18 +53,18 @@
         <span class="subscription-heading-icon">◎</span>
       </div>
       <div class="subscription-demo-note"><span>✳</span><div><strong>Demonstrasjonsvisning</strong><p>Abonnement og betaling er ikke aktivert ennå. Pris og funksjoner vises som en forhåndsvisning av den planlagte tjenesten.</p></div><span class="demo-note-tag">DEMO</span></div>
-      <section class="subscription-hero-card">
-        <div class="subscription-hero-top"><div><span class="subscription-kicker">DIN PLAN</span><h2>Teacher Studio</h2><p>Alt du trenger for å drive undervisningen din på ett sted.</p></div><span class="subscription-status">IKKE AKTIVERT</span></div>
-        <div class="subscription-price-line"><strong>$15</strong><span>/ måned</span><small>foreslått pris</small></div>
-        <div class="subscription-feature-grid">
-          <div><span>01</span><strong>Elevadministrasjon</strong><small>Elevprofiler, pakker og progresjon</small></div>
-          <div><span>02</span><strong>Kalender og timer</strong><small>Planlegging, endringer og oppfølging</small></div>
-          <div><span>03</span><strong>Materiellbibliotek</strong><small>Del noter, lyd, video og øvelser</small></div>
-          <div><span>04</span><strong>Elevkommunikasjon</strong><small>Meldinger og undervisningsinformasjon</small></div>
-        </div>
-        <div class="subscription-hero-bottom"><p>Én lærerkonto · Vokal og piano · Tilgang fra flere enheter når synkronisering er aktivert</p><button type="button" class="subscription-interest-button" id="subscriptionInterest">Meld interesse <span>↗</span></button></div>
-        <p class="subscription-interest-status" id="subscriptionInterestStatus" role="status" aria-live="polite"></p>
+      <section class="subscription-plans-section" aria-labelledby="subscriptionPlansTitle">
+        <div class="subscription-section-heading"><div><p class="eyebrow">VELG ABONNEMENT</p><h2 id="subscriptionPlansTitle">Finn planen som passer deg<span>.</span></h2><p>Tre foreløpige alternativer for lærere. Du kan teste planvalget uten å starte betaling.</p></div><span class="subscription-test-label">TESTVERSJONER</span></div>
+        <div class="subscription-plan-grid">
+          <article class="subscription-plan-card" data-plan-card="starter"><div class="subscription-plan-top"><span class="subscription-plan-name">Starter</span><span class="subscription-plan-tag">FOR DEG SOM STARTER</span></div><div class="subscription-plan-price"><strong>$7</strong><span>/ måned</span></div><p class="subscription-plan-summary">En enkel start for privatundervisning.</p><ul><li>Opptil 5 aktive elever</li><li>Kalender og timeplanlegging</li><li>Grunnleggende materiellbibliotek</li><li>Elevoversikt og pakkestatus</li></ul><button type="button" class="subscription-select-button" data-select-plan="starter">Velg Starter <span>↗</span></button></article>
+          <article class="subscription-plan-card is-recommended is-selected" data-plan-card="studio"><div class="subscription-recommended-label">ANBEFALT</div><div class="subscription-plan-top"><span class="subscription-plan-name">Teacher Studio</span><span class="subscription-plan-tag">FOR AKTIVE LÆRERE</span></div><div class="subscription-plan-price"><strong>$15</strong><span>/ måned</span></div><p class="subscription-plan-summary">Alt du trenger for å drive undervisningen din.</p><ul><li>Opptil 30 aktive elever</li><li>Kalender, timer og pakker</li><li>Materiell med elevdeling</li><li>Elevkommunikasjon og oppfølging</li></ul><button type="button" class="subscription-select-button" data-select-plan="studio">Valgt plan <span>✓</span></button></article>
+          <article class="subscription-plan-card" data-plan-card="pro"><div class="subscription-plan-top"><span class="subscription-plan-name">Studio Pro</span><span class="subscription-plan-tag">FOR ETABLERT STUDIO</span></div><div class="subscription-plan-price"><strong>$29</strong><span>/ måned</span></div><p class="subscription-plan-summary">Mer kapasitet og bedre oversikt når studioet vokser.</p><ul><li>Ubegrenset antall aktive elever</li><li>Alt i Teacher Studio</li><li>Utvidet statistikk og rapporter</li><li>Prioritert support ved lansering</li></ul><button type="button" class="subscription-select-button" data-select-plan="pro">Velg Studio Pro <span>↗</span></button></article>
+        </div><p class="subscription-plan-disclaimer">Alle priser og planbegrensninger er kun forslag for testing. Ingen betaling, bestilling eller reell abonnementsendring skjer her.</p>
       </section>
+      <section class="subscription-current-plan"><div class="subscription-current-plan-copy"><span class="subscription-kicker">VALGT DEMOPLAN</span><h2 id="selectedPlanName">Teacher Studio</h2><p id="selectedPlanDescription">Alt du trenger for å drive undervisningen din.</p></div><div class="subscription-current-plan-meta"><span id="selectedPlanPrice">$15 / måned</span><span class="subscription-status">IKKE AKTIVERT</span></div></section>
+      <section class="subscription-hero-card"><div class="subscription-hero-top"><div><span class="subscription-kicker">PLANDETALJER</span><h2 id="selectedPlanHeading">Teacher Studio</h2><p>Funksjonene i planen du har valgt i denne demonstrasjonen.</p></div><span class="subscription-heading-icon">◎</span></div>
+        <div class="subscription-feature-grid" id="selectedPlanFeatures"><div><span>01</span><strong>Elevadministrasjon</strong><small>Elevprofiler, pakker og progresjon</small></div><div><span>02</span><strong>Kalender og timer</strong><small>Planlegging, endringer og oppfølging</small></div><div><span>03</span><strong>Materiellbibliotek</strong><small>Del noter, lyd, video og øvelser</small></div><div><span>04</span><strong>Elevkommunikasjon</strong><small>Meldinger og undervisningsinformasjon</small></div></div>
+        <div class="subscription-hero-bottom"><p>Valget lagres kun lokalt i denne nettleseren. Det oppretter ikke et abonnement eller en betalingsavtale.</p><button type="button" class="subscription-interest-button" id="subscriptionInterest">Meld interesse <span>↗</span></button></div><p class="subscription-interest-status" id="subscriptionInterestStatus" role="status" aria-live="polite"></p></section>
       <div class="subscription-detail-grid">
         <section class="subscription-detail-card">
           <div class="subscription-detail-head"><span class="subscription-detail-icon">▣</span><div><p class="eyebrow">BETALINGSMETODE</p><h3>Betalingsinformasjon</h3></div></div>
@@ -91,19 +91,28 @@
 </div>
 <script>
 (() => {
- const sidebar=document.getElementById('teacherSidebar');
- const menu=document.getElementById('teacherMobileMenu');
- const button=document.getElementById('subscriptionInterest');
- const status=document.getElementById('subscriptionInterestStatus');
- const key='melodyVoiceSubscriptionInterestDemoV1';
- try{if(localStorage.getItem(key)==='yes'){button.textContent='Interesse registrert ✓';button.disabled=true;status.textContent='Interessen din er lagret lokalt i denne nettleseren.'}}catch{}
- button.addEventListener('click',()=>{
-   try{localStorage.setItem(key,'yes');button.textContent='Interesse registrert ✓';button.disabled=true;status.textContent='Takk! Interessen er markert i denne demonstrasjonen. Ingen bestilling eller betaling er opprettet.'}
-   catch{status.textContent='Nettleseren kunne ikke lagre markeringen.'}
- });
+ const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
+ const interestButton=document.getElementById('subscriptionInterest'),interestStatus=document.getElementById('subscriptionInterestStatus');
+ const planKey='melodyVoiceSelectedSubscriptionPlanDemoV1',interestKey='melodyVoiceSubscriptionInterestDemoV1';
+ const plans={
+ starter:{name:'Starter',price:'$7',description:'En enkel start for privatundervisning.',features:[['01','Elevadministrasjon','Opptil 5 aktive elever'],['02','Kalender og timer','Grunnleggende timeplanlegging'],['03','Materiellbibliotek','Grunnleggende materiell'],['04','Elevoversikt','Pakkestatus og progresjon']]},
+ studio:{name:'Teacher Studio',price:'$15',description:'Alt du trenger for å drive undervisningen din.',features:[['01','Elevadministrasjon','Opptil 30 aktive elever'],['02','Kalender og timer','Planlegging, endringer og oppfølging'],['03','Materiellbibliotek','Del noter, lyd, video og øvelser'],['04','Elevkommunikasjon','Meldinger og undervisningsinformasjon']]},
+ pro:{name:'Studio Pro',price:'$29',description:'Mer kapasitet og bedre oversikt når studioet vokser.',features:[['01','Elevadministrasjon','Ubegrenset antall aktive elever'],['02','Alt i Teacher Studio','Kalender, timer, pakker og deling'],['03','Statistikk og rapporter','Utvidet oversikt over undervisningen'],['04','Prioritert support','Planlagt ved kommersiell lansering']]}
+ };
+ let selected='studio';try{const saved=localStorage.getItem(planKey);if(saved&&plans[saved])selected=saved}catch{}
+ const label=id=>id==='pro'?'Studio Pro':id==='studio'?'Teacher Studio':'Starter';
+ function renderPlan(id){selected=id;const p=plans[id];
+  document.querySelectorAll('[data-plan-card]').forEach(card=>{const active=card.dataset.planCard===id;card.classList.toggle('is-selected',active);const b=card.querySelector('[data-select-plan]');b.innerHTML=active?'Valgt plan <span>✓</span>':'Velg '+label(card.dataset.planCard)+' <span>↗</span>';b.setAttribute('aria-pressed',String(active))});
+  document.getElementById('selectedPlanName').textContent=p.name;document.getElementById('selectedPlanHeading').textContent=p.name;document.getElementById('selectedPlanDescription').textContent=p.description;document.getElementById('selectedPlanPrice').textContent=p.price+' / måned';
+  document.getElementById('selectedPlanFeatures').innerHTML=p.features.map(x=>'<div><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small></div>').join('');
+  try{localStorage.setItem(planKey,id)}catch{}
+ }
+ document.querySelectorAll('[data-select-plan]').forEach(b=>b.addEventListener('click',()=>renderPlan(b.dataset.selectPlan)));renderPlan(selected);
+ try{if(localStorage.getItem(interestKey)==='yes'){interestButton.textContent='Interesse registrert ✓';interestButton.disabled=true;interestStatus.textContent='Interessen din er lagret lokalt i denne nettleseren.'}}catch{}
+ interestButton.addEventListener('click',()=>{try{localStorage.setItem(interestKey,'yes');interestButton.textContent='Interesse registrert ✓';interestButton.disabled=true;interestStatus.textContent='Takk! Interessen er markert for '+plans[selected].name+' i denne demonstrasjonen. Ingen bestilling eller betaling er opprettet.'}catch{interestStatus.textContent='Nettleseren kunne ikke lagre markeringen.'}});
  menu.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
- document.querySelectorAll('[data-teacher-nav]').forEach(link=>link.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}));
- document.addEventListener('keydown',event=>{if(event.key==='Escape'){sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}});
+ document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}});
 })();
 </script>
 </body>
