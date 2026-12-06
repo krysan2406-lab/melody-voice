@@ -264,7 +264,13 @@
       'Temaet er endret, men nettleseren tillater ikke lagring av valget.':'Тему змінено, але браузер не дозволяє зберегти цей вибір.',
       'AKTIVT':'АКТИВНО',
       'Velg NO, UA eller RU fra språkmenyen øverst på siden. Språkvalget synkroniseres mellom Classroom-sidene i denne nettleseren.':'Оберіть NO, UA або RU у мовному меню у верхній частині сторінки. Вибір мови синхронізується між сторінками Classroom у цьому браузері.'
-
+,
+      'Melody Voice Classroom — et personlig digitalt rom for sangundervisning, øvelser og læringsmateriell.':'Melody Voice Classroom — особистий цифровий простір для занять вокалом, вправ і навчальних матеріалів.',
+      'PERSONLIG':'ОСОБИСТЕ','SANGUNDERVISNING':'НАВЧАННЯ ВОКАЛУ',
+      'PLANLEGGING':'ПЛАНУВАННЯ','EKSEMPELPLAN':'ПРИКЛАД РОЗКЛАДУ','NOTER':'НОТИ',
+      'KOMMUNIKASJON':'СПІЛКУВАННЯ','INNSTILLINGER':'НАЛАШТУВАННЯ',
+      'UNDERVISNINGSROM':'НАВЧАЛЬНА КІМНАТА','ELEV':'УЧЕНЬ','DU':'ВИ','DEMO':'ДЕМО',
+      'Tilbake til Classroom':'Назад до Classroom'
     },
     ru: {
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
@@ -523,7 +529,13 @@
       'Lyst tema er aktivert og lagret i denne nettleseren.':'Светлая тема включена и сохранена в этом браузере.',
       'Temaet er endret, men nettleseren tillater ikke lagring av valget.':'Тема изменена, но браузер не позволяет сохранить этот выбор.',
       'AKTIVT':'АКТИВЕН',
-      'Velg NO, UA eller RU fra språkmenyen øverst på siden. Språkvalget synkroniseres mellom Classroom-sidene i denne nettleseren.':'Выберите NO, UA или RU в языковом меню в верхней части страницы. Выбор языка синхронизируется между страницами Classroom в этом браузере.'
+      'Velg NO, UA eller RU fra språkmenyen øverst på siden. Språkvalget synkroniseres mellom Classroom-sidene i denne nettleseren.':'Выберите NO, UA или RU в языковом меню в верхней части страницы. Выбор языка синхронизируется между страницами Classroom в этом браузере.,
+      'Melody Voice Classroom — et personlig digitalt rom for sangundervisning, øvelser og læringsmateriell.':'Melody Voice Classroom — личное цифровое пространство для занятий вокалом, упражнений и учебных материалов.',
+      'PERSONLIG':'ЛИЧНОЕ','SANGUNDERVISNING':'ОБУЧЕНИЕ ВОКАЛУ',
+      'PLANLEGGING':'ПЛАНИРОВАНИЕ','EKSEMPELPLAN':'ПРИМЕР РАСПИСАНИЯ','NOTER':'НОТЫ',
+      'KOMMUNIKASJON':'ОБЩЕНИЕ','INNSTILLINGER':'НАСТРОЙКИ',
+      'UNDERVISNINGSROM':'УЧЕБНАЯ КОМНАТА','ELEV':'УЧЕНИК','DU':'ВЫ','DEMO':'ДЕМО',
+      'Tilbake til Classroom':'Назад в Classroom'
     }
   };
 
