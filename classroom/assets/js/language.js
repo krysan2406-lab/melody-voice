@@ -464,6 +464,7 @@
       "Melody Voice Classroom — et personlig digitalt rom for sangundervisning, øvelser og læringsmateriell.":"Melody Voice Classroom — особистий цифровий простір для занять вокалом, вправ і навчальних матеріалів.",
       "Melody Voice Classroom — privat forhåndsvisning av det digitale undervisningsrommet.":"Melody Voice Classroom — приватний попередній перегляд цифрової навчальної кімнати.",
       "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — робочий простір викладача для учнів, занять і навчальних матеріалів.",
+      "gjennomført":"проведено",
     },
     ru: {
       "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
@@ -1283,6 +1284,7 @@
       "Melody Voice Classroom — et personlig digitalt rom for sangundervisning, øvelser og læringsmateriell.":"Melody Voice Classroom — личное цифровое пространство для занятий вокалом, упражнений и учебных материалов.",
       "Melody Voice Classroom — privat forhåndsvisning av det digitale undervisningsrommet.":"Melody Voice Classroom — приватный предварительный просмотр цифровой учебной комнаты.",
       "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — рабочее пространство преподавателя для учеников, занятий и учебных материалов.",
+      "gjennomført":"проведено",
 
     }
   };
