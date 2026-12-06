@@ -185,7 +185,8 @@
     function esc(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
     function render(){
       const q=(search?.value||'').trim().toLocaleLowerCase();
-      const matching=students.filter(s=>(s.name+' '+s.email).toLocaleLowerCase().includes(q));\n      const filtered=matching.filter(s=>currentFilter==='active'?s.completed<s.total:currentFilter==='completed'?Number(s.completed)>0:currentFilter==='ending'?s.total-s.completed<=2:true);
+      const matching=students.filter(s=>(s.name+' '+s.email).toLocaleLowerCase().includes(q));
+      const filtered=matching.filter(s=>currentFilter==='active'?s.completed<s.total:currentFilter==='completed'?Number(s.completed)>0:currentFilter==='ending'?s.total-s.completed<=2:true);
       tbody.innerHTML=filtered.map(s=>{
         const percent=Math.min(100,Math.round((s.completed/Math.max(1,s.total))*100));
         const status=s.completed>=s.total?'PAKKE FULLFØRT':s.total-s.completed<=1?'FORNY PAKKE':s.status;
@@ -195,8 +196,13 @@
       empty.hidden=filtered.length!==0;
       $('activeStudentCount').textContent=students.length;
       $('completedLessonCount').textContent=students.reduce((sum,s)=>sum+Number(s.completed||0),0);
-      $('lowPackageCount').textContent=students.filter(s=>s.total-s.completed<=2).length;\n      const tr = window.classroomTranslateText || (value => value);\n      const titles={all:['Alle elever','Se undervisningslengde, fremdrift og administrer elevlisten.'],active:['Aktive elever','Elever som fortsatt har timer igjen i pakken sin.'],completed:['Elever med gjennomførte timer','Elever med minst én registrert undervisningstime.'],ending:['Pakker som nærmer seg slutten','Elever med to eller færre timer igjen i undervisningspakken.']};\n      $('studentsListTitle').textContent=tr(titles[currentFilter][0]);\n      $('studentsListDescription').textContent=tr(titles[currentFilter][1]);\n      $('resetStudentFilter').hidden=currentFilter==='all';\n      document.querySelectorAll('[data-student-filter]').forEach(card=>{const selected=card.dataset.studentFilter===currentFilter;card.classList.toggle('is-selected',selected);card.setAttribute('aria-pressed',String(selected));});
+      $('lowPackageCount').textContent=students.filter(s=>s.total-s.completed<=2).length;
       const tr = window.classroomTranslateText || (value => value);
+      const titles={all:['Alle elever','Se undervisningslengde, fremdrift og administrer elevlisten.'],active:['Aktive elever','Elever som fortsatt har timer igjen i pakken sin.'],completed:['Elever med gjennomførte timer','Elever med minst én registrert undervisningstime.'],ending:['Pakker som nærmer seg slutten','Elever med to eller færre timer igjen i undervisningspakken.']};
+      $('studentsListTitle').textContent=tr(titles[currentFilter][0]);
+      $('studentsListDescription').textContent=tr(titles[currentFilter][1]);
+      $('resetStudentFilter').hidden=currentFilter==='all';
+      document.querySelectorAll('[data-student-filter]').forEach(card=>{const selected=card.dataset.studentFilter===currentFilter;card.classList.toggle('is-selected',selected);card.setAttribute('aria-pressed',String(selected));});
       $('studentsListCount').textContent=tr('Viser')+' '+filtered.length+' '+tr('av')+' '+students.length+' '+tr('elever');
       const navCount=document.querySelector('.side-nav .nav-count');
       if(navCount)navCount.textContent=students.length;
@@ -207,7 +213,9 @@
     $('openStudentCreate').addEventListener('click',openModal);
     $('closeStudentAdmin').addEventListener('click',closeModal);
     modal.querySelectorAll('[data-close-student-modal]').forEach(el=>el.addEventListener('click',closeModal));
-    search.addEventListener('input',render);\n    document.querySelectorAll('[data-student-filter]').forEach(card=>card.addEventListener('click',()=>{currentFilter=currentFilter===card.dataset.studentFilter?'all':card.dataset.studentFilter;render();$('studentsListPanel')?.scrollIntoView({behavior:'smooth',block:'start'});}));\n    $('resetStudentFilter').addEventListener('click',()=>{currentFilter='all';search.value='';if(globalSearch)globalSearch.value='';render();});
+    search.addEventListener('input',render);
+    document.querySelectorAll('[data-student-filter]').forEach(card=>card.addEventListener('click',()=>{currentFilter=currentFilter===card.dataset.studentFilter?'all':card.dataset.studentFilter;render();$('studentsListPanel')?.scrollIntoView({behavior:'smooth',block:'start'});}));
+    $('resetStudentFilter').addEventListener('click',()=>{currentFilter='all';search.value='';if(globalSearch)globalSearch.value='';render();});
     globalSearch?.addEventListener('input',()=>{search.value=globalSearch.value;render();});
     form.addEventListener('submit',event=>{
       event.preventDefault();
