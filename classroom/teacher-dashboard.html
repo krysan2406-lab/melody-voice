@@ -236,9 +236,7 @@
 
         <section class="panel teacher-messages-panel teacher-search-item" id="messages" data-search="meldinger beskjed elev kommunikasjon">
           <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Nylige meldinger</h2></div><a class="teacher-message-count" href="./teacher-messages.html">ÅPNE INNBOKS ↗</a></div>
-          <div class="teacher-message-row"><span class="message-avatar">I</span><span><strong>Ingrid Moen</strong><small>Hei Alona! Kan vi flytte neste time til torsdag?</small></span><time>10:24</time></div>
-          <div class="teacher-message-row"><span class="message-avatar message-avatar-sage">M</span><span><strong>Markus Dahl</strong><small>Jeg har fullført øvelsene du sendte. Takk!</small></span><time>I GÅR</time></div>
-          <div class="teacher-message-row"><span class="message-avatar message-avatar-lilac">L</span><span><strong>Lea Hansen</strong><small>Har du mulighet til å sende notene en gang til?</small></span><time>FRE</time></div>
+<div id="teacherRecentMessages"><p class="teacher-panel-note">Laster meldinger …</p></div>
         </section>
 
         <section class="teacher-settings-strip" id="teacherSettings">
@@ -459,5 +457,5 @@
     })();
   </script>
 <script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
-</body>
+<script>(()=>{const K='melodyVoiceMessagesDemoV1',esc=v=>String(v??'').replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));function render(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const host=document.getElementById('teacherRecentMessages');if(!host)return;const threads=(d?.threads||[]).slice().sort((a,b)=>(b.messages.at(-1)?.createdAt||'').localeCompare(a.messages.at(-1)?.createdAt||'')).slice(0,3);host.innerHTML=threads.length?threads.map((t,i)=>{const m=t.messages.at(-1);const time=m?new Date(m.createdAt).toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'}):'';return '<div class="teacher-message-row"><span class="message-avatar '+(i===1?'message-avatar-sage':i===2?'message-avatar-lilac':'')+'">'+esc(t.name.charAt(0))+'</span><span><strong>'+esc(t.name)+'</strong><small>'+esc(m?.text||'Ingen meldinger ennå')+'</small></span><time>'+time+'</time></div>'}).join(''):'<p class="teacher-panel-note">Ingen meldinger ennå. Samtalene dine vises her.</p>';const count=(d?.threads||[]).reduce((n,t)=>n+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);const label=document.getElementById('teacherUnreadPanelCount');if(label)label.textContent=String(count).padStart(2,'0')+' ULESTE'}render();window.addEventListener('storage',e=>{if(e.key===K)render()})})();</script></body>
 </html>
