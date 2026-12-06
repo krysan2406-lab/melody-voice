@@ -225,6 +225,7 @@
       renderDatePicker();
       datePickerPopover.hidden = false;
       datePickerTrigger.setAttribute("aria-expanded","true");
+      placeFloatingPanel(datePickerPopover, datePickerTrigger, 340);
     }
     function closeDatePicker() {
       datePickerPopover.hidden = true;
@@ -246,9 +247,7 @@
     document.getElementById("datePickerClear").addEventListener("click",()=>{
       dateInput.value="";updateDatePickerValue();renderDatePicker();
     });
-    document.addEventListener("click",event=>{
-      if(!datePickerWrap.contains(event.target))closeDatePicker();
-    });
+
 
     const timeChoices = [];
     for (let hour = 8; hour <= 21; hour++) {
@@ -259,9 +258,51 @@
       }
     }
     timeInput.innerHTML = timeChoices.join("");
+    // Popovers live at document level so the modal's scroll container cannot clip them.
+    document.body.appendChild(studentOptions);
+    document.body.appendChild(datePickerPopover);
+    function placeFloatingPanel(panel, anchor, preferredHeight) {
+      const rect = anchor.getBoundingClientRect();
+      const gap = 7, margin = 12;
+      const width = Math.min(rect.width, window.innerWidth - margin * 2);
+      const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
+      const below = window.innerHeight - rect.bottom - gap - margin;
+      const above = rect.top - gap - margin;
+      const openAbove = below < Math.min(preferredHeight, 220) && above > below;
+      const maxHeight = Math.max(120, (openAbove ? above : below));
+      panel.style.position = "fixed";
+      panel.style.left = left + "px";
+      panel.style.width = width + "px";
+      panel.style.maxHeight = Math.min(preferredHeight, maxHeight) + "px";
+      panel.style.overflowY = "auto";
+      panel.style.top = (openAbove ? Math.max(margin, rect.top - gap - Math.min(preferredHeight,maxHeight)) : rect.bottom + gap) + "px";
+    }
+    function closeStudentPicker() {
+      studentPicker.classList.remove("is-open");
+      studentTrigger.setAttribute("aria-expanded", "false");
+      studentOptions.style.display = "none";
+    }
+    function openStudentPicker() {
+      closeDatePicker();
+      studentPicker.classList.add("is-open");
+      studentTrigger.setAttribute("aria-expanded", "true");
+      studentOptions.style.display = "grid";
+      placeFloatingPanel(studentOptions, studentTrigger, 260);
+    }
     studentTrigger.addEventListener("click", () => {
-      const open = studentPicker.classList.toggle("is-open");
-      studentTrigger.setAttribute("aria-expanded", String(open));
+      studentPicker.classList.contains("is-open") ? closeStudentPicker() : openStudentPicker();
+    });
+    window.addEventListener("resize", () => {
+      if (studentPicker.classList.contains("is-open")) placeFloatingPanel(studentOptions, studentTrigger, 260);
+      if (!datePickerPopover.hidden) placeFloatingPanel(datePickerPopover, datePickerTrigger, 340);
+    });
+    window.addEventListener("scroll", () => {
+      if (studentPicker.classList.contains("is-open")) placeFloatingPanel(studentOptions, studentTrigger, 260);
+      if (!datePickerPopover.hidden) placeFloatingPanel(datePickerPopover, datePickerTrigger, 340);
+    }, true);
+    document.addEventListener("click", event => {
+      if (!studentPicker.contains(event.target) && !studentOptions.contains(event.target)) closeStudentPicker();
+      if (!datePickerWrap.contains(event.target) && !datePickerPopover.contains(event.target)) closeDatePicker();
     });
     studentOptions.addEventListener("click", event => {
       const option = event.target.closest("[data-student]");
@@ -271,8 +312,7 @@
       selectedStudentMeta.textContent = option.dataset.email;
       selectedStudentAvatar.textContent = option.dataset.student.charAt(0);
       selectedStudentAvatar.className = "student-avatar " + option.querySelector(".student-avatar").className.replace("student-avatar ", "");
-      studentPicker.classList.remove("is-open");
-      studentTrigger.setAttribute("aria-expanded", "false");
+      closeStudentPicker();
       studentOptions.querySelectorAll(".student-option").forEach(item => item.classList.toggle("is-selected", item === option));
     });
     durationOptions.addEventListener("click", event => {
@@ -283,12 +323,11 @@
     });
 
     const todayKey = iso(new Date());
-    function closeLessonModal() { modal.hidden = true; formError.hidden = true; }
+    function closeLessonModal() { modal.hidden = true; formError.hidden = true; closeStudentPicker(); closeDatePicker(); }
     function openLessonModal() {
       form.reset();
       formError.hidden = true;
-      studentPicker.classList.remove("is-open");
-      studentTrigger.setAttribute("aria-expanded", "false");
+      closeStudentPicker();
       selectedStudentName.textContent = "Velg elev";
       selectedStudentMeta.textContent = "Velg hvem timen er for";
       selectedStudentAvatar.textContent = "♫";
