@@ -316,3 +316,11 @@ body.modal-open{overflow:hidden}
 /* Clickable student names in today's schedule */
 .teacher-lesson-student-link{color:inherit;text-decoration:none;border-bottom:1px solid transparent;transition:color .18s,border-color .18s}
 .teacher-lesson-student-link:hover,.teacher-lesson-student-link:focus-visible{color:#94734d;border-color:#b89568;outline:none}
+
+
+/* Make the entire lesson tile the navigation target, not only the student name */
+.teacher-lesson-card-link{width:100%;box-sizing:border-box;color:inherit;text-decoration:none;cursor:pointer}
+.teacher-lesson-card-link:focus-visible{outline:2px solid #a8875e;outline-offset:3px}
+.teacher-lesson-card-link:hover strong{color:#8b6943}
+.teacher-lesson-card-link strong{border-bottom:1px solid transparent;align-self:flex-start;transition:color .18s,border-color .18s}
+.teacher-lesson-card-link:hover strong{border-color:#b89568}
