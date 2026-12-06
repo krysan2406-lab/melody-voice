@@ -605,6 +605,16 @@
     if (activeLanguageNote) activeLanguageNote.textContent = translateText('Aktivt demospråk');
     if (activeLanguageTag) activeLanguageTag.textContent = translateText('AKTIVT');
 
+    const emptySearch = document.getElementById('searchEmpty');
+    if (emptySearch) emptySearch.textContent = translateText('Ingen treff. Prøv et annet søkeord.');
+    const themeStatus = document.getElementById('themeStatus');
+    if (themeStatus) {
+      const themeMessage = document.documentElement.dataset.theme === 'dark'
+        ? 'Mørkt tema er aktivert og lagret i denne nettleseren.'
+        : 'Lyst tema er aktivert og lagret i denne nettleseren.';
+      themeStatus.textContent = translateText(themeMessage);
+    }
+
     try { localStorage.setItem(LANGUAGE_KEY, currentLanguage); } catch {}
   }
 
