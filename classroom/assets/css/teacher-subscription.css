@@ -1,0 +1,55 @@
+.subscription-wrap{max-width:1540px;padding-top:27px}
+.subscription-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:2px 0 20px}
+.subscription-heading h1{margin:5px 0;color:var(--ink);font:500 clamp(40px,4vw,52px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em}
+.subscription-heading h1 span{color:var(--bronze)}
+.subscription-heading>div>p:last-child{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.subscription-heading-icon{display:grid;place-items:center;width:58px;height:58px;border:1px solid rgba(166,138,102,.36);border-radius:50%;color:var(--bronze);font:30px 'Cormorant Garamond',serif}
+.subscription-demo-note{display:flex;align-items:center;gap:12px;padding:13px 16px;margin-bottom:19px;border:1px solid var(--line);border-left:3px solid var(--bronze);background:var(--cream)}
+.subscription-demo-note>span:first-child{color:var(--bronze);font-size:19px}
+.subscription-demo-note>div{flex:1}
+.subscription-demo-note strong{color:var(--ink);font-size:12px}
+.subscription-demo-note p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
+.subscription-demo-note .demo-note-tag{padding:5px 8px;border:1px solid var(--line);color:var(--bronze-dark);font-size:8px;letter-spacing:.12em}
+.subscription-hero-card{position:relative;overflow:hidden;padding:clamp(22px,3vw,38px);border:1px solid #dfd1bd;border-radius:5px;background:linear-gradient(125deg,#f0e8da 0%,#faf7f1 55%,#f2eee6 100%);box-shadow:0 10px 32px rgba(55,43,29,.045)}
+.subscription-hero-card:after{position:absolute;top:-95px;right:-75px;width:300px;height:300px;border:1px solid rgba(166,138,102,.15);border-radius:50%;content:"";pointer-events:none}
+.subscription-hero-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.subscription-kicker{color:var(--bronze-dark);font-size:9px;font-weight:700;letter-spacing:.16em}
+.subscription-hero-top h2{margin:8px 0 4px;color:#373128;font:500 clamp(31px,3vw,42px)/1 'Cormorant Garamond',Georgia,serif}
+.subscription-hero-top p{margin:0;color:#807466;font-size:12px;line-height:1.6}
+.subscription-status{padding:7px 10px;border:1px solid #d5c4aa;color:#907650;background:rgba(255,255,255,.35);font-size:8px;font-weight:700;letter-spacing:.13em;white-space:nowrap}
+.subscription-price-line{display:flex;align-items:baseline;gap:8px;margin:25px 0 26px}
+.subscription-price-line strong{color:#856d4d;font:500 clamp(48px,5vw,64px)/.9 'Cormorant Garamond',Georgia,serif}
+.subscription-price-line>span{color:#786c5e;font-size:13px}
+.subscription-price-line small{margin-left:4px;color:#9a8d7d;font-size:9px}
+.subscription-feature-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.subscription-feature-grid>div{display:grid;align-content:start;gap:7px;min-height:116px;padding:15px;border:1px solid rgba(194,177,151,.55);background:rgba(255,255,255,.48)}
+.subscription-feature-grid>div>span{color:#a48660;font:italic 17px 'Cormorant Garamond',serif}
+.subscription-feature-grid strong{color:#4d4438;font-size:11px}
+.subscription-feature-grid small{color:#897d6f;font-size:9px;line-height:1.6}
+.subscription-hero-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(194,177,151,.6)}
+.subscription-hero-bottom p{max-width:650px;margin:0;color:#847869;font-size:10px;line-height:1.7}
+.subscription-interest-button{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:43px;padding:0 18px;border:1px solid #a88962;border-radius:3px;color:#fff;background:#a88962;font:700 10px Manrope,sans-serif;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s}
+.subscription-interest-button:hover:not(:disabled){transform:translateY(-2px);background:#8e714d;box-shadow:0 6px 16px rgba(85,64,39,.15)}
+.subscription-interest-button:disabled{color:#6f654f;background:#e7dfd2;border-color:#d2c4ae;cursor:default}
+.subscription-interest-status{min-height:15px;margin:8px 0 0;color:#786a57;font-size:10px}
+.subscription-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:16px}
+.subscription-detail-card{padding:21px 23px;border:1px solid var(--line);border-radius:5px;background:var(--white)}
+.subscription-detail-head{display:flex;align-items:center;gap:12px}
+.subscription-detail-icon{display:grid;place-items:center;width:39px;height:39px;border:1px solid var(--line);border-radius:50%;color:var(--bronze);font-size:17px}
+.subscription-detail-head .eyebrow{margin:0;color:var(--bronze-dark);font-size:8px;font-weight:700;letter-spacing:.13em}
+.subscription-detail-head h3{margin:4px 0 0;color:var(--ink);font:500 24px 'Cormorant Garamond',Georgia,serif}
+.subscription-detail-card>p{min-height:42px;margin:14px 0;color:var(--muted);font-size:10px;line-height:1.7}
+.subscription-muted-label{display:inline-flex;padding:6px 9px;border:1px solid var(--line);color:var(--muted);font-size:8px;letter-spacing:.06em}
+.subscription-faq-card{display:grid;grid-template-columns:.85fr 1.15fr;gap:35px;margin-top:16px;padding:24px;border:1px solid var(--line);border-radius:5px;background:var(--white)}
+.subscription-faq-card h2{margin:5px 0 8px;color:var(--ink);font:500 29px/1.05 'Cormorant Garamond',Georgia,serif}
+.subscription-faq-card>div:first-child>p:last-child{margin:0;color:var(--muted);font-size:10px;line-height:1.8}
+.subscription-faq-list details{padding:12px 0;border-bottom:1px solid var(--line)}
+.subscription-faq-list details:first-child{padding-top:0}
+.subscription-faq-list summary{color:var(--ink);font-size:11px;font-weight:700;cursor:pointer;list-style:none}
+.subscription-faq-list summary::-webkit-details-marker{display:none}
+.subscription-faq-list summary:after{float:right;color:var(--bronze);content:"+";font-size:16px}
+.subscription-faq-list details[open] summary:after{content:"−"}
+.subscription-faq-list details p{margin:8px 18px 0 0;color:var(--muted);font-size:10px;line-height:1.7}
+@media(max-width:900px){.subscription-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.subscription-faq-card{grid-template-columns:1fr;gap:18px}}
+@media(max-width:600px){.subscription-wrap{padding-top:18px}.subscription-heading-icon{width:45px;height:45px}.subscription-demo-note{align-items:flex-start;padding:11px}.subscription-demo-note .demo-note-tag{display:none}.subscription-hero-top{flex-direction:column}.subscription-status{align-self:flex-start}.subscription-feature-grid{grid-template-columns:1fr 1fr}.subscription-feature-grid>div{min-height:105px;padding:12px}.subscription-hero-bottom{align-items:stretch;flex-direction:column}.subscription-interest-button{width:100%}.subscription-detail-grid{grid-template-columns:1fr}.subscription-faq-card{padding:18px}.subscription-detail-card{padding:17px}}
+@media(prefers-reduced-motion:reduce){.subscription-interest-button{transition:none}}
