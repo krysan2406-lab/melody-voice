@@ -248,3 +248,66 @@ body.modal-open{overflow:hidden}
 .teacher-app-shell .brand-mark img{width:92px;height:92px;max-width:none;object-fit:contain}
 .teacher-app-shell .brand-caption{font-size:7.5px;letter-spacing:.17em;line-height:1.9}
 @media(max-width:720px){.teacher-app-shell .sidebar-brand{min-height:94px;gap:12px;padding:0 10px 20px}.teacher-app-shell .brand-mark,.teacher-app-shell .brand-mark img{width:68px;height:68px}.teacher-app-shell .brand-mark{flex-basis:68px}}
+
+
+/* Larger, comfortable typography for Teacher Studio on desktop and touch devices */
+.teacher-content,.teacher-content p,.teacher-content span,.teacher-content small,.teacher-content td,.teacher-content th{line-height:1.55}
+.teacher-content{max-width:1760px}
+.teacher-top-profile strong{font-size:12px}
+.teacher-top-profile span{font-size:10px}
+.teacher-welcome-copy{font-size:14px}
+.teacher-date-card>span{font-size:10px}
+.teacher-date-card strong{font-size:27px}
+.teacher-date-card small,.teacher-date-card i{font-size:10px}
+.teacher-demo-notice p{font-size:12px}
+.teacher-demo-notice>b{font-size:9px}
+.teacher-view-link{font-size:10px}
+.teacher-time-row time{font-size:12px}
+.lesson-time-label,.lesson-card-action{font-size:9px}
+.teacher-lesson-card strong{font-size:13px}
+.teacher-lesson-card>small{font-size:11px}
+.schedule-footer{font-size:11px}
+.attention-row small{font-size:11px}
+.teacher-plan-card>p,.teacher-plan-features{font-size:11px}
+.teacher-plan-card>small{font-size:10px}
+.teacher-students-panel .panel-heading p{font-size:12px}
+.teacher-students-table th{font-size:10px}
+.teacher-students-table td{font-size:12px}
+.teacher-students-table td small,.student-cell small{font-size:10px}
+@media(min-width:1600px){
+ .teacher-content{max-width:1900px}
+ .teacher-main-grid{gap:20px}
+ .teacher-schedule-panel,.teacher-attention-panel{padding:22px 24px}
+ .teacher-lesson-card{padding:14px 16px}
+ .teacher-time-row{min-height:100px;grid-template-columns:58px 12px minmax(0,1fr)}
+ .teacher-lesson-card strong{font-size:15px}
+ .teacher-lesson-card>small{font-size:13px}
+ .teacher-time-row time{font-size:14px}
+ .teacher-welcome-copy{font-size:15px}
+}
+@media(max-width:960px){
+ .teacher-content{max-width:100%}
+ .teacher-welcome-copy{font-size:13px}
+ .teacher-demo-notice p{font-size:11px}
+ .teacher-lesson-card strong{font-size:12px}
+ .teacher-lesson-card>small{font-size:10px}
+ .teacher-students-table td{font-size:11px}
+}
+@media(max-width:720px){
+ .teacher-welcome-copy{font-size:12px}
+ .teacher-demo-notice p{font-size:11px}
+ .teacher-lesson-card strong{font-size:12px}
+ .teacher-lesson-card>small{font-size:10px}
+ .schedule-footer{font-size:10px;flex-wrap:wrap}
+ .teacher-students-table th{font-size:9px}
+ .teacher-students-table td{font-size:10px}
+}
+@media(max-width:480px){
+ .teacher-welcome h1{font-size:clamp(32px,9vw,40px)}
+ .teacher-welcome-copy{font-size:12px}
+ .teacher-demo-notice{align-items:flex-start}
+ .teacher-demo-notice p{font-size:10px}
+ .teacher-lesson-card strong{font-size:11px}
+ .teacher-lesson-card>small{font-size:9px}
+ .schedule-footer{font-size:9px}
+}
