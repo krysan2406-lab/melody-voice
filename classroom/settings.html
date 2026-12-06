@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="./assets/css/dashboard.css">
   <link rel="stylesheet" href="./assets/css/settings.css">
   <link rel="stylesheet" href="./assets/css/theme.css">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <script src="./assets/js/language.js" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
 <body>
@@ -50,6 +52,14 @@
         <div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>INNSTILLINGER</span></div>
         <div class="topbar-actions">
           <span class="preview-pill"><i></i> DEMO-KONTO</span>
+          <div class="languages">
+  <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
+  <div class="language-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
+    <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
+    <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
+  </div>
+</div>
           <a class="settings-back-link" href="./dashboard.html">Til oversikt <span>↗</span></a>
         </div>
       </header>
