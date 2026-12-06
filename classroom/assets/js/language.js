@@ -47,7 +47,7 @@
       "TEACHER STUDIO · ONLINE":"КАБІНЕТ ВИКЛАДАЧА · ОНЛАЙН",
       "Vokalteknikk":"Вокальна техніка","Repertoar":"Репертуар","Pust og støtte":"Дихання та опора",
       "Tilbake":"Назад","DEMO":"ДЕМО","min":"хв",
-      " · Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.":" · Учні та заняття наведені лише як приклад. Особисті дані не зберігаються.",
+      "· Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.":"· Учні та заняття наведені лише як приклад. Особисті дані не зберігаються.",
       "TEACHER STUDIO · DEMONSTRASJON":"КАБІНЕТ ВИКЛАДАЧА · ДЕМО",
       "Vokalpedagog":"Викладач вокалу",
     },
@@ -466,7 +466,7 @@
       "DEMO":"ДЕМО",
       "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — рабочее пространство преподавателя для учеников, занятий и учебных материалов.",
       "Melody Voice Classroom":"Melody Voice Classroom",
-      " · Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.":" · Ученики и занятия приведены только в качестве примера. Личные данные не сохраняются.",
+      "· Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.":"· Ученики и занятия приведены только в качестве примера. Личные данные не сохраняются.",
       "TEACHER STUDIO · DEMONSTRASJON":"КАБИНЕТ ПРЕПОДАВАТЕЛЯ · ДЕМО",
       "Vokalpedagog":"Преподаватель вокала",
 
@@ -648,6 +648,7 @@
     translateAttributes(language);
     updateLanguageControl(language);
     translateDynamicLabels(language);
+    window.classroomRenderCalendar?.();
 
     if (persist) saveLanguage(language);
   }
