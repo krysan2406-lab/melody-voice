@@ -88,12 +88,26 @@ function closeModal(){modal.hidden=true;document.body.classList.remove('modal-op
 $('openMaterialModal').addEventListener('click',openModal);$('emptyAddMaterial').addEventListener('click',openModal);$('closeMaterialModal').addEventListener('click',closeModal);$('cancelMaterialModal').addEventListener('click',closeModal);
 allStudents.addEventListener('change',()=>picker.hidden=allStudents.checked);
 ['materialSearch','subjectFilter','statusFilter','studentFilter'].forEach(id=>$(id).addEventListener(id==='materialSearch'?'input':'change',render));
+function notifyStudentsAboutMaterial(item){
+ if(!item.published||!item.url)return;
+ const key='melodyVoiceMessagesDemoV1';
+ try{
+  const data=JSON.parse(localStorage.getItem(key)||'{}');
+  if(!Array.isArray(data.threads))data.threads=[];
+  if(!Array.isArray(data.notices))data.notices=[];
+  const roster=students();
+  const recipients=item.assignedTo==='all'?roster:roster.filter(student=>item.studentIds.includes(student.id));
+  recipients.forEach(student=>data.notices.unshift({id:'notice-'+Date.now()+'-'+student.id,studentId:student.id,title:'Nytt undervisningsmateriell',body:'Læreren har delt: '+item.title,createdAt:new Date().toISOString(),type:'material',readByTeacher:true,readByStudent:false}));
+  localStorage.setItem(key,JSON.stringify(data));
+  window.dispatchEvent(new Event('melody:messages-updated'));
+ }catch(error){console.warn('Could not create material notifications',error)}
+}
 form.addEventListener('submit',event=>{
  event.preventDefault();const data=new FormData(form),url=String(data.get('url')||'').trim(),ids=data.getAll('studentIds');
  if(url){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch{$('materialFeedback').textContent='Bruk en gyldig lenke som starter med https://';return}}
  if(!allStudents.checked&&!ids.length){$('materialFeedback').textContent='Velg minst én elev, eller del med alle elevene.';return}
  const item={id:'mat-'+Date.now(),teacherId:TEACHER,title:String(data.get('title')).trim(),description:String(data.get('description')||'').trim(),subject:String(data.get('subject')),type:String(data.get('type')),category:String(data.get('category')||'').trim(),url,assignedTo:allStudents.checked?'all':'selected',studentIds:allStudents.checked?[]:ids,published:data.get('published')==='on',createdAt:new Date().toISOString()};
- materials.unshift(item);save();render();closeModal();
+ materials.unshift(item);save();notifyStudentsAboutMaterial(item);render();closeModal();
 });
 $('teacherMobileMenu').addEventListener('click',()=>{const open=$('teacherSidebar').classList.toggle('is-open');$('teacherMobileMenu').setAttribute('aria-expanded',String(open))});
 document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{$('teacherSidebar').classList.remove('is-open');$('teacherMobileMenu').setAttribute('aria-expanded','false')}));
