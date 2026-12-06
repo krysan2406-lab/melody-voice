@@ -540,120 +540,178 @@
   };
 
   let currentLanguage = 'no';
-  const originals = new WeakMap();
+  const originalTitle = document.title;
+  const textOriginals = new WeakMap();
+  const attributeOriginals = new WeakMap();
 
-  function translateText(source) {
-    return dictionaries[currentLanguage]?.[source] || source;
-  }
-  window.classroomTranslateText = translateText;
-
-  function applyLanguage(language) {
-    currentLanguage = Object.prototype.hasOwnProperty.call(LANGUAGE_CODES, language) ? language : 'no';
-    const dictionary = dictionaries[currentLanguage] || {};
-    document.documentElement.lang = currentLanguage;
-
-    document.title = translateText(originalTitle);
-    const description = document.querySelector('meta[name="description"]');
-    if (description && description.dataset.originalContent) {
-      description.content = translateText(description.dataset.originalContent);
+  function readLanguage() {
+    try {
+      const saved = localStorage.getItem(LANGUAGE_KEY);
+      return Object.prototype.hasOwnProperty.call(LANGUAGE_CODES, saved) ? saved : 'no';
+    } catch {
+      return 'no';
     }
+  }
 
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        const parent = node.parentElement;
-        if (!parent || parent.closest('script,style,noscript,svg')) return NodeFilter.FILTER_REJECT;
-        return node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+  function saveLanguage(language) {
+    try {
+      localStorage.setItem(LANGUAGE_KEY, language);
+    } catch {
+      // Language switching still works for the current page if storage is blocked.
+    }
+  }
+
+  function translateText(source, language = currentLanguage) {
+    const dictionary = dictionaries[language] || dictionaries.no;
+    return dictionary[source] || source;
+  }
+
+  window.classroomTranslateText = (source) => translateText(source);
+
+  function translatePageText(language) {
+    const walker = document.createTreeWalker(
+      document.body,
+      4, // NodeFilter.SHOW_TEXT
+      {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent || parent.closest('script,style,noscript,svg')) return 2;
+          return node.nodeValue.trim() ? 1 : 2;
+        }
       }
-    });
+    );
+
     let node;
     while ((node = walker.nextNode())) {
-      if (!originals.has(node)) originals.set(node, node.nodeValue);
-      const original = originals.get(node);
+      if (!textOriginals.has(node)) textOriginals.set(node, node.nodeValue);
+      const original = textOriginals.get(node);
       const trimmed = original.trim();
-      const translated = dictionary[trimmed] || trimmed;
-      const prefix = original.match(/^\s*/)?.[0] || '';
-      const suffix = original.match(/\s*$/)?.[0] || '';
-      node.nodeValue = prefix + translated + suffix;
+      const translated = translateText(trimmed, language);
+      const leading = original.match(/^\\s*/)?.[0] || '';
+      const trailing = original.match(/\\s*$/)?.[0] || '';
+      node.nodeValue = leading + translated + trailing;
     }
+  }
 
+  function translateAttributes(language) {
+    const attributes = ['placeholder', 'aria-label', 'title', 'alt'];
     document.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(element => {
-      ['placeholder','aria-label','title','alt'].forEach(attribute => {
-        const originalAttribute = element.getAttribute('data-original-' + attribute);
-        if (originalAttribute !== null) {
-          element.setAttribute(attribute, translateText(originalAttribute));
-        } else if (element.hasAttribute(attribute)) {
-          const value = element.getAttribute(attribute);
-          element.setAttribute('data-original-' + attribute, value);
-          element.setAttribute(attribute, translateText(value));
+      let saved = attributeOriginals.get(element);
+      if (!saved) {
+        saved = {};
+        attributes.forEach(attribute => {
+          if (element.hasAttribute(attribute)) saved[attribute] = element.getAttribute(attribute);
+        });
+        attributeOriginals.set(element, saved);
+      }
+      attributes.forEach(attribute => {
+        if (Object.prototype.hasOwnProperty.call(saved, attribute)) {
+          element.setAttribute(attribute, translateText(saved[attribute], language));
         }
       });
     });
+  }
 
-    const trigger = document.querySelector('.language-trigger');
-    const menu = document.querySelector('.language-menu');
-    if (trigger) {
-      trigger.innerHTML = LANGUAGE_CODES[currentLanguage] + ' <span class="language-chevron" aria-hidden="true"></span>';
-      trigger.setAttribute('aria-label', translateText('Velg språk'));
-    }
-    document.querySelectorAll('.language-menu [data-lang]').forEach(button => {
-      button.setAttribute('aria-current', String(button.dataset.lang === currentLanguage));
+  function updateLanguageControl(language) {
+    document.querySelectorAll('.language-trigger').forEach(trigger => {
+      trigger.innerHTML = LANGUAGE_CODES[language] +
+        ' <span class="language-chevron" aria-hidden="true"></span>';
+      trigger.setAttribute('aria-label', translateText('Velg språk', language));
+      trigger.setAttribute('aria-expanded', 'false');
     });
+
+    document.querySelectorAll('.language-menu [data-lang]').forEach(button => {
+      button.setAttribute('aria-current', String(button.dataset.lang === language));
+    });
+
     const activeLanguageName = document.getElementById('activeLanguageName');
     const activeLanguageNote = document.getElementById('activeLanguageNote');
     const activeLanguageTag = document.getElementById('activeLanguageTag');
-    if (activeLanguageName) activeLanguageName.textContent = ({ no: 'Norsk bokmål', uk: 'Українська', ru: 'Русский' })[currentLanguage];
-    if (activeLanguageNote) activeLanguageNote.textContent = translateText('Aktivt demospråk');
-    if (activeLanguageTag) activeLanguageTag.textContent = translateText('AKTIVT');
+    if (activeLanguageName) {
+      activeLanguageName.textContent = ({ no: 'Norsk bokmål', uk: 'Українська', ru: 'Русский' })[language];
+    }
+    if (activeLanguageNote) activeLanguageNote.textContent = translateText('Aktivt demospråk', language);
+    if (activeLanguageTag) activeLanguageTag.textContent = translateText('AKTIVT', language);
+  }
 
+  function translateDynamicLabels(language) {
     const emptySearch = document.getElementById('searchEmpty');
-    if (emptySearch) emptySearch.textContent = translateText('Ingen treff. Prøv et annet søkeord.');
+    if (emptySearch) emptySearch.textContent = translateText('Ingen treff. Prøv et annet søkeord.', language);
+
     const themeStatus = document.getElementById('themeStatus');
     if (themeStatus) {
       const themeMessage = document.documentElement.dataset.theme === 'dark'
         ? 'Mørkt tema er aktivert og lagret i denne nettleseren.'
         : 'Lyst tema er aktivert og lagret i denne nettleseren.';
-      themeStatus.textContent = translateText(themeMessage);
+      themeStatus.textContent = translateText(themeMessage, language);
+    }
+  }
+
+  function closeLanguageMenus() {
+    document.querySelectorAll('.language-menu').forEach(menu => { menu.hidden = true; });
+    document.querySelectorAll('.language-trigger').forEach(trigger => {
+      trigger.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function applyLanguage(requestedLanguage, persist = true) {
+    const language = Object.prototype.hasOwnProperty.call(LANGUAGE_CODES, requestedLanguage)
+      ? requestedLanguage
+      : 'no';
+
+    currentLanguage = language;
+    document.documentElement.lang = language;
+    document.title = translateText(originalTitle, language);
+
+    const description = document.querySelector('meta[name="description"]');
+    if (description) {
+      if (!description.dataset.originalContent) description.dataset.originalContent = description.content;
+      description.content = translateText(description.dataset.originalContent, language);
     }
 
-    try { localStorage.setItem(LANGUAGE_KEY, currentLanguage); } catch {}
+    translatePageText(language);
+    translateAttributes(language);
+    updateLanguageControl(language);
+    translateDynamicLabels(language);
+
+    if (persist) saveLanguage(language);
   }
 
-  const originalTitle = document.title;
-  const descriptionMeta = document.querySelector('meta[name="description"]');
-  if (descriptionMeta) descriptionMeta.dataset.originalContent = descriptionMeta.content;
-
-  function closeMenu() {
-    const trigger = document.querySelector('.language-trigger');
-    const menu = document.querySelector('.language-menu');
-    if (menu) menu.hidden = true;
-    if (trigger) trigger.setAttribute('aria-expanded','false');
-  }
-
-  document.querySelectorAll('.language-trigger').forEach(trigger => {
-    trigger.addEventListener('click', () => {
-      const menu = trigger.parentElement.querySelector('.language-menu');
-      if (!menu) return;
-      const open = menu.hidden;
-      menu.hidden = !open;
-      trigger.setAttribute('aria-expanded', String(open));
-    });
-  });
-
-  document.querySelectorAll('.language-menu [data-lang]').forEach(button => {
-    button.addEventListener('click', () => {
-      applyLanguage(button.dataset.lang);
-      closeMenu();
-    });
-  });
-
+  // One delegated handler is reliable even when the button contents are replaced.
   document.addEventListener('click', event => {
-    if (!event.target.closest('.languages')) closeMenu();
-  });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMenu();
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const languageOption = target.closest('.language-menu [data-lang]');
+    if (languageOption) {
+      event.preventDefault();
+      applyLanguage(languageOption.dataset.lang);
+      closeLanguageMenus();
+      return;
+    }
+
+    const trigger = target.closest('.language-trigger');
+    if (trigger) {
+      event.preventDefault();
+      const menu = trigger.parentElement?.querySelector('.language-menu');
+      if (!menu) return;
+      const willOpen = menu.hidden;
+      closeLanguageMenus();
+      menu.hidden = !willOpen;
+      trigger.setAttribute('aria-expanded', String(willOpen));
+      return;
+    }
+
+    if (!target.closest('.languages')) closeLanguageMenus();
   });
 
-  let saved = 'no';
-  try { saved = localStorage.getItem(LANGUAGE_KEY) || 'no'; } catch {}
-  applyLanguage(saved);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeLanguageMenus();
+  });
+
+  window.addEventListener('storage', event => {
+    if (event.key === LANGUAGE_KEY) applyLanguage(event.newValue || 'no', false);
+  });
+
+  applyLanguage(readLanguage(), false);
 })();
