@@ -3,114 +3,153 @@ import { translations } from '../translations.js';
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
+function setText(selector, value) {
+  const element = $(selector);
+  if (element && typeof value === 'string') element.textContent = value;
+}
+
+function setHTML(selector, value) {
+  const element = $(selector);
+  if (element && typeof value === 'string') element.innerHTML = value;
+}
+
+function setMeta(selector, value) {
+  const element = $(selector);
+  if (element && typeof value === 'string') element.setAttribute('content', value);
+}
+
 export function initLanguage() {
-function applyLanguage(lang) {
-    const t = translations[lang] || translations.no;
+  const languageTrigger = $('.language-trigger');
+  const languageMenu = $('.language-menu');
+
+  function closeLanguageMenu() {
+    if (!languageMenu || !languageTrigger) return;
+    languageMenu.hidden = true;
+    languageTrigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function applyLanguage(requestedLanguage) {
+    const lang = Object.prototype.hasOwnProperty.call(translations, requestedLanguage)
+      ? requestedLanguage
+      : 'no';
+    const t = translations[lang];
+
     document.documentElement.lang = lang;
-    document.title = lang === 'no' ? 'Melody Voice | Sangundervisning i Oslo med Alona Krysan' : lang === 'uk' ? 'Melody Voice — Уроки вокалу в Осло' : 'Melody Voice — Уроки вокала в Осло';
-    $$('.links a').forEach((el,i) => el.textContent = t.nav[i]);
-    const languageCodes = {no:'NO',uk:'UA',ru:'RU'};
-    const trigger = $('.language-trigger');
-    if (trigger) trigger.innerHTML = `${languageCodes[lang] || 'NO'} <span class="language-chevron" aria-hidden="true"></span>`;
-    $$('.language-menu [data-lang]').forEach(el => {
-      const active = el.dataset.lang === lang;
-      el.setAttribute('aria-current', active ? 'true' : 'false');
+    document.title = t.pageTitle;
+    setMeta('meta[name="description"]', t.pageDescription);
+    setMeta('meta[property="og:title"]', t.pageTitle);
+    setMeta('meta[property="og:description"]', t.pageDescription);
+    setMeta('meta[name="twitter:title"]', t.pageTitle);
+    setMeta('meta[name="twitter:description"]', t.pageDescription);
+
+    // Global translation pass: every annotated element is updated no matter
+    // which section it belongs to. Missing optional elements never stop the page.
+    $$('[data-i18n]').forEach((element) => {
+      const value = t[element.dataset.i18n];
+      if (typeof value === 'string') element.textContent = value;
     });
-    $$('.btn').forEach(el => { if (el.closest('header') || el.closest('.hero')) el.textContent = t.cta; });
-    $('h1').innerHTML = t.heroTitle;
-    $('.hero p').textContent = t.heroText;
-    $('.actions .textlink').textContent = t.explore;
-    $('.photo-note').textContent = t.photoNote;
-    $('.quote h2').innerHTML = t.quote;
-    $$('.stat span').forEach((el,i) => el.textContent = t.stats[i]);
-    $('.about .kicker').textContent = t.aboutKicker;
-    $('.about h2').innerHTML = t.aboutTitle;
-    $('.about .copy p').textContent = t.aboutText;
-    const aboutSection = $('#about');
-    const isAboutOpen = aboutSection.classList.contains('is-expanded');
-    const expandToggle = $('.about-expand');
-    const collapseToggle = $('.about-collapse');
-    if (expandToggle) { expandToggle.textContent = t.meet; expandToggle.setAttribute('aria-expanded', String(isAboutOpen)); }
-    if (collapseToggle) { collapseToggle.textContent = t.meetClose; collapseToggle.setAttribute('aria-expanded', String(isAboutOpen)); }
-    const aboutBio = $('.about-bio');
-    if (aboutBio) aboutBio.textContent = t.aboutBio;
-    const aboutBioPreview = $('.about-bio-preview');
-    if (aboutBioPreview) aboutBioPreview.textContent = t.aboutBioPreview;
-    $('#lessons .kicker').textContent = t.lessonsKicker;
-    $('#lessons h2').innerHTML = t.lessonsTitle;
-    $('#lessons [data-i18n-html="lessonsTitle"]').innerHTML = t.lessonsTitle;
-    $('#lessons [data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
-    $('#classroom-preview [data-i18n-html="classroomTitle"]').innerHTML = t.classroomTitle;
-    $('#classroom-preview [data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
-    $('#prices [data-i18n="pricesKicker"]').textContent = t.pricesKicker;
-    $('#prices [data-i18n-html="pricesTitle"]').innerHTML = t.pricesTitle;
-    $('#prices [data-i18n="pricesIntro"]').textContent = t.pricesIntro;
-    $$('#prices [data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
-    $('#reviews .kicker').textContent = t.reviewsKicker;
-    $('#reviews h2').innerHTML = t.reviewsTitle;
-    $('#reviews [data-i18n="reviewsIntro"]').textContent = t.reviewsIntro;
-    $$('#reviews [data-review]').forEach((el,i) => { if (t.reviewQuotes[i]) el.textContent = t.reviewQuotes[i]; });
-    $$('#reviews .review-author').forEach((el,i) => { if (t.reviewAuthors[i]) el.textContent = t.reviewAuthors[i]; });
-    $('#contact [data-i18n="contactKicker"]').textContent = t.contactKicker;
-    $('#contact [data-i18n-html="contactTitle"]').innerHTML = t.contactTitle;
-    $('#contact [data-i18n="contactText"]').textContent = t.contactText;
-    $('#contact [data-i18n="contactEmailNote"]').textContent = t.contactEmailNote;
-    $$('#bookingForm [data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
-    $$('#bookingForm [data-i18n-placeholder]').forEach(el => { const key = el.dataset.i18nPlaceholder; if (t[key] !== undefined) el.placeholder = t[key]; });
-    $$('#bookingForm option[data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
+    $$('[data-i18n-html]').forEach((element) => {
+      const value = t[element.dataset.i18nHtml];
+      if (typeof value === 'string') element.innerHTML = value;
+    });
+    $$('[data-i18n-placeholder]').forEach((element) => {
+      const value = t[element.dataset.i18nPlaceholder];
+      if (typeof value === 'string') element.setAttribute('placeholder', value);
+    });
+    $$('[data-i18n-aria-label]').forEach((element) => {
+      const value = t[element.dataset.i18nAriaLabel];
+      if (typeof value === 'string') element.setAttribute('aria-label', value);
+    });
+    $$('[data-i18n-title]').forEach((element) => {
+      const value = t[element.dataset.i18nTitle];
+      if (typeof value === 'string') element.setAttribute('title', value);
+    });
+    $$('[data-i18n-alt]').forEach((element) => {
+      const value = t[element.dataset.i18nAlt];
+      if (typeof value === 'string') element.setAttribute('alt', value);
+    });
+
+    // Navigation and controls that use arrays or generated markup.
+    $$('.links a').forEach((element, index) => {
+      if (t.nav[index]) element.textContent = t.nav[index];
+    });
+    const languageCodes = { no: 'NO', uk: 'UA', ru: 'RU' };
+    if (languageTrigger) {
+      languageTrigger.innerHTML = `${languageCodes[lang]} <span class="language-chevron" aria-hidden="true"></span>`;
+      languageTrigger.setAttribute('aria-label', t.languageTriggerLabel);
+    }
+    $$('.language-menu [data-lang]').forEach((element) => {
+      element.setAttribute('aria-current', String(element.dataset.lang === lang));
+    });
+    setText('.header-cta', t.cta);
+    setText('.hero .actions .btn', t.cta);
+    setText('.hero .actions .textlink', t.explore);
+
+    $$('.stat span').forEach((element, index) => {
+      if (t.stats[index]) element.textContent = t.stats[index];
+    });
+    $$('#reviews [data-review]').forEach((element, index) => {
+      if (t.reviewQuotes[index]) element.textContent = t.reviewQuotes[index];
+    });
+    $$('#reviews .review-author').forEach((element, index) => {
+      if (t.reviewAuthors[index]) element.textContent = t.reviewAuthors[index];
+    });
+
+    // Keep the custom experience selector synchronized with translated options.
     const experienceSelect = $('#experience');
-    if (experienceSelect) {
+    const visibleExperienceValue = $('#experienceSelect .elegant-select-value');
+    if (experienceSelect && visibleExperienceValue) {
       const selected = experienceSelect.options[experienceSelect.selectedIndex];
-      const valueEl = $('#experienceSelect .elegant-select-value');
-      valueEl.textContent = selected ? selected.textContent : t.formChoose;
-      valueEl.classList.toggle('has-value', !!experienceSelect.value);
-      $$('#experienceSelect .elegant-select-option').forEach(option => {
+      visibleExperienceValue.textContent = selected ? selected.textContent : t.formChoose;
+      visibleExperienceValue.classList.toggle('has-value', Boolean(experienceSelect.value));
+      $$('#experienceSelect .elegant-select-option').forEach((option) => {
         const nativeOption = experienceSelect.querySelector(`option[value="${option.dataset.value}"]`);
         if (nativeOption) option.textContent = nativeOption.textContent;
         option.setAttribute('aria-selected', String(option.dataset.value === experienceSelect.value));
       });
     }
-    $('footer .foot > div > small').textContent = t.footerTag;
-    const mapKicker = $('.studio-location-heading .kicker'); if (mapKicker) mapKicker.textContent = t.mapKicker;
-    const mapTitle = $('.studio-location-heading h3'); if (mapTitle) mapTitle.innerHTML = t.mapTitle;
-    const mapAddress = $('.studio-address'); if (mapAddress) mapAddress.textContent = t.mapAddress;
-    const footerLocation = $('footer [data-i18n="footerLocation"]'); if (footerLocation) footerLocation.textContent = t.footerLocation;
-    const social = $('.contact-social'); if (social) social.setAttribute('aria-label', t.socialLabel);
-    const instagram = $('.contact-social a[href*="instagram"]'); if (instagram) instagram.setAttribute('aria-label', t.instagramLabel);
-    const facebook = $('.contact-social a[href*="facebook"]'); if (facebook) facebook.setAttribute('aria-label', t.facebookLabel);
-    const appleMaps = $('.map-secondary-link'); if (appleMaps) appleMaps.setAttribute('aria-label', t.appleMapsLabel);
-    const footerLogo = $('.footer-logo'); if (footerLogo) footerLogo.setAttribute('aria-label', t.logoLabel);
-    const mapFrame = $('.studio-map-frame iframe'); if (mapFrame) mapFrame.title = t.mapFrameTitle;
-    const honeypotLabel = $('.form-honeypot label'); if (honeypotLabel && t.formHoneypot) honeypotLabel.firstChild.textContent = t.formHoneypot;
-    $$('.visual img, .aboutvisual img').forEach((el,i) => el.alt = i === 0 ? t.imageAlt : t.teacherAlt);
-    try { localStorage.setItem('melodyVoiceLanguage',lang); } catch(e) {}
+
+    // This label contains an input: update its text node without removing the field.
+    const honeypotLabel = $('.form-honeypot label');
+    if (honeypotLabel && honeypotLabel.firstChild && t.formHoneypot) {
+      honeypotLabel.firstChild.textContent = t.formHoneypot;
+    }
+
+    try {
+      localStorage.setItem('melodyVoiceLanguage', lang);
+    } catch (error) {
+      // The selected language still applies if browser storage is unavailable.
+    }
   }
-const languageTrigger = $('.language-trigger');
-  const languageMenu = $('.language-menu');
-  function closeLanguageMenu() {
-    if (!languageMenu || !languageTrigger) return;
-    languageMenu.hidden = true;
-    languageTrigger.setAttribute('aria-expanded','false');
-  }
+
   if (languageTrigger && languageMenu) {
-    languageTrigger.addEventListener('click',() => {
+    languageTrigger.addEventListener('click', () => {
       const willOpen = languageMenu.hidden;
       languageMenu.hidden = !willOpen;
-      languageTrigger.setAttribute('aria-expanded',String(willOpen));
+      languageTrigger.setAttribute('aria-expanded', String(willOpen));
     });
-    $$('.language-menu [data-lang]').forEach(button => button.addEventListener('click',() => {
-      applyLanguage(button.dataset.lang);
-      closeLanguageMenu();
-    }));
-    document.addEventListener('click',event => {
+
+    $$('.language-menu [data-lang]').forEach((button) => {
+      button.addEventListener('click', () => {
+        applyLanguage(button.dataset.lang);
+        closeLanguageMenu();
+      });
+    });
+
+    document.addEventListener('click', (event) => {
       if (!event.target.closest('.languages')) closeLanguageMenu();
     });
-    document.addEventListener('keydown',event => {
+    document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') closeLanguageMenu();
     });
   }
-  let saved = 'no';
-  try { saved = localStorage.getItem('melodyVoiceLanguage') || 'no'; } catch(e) {}
 
-  applyLanguage(saved);
+  let savedLanguage = 'no';
+  try {
+    savedLanguage = localStorage.getItem('melodyVoiceLanguage') || 'no';
+  } catch (error) {
+    // Default to Norwegian when browser storage is unavailable.
+  }
+
+  applyLanguage(savedLanguage);
 }
