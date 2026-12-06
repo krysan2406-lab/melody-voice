@@ -148,9 +148,26 @@
       <form id="studentAdminForm">
         <label for="studentNameInput">Elevens navn</label><input id="studentNameInput" name="name" required maxlength="70" placeholder="Fornavn Etternavn">
         <label for="studentEmailInput">E-postadresse</label><input id="studentEmailInput" name="email" type="email" required placeholder="elev@email.no">
-        <div class="student-form-grid">
-          <div><label for="studentDurationInput">Varighet per time</label><select id="studentDurationInput" name="duration"><option value="30">30 minutter</option><option value="45" selected>45 minutter</option><option value="60">60 minutter</option></select></div>
-          <div><label for="studentPackageInput">Antall timer i pakken</label><select id="studentPackageInput" name="total"><option value="4" selected>4 timer</option><option value="5">5 timer</option><option value="8">8 timer</option><option value="10">10 timer</option></select></div>
+        <div class="student-form-grid student-choice-grid">
+          <fieldset class="student-choice-field">
+            <legend>Varighet per time</legend>
+            <div class="student-choice-options" data-choice-for="studentDurationInput">
+              <button type="button" class="student-choice-option" data-value="30" aria-pressed="false"><strong>30</strong><span>min</span></button>
+              <button type="button" class="student-choice-option is-selected" data-value="45" aria-pressed="true"><strong>45</strong><span>min</span></button>
+              <button type="button" class="student-choice-option" data-value="60" aria-pressed="false"><strong>60</strong><span>min</span></button>
+            </div>
+            <select class="student-choice-native" id="studentDurationInput" name="duration" aria-label="Varighet per time" tabindex="-1"><option value="30">30 minutter</option><option value="45" selected>45 minutter</option><option value="60">60 minutter</option></select>
+          </fieldset>
+          <fieldset class="student-choice-field">
+            <legend>Antall timer i pakken</legend>
+            <div class="student-choice-options student-package-options" data-choice-for="studentPackageInput">
+              <button type="button" class="student-choice-option" data-value="4" aria-pressed="false"><strong>4</strong><span>timer</span></button>
+              <button type="button" class="student-choice-option" data-value="5" aria-pressed="false"><strong>5</strong><span>timer</span></button>
+              <button type="button" class="student-choice-option" data-value="8" aria-pressed="false"><strong>8</strong><span>timer</span></button>
+              <button type="button" class="student-choice-option is-selected" data-value="10" aria-pressed="true"><strong>10</strong><span>timer</span></button>
+            </div>
+            <select class="student-choice-native" id="studentPackageInput" name="total" aria-label="Antall timer i pakken" tabindex="-1"><option value="4">4 timer</option><option value="5">5 timer</option><option value="8">8 timer</option><option value="10" selected>10 timer</option></select>
+          </fieldset>
         </div>
         <p class="student-form-feedback" id="studentFormFeedback" role="status" aria-live="polite"></p>
         <div class="student-modal-actions"><button class="student-secondary-button" type="button" data-close-student-modal>Avbryt</button><button class="teacher-primary-button" type="submit">Lagre elev</button></div>
@@ -210,7 +227,18 @@
     function openModal(){modal.hidden=false;document.body.classList.add('modal-open');$('studentNameInput').focus();}
     function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');}
     function closeDelete(){deleteModal.hidden=true;pendingDelete=null;document.body.classList.remove('modal-open');}
-    $('openStudentCreate').addEventListener('click',openModal);
+    document.querySelectorAll('[data-choice-for]').forEach(group=>{
+      const select=$(group.dataset.choiceFor);
+      group.querySelectorAll('[data-value]').forEach(option=>option.addEventListener('click',()=>{
+        select.value=option.dataset.value;
+        group.querySelectorAll('[data-value]').forEach(item=>{
+          const selected=item===option;
+          item.classList.toggle('is-selected',selected);
+          item.setAttribute('aria-pressed',String(selected));
+        });
+      }));
+    });
+        $('openStudentCreate').addEventListener('click',openModal);
     $('closeStudentAdmin').addEventListener('click',closeModal);
     modal.querySelectorAll('[data-close-student-modal]').forEach(el=>el.addEventListener('click',closeModal));
     search.addEventListener('input',render);
