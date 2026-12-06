@@ -67,7 +67,7 @@ const seed=[
 let materials=load();
 function load(){try{const x=JSON.parse(localStorage.getItem(STORE));return Array.isArray(x)?x.filter(m=>m.teacherId===TEACHER):seed.slice()}catch{return seed.slice()}}
 function save(){localStorage.setItem(STORE,JSON.stringify(materials));window.dispatchEvent(new CustomEvent('melody:materials-updated',{detail:{teacherId:TEACHER}}));}
-function students(){try{const x=JSON.parse(localStorage.getItem(STUDENTS));return Array.isArray(x)?x:[]}catch{return []}}
+function students(){const fallback=[{id:'emma-larsen',name:'Emma Larsen',subject:'voice'},{id:'julia-berg',name:'Julia Berg',subject:'voice'},{id:'markus-dahl',name:'Markus Dahl',subject:'piano'}];try{const x=JSON.parse(localStorage.getItem(STUDENTS));return Array.isArray(x)?x:fallback}catch{return fallback}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function typeLabel(t){return ({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Ekstern lenke',exercise:'Øvelse',midi:'MIDI'})[t]||'Ressurs'}
 function render(){
