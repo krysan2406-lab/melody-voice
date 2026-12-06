@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-3">
   <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-1">
-  <script src="./assets/js/language.js?v=20261206-7" defer></script>
+  <script src="./assets/js/language.js?v=20261206-8" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
 <body>
@@ -158,7 +158,8 @@
     const monthLabel=d=>new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(d);
     const lessonsFor=s=>events.filter(e=>e.date===s).sort((a,b)=>a.time.localeCompare(b.time));
     const endTime=e=>{const [h,m]=e.time.split(':').map(Number),total=h*60+m+e.minutes;return pad(Math.floor(total/60))+':'+pad(total%60)};
-    function eventCard(e){return '<button type="button" class="calendar-event '+e.kind+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' min · '+e.place+'</small></button>'}
+    const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
+    function eventCard(e){return '<button type="button" class="calendar-event '+e.kind+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small></button>'}
     function renderMonth(){
       const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first),offset=(first.getDay()+6)%7;start.setDate(first.getDate()-offset);
       let out=dayNames().map(n=>'<div class="calendar-day-name">'+n+'</div>').join('');
@@ -171,12 +172,12 @@
       grid.className='calendar-grid week-view';grid.innerHTML=out;
     }
     function renderDay(){
-      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+e.topic+' · '+e.level+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
+      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+tr(e.topic)+' · '+tr(e.level)+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
     }
     function renderUpcoming(){
       const list=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
       count.textContent=String(list.length).padStart(2,'0');
-      upcoming.innerHTML=list.map(e=>'<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+e.topic+' · '+e.minutes+' min · '+e.place+'</span></div><i class="upcoming-kind '+e.kind+'"></i></article>').join('');
+      upcoming.innerHTML=list.map(e=>'<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span></div><i class="upcoming-kind '+e.kind+'"></i></article>').join('');
     }
     function render(){heading.textContent=monthLabel(cursor);if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();renderUpcoming();window.classroomRefreshTranslations?.();}
     const modal = document.getElementById("lessonModal");
