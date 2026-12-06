@@ -66,7 +66,7 @@
         <section class="panel calendar-panel">
           <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-today-button" id="calendarToday" type="button" data-i18n>I dag</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button><button type="button" data-view="day" data-i18n>Dag</button></div></div></div>
           <div class="calendar-grid" id="teacherCalendarGrid" aria-live="polite"></div>
-          <div class="calendar-legend"><span><i class="legend-online"></i><span data-i18n>Online</span></span><span><i class="legend-studio"></i><span data-i18n>Øvingshotellet</span></span></div>
+          <div class="calendar-legend"><span><i class="legend-online"></i><span data-i18n>Online</span></span></div>
         </section>
         <section class="panel upcoming-panel"><div class="panel-heading"><div><p class="eyebrow">KOMMENDE UNDERVISNING</p><h2 data-i18n>Kommende timer</h2></div><span class="upcoming-count" id="upcomingCount">03</span></div><div class="upcoming-list" id="upcomingList"></div></section>
         <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> DEMONSTRASJON</span></footer>
@@ -77,11 +77,8 @@
   (() => {
     const events = [
       {id:1,name:'Emma Larsen',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online'},
-      {id:2,name:'Sofia Nilsen',date:'2026-12-07',time:'11:00',minutes:45,place:'Øvingshotellet',topic:'Repertoar',level:'Viderekommen',kind:'studio'},
       {id:3,name:'Julia Berg',date:'2026-12-07',time:'14:30',minutes:30,place:'Online',topic:'Pust og støtte',level:'Oppfølging',kind:'online'},
-      {id:4,name:'Markus Dahl',date:'2026-12-09',time:'10:00',minutes:60,place:'Øvingshotellet',topic:'Vokalteknikk',level:'Viderekommen',kind:'studio'},
       {id:5,name:'Ingrid Moen',date:'2026-12-10',time:'16:00',minutes:45,place:'Online',topic:'Repertoar',level:'Oppfølging',kind:'online'},
-      {id:6,name:'Lea Hansen',date:'2026-12-11',time:'12:00',minutes:30,place:'Øvingshotellet',topic:'Pust og støtte',level:'Nybegynner',kind:'studio'}
     ];
     const grid=document.getElementById('teacherCalendarGrid'), heading=document.getElementById('calendarHeading');
     const upcoming=document.getElementById('upcomingList'), count=document.getElementById('upcomingCount');
