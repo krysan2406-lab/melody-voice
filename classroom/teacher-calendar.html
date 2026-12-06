@@ -83,19 +83,26 @@
           <p class="lesson-modal-intro">Velg elev og tidspunkt for den nye undervisningstimen.</p>
           <form id="addLessonForm">
             <label for="lessonStudent">Elev</label>
-            <select id="lessonStudent" name="student" required>
-              <option value="">Velg elev</option>
-              <option value="Emma Larsen">Emma Larsen</option>
-              <option value="Julia Berg">Julia Berg</option>
-              <option value="Ingrid Moen">Ingrid Moen</option>
-              <option value="Markus Dahl">Markus Dahl</option>
-            </select>
+            <div class="student-picker" id="studentPicker">
+              <button class="student-picker-trigger" id="studentPickerTrigger" type="button" aria-expanded="false" aria-haspopup="listbox">
+                <span class="student-avatar student-avatar-empty" id="selectedStudentAvatar">♫</span>
+                <span class="student-picker-copy"><strong id="selectedStudentName">Velg elev</strong><small id="selectedStudentMeta">Velg hvem timen er for</small></span>
+                <span class="student-picker-chevron">⌄</span>
+              </button>
+              <div class="student-picker-options" id="studentPickerOptions" role="listbox" aria-label="Velg elev">
+                <button type="button" class="student-option" role="option" data-student="Emma Larsen" data-email="emma.larsen@email.no"><span class="student-avatar avatar-rose">E</span><span><strong>Emma Larsen</strong><small>emma.larsen@email.no</small></span><i>✓</i></button>
+                <button type="button" class="student-option" role="option" data-student="Julia Berg" data-email="julia.berg@email.no"><span class="student-avatar avatar-lilac">J</span><span><strong>Julia Berg</strong><small>julia.berg@email.no</small></span><i>✓</i></button>
+                <button type="button" class="student-option" role="option" data-student="Ingrid Moen" data-email="ingrid.moen@email.no"><span class="student-avatar avatar-sage">I</span><span><strong>Ingrid Moen</strong><small>ingrid.moen@email.no</small></span><i>✓</i></button>
+                <button type="button" class="student-option" role="option" data-student="Markus Dahl" data-email="markus.dahl@email.no"><span class="student-avatar avatar-sand">M</span><span><strong>Markus Dahl</strong><small>markus.dahl@email.no</small></span><i>✓</i></button>
+              </div>
+              <input id="lessonStudent" name="student" type="hidden" required>
+            </div>
             <div class="lesson-form-grid">
-              <div><label for="lessonDuration">Varighet</label><select id="lessonDuration" name="duration" required><option value="30">30 minutter</option><option value="45" selected>45 minutter</option><option value="60">60 minutter</option></select></div>
-              <div><label for="lessonDate">Dato</label><input id="lessonDate" name="date" type="date" required></div>
+              <div><label>Varighet</label><div class="duration-options" id="durationOptions" role="group" aria-label="Varighet"><button type="button" data-duration="30">30 <small>min</small></button><button type="button" class="is-selected" data-duration="45">45 <small>min</small></button><button type="button" data-duration="60">60 <small>min</small></button></div><input id="lessonDuration" name="duration" type="hidden" value="45" required></div>
+              <div><label for="lessonDate">Dato</label><div class="date-input-wrap"><icon></icon><input id="lessonDate" name="date" type="date" required></div></div>
             </div>
             <label for="lessonTime">Starttid</label>
-            <input id="lessonTime" name="time" type="time" required>
+            <div class="time-input-wrap"><span class="time-input-icon">◷</span><select id="lessonTime" name="time" required aria-label="Velg starttid"></select><span class="time-input-chevron">⌄</span></div>
             <p class="lesson-form-error" id="lessonFormError" role="alert" hidden></p>
             <div class="lesson-form-actions"><button class="lesson-cancel-button" type="button" id="cancelLessonModal">Avbryt</button><button class="calendar-add-button" type="submit">Lagre time</button></div>
           </form>
@@ -159,11 +166,59 @@
     const studentInput = document.getElementById("lessonStudent");
     const durationInput = document.getElementById("lessonDuration");
     const formError = document.getElementById("lessonFormError");
+    const studentPicker = document.getElementById("studentPicker");
+    const studentTrigger = document.getElementById("studentPickerTrigger");
+    const studentOptions = document.getElementById("studentPickerOptions");
+    const selectedStudentName = document.getElementById("selectedStudentName");
+    const selectedStudentMeta = document.getElementById("selectedStudentMeta");
+    const selectedStudentAvatar = document.getElementById("selectedStudentAvatar");
+    const durationOptions = document.getElementById("durationOptions");
+    const timeChoices = [];
+    for (let hour = 8; hour <= 21; hour++) {
+      for (let minute = 0; minute < 60; minute += 15) {
+        if (hour === 21 && minute > 0) continue;
+        const value = pad(hour) + ":" + pad(minute);
+        timeChoices.push('<option value="' + value + '">' + value + '</option>');
+      }
+    }
+    timeInput.innerHTML = timeChoices.join("");
+    studentTrigger.addEventListener("click", () => {
+      const open = studentPicker.classList.toggle("is-open");
+      studentTrigger.setAttribute("aria-expanded", String(open));
+    });
+    studentOptions.addEventListener("click", event => {
+      const option = event.target.closest("[data-student]");
+      if (!option) return;
+      studentInput.value = option.dataset.student;
+      selectedStudentName.textContent = option.dataset.student;
+      selectedStudentMeta.textContent = option.dataset.email;
+      selectedStudentAvatar.textContent = option.dataset.student.charAt(0);
+      selectedStudentAvatar.className = "student-avatar " + option.querySelector(".student-avatar").className.replace("student-avatar ", "");
+      studentPicker.classList.remove("is-open");
+      studentTrigger.setAttribute("aria-expanded", "false");
+      studentOptions.querySelectorAll(".student-option").forEach(item => item.classList.toggle("is-selected", item === option));
+    });
+    durationOptions.addEventListener("click", event => {
+      const button = event.target.closest("[data-duration]");
+      if (!button) return;
+      durationInput.value = button.dataset.duration;
+      durationOptions.querySelectorAll("button").forEach(item => item.classList.toggle("is-selected", item === button));
+    });
+
     const todayKey = iso(new Date());
     function closeLessonModal() { modal.hidden = true; formError.hidden = true; }
     function openLessonModal() {
       form.reset();
       formError.hidden = true;
+      studentPicker.classList.remove("is-open");
+      studentTrigger.setAttribute("aria-expanded", "false");
+      selectedStudentName.textContent = "Velg elev";
+      selectedStudentMeta.textContent = "Velg hvem timen er for";
+      selectedStudentAvatar.textContent = "♫";
+      selectedStudentAvatar.className = "student-avatar student-avatar-empty";
+      studentOptions.querySelectorAll(".student-option").forEach(item => item.classList.remove("is-selected"));
+      durationInput.value = "45";
+      durationOptions.querySelectorAll("button").forEach(item => item.classList.toggle("is-selected", item.dataset.duration === "45"));
       dateInput.value = selected && selected >= todayKey ? selected : todayKey;
       timeInput.value = "10:00";
       modal.hidden = false;
