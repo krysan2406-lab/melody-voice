@@ -475,7 +475,16 @@
     "Eleven fjernes fra denne demooversikten.": "Учня буде видалено з цього демонстраційного списку.",
     "Fjern elev": "Видалити учня",
     "Eleven": "Учень",
-    "fjernes fra elevlisten i denne demonstrasjonen.": "буде видалений зі списку учнів у цій демонстрації."
+    "fjernes fra elevlisten i denne demonstrasjonen.": "буде видалений зі списку учнів у цій демонстрації.",
+    "Активні учні": "Активні учні",
+    "Aktive elever": "Активні учні",
+    "Elever som fortsatt har timer igjen i pakken sin.": "Учні, у яких ще залишилися заняття в пакеті.",
+    "Elever med gjennomførte timer": "Учні з проведеними заняттями",
+    "Elever med minst én registrert undervisningstime.": "Учні, для яких зареєстровано принаймні одне проведене заняття.",
+    "Pakker som nærmer seg slutten": "Пакети, термін яких завершується",
+    "Elever med to eller færre timer igjen i undervisningspakken.": "Учні, у яких залишилося два або менше занять у пакеті.",
+    "Vis alle elever": "Показати всіх учнів",
+    "Vis elever ↗": "Переглянути учнів ↗"
   },
   "ru": {
     "FULL KALENDER": "ПОЛНЫЙ КАЛЕНДАРЬ",
@@ -987,7 +996,15 @@
     "Eleven fjernes fra denne demooversikten.": "Ученик будет удалён из этого демонстрационного списка.",
     "Fjern elev": "Удалить ученика",
     "Eleven": "Ученик",
-    "fjernes fra elevlisten i denne demonstrasjonen.": "будет удалён из списка учеников в этой демонстрации."
+    "fjernes fra elevlisten i denne demonstrasjonen.": "будет удалён из списка учеников в этой демонстрации.",
+    "Aktive elever": "Активные ученики",
+    "Elever som fortsatt har timer igjen i pakken sin.": "Ученики, у которых ещё остались занятия в пакете.",
+    "Elever med gjennomførte timer": "Ученики с проведёнными занятиями",
+    "Elever med minst én registrert undervisningstime.": "Ученики, для которых зарегистрировано хотя бы одно проведённое занятие.",
+    "Pakker som nærmer seg slutten": "Пакеты, срок которых подходит к концу",
+    "Elever med to eller færre timer igjen i undervisningspakken.": "Ученики, у которых осталось два или меньше занятий в пакете.",
+    "Vis alle elever": "Показать всех учеников",
+    "Vis elever ↗": "Посмотреть учеников ↗"
   }
 };;
 
