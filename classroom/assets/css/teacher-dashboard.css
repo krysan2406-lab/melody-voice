@@ -324,3 +324,9 @@ body.modal-open{overflow:hidden}
 .teacher-lesson-card-link:hover strong{color:#8b6943}
 .teacher-lesson-card-link strong{border-bottom:1px solid transparent;align-self:flex-start;transition:color .18s,border-color .18s}
 .teacher-lesson-card-link:hover strong{border-color:#b89568}
+
+
+/* Shared subject tags in teacher overview */
+.student-subject-tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.student-subject-tag.is-voice{color:#8b6a45;background:#f2eadd}
+.student-subject-tag.is-piano{color:#6f638d;background:#ece9f4}
