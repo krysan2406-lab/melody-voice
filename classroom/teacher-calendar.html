@@ -625,6 +625,7 @@
       const minDate=iso(new Date());
       rescheduleDate.min=minDate;
       rescheduleDate.value=item.date>=minDate?item.date:minDate;
+      const initialPickerDate=dateOf(rescheduleDate.value);studioRescheduleCursor=new Date(initialPickerDate.getFullYear(),initialPickerDate.getMonth(),1);
       renderRescheduleDatePicker();refreshRescheduleSlots();
       rescheduleModal.hidden=false;document.body.classList.add('modal-open');document.getElementById('rescheduleDateTrigger').focus();
     }
@@ -633,7 +634,6 @@
     const studioRescheduleTrigger=document.getElementById('rescheduleDateTrigger');
     function renderRescheduleDatePicker(){
       const selected=rescheduleDate.value||iso(new Date()),date=dateOf(selected);
-      studioRescheduleCursor=new Date(date.getFullYear(),date.getMonth(),1);
       const monthText=new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(studioRescheduleCursor);
       const monthLabel=document.getElementById('rescheduleMonthLabel');
       monthLabel.textContent=monthText.charAt(0).toLocaleUpperCase(calendarLocale())+monthText.slice(1);
