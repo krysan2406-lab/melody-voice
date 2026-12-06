@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-4">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-5">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-6">
   <script src="./assets/js/language.js?v=20261206-16" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
@@ -155,7 +155,10 @@
     const events = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        return Array.isArray(saved) ? saved : seedEvents.slice();
+        if (!Array.isArray(saved)) return seedEvents.slice();
+        // Add newly introduced demo records without replacing any existing teacher entries.
+        const knownIds = new Set(saved.map(event => String(event.id)));
+        return saved.concat(seedEvents.filter(event => !knownIds.has(String(event.id))));
       } catch { return seedEvents.slice(); }
     })();
     const saveEvents = () => {
