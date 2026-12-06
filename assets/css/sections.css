@@ -442,3 +442,91 @@
   font-size: 7px;
   letter-spacing: .16em;
 }
+
+
+/* Classroom teaser motion — follows the site's existing reveal system. */
+.js #classroom-preview .classroom-teaser-copy > *,
+.js #classroom-preview .classroom-teaser-visual {
+  opacity: 0;
+  transition:
+    opacity .72s ease,
+    transform .82s cubic-bezier(.2,.65,.25,1);
+  will-change: opacity, transform;
+}
+.js #classroom-preview .classroom-teaser-copy > * {
+  transform: translateY(16px);
+}
+.js #classroom-preview .classroom-teaser-visual {
+  transform: translate3d(0, 22px, 0) rotate(.6deg);
+}
+.js #classroom-preview.is-visible .classroom-teaser-copy > *,
+.js #classroom-preview.is-visible .classroom-teaser-visual {
+  opacity: 1;
+  transform: translateY(0) rotate(0);
+}
+.js #classroom-preview.is-visible .classroom-teaser-copy > .kicker { transition-delay: .06s; }
+.js #classroom-preview.is-visible .classroom-teaser-copy > h2 { transition-delay: .14s; }
+.js #classroom-preview.is-visible .classroom-teaser-copy > p { transition-delay: .23s; }
+.js #classroom-preview.is-visible .classroom-teaser-copy > .classroom-teaser-features { transition-delay: .31s; }
+.js #classroom-preview.is-visible .classroom-teaser-copy > .classroom-coming-soon { transition-delay: .48s; }
+
+.js #classroom-preview .classroom-teaser-features li {
+  opacity: 0;
+  transform: translateX(-9px);
+  transition: opacity .5s ease, transform .58s cubic-bezier(.2,.65,.25,1);
+}
+.js #classroom-preview.is-visible .classroom-teaser-features li {
+  opacity: 1;
+  transform: translateX(0);
+}
+.js #classroom-preview.is-visible .classroom-teaser-features li:nth-child(1) { transition-delay: .3s; }
+.js #classroom-preview.is-visible .classroom-teaser-features li:nth-child(2) { transition-delay: .38s; }
+.js #classroom-preview.is-visible .classroom-teaser-features li:nth-child(3) { transition-delay: .46s; }
+.js #classroom-preview.is-visible .classroom-teaser-features li:nth-child(4) { transition-delay: .54s; }
+
+.classroom-teaser-visual {
+  transform-origin: center;
+  transition: transform .42s cubic-bezier(.2,.65,.25,1), box-shadow .42s ease;
+}
+.classroom-teaser-visual:hover {
+  transform: translateY(-4px) rotate(0);
+  box-shadow: 0 28px 58px #2927222b;
+}
+.classroom-preview-teacher img {
+  transform: scale(1.045);
+  transition: transform 1.25s cubic-bezier(.2,.65,.25,1), filter .7s ease;
+}
+.classroom-teaser.is-visible .classroom-preview-teacher img { transform: scale(1); }
+.classroom-teaser-visual:hover .classroom-preview-teacher img { transform: scale(1.035); }
+.classroom-preview-monogram {
+  animation: classroom-monogram-float 4.8s ease-in-out infinite;
+}
+.classroom-preview-tools span {
+  transition: border-color .28s ease, background-color .28s ease, transform .28s ease;
+}
+.classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(1) { transform: translateY(-2px); }
+.classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(2) { transform: translateY(-2px); transition-delay: .04s; }
+.classroom-teaser-visual:hover .classroom-preview-tools span:nth-child(3) { transform: translateY(-2px); transition-delay: .08s; }
+.classroom-teaser-visual:hover .classroom-preview-tools span {
+  border-color: #c5a77d66;
+  background: #ffffff08;
+}
+@keyframes classroom-monogram-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js #classroom-preview .classroom-teaser-copy > *,
+  .js #classroom-preview .classroom-teaser-visual,
+  .js #classroom-preview .classroom-teaser-features li,
+  .classroom-teaser-visual,
+  .classroom-preview-teacher img,
+  .classroom-preview-monogram,
+  .classroom-preview-tools span {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
