@@ -57,3 +57,120 @@
 .subscription-plans-section{margin:5px 0 16px}.subscription-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 15px}.subscription-section-heading h2{margin:5px 0;color:var(--ink);font:500 clamp(30px,3vw,39px)/1.05 'Cormorant Garamond',Georgia,serif}.subscription-section-heading h2 span{color:var(--bronze)}.subscription-section-heading>div>p:last-child{margin:0;color:var(--muted);font-size:11px;line-height:1.6}.subscription-test-label{padding:7px 10px;border:1px solid var(--line);color:var(--bronze-dark);font-size:8px;font-weight:700;letter-spacing:.13em;white-space:nowrap}
 .subscription-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}.subscription-plan-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:22px;border:1px solid var(--line);border-radius:5px;background:var(--white);transition:transform .22s,border-color .22s,box-shadow .22s}.subscription-plan-card:hover{transform:translateY(-3px);border-color:#c9b18f;box-shadow:0 12px 28px rgba(58,46,31,.07)}.subscription-plan-card.is-selected{border:1.5px solid #a88962;background:linear-gradient(155deg,#f4eee4,#fffdfa 65%)}.subscription-plan-card.is-recommended{padding-top:29px}.subscription-recommended-label{position:absolute;top:0;right:18px;padding:5px 9px;background:#a88962;color:white;font-size:8px;font-weight:700;letter-spacing:.12em}.subscription-plan-top{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.subscription-plan-name{color:var(--ink);font:500 27px 'Cormorant Garamond',Georgia,serif}.subscription-plan-tag{color:var(--bronze-dark);font-size:8px;font-weight:700;letter-spacing:.12em}.subscription-plan-price{display:flex;align-items:baseline;gap:7px;margin:20px 0 7px}.subscription-plan-price strong{color:#806847;font:500 48px/.95 'Cormorant Garamond',Georgia,serif}.subscription-plan-price span{color:var(--muted);font-size:10px}.subscription-plan-summary{min-height:34px;margin:0 0 15px;color:var(--muted);font-size:10px;line-height:1.6}.subscription-plan-card ul{display:grid;gap:11px;margin:0 0 23px;padding:15px 0 0;border-top:1px solid var(--line);list-style:none}.subscription-plan-card li{position:relative;padding-left:17px;color:var(--ink);font-size:10px;line-height:1.5}.subscription-plan-card li:before{position:absolute;left:0;color:#9b805d;content:"✓"}.subscription-select-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:41px;margin-top:auto;padding:0 13px;border:1px solid #cdbda7;border-radius:3px;color:#6f5a3d;background:transparent;font:700 10px Manrope,sans-serif;cursor:pointer;transition:background .2s,color .2s,border-color .2s}.subscription-select-button:hover,.subscription-plan-card.is-selected .subscription-select-button{border-color:#a88962;color:#fff;background:#a88962}.subscription-plan-disclaimer{margin:11px 0 0;color:var(--muted);font-size:9px;line-height:1.6}.subscription-current-plan{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:16px 0;padding:17px 21px;border:1px solid var(--line);border-radius:5px;background:var(--cream)}.subscription-current-plan-copy h2{margin:4px 0;color:var(--ink);font:500 27px 'Cormorant Garamond',Georgia,serif}.subscription-current-plan-copy p{margin:0;color:var(--muted);font-size:10px}.subscription-current-plan-meta{display:flex;align-items:center;gap:14px;color:var(--bronze-dark);font-size:12px;font-weight:700}
 @media(max-width:1050px){.subscription-plan-grid{grid-template-columns:1fr 1fr}.subscription-plan-card:last-child{grid-column:1/-1}}@media(max-width:600px){.subscription-section-heading{align-items:flex-start;flex-direction:column}.subscription-plan-grid{grid-template-columns:1fr}.subscription-plan-card:last-child{grid-column:auto}.subscription-plan-card{padding:19px}.subscription-current-plan{align-items:flex-start;flex-direction:column}.subscription-current-plan-meta{align-items:flex-start;flex-direction:column;gap:8px}}@media(prefers-reduced-motion:reduce){.subscription-plan-card,.subscription-select-button{transition:none}}
+
+/* Subtle editorial motion for the subscription experience */
+@keyframes subscription-rise-in{
+  from{opacity:0;transform:translate3d(0,16px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+@keyframes subscription-soft-fade{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes subscription-orbit{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+.subscription-wrap .subscription-heading,
+.subscription-wrap .subscription-demo-note,
+.subscription-wrap .subscription-section-heading{
+  animation:subscription-rise-in .7s cubic-bezier(.2,.7,.2,1) both;
+}
+.subscription-wrap .subscription-demo-note{animation-delay:.08s}
+.subscription-wrap .subscription-section-heading{animation-delay:.14s}
+.subscription-plan-card{
+  animation:subscription-rise-in .72s cubic-bezier(.2,.7,.2,1) both;
+}
+.subscription-plan-card:nth-child(1){animation-delay:.18s}
+.subscription-plan-card:nth-child(2){animation-delay:.27s}
+.subscription-plan-card:nth-child(3){animation-delay:.36s}
+.subscription-plan-card:after{
+  position:absolute;inset:0;content:"";pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.42) 48%,transparent 72%);
+  transform:translateX(-115%);transition:opacity .25s;
+}
+.subscription-plan-card:hover:after{opacity:1;animation:subscription-card-sheen .85s ease both}
+@keyframes subscription-card-sheen{to{transform:translateX(115%)}}
+.subscription-plan-card.is-selected{
+  box-shadow:0 8px 26px rgba(111,85,52,.08);
+}
+.subscription-plan-card.is-selected .subscription-plan-name{
+  transition:letter-spacing .3s ease;
+  letter-spacing:.01em;
+}
+.subscription-select-button:active,
+.subscription-interest-button:active{transform:translateY(0) scale(.985)}
+.subscription-current-plan,
+.subscription-hero-card,
+.subscription-detail-card,
+.subscription-faq-card{
+  animation:subscription-rise-in .75s cubic-bezier(.2,.7,.2,1) both;
+  animation-delay:.3s;
+}
+.subscription-detail-card:nth-child(2){animation-delay:.4s}
+.subscription-faq-card{animation-delay:.48s}
+.subscription-heading-icon{
+  animation:subscription-soft-fade .9s ease both,subscription-orbit 28s linear infinite;
+  transform-origin:center;
+}
+.subscription-feature-grid>div{
+  transition:transform .28s ease,border-color .28s ease,background .28s ease,box-shadow .28s ease;
+}
+.subscription-feature-grid>div:hover{
+  transform:translateY(-3px);
+  border-color:rgba(166,138,102,.75);
+  background:rgba(255,255,255,.72);
+  box-shadow:0 8px 20px rgba(55,43,29,.055);
+}
+.subscription-interest-button:focus-visible,
+.subscription-select-button:focus-visible,
+.subscription-faq-list summary:focus-visible{
+  outline:2px solid #a88962;
+  outline-offset:4px;
+}
+.subscription-faq-list details{
+  transition:border-color .25s ease,padding .25s ease;
+}
+.subscription-faq-list summary{
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  transition:color .22s ease;
+}
+.subscription-faq-list summary:after{
+  display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;
+  border:1px solid transparent;border-radius:50%;
+  transition:transform .3s cubic-bezier(.2,.7,.2,1),background .25s,border-color .25s;
+}
+.subscription-faq-list details[open] summary:after{
+  transform:rotate(45deg);
+  border-color:var(--line);
+  background:var(--cream);
+}
+.subscription-faq-list details p{
+  animation:subscription-faq-reveal .35s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes subscription-faq-reveal{
+  from{opacity:0;transform:translateY(-6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(hover:hover){
+  .subscription-detail-card:hover{transform:translateY(-2px);border-color:#c9b18f;box-shadow:0 9px 22px rgba(58,46,31,.055)}
+  .subscription-detail-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+}
+@media(prefers-reduced-motion:reduce){
+  .subscription-wrap .subscription-heading,
+  .subscription-wrap .subscription-demo-note,
+  .subscription-wrap .subscription-section-heading,
+  .subscription-plan-card,
+  .subscription-current-plan,
+  .subscription-hero-card,
+  .subscription-detail-card,
+  .subscription-faq-card,
+  .subscription-heading-icon,
+  .subscription-faq-list details p{
+    animation:none!important;
+  }
+  .subscription-plan-card:after{display:none}
+  .subscription-plan-card,.subscription-feature-grid>div,
+  .subscription-detail-card,.subscription-faq-list details,
+  .subscription-faq-list summary:after{transition:none!important}
+}
