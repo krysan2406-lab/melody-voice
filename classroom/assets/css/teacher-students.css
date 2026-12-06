@@ -1,0 +1,75 @@
+
+.students-page-content{max-width:1760px;margin:0 auto;padding:30px clamp(18px,3vw,42px) 22px}
+.students-welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:5px 0 24px}
+.students-welcome h1{margin:5px 0;color:var(--ink);font:500 clamp(38px,4vw,52px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em}
+.students-welcome p:last-child{margin:0;color:var(--muted);font-size:14px}
+.students-add-button{white-space:nowrap;min-height:44px}
+.students-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.students-summary-card{display:flex;min-width:0;flex-direction:column;gap:5px;padding:17px 19px;border:1px solid var(--line);border-radius:5px;background:var(--white)}
+.students-summary-card>span{color:var(--soft-muted);font-size:10px;font-weight:700;letter-spacing:.13em}
+.students-summary-card strong{color:var(--ink);font:500 34px/1 'Cormorant Garamond',Georgia,serif}
+.students-summary-card small{color:var(--muted);font-size:11px}
+.students-list-panel{padding:22px 24px;margin-bottom:16px}
+.students-list-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:17px}
+.students-list-heading h2{margin:4px 0;color:var(--ink);font:500 30px/1.05 'Cormorant Garamond',Georgia,serif}
+.students-list-heading p:last-child{margin:0;color:var(--muted);font-size:12px}
+.students-search{display:flex;align-items:center;gap:9px;width:min(280px,100%);min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:3px;background:var(--cream)}
+.students-search>span{color:var(--bronze);font-size:22px}
+.students-search input{width:100%;min-width:0;border:0;outline:0;color:var(--ink);background:transparent;font:inherit;font-size:12px}
+.students-table-wrap{width:100%;overflow-x:auto}
+.students-table{width:100%;border-collapse:collapse;text-align:left}
+.students-table th{padding:12px 10px;border-bottom:1px solid var(--line);color:var(--soft-muted);font-size:10px;font-weight:700;letter-spacing:.11em;white-space:nowrap}
+.students-table td{padding:15px 10px;border-bottom:1px solid var(--line);color:var(--ink);font-size:12px;vertical-align:middle}
+.students-table tbody tr:last-child td{border-bottom:0}
+.student-identity{display:flex;align-items:center;gap:11px;min-width:180px}
+.student-identity>span{display:flex;min-width:0;flex-direction:column;gap:3px}
+.student-identity strong{font-size:13px;font-weight:600}
+.student-identity small{color:var(--muted);font-size:10px}
+.student-avatar{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(166,138,102,.35);border-radius:50%;color:var(--bronze-dark);background:var(--paper);font:500 20px 'Cormorant Garamond',Georgia,serif}
+.student-duration{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid var(--line);border-radius:3px;color:var(--bronze-dark);font-size:11px;white-space:nowrap}
+.student-progress{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.student-progress strong{color:var(--ink);font-size:13px}
+.student-progress small{color:var(--muted);font-size:10px}
+.student-progress-track{display:block;width:100px;height:4px;margin-top:6px;overflow:hidden;border-radius:9px;background:var(--paper)}
+.student-progress-track i{display:block;height:100%;border-radius:inherit;background:var(--bronze)}
+.student-next-lesson{white-space:nowrap;color:var(--muted)!important}
+.student-state{display:inline-flex;padding:5px 8px;border-radius:3px;font-size:9px;font-weight:700;letter-spacing:.07em;white-space:nowrap}
+.student-state.active{color:#60745d;background:#e9efe7}
+.student-state.warning{color:#896a3e;background:#f3eadb}
+.student-state.complete{color:#766c82;background:#eeeaf2}
+.student-remove-button{padding:7px 9px;border:1px solid var(--line);border-radius:3px;color:var(--muted);background:transparent;font:inherit;font-size:10px;cursor:pointer;transition:all .2s}
+.student-remove-button:hover{border-color:#b77b6e;color:#9a554a;background:#fbf2ef}
+.students-empty{padding:35px 12px;color:var(--muted);font-size:13px;text-align:center}
+.students-list-footer{display:flex;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+.students-list-footer span:last-child{color:var(--bronze);font-weight:700;letter-spacing:.12em}
+.students-demo-note{display:flex;align-items:flex-start;gap:9px;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.students-demo-note>span{color:var(--bronze)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.student-admin-modal,.student-delete-modal{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px}
+.student-admin-modal[hidden],.student-delete-modal[hidden]{display:none}
+.student-admin-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(24,22,19,.62);backdrop-filter:blur(5px);cursor:pointer}
+.student-admin-card,.student-delete-card{position:relative;width:min(100%,510px);max-height:min(90vh,800px);overflow:auto;padding:30px;border:1px solid var(--line);border-radius:7px;background:var(--white);box-shadow:0 24px 80px rgba(0,0,0,.2);animation:student-modal-in .24s ease both}
+@keyframes student-modal-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.student-admin-close{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:transparent;font-size:20px;cursor:pointer}
+.student-admin-card h2,.student-delete-card h2{margin:7px 0;color:var(--ink);font:500 34px/1.05 'Cormorant Garamond',Georgia,serif}
+.student-modal-intro,.student-delete-card>p:not(.eyebrow){margin:0 0 22px;color:var(--muted);font-size:12px;line-height:1.7}
+.student-admin-card form{display:grid;gap:9px}
+.student-admin-card label{margin-top:7px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.08em}
+.student-admin-card input,.student-admin-card select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:3px;outline:0;color:var(--ink);background:var(--white);font:inherit;font-size:13px}
+.student-admin-card input:focus,.student-admin-card select:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(166,138,102,.12)}
+.student-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.student-form-grid>div{display:grid;gap:9px}
+.student-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
+.student-secondary-button,.student-danger-button{min-height:42px;padding:0 15px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:transparent;font:inherit;font-size:11px;cursor:pointer}
+.student-danger-button{border-color:#a9685d;color:#fff;background:#a9685d}
+.student-form-feedback{min-height:15px;margin:0;color:var(--bronze-dark);font-size:11px}
+body.modal-open{overflow:hidden}
+:root[data-theme="dark"] .students-summary-card,:root[data-theme="dark"] .students-list-panel,:root[data-theme="dark"] .student-admin-card,:root[data-theme="dark"] .student-delete-card{background:var(--white)}
+:root[data-theme="dark"] .student-state.active{color:#c4d6bf;background:#344333}
+:root[data-theme="dark"] .student-state.warning{color:#e0c18f;background:#443a2b}
+:root[data-theme="dark"] .student-state.complete{color:#d0c6dc;background:#3d3748}
+:root[data-theme="dark"] .student-admin-card input,:root[data-theme="dark"] .student-admin-card select{background:#25221e}
+@media(min-width:1600px){.students-page-content{max-width:1900px;padding-top:38px}.students-list-panel{padding:28px 30px}.students-table td{padding:18px 13px;font-size:13px}.student-identity strong{font-size:15px}.student-identity small{font-size:11px}.student-duration{font-size:12px}.student-progress strong{font-size:15px}.students-summary-card{padding:21px 23px}.students-summary-card strong{font-size:39px}}
+@media(max-width:900px){.students-page-content{padding:24px 18px}.students-table{min-width:780px}.students-list-heading{align-items:flex-start;flex-direction:column}.students-search{width:100%}}
+@media(max-width:620px){.students-page-content{padding:20px 13px}.students-welcome{align-items:stretch;flex-direction:column;gap:15px}.students-welcome h1{font-size:38px}.students-welcome p:last-child{font-size:12px}.students-add-button{align-self:flex-start}.students-summary{grid-template-columns:1fr 1fr;gap:8px}.students-summary-card{padding:12px}.students-summary-card>span{font-size:8px;line-height:1.5}.students-summary-card strong{font-size:29px}.students-summary-card small{font-size:9px}.students-list-panel{padding:16px 12px}.students-list-heading h2{font-size:26px}.students-list-heading p:last-child{font-size:11px}.students-table{min-width:720px}.students-table th{font-size:9px}.students-table td{padding:12px 8px}.students-list-footer{font-size:9px}.student-admin-card,.student-delete-card{padding:25px 19px}.student-form-grid{grid-template-columns:1fr}.student-modal-actions{flex-wrap:wrap}.students-demo-note{font-size:10px}}
+@media(max-width:370px){.students-summary{grid-template-columns:1fr}.students-welcome h1{font-size:34px}.students-list-footer{flex-direction:column}}
