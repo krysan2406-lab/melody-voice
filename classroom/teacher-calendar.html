@@ -226,6 +226,8 @@
       datePickerGrid.innerHTML = cells;
     }
     function openDatePicker() {
+      closeStudentPicker();
+      closeTimePicker();
       const current = dateInput.value ? dateOf(dateInput.value) : new Date();
       datePickerCursor = new Date(current.getFullYear(),current.getMonth(),1);
       renderDatePicker();
@@ -328,6 +330,7 @@
     }
     function openStudentPicker() {
       closeDatePicker();
+      closeTimePicker();
       studentPicker.classList.add("is-open");
       studentTrigger.setAttribute("aria-expanded", "true");
       studentOptions.style.display = "grid";
