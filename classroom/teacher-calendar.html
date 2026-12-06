@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#292722">
+  <title>Lærerkalender | Melody Voice Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-2">
+  <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-3">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261206-1">
+  <script src="./assets/js/language.js?v=20261206-7" defer></script>
+  <script src="./assets/js/preferences.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+  <div class="app-shell teacher-app-shell">
+    <aside class="sidebar" id="teacherSidebar">
+      <div class="sidebar-brand">
+        <a href="./teacher-dashboard.html" class="brand-mark" aria-label="Melody Voice Classroom"><img src="../assets/images/melody-voice-logo.svg" alt="" width="92" height="92"></a>
+        <div class="brand-caption">MELODY VOICE<br>FOR LÆRERE</div>
+      </div>
+      <div class="sidebar-user teacher-sidebar-user">
+        <div class="teacher-side-avatar"><img src="../assets/alona-about.webp" alt=""></div>
+        <div class="sidebar-user-copy"><strong>Alona Krysan</strong><span>Lærerkonto <i class="demo-dot"></i></span></div>
+        <span class="user-menu-mark" aria-hidden="true">⌄</span>
+      </div>
+      <nav class="side-nav" aria-label="Hovedmeny">
+        <p class="nav-label">ARBEIDSOMRÅDE</p>
+        <a class="nav-link" href="./teacher-dashboard.html#overview" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg><span>Oversikt</span></a>
+        <a class="nav-link is-active" href="./teacher-calendar.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"></path></svg><span>Kalender</span></a>
+        <a class="nav-link" href="./teacher-dashboard.html#students" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg><span>Elever</span><span class="nav-count">18</span></a>
+        <a class="nav-link" href="./teacher-dashboard.html#packages" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12v9m-4-15 8 4.5"></path></svg><span>Undervisningspakker</span></a>
+        <p class="nav-label nav-label-spaced">UNDERVISNING</p>
+        <a class="nav-link" href="./teacher-dashboard.html#materials" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"></path><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h7"></path></svg><span>Materiell</span></a>
+        <a class="nav-link" href="./teacher-dashboard.html#messages" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"></path><path d="M8 9h8M8 13h5"></path></svg><span>Meldinger</span><span class="nav-count">3</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="nav-link" href="./teacher-dashboard.html#subscription" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18M7 15h4"></path></svg><span>Abonnement</span></a>
+        <a class="nav-link" href="./teacher-dashboard.html#teacherSettings" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg><span>Innstillinger</span></a>
+        <a class="nav-link" href="./index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg><span>Logg ut</span></a>
+        <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> DEMO</span></div>
+      </div>
+    </aside>
+    <main class="main-area" id="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="teacherMobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+        <div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>TEACHER STUDIO</span><span class="context-divider">/</span><span>CALENDAR</span></div>
+        <div class="topbar-actions">
+          <span class="preview-pill"><i></i> DEMO-LÆRER</span>
+          <div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button><div class="language-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button><button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button><button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button></div></div>
+          <div class="teacher-top-profile"><div class="teacher-top-avatar"><img src="../assets/alona-about.webp" alt=""></div><div><strong>Alona Krysan</strong><span>Vokalpedagog</span></div></div>
+        </div>
+      </header>
+      <div class="content-wrap teacher-content calendar-content">
+        <section class="teacher-welcome calendar-welcome">
+          <div><p class="eyebrow" data-i18n> FULL KALENDER</p><h1 data-i18n>Timeplan for undervisningen</h1><p class="teacher-welcome-copy" data-i18n>Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.</p></div>
+          <a class="calendar-back-link" href="./teacher-dashboard.html" data-i18n>Tilbake til oversikten</a>
+        </section>
+        <div class="teacher-demo-notice"><span>✳</span><p><strong data-i18n>Demo — eksempeldata</strong> · Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.</p><b>DEMO</b></div>
+        <section class="panel calendar-panel">
+          <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-today-button" id="calendarToday" type="button" data-i18n>I dag</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button><button type="button" data-view="day" data-i18n>Dag</button></div></div></div>
+          <div class="calendar-grid" id="teacherCalendarGrid" aria-live="polite"></div>
+          <div class="calendar-legend"><span><i class="legend-online"></i>Online</span><span><i class="legend-studio"></i>Øvingshotellet</span></div>
+        </section>
+        <section class="panel upcoming-panel"><div class="panel-heading"><div><p class="eyebrow" data-i18n>KOMMENDE UNDERVISNING</p><h2 data-i18n>Kommende timer</h2></div><span class="upcoming-count" id="upcomingCount">03</span></div><div class="upcoming-list" id="upcomingList"></div></section>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> DEMONSTRASJON</span></footer>
+      </div>
+    </main>
+  </div>
+  <script>
+  (() => {
+    const events = [
+      {id:1,name:'Emma Larsen',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online'},
+      {id:2,name:'Sofia Nilsen',date:'2026-12-07',time:'11:00',minutes:45,place:'Øvingshotellet',topic:'Repertoar',level:'Viderekommen',kind:'studio'},
+      {id:3,name:'Julia Berg',date:'2026-12-07',time:'14:30',minutes:30,place:'Online',topic:'Pust og støtte',level:'Oppfølging',kind:'online'},
+      {id:4,name:'Markus Dahl',date:'2026-12-09',time:'10:00',minutes:60,place:'Øvingshotellet',topic:'Vokalteknikk',level:'Viderekommen',kind:'studio'},
+      {id:5,name:'Ingrid Moen',date:'2026-12-10',time:'16:00',minutes:45,place:'Online',topic:'Repertoar',level:'Oppfølging',kind:'online'},
+      {id:6,name:'Lea Hansen',date:'2026-12-11',time:'12:00',minutes:30,place:'Øvingshotellet',topic:'Pust og støtte',level:'Nybegynner',kind:'studio'}
+    ];
+    const grid=document.getElementById('teacherCalendarGrid'), heading=document.getElementById('calendarHeading');
+    const upcoming=document.getElementById('upcomingList'), count=document.getElementById('upcomingCount');
+    const dayNames=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
+    const monthNames=['Januar','Februar','Mars','April','Mai','Juni','Juli','August','September','Oktober','November','Desember'];
+    let cursor=new Date(2026,11,7), view='month', selected='2026-12-07';
+    const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+    const dateOf=s=>new Date(s+'T12:00:00');
+    const fmtDate=s=>dateOf(s).toLocaleDateString('no-NO',{day:'numeric',month:'short'});
+    const monthLabel=d=>monthNames[d.getMonth()]+' '+d.getFullYear();
+    const lessonsFor=s=>events.filter(e=>e.date===s).sort((a,b)=>a.time.localeCompare(b.time));
+    const endTime=e=>{const [h,m]=e.time.split(':').map(Number),total=h*60+m+e.minutes;return pad(Math.floor(total/60))+':'+pad(total%60)};
+    function eventCard(e){return '<button type="button" class="calendar-event '+e.kind+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' min · '+e.place+'</small></button>'}
+    function renderMonth(){
+      const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first),offset=(first.getDay()+6)%7;start.setDate(first.getDate()-offset);
+      let out=dayNames.map(n=>'<div class="calendar-day-name">'+n+'</div>').join('');
+      for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);out+='<button type="button" class="calendar-day '+(d.getMonth()!==cursor.getMonth()?'is-muted ':'')+(key===selected?'is-selected':'')+'" data-date="'+key+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-events">'+items.map(e=>'<span class="calendar-mini-event '+e.kind+'">'+e.time+' · '+e.name+'</span>').join('')+'</span></button>'}
+      grid.className='calendar-grid month-view';grid.innerHTML=out;
+    }
+    function weekStart(d){const x=new Date(d),offset=(x.getDay()+6)%7;x.setDate(x.getDate()-offset);return x}
+    function renderWeek(){
+      const start=weekStart(cursor);let out=dayNames.map((n,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return '<div class="calendar-week-day"><div class="calendar-week-heading"><span>'+n+'</span><strong>'+d.getDate()+'</strong></div><div class="calendar-week-events">'+lessonsFor(iso(d)).map(eventCard).join('')+'</div></div>'}).join('');
+      grid.className='calendar-grid week-view';grid.innerHTML=out;
+    }
+    function renderDay(){
+      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus"><p class="eyebrow">'+new Intl.DateTimeFormat('no-NO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+e.topic+' · '+e.level+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
+    }
+    function renderUpcoming(){
+      const list=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+      count.textContent=String(list.length).padStart(2,'0');
+      upcoming.innerHTML=list.map(e=>'<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+e.topic+' · '+e.minutes+' min · '+e.place+'</span></div><i class="upcoming-kind '+e.kind+'"></i></article>').join('');
+    }
+    function render(){heading.textContent=monthLabel(cursor);if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();renderUpcoming();}
+    document.getElementById('calendarPrev').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-(view==='month'?1:0),cursor.getDate()-(view==='week'?7:0));selected=iso(cursor);render()});
+    document.getElementById('calendarNext').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(view==='month'?1:0),cursor.getDate()+(view==='week'?7:0));selected=iso(cursor);render()});
+    document.getElementById('calendarToday').addEventListener('click',()=>{cursor=new Date(2026,11,6);selected=iso(cursor);render()});
+    document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x===b));render()}));
+    grid.addEventListener('click',e=>{const d=e.target.closest('[data-date]');if(d){selected=d.dataset.date;cursor=dateOf(selected);view='day';document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));render();return;}const ev=e.target.closest('[data-event]');if(ev){const item=events.find(x=>x.id===Number(ev.dataset.event));if(item)alert(item.name+'\n'+fmtDate(item.date)+' · '+item.time+'–'+endTime(item)+'\n'+item.minutes+' min · '+item.place+'\n'+item.topic+' · '+item.level)}});
+    const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
+    menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
+    document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}});
+    render();
+  })();
+  </script>
+</body>
+</html>
