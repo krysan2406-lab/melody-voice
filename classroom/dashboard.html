@@ -322,7 +322,10 @@
           item.hidden = !matches;
           if (matches) visible++;
         });
-        if (empty) empty.hidden = visible !== 0;
+        if (empty) {
+          empty.textContent = window.classroomTranslateText ? window.classroomTranslateText('Ingen treff. Prøv et annet søkeord.') : 'Ingen treff. Prøv et annet søkeord.';
+          empty.hidden = visible !== 0;
+        }
       });
 
       document.addEventListener('keydown', event => {
