@@ -4,6 +4,17 @@
 
   const dictionaries = {
     no: {},
+      "FULL KALENDER":"FULL KALENDER",
+      "Timeplan for undervisningen":"Timeplan for undervisningen",
+      "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.",
+      "Måned":"Måned", "Uke":"Uke", "Dag":"Dag", "I dag":"I dag",
+      "Forrige":"Forrige", "Neste":"Neste", "Ingen timer denne dagen.":"Ingen timer denne dagen.",
+      "Kommende timer":"Kommende timer", "Dato og tid":"Dato og tid", "Varighet":"Varighet",
+      "Undervisningssted":"Undervisningssted", "Demo — eksempeldata":"Demo — eksempeldata",
+      "Tilbake til oversikten":"Tilbake til oversikten", "Mandag":"Mandag", "Tirsdag":"Tirsdag",
+      "Onsdag":"Onsdag", "Torsdag":"Torsdag", "Fredag":"Fredag", "Lørdag":"Lørdag", "Søndag":"Søndag",
+      "Online":"Online", "Øvingshotellet":"Øvingshotellet", "Vokalteknikk":"Vokalteknikk",
+      "Repertoar":"Repertoar", "Pust og støtte":"Pust og støtte",
     uk: {
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Простір, щоб знайти свій голос',
       'Elevoversikt | Melody Voice Classroom':'Огляд учня | Melody Voice Classroom',
@@ -409,6 +420,17 @@
       "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — робочий простір викладача для учнів, занять і навчальних матеріалів.",
       "Melody Voice Classroom":"Melody Voice Classroom"
     },
+      "FULL KALENDER":"ПОВНИЙ КАЛЕНДАР",
+      "Timeplan for undervisningen":"Розклад занять",
+      "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Тут відображаються всі заплановані заняття: учень, дата, час і тривалість.",
+      "Måned":"Місяць", "Uke":"Тиждень", "Dag":"День", "I dag":"Сьогодні",
+      "Forrige":"Назад", "Neste":"Далі", "Ingen timer denne dagen.":"На цей день занять немає.",
+      "Kommende timer":"Найближчі заняття", "Dato og tid":"Дата й час", "Varighet":"Тривалість",
+      "Undervisningssted":"Місце проведення", "Demo — eksempeldata":"Демо — тестові дані",
+      "Tilbake til oversikten":"Назад до огляду", "Mandag":"Понеділок", "Tirsdag":"Вівторок",
+      "Onsdag":"Середа", "Torsdag":"Четвер", "Fredag":"П’ятниця", "Lørdag":"Субота", "Søndag":"Неділя",
+      "Online":"Онлайн", "Øvingshotellet":"Øvingshotellet", "Vokalteknikk":"Вокальна техніка",
+      "Repertoar":"Репертуар", "Pust og støtte":"Дихання й опора",
     ru: {
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
       'Elevoversikt | Melody Voice Classroom':'Обзор ученика | Melody Voice Classroom',
@@ -810,6 +832,17 @@
       "DEMO":"ДЕМО",
       "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — рабочее пространство преподавателя для учеников, занятий и учебных материалов.",
       "Melody Voice Classroom":"Melody Voice Classroom"
+      "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
+      "Timeplan for undervisningen":"Расписание занятий",
+      "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Здесь отображаются все запланированные занятия: ученик, дата, время и длительность.",
+      "Måned":"Месяц", "Uke":"Неделя", "Dag":"День", "I dag":"Сегодня",
+      "Forrige":"Назад", "Neste":"Далее", "Ingen timer denne dagen.":"На этот день занятий нет.",
+      "Kommende timer":"Ближайшие занятия", "Dato og tid":"Дата и время", "Varighet":"Длительность",
+      "Undervisningssted":"Место проведения", "Demo — eksempeldata":"Демо — тестовые данные",
+      "Tilbake til oversikten":"Назад к обзору", "Mandag":"Понедельник", "Tirsdag":"Вторник",
+      "Onsdag":"Среда", "Torsdag":"Четверг", "Fredag":"Пятница", "Lørdag":"Суббота", "Søndag":"Воскресенье",
+      "Online":"Онлайн", "Øvingshotellet":"Øvingshotellet", "Vokalteknikk":"Вокальная техника",
+      "Repertoar":"Репертуар", "Pust og støtte":"Дыхание и опора",
     }
   };
 
