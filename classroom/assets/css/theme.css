@@ -48,3 +48,10 @@
 :root[data-theme="dark"] .theme-preview-light{filter:brightness(.84)}
 :root[data-theme="dark"] .privacy-copy{color:#c2b8aa;background:#39332a}
 :root[data-theme="dark"] .settings-back-link{color:var(--bronze)}
+
+:root[data-theme="dark"] .room-note{border-color:var(--line);border-left-color:var(--bronze);background:#302b24}
+:root[data-theme="dark"] .next-card{border-color:var(--line);background:#2b2721}
+:root[data-theme="dark"] .next-card:hover{background:#353027}
+:root[data-theme="dark"] .demo-label{border-color:#66553e;color:#d2b58c}
+:root[data-theme="dark"] .tools-intro,:root[data-theme="dark"] .room-note p{color:#b9afa1}
+:root[data-theme="dark"] .footer{border-color:var(--line);color:#a99f92}
