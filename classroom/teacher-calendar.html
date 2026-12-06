@@ -85,7 +85,8 @@
           <div class="reschedule-current"><span>NÅVÆRENDE TID</span><strong id="rescheduleOldTime">—</strong></div>
           <form id="rescheduleForm">
             <label for="rescheduleDate">Velg ny dato</label>
-            <input id="rescheduleDate" type="date" required>
+            <input id="rescheduleDate" type="hidden" required>
+<div class="studio-date-picker" id="rescheduleDatePicker"><button type="button" class="studio-date-trigger" id="rescheduleDateTrigger" aria-haspopup="dialog" aria-expanded="false"><span id="rescheduleDateLabel">Velg dato</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></button><div class="studio-date-popover" id="rescheduleDatePopover" role="dialog" aria-label="Velg dato" hidden><div class="studio-date-head"><button type="button" id="reschedulePrevMonth" aria-label="Forrige måned">‹</button><strong id="rescheduleMonthLabel"></strong><button type="button" id="rescheduleNextMonth" aria-label="Neste måned">›</button></div><div class="studio-date-weekdays" id="rescheduleWeekdays"></div><div class="studio-date-days" id="rescheduleDays"></div><div class="studio-date-foot"><button type="button" id="rescheduleToday">I dag</button></div></div></div>
             <label for="rescheduleSlot">Ledige tidspunkt</label>
             <select id="rescheduleSlot" required><option value="">Velg dato først</option></select>
             <p class="reschedule-availability-note" id="rescheduleAvailabilityNote">Tidspunktene beregnes fra lærerens tilgjengelighet og eksisterende timer.</p>
@@ -624,10 +625,35 @@
       const minDate=iso(new Date());
       rescheduleDate.min=minDate;
       rescheduleDate.value=item.date>=minDate?item.date:minDate;
-      refreshRescheduleSlots();
-      rescheduleModal.hidden=false;document.body.classList.add('modal-open');rescheduleDate.focus();
+      renderRescheduleDatePicker();refreshRescheduleSlots();
+      rescheduleModal.hidden=false;document.body.classList.add('modal-open');document.getElementById('rescheduleDateTrigger').focus();
     }
-    rescheduleDate.addEventListener('change',refreshRescheduleSlots);
+    let studioRescheduleCursor=new Date();studioRescheduleCursor.setDate(1);
+    const studioReschedulePopover=document.getElementById('rescheduleDatePopover');
+    const studioRescheduleTrigger=document.getElementById('rescheduleDateTrigger');
+    function renderRescheduleDatePicker(){
+      const selected=rescheduleDate.value||iso(new Date()),date=dateOf(selected);
+      studioRescheduleCursor=new Date(date.getFullYear(),date.getMonth(),1);
+      const monthText=new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(studioRescheduleCursor);
+      const monthLabel=document.getElementById('rescheduleMonthLabel');
+      monthLabel.textContent=monthText.charAt(0).toLocaleUpperCase(calendarLocale())+monthText.slice(1);
+      const monday=new Date(2024,0,1);
+      document.getElementById('rescheduleWeekdays').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return '<span>'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'short'}).format(d).replace('.','')+'</span>'}).join('');
+      const first=new Date(studioRescheduleCursor),offset=(first.getDay()+6)%7,start=new Date(first);start.setDate(first.getDate()-offset);
+      const minDate=rescheduleDate.min||iso(new Date()),today=iso(new Date());
+      document.getElementById('rescheduleDays').innerHTML=Array.from({length:42},(_,i)=>{const day=new Date(start);day.setDate(start.getDate()+i);const value=iso(day),outside=day.getMonth()!==studioRescheduleCursor.getMonth(),disabled=value<minDate,active=value===selected,isToday=value===today;return '<button type="button" class="studio-date-day'+(outside?' is-outside':'')+(active?' is-selected':'')+(isToday?' is-today':'')+'" data-reschedule-day="'+value+'"'+(disabled?' disabled':'')+' aria-pressed="'+active+'">'+day.getDate()+'</button>'}).join('');
+      document.getElementById('reschedulePrevMonth').disabled=new Date(studioRescheduleCursor.getFullYear(),studioRescheduleCursor.getMonth(),0)<dateOf(minDate);
+      document.getElementById('rescheduleDateLabel').textContent=date.toLocaleDateString(calendarLocale(),{day:'numeric',month:'long',year:'numeric'});
+    }
+    function setRescheduleDate(value){rescheduleDate.value=value;renderRescheduleDatePicker();refreshRescheduleSlots();studioReschedulePopover.hidden=true;studioRescheduleTrigger.setAttribute('aria-expanded','false')}
+    studioRescheduleTrigger.addEventListener('click',()=>{const open=studioReschedulePopover.hidden;studioReschedulePopover.hidden=!open;studioRescheduleTrigger.setAttribute('aria-expanded',String(open));if(open)renderRescheduleDatePicker()});
+    document.getElementById('reschedulePrevMonth').addEventListener('click',()=>{studioRescheduleCursor.setMonth(studioRescheduleCursor.getMonth()-1);renderRescheduleDatePicker()});
+    document.getElementById('rescheduleNextMonth').addEventListener('click',()=>{studioRescheduleCursor.setMonth(studioRescheduleCursor.getMonth()+1);renderRescheduleDatePicker()});
+    document.getElementById('rescheduleToday').addEventListener('click',()=>setRescheduleDate(iso(new Date())<rescheduleDate.min?rescheduleDate.min:iso(new Date())));
+    document.getElementById('rescheduleDays').addEventListener('click',event=>{const button=event.target.closest('[data-reschedule-day]');if(button&&!button.disabled)setRescheduleDate(button.dataset.rescheduleDay)});
+    document.addEventListener('click',event=>{if(!event.target.closest('#rescheduleDatePicker')){studioReschedulePopover.hidden=true;studioRescheduleTrigger.setAttribute('aria-expanded','false')}});
+    studioReschedulePopover.addEventListener('keydown',event=>{if(event.key==='Escape'){studioReschedulePopover.hidden=true;studioRescheduleTrigger.setAttribute('aria-expanded','false');studioRescheduleTrigger.focus()}});
+
     document.getElementById('closeReschedule').addEventListener('click',closeReschedule);
     document.getElementById('cancelReschedule').addEventListener('click',closeReschedule);
     rescheduleModal.querySelectorAll('[data-close-reschedule]').forEach(el=>el.addEventListener('click',closeReschedule));
