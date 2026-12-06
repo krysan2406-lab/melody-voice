@@ -108,3 +108,8 @@ body.modal-open{overflow:hidden}
 .student-subject-tag.is-piano{color:#6f638d;background:#ece9f4}
 .student-subject-field{grid-column:1/-1}
 .student-subject-options{max-width:280px}
+
+.student-subject-field{width:100%;box-sizing:border-box;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:4px}
+.student-subject-field legend{padding:0 5px;color:var(--muted);font-size:10px;font-weight:700}
+.student-subject-options{display:flex;gap:8px}
+.student-subject-options .student-choice-option{min-width:82px}
