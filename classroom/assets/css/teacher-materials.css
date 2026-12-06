@@ -85,3 +85,10 @@
 @media(max-width:1050px){.materials-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.materials-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.materials-wrap{padding:20px 14px}.materials-hero{align-items:flex-start;flex-direction:column}.materials-hero h1{font-size:43px}.materials-toolbar{align-items:flex-start;flex-direction:column}.materials-tools{width:100%;flex-wrap:wrap}.materials-search{flex:1;min-width:160px}.materials-tools select{flex:1}.materials-card-grid{grid-template-columns:1fr}.materials-info-grid{grid-template-columns:1fr}.materials-library-panel{padding:15px}.material-modal{padding:18px}.material-student-picker{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.materials-wrap *,.materials-wrap *:before,.materials-wrap *:after,.material-modal *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Student-first materials workflow */
+.materials-student-filter{display:grid;gap:4px;min-width:150px}
+.materials-student-filter>span{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.materials-student-filter select{width:100%;height:41px;padding:0 27px 0 10px;border:1px solid #cbb99f;border-radius:4px;color:var(--ink);background:#fbf8f2;font:10px Manrope,sans-serif}
+.material-assignment{line-height:1.55;min-height:28px;overflow-wrap:anywhere}
+@media(max-width:720px){.materials-student-filter{flex:1;min-width:135px}}
