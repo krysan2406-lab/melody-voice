@@ -361,3 +361,18 @@
 @media(max-width:600px){.calendar-student-filter{align-items:flex-start;flex-direction:column;gap:7px;font-size:10px}}
 :root[data-theme="dark"] .calendar-student-filter{border-color:var(--line);background:#332e26;color:#d7c3a6}
 :root[data-theme="dark"] .calendar-student-filter button{color:#d7b88e}
+
+
+/* Cancellation records remain visible in the teacher calendar history */
+.calendar-event.is-cancelled{border-style:dashed!important;border-color:#c58b83!important;background:#f7eeec!important;opacity:.82}
+.calendar-event.is-cancelled strong,.upcoming-row.is-cancelled .upcoming-info>strong{text-decoration:line-through;text-decoration-color:#c58b83;text-decoration-thickness:1px}
+.calendar-cancelled-badge{display:inline-flex;align-self:flex-start;margin-top:4px;padding:3px 6px;border:1px solid #e3c2bc;border-radius:3px;color:#a35f55;background:#fbf3f1;font-size:8px;font-style:normal;font-weight:700;letter-spacing:.04em}
+.upcoming-row.is-cancelled{background:linear-gradient(90deg,rgba(183,119,109,.055),transparent 55%)}
+.upcoming-cancelled-status{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:130px;text-align:right}
+.upcoming-cancelled-status strong{padding:4px 7px;border-radius:3px;color:#9f5f55;background:#f7e9e6;font-size:9px;font-weight:700}
+.upcoming-cancelled-status span{color:#927c73;font-size:9px}
+.upcoming-cancelled-status small,.upcoming-cancelled-note{color:#9f746d;font-size:9px}
+@media(max-width:600px){.upcoming-cancelled-status{min-width:0;align-items:flex-start;text-align:left}.upcoming-row.is-cancelled{align-items:flex-start;flex-wrap:wrap}.upcoming-cancelled-status{margin-left:60px}}
+:root[data-theme="dark"] .calendar-event.is-cancelled{border-color:#9d6e67!important;background:#3b2c2a!important}
+:root[data-theme="dark"] .calendar-cancelled-badge,:root[data-theme="dark"] .upcoming-cancelled-status strong{border-color:#77504a;color:#e1aaa0;background:#452f2c}
+:root[data-theme="dark"] .upcoming-cancelled-status span,:root[data-theme="dark"] .upcoming-cancelled-status small,:root[data-theme="dark"] .upcoming-cancelled-note{color:#c49a91}
