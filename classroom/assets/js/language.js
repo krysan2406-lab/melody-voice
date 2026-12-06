@@ -395,7 +395,15 @@
       "Fornavn Etternavn":"Ім’я Прізвище",
       "elev@email.no":"учень@email.no",
       "Eleven er lagt til i demo-listen.":"Учня додано до демонстраційного списку.",
-      "DEMONSTRASJON":"ДЕМОНСТРАЦІЯ"
+      "DEMONSTRASJON":"ДЕМОНСТРАЦІЯ",
+      "Læreroversikt | Melody Voice Classroom":"Панель викладача | Melody Voice Classroom",
+      "MELODY VOICE · CLASSROOM":"MELODY VOICE · CLASSROOM",
+      "Jeg er elev":"Я учень",
+      "Se dine timer, pakker og læringsmateriell.":"Переглядайте свої заняття, пакети та навчальні матеріали.",
+      "Jeg er lærer":"Я викладач",
+      "Administrer elever, timeplan og undervisningspakker.":"Керуйте учнями, розкладом і пакетами занять.",
+      "Se abonnementsplan":"Переглянути план підписки",
+      "Profil, språk og utseende samles her når lærerinnstillingene er klare.":"Налаштування профілю, мови та вигляду будуть доступні тут, коли завершимо розробку кабінету викладача."
     },
     ru: {
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
@@ -785,7 +793,15 @@
       "Fornavn Etternavn":"Имя Фамилия",
       "elev@email.no":"ученик@email.no",
       "Eleven er lagt til i demo-listen.":"Ученик добавлен в демонстрационный список.",
-      "DEMONSTRASJON":"ДЕМОНСТРАЦИЯ"
+      "DEMONSTRASJON":"ДЕМОНСТРАЦИЯ",
+      "Læreroversikt | Melody Voice Classroom":"Панель преподавателя | Melody Voice Classroom",
+      "MELODY VOICE · CLASSROOM":"MELODY VOICE · CLASSROOM",
+      "Jeg er elev":"Я ученик",
+      "Se dine timer, pakker og læringsmateriell.":"Просматривайте свои занятия, пакеты и учебные материалы.",
+      "Jeg er lærer":"Я преподаватель",
+      "Administrer elever, timeplan og undervisningspakker.":"Управляйте учениками, расписанием и пакетами занятий.",
+      "Se abonnementsplan":"Посмотреть план подписки",
+      "Profil, språk og utseende samles her når lærerinnstillingene er klare.":"Настройки профиля, языка и внешнего вида появятся здесь, когда кабинет преподавателя будет готов."
     }
   };
 
