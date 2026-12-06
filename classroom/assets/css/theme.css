@@ -1,5 +1,5 @@
 :root[data-theme="dark"]{
-  --cream:#211f1c;--paper:#2b2721;--white:#2d2a25;--ink:#eee8de;--muted:#b9afa1;--soft-muted:#968c7e;
+  --cream:#211f1c;--paper:#2b2721;--white:#2d2a25;--soft-white:#2d2a25;--deep:#171614;--deep-soft:#29251f;--ink:#eee8de;--muted:#b9afa1;--soft-muted:#968c7e;
   --bronze:#c1a27a;--bronze-dark:#d2b58c;--line:#494238;--sidebar:#171614;--sidebar-soft:#29251f;
   --sage:#394438;--lilac:#403a50;--rose:#4b3933;--sand:#4a4031;--shadow:0 14px 35px rgba(0,0,0,.22)
 }
