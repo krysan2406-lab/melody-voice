@@ -18,6 +18,35 @@
       "Måned":"Місяць","Uke":"Тиждень","Dag":"День","I dag":"Сьогодні","Kommende timer":"Найближчі заняття",
       "Ingen timer denne dagen.":"На цей день занять немає.","Tilbake til oversikten":"Назад до огляду",
       "Online":"Онлайн",
+      "TEACHER STUDIO":"КАБІНЕТ ВИКЛАДАЧА",
+      "CALENDAR":"КАЛЕНДАР",
+      "FULL KALENDER":"ПОВНИЙ КАЛЕНДАР",
+      "Timeplan for undervisningen":"Розклад занять",
+      "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Тут відображаються всі заплановані заняття: учень, дата, час і тривалість.",
+      "Tilbake til oversikten":"Назад до огляду",
+      "DEMO-LÆRER":"ДЕМО-ВИКЛАДАЧ",
+      "Demo — eksempeldata":"Демо — тестові дані",
+      "Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.":"Учні та заняття наведені лише як приклад. Особисті дані не зберігаються.",
+      "Legg til time":"Додати заняття",
+      "I dag":"Сьогодні","Måned":"Місяць","Uke":"Тиждень","Dag":"День",
+      "Kommende timer":"Найближчі заняття",
+      "KOMMENDE UNDERVISNING":"НАЙБЛИЖЧІ ЗАНЯТТЯ",
+      "Mandag":"Понеділок","Tirsdag":"Вівторок","Onsdag":"Середа","Torsdag":"Четвер",
+      "Fredag":"П’ятниця","Lørdag":"Субота","Søndag":"Неділя",
+      "Ingen timer denne dagen.":"На цей день занять немає.",
+      "Online":"Онлайн",
+      "Legg til online-time":"Додати онлайн-заняття",
+      "Velg elev og tidspunkt for den nye undervisningstimen.":"Оберіть учня та час нового заняття.",
+      "Elev":"Учень","Velg elev":"Оберіть учня","Velg hvem timen er for":"Оберіть, для кого це заняття",
+      "Varighet":"Тривалість","Dato":"Дата","Starttid":"Час початку",
+      "Avbryt":"Скасувати","Lagre time":"Зберегти заняття",
+      "Velg dato":"Оберіть дату","Nullstill":"Очистити",
+      "Fyll ut alle feltene.":"Заповніть усі поля.",
+      "Dette tidspunktet overlapper med en annen time. Velg et annet tidspunkt.":"Цей час перетинається з іншим заняттям. Оберіть інший час.",
+      "Forrige måned":"Попередній місяць","Neste måned":"Наступний місяць",
+      "TEACHER STUDIO · ONLINE":"КАБІНЕТ ВИКЛАДАЧА · ОНЛАЙН",
+      "Vokalteknikk":"Вокальна техніка","Repertoar":"Репертуар","Pust og støtte":"Дихання та опора",
+      "Tilbake":"Назад","DEMO":"ДЕМО","min":"хв",
     },
     ru: {
       "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
@@ -433,7 +462,35 @@
       "ELEV":"УЧЕНИК",
       "DEMO":"ДЕМО",
       "Melody Voice Classroom — lærerens arbeidsområde for elever, undervisning og læringsmateriell.":"Melody Voice Classroom — рабочее пространство преподавателя для учеников, занятий и учебных материалов.",
-      "Melody Voice Classroom":"Melody Voice Classroom"
+      "Melody Voice Classroom":"Melody Voice Classroom",
+      "TEACHER STUDIO":"КАБИНЕТ ПРЕПОДАВАТЕЛЯ",
+      "CALENDAR":"КАЛЕНДАРЬ",
+      "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
+      "Timeplan for undervisningen":"Расписание занятий",
+      "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Здесь отображаются все запланированные занятия: ученик, дата, время и продолжительность.",
+      "Tilbake til oversikten":"Назад к обзору",
+      "DEMO-LÆRER":"ДЕМО-ПРЕПОДАВАТЕЛЬ",
+      "Demo — eksempeldata":"Демо — тестовые данные",
+      "Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.":"Ученики и занятия приведены только в качестве примера. Личные данные не сохраняются.",
+      "Legg til time":"Добавить занятие",
+      "I dag":"Сегодня","Måned":"Месяц","Uke":"Неделя","Dag":"День",
+      "Kommende timer":"Ближайшие занятия",
+      "KOMMENDE UNDERVISNING":"БЛИЖАЙШИЕ ЗАНЯТИЯ",
+      "Mandag":"Понедельник","Tirsdag":"Вторник","Onsdag":"Среда","Torsdag":"Четверг",
+      "Fredag":"Пятница","Lørdag":"Суббота","Søndag":"Воскресенье",
+      "Ingen timer denne dagen.":"На этот день занятий нет.",
+      "Legg til online-time":"Добавить онлайн-занятие",
+      "Velg elev og tidspunkt for den nye undervisningstimen.":"Выберите ученика и время нового занятия.",
+      "Elev":"Ученик","Velg elev":"Выберите ученика","Velg hvem timen er for":"Выберите ученика для занятия",
+      "Varighet":"Продолжительность","Dato":"Дата","Starttid":"Время начала",
+      "Avbryt":"Отмена","Lagre time":"Сохранить занятие",
+      "Velg dato":"Выберите дату","Nullstill":"Очистить",
+      "Fyll ut alle feltene.":"Заполните все поля.",
+      "Dette tidspunktet overlapper med en annen time. Velg et annet tidspunkt.":"Это время пересекается с другим занятием. Выберите другое время.",
+      "Forrige måned":"Предыдущий месяц","Neste måned":"Следующий месяц",
+      "TEACHER STUDIO · ONLINE":"КАБИНЕТ ПРЕПОДАВАТЕЛЯ · ОНЛАЙН",
+      "Vokalteknikk":"Вокальная техника","Repertoar":"Репертуар","Pust og støtte":"Дыхание и опора",
+      "DEMO":"ДЕМО","min":"мин",
       "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
       "Timeplan for undervisningen":"Расписание занятий",
       "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Здесь отображаются все запланированные занятия: ученик, дата, время и длительность.",
@@ -476,6 +533,8 @@
   }
 
   window.classroomTranslateText = (source) => translateText(source);
+  window.classroomCurrentLanguage = () => currentLanguage;
+  window.classroomRefreshTranslations = () => { translatePageText(currentLanguage); translateAttributes(currentLanguage); translateDynamicLabels(currentLanguage); };
 
   function translatePageText(language) {
     const walker = document.createTreeWalker(
@@ -623,4 +682,31 @@
   });
 
   applyLanguage(readLanguage(), false);
+
+  // Translate calendar rows and other content inserted after the initial page load.
+  const translationObserver = new MutationObserver(records => {
+    if (!currentLanguage || currentLanguage === 'no') return;
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node.nodeType === Node.TEXT_NODE && node.nodeValue.trim()) {
+          const source = node.nodeValue.trim();
+          const leading = node.nodeValue.match(/^\\s*/)?.[0] || '';
+          const trailing = node.nodeValue.match(/\\s*$/)?.[0] || '';
+          node.nodeValue = leading + translateText(source, currentLanguage) + trailing;
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+          let child;
+          while ((child = walker.nextNode())) {
+            const source = child.nodeValue.trim();
+            if (source) {
+              const leading = child.nodeValue.match(/^\\s*/)?.[0] || '';
+              const trailing = child.nodeValue.match(/\\s*$/)?.[0] || '';
+              child.nodeValue = leading + translateText(source, currentLanguage) + trailing;
+            }
+          }
+        }
+      }
+    }
+  });
+  translationObserver.observe(document.body, { childList: true, subtree: true });
 })();
