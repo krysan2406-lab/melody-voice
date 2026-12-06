@@ -14,7 +14,9 @@
     "Kommende timer": "Kommende timer",
     "Ingen timer denne dagen.": "Ingen timer denne dagen.",
     "Tilbake til oversikten": "Tilbake til oversikten",
-    "Online": "Online"
+    "Online": "Online",
+    "min": "min",
+    "timer": "timer"
   },
   "uk": {
     "FULL KALENDER": "ПОВНИЙ КАЛЕНДАР",
@@ -484,7 +486,8 @@
     "Pakker som nærmer seg slutten": "Пакети, термін яких завершується",
     "Elever med to eller færre timer igjen i undervisningspakken.": "Учні, у яких залишилося два або менше занять у пакеті.",
     "Vis alle elever": "Показати всіх учнів",
-    "Vis elever ↗": "Переглянути учнів ↗"
+    "Vis elever ↗": "Переглянути учнів ↗",
+    "timer": "занять"
   },
   "ru": {
     "FULL KALENDER": "ПОЛНЫЙ КАЛЕНДАРЬ",
@@ -1004,7 +1007,8 @@
     "Pakker som nærmer seg slutten": "Пакеты, срок которых подходит к концу",
     "Elever med to eller færre timer igjen i undervisningspakken.": "Ученики, у которых осталось два или меньше занятий в пакете.",
     "Vis alle elever": "Показать всех учеников",
-    "Vis elever ↗": "Посмотреть учеников ↗"
+    "Vis elever ↗": "Посмотреть учеников ↗",
+    "timer": "занятий"
   }
 };;
 
