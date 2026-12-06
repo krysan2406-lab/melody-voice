@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbf9f5">
+  <title>Logg inn | Melody Voice Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/public.css">
+</head>
+<body class="login-page">
+  <a class="skip-link" href="#login-main">Hopp til innhold</a>
+  <div class="login-shell">
+    <header class="login-header">
+      <a href="./index.html" class="brand-mark" aria-label="Tilbake til Melody Voice Classroom"><img src="../assets/images/melody-voice-logo.svg" alt="" width="64" height="64"></a>
+      <a class="back-link" href="./index.html">← Tilbake til Classroom</a>
+    </header>
+    <main class="login-main" id="login-main">
+      <section class="login-intro">
+        <p class="eyebrow">MELODY VOICE · ELEVOMRÅDE</p>
+        <h1>Velkommen <em>tilbake.</em></h1>
+        <p>Logg inn for å finne dine timer, øvelser og læringsmaterialer.</p>
+        <div class="login-decoration"><span class="deco-ring ring-one"></span><span class="deco-ring ring-two"></span><span class="deco-letter">M</span></div>
+      </section>
+      <section class="login-card">
+        <p class="eyebrow">DIN PERSONLIGE KONTO</p>
+        <h2>Logg inn</h2>
+        <p class="login-card-copy">Bruk kontoen du har fått tilgang til gjennom Melody Voice.</p>
+        <form id="loginForm">
+          <label for="email">E-postadresse</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="navn@epost.no" required>
+          <label for="password">Passord</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Skriv inn passord" required>
+          <button class="primary-cta login-submit" type="submit">Logg inn <span>↗</span></button>
+          <p class="auth-message" id="authMessage" role="status" aria-live="polite">Innlogging er under klargjøring. Ikke skriv inn ditt vanlige passord her ennå.</p>
+        </form>
+        <div class="login-divider"><span></span><small>FORHÅNDSVISNING</small><span></span></div>
+        <a class="demo-login-link" href="./dashboard.html">Se en demonstrasjon av elevkontoen <span>↗</span></a>
+      </section>
+    </main>
+    <footer class="login-footer"><span>MELODY VOICE CLASSROOM</span><span>ET TRYGT ROM FOR UTVIKLING</span></footer>
+  </div>
+  <script>
+    document.getElementById('loginForm')?.addEventListener('submit', event => {
+      event.preventDefault();
+      const message = document.getElementById('authMessage');
+      if (message) {
+        message.textContent = 'Innlogging er ennå ikke aktivert. Bruk demonstrasjonslenken under for å se elevkontoen.';
+        message.classList.add('is-visible');
+      }
+    });
+  </script>
+</body>
+</html>
