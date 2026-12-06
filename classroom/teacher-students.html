@@ -196,7 +196,8 @@
       $('activeStudentCount').textContent=students.length;
       $('completedLessonCount').textContent=students.reduce((sum,s)=>sum+Number(s.completed||0),0);
       $('lowPackageCount').textContent=students.filter(s=>s.total-s.completed<=1).length;
-      const tr = window.classroomTranslateText || (value => value);\n      $('studentsListCount').textContent=tr('Viser')+' '+filtered.length+' '+tr('av')+' '+students.length+' '+tr('elever');
+      const tr = window.classroomTranslateText || (value => value);
+      $('studentsListCount').textContent=tr('Viser')+' '+filtered.length+' '+tr('av')+' '+students.length+' '+tr('elever');
       const navCount=document.querySelector('.side-nav .nav-count');
       if(navCount)navCount.textContent=students.length;
     }
@@ -218,7 +219,8 @@
       const button=event.target.closest('[data-remove-student]');if(!button)return;
       pendingDelete=button.dataset.removeStudent;
       const student=students.find(s=>s.id===pendingDelete);
-      const tr = window.classroomTranslateText || (value => value);\n      $('deleteStudentCopy').textContent=(student?.name||tr('Eleven'))+' — '+tr('fjernes fra elevlisten i denne demonstrasjonen.');
+      const tr = window.classroomTranslateText || (value => value);
+      $('deleteStudentCopy').textContent=(student?.name||tr('Eleven'))+' — '+tr('fjernes fra elevlisten i denne demonstrasjonen.');
       deleteModal.hidden=false;document.body.classList.add('modal-open');
     });
     $('confirmDeleteStudent').addEventListener('click',()=>{
