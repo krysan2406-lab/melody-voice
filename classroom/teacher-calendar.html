@@ -64,7 +64,7 @@
         </section>
         <div class="teacher-demo-notice"><span>✳</span><p><strong data-i18n>Demo — eksempeldata</strong> · Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.</p><b>DEMO</b></div>
         <section class="panel calendar-panel">
-          <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-today-button" id="calendarToday" type="button" data-i18n>I dag</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button><button type="button" data-view="day" data-i18n>Dag</button></div></div></div>
+          <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-add-button" id="openLessonModal" type="button">+ Legg til time</button><button class="calendar-today-button" id="calendarToday" type="button" data-i18n>I dag</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button><button type="button" data-view="day" data-i18n>Dag</button></div></div></div>
           <div class="calendar-grid" id="teacherCalendarGrid" aria-live="polite"></div>
           <div class="calendar-legend"><span><i class="legend-online"></i><span data-i18n>Online</span></span></div>
         </section>
@@ -73,13 +73,53 @@
       </div>
     </main>
   </div>
+
+      <div class="lesson-modal" id="lessonModal" hidden>
+        <div class="lesson-modal-backdrop" data-close-lesson-modal></div>
+        <section class="lesson-modal-card" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
+          <button class="lesson-modal-close" type="button" id="closeLessonModal" aria-label="Lukk">×</button>
+          <p class="eyebrow">TEACHER STUDIO · ONLINE</p>
+          <h2 id="lessonModalTitle">Legg til online-time</h2>
+          <p class="lesson-modal-intro">Velg elev og tidspunkt for den nye undervisningstimen.</p>
+          <form id="addLessonForm">
+            <label for="lessonStudent">Elev</label>
+            <select id="lessonStudent" name="student" required>
+              <option value="">Velg elev</option>
+              <option value="Emma Larsen">Emma Larsen</option>
+              <option value="Julia Berg">Julia Berg</option>
+              <option value="Ingrid Moen">Ingrid Moen</option>
+              <option value="Markus Dahl">Markus Dahl</option>
+            </select>
+            <div class="lesson-form-grid">
+              <div><label for="lessonDuration">Varighet</label><select id="lessonDuration" name="duration" required><option value="30">30 minutter</option><option value="45" selected>45 minutter</option><option value="60">60 minutter</option></select></div>
+              <div><label for="lessonDate">Dato</label><input id="lessonDate" name="date" type="date" required></div>
+            </div>
+            <label for="lessonTime">Starttid</label>
+            <input id="lessonTime" name="time" type="time" required>
+            <p class="lesson-form-error" id="lessonFormError" role="alert" hidden></p>
+            <div class="lesson-form-actions"><button class="lesson-cancel-button" type="button" id="cancelLessonModal">Avbryt</button><button class="calendar-add-button" type="submit">Lagre time</button></div>
+          </form>
+        </section>
+      </div>
   <script>
   (() => {
-    const events = [
+    const STORAGE_KEY = "melodyVoiceTeacherCalendarEvents";
+    const seedEvents = [
       {id:1,name:'Emma Larsen',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online'},
       {id:3,name:'Julia Berg',date:'2026-12-07',time:'14:30',minutes:30,place:'Online',topic:'Pust og støtte',level:'Oppfølging',kind:'online'},
       {id:5,name:'Ingrid Moen',date:'2026-12-10',time:'16:00',minutes:45,place:'Online',topic:'Repertoar',level:'Oppfølging',kind:'online'},
     ];
+    const events = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        return Array.isArray(saved) ? saved : seedEvents.slice();
+      } catch { return seedEvents.slice(); }
+    })();
+    const saveEvents = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); }
+      catch { /* Keep changes for this session if storage is unavailable. */ }
+    };
+
     const grid=document.getElementById('teacherCalendarGrid'), heading=document.getElementById('calendarHeading');
     const upcoming=document.getElementById('upcomingList'), count=document.getElementById('upcomingCount');
     const dayNames=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
@@ -112,15 +152,80 @@
       upcoming.innerHTML=list.map(e=>'<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+e.topic+' · '+e.minutes+' min · '+e.place+'</span></div><i class="upcoming-kind '+e.kind+'"></i></article>').join('');
     }
     function render(){heading.textContent=monthLabel(cursor);if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();renderUpcoming();}
+    const modal = document.getElementById("lessonModal");
+    const form = document.getElementById("addLessonForm");
+    const dateInput = document.getElementById("lessonDate");
+    const timeInput = document.getElementById("lessonTime");
+    const studentInput = document.getElementById("lessonStudent");
+    const durationInput = document.getElementById("lessonDuration");
+    const formError = document.getElementById("lessonFormError");
+    const todayKey = iso(new Date());
+    function closeLessonModal() { modal.hidden = true; formError.hidden = true; }
+    function openLessonModal() {
+      form.reset();
+      formError.hidden = true;
+      dateInput.value = selected && selected >= todayKey ? selected : todayKey;
+      timeInput.value = "10:00";
+      modal.hidden = false;
+      studentInput.focus();
+    }
+    document.getElementById("openLessonModal").addEventListener("click", openLessonModal);
+    document.getElementById("closeLessonModal").addEventListener("click", closeLessonModal);
+    document.getElementById("cancelLessonModal").addEventListener("click", closeLessonModal);
+    modal.addEventListener("click", event => {
+      if (event.target.closest("[data-close-lesson-modal]")) closeLessonModal();
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const name = studentInput.value;
+      const date = dateInput.value;
+      const time = timeInput.value;
+      const minutes = Number(durationInput.value);
+      if (!name || !date || !time || ![30, 45, 60].includes(minutes)) {
+        formError.textContent = "Fyll ut alle feltene.";
+        formError.hidden = false;
+        return;
+      }
+      const parts = time.split(":").map(Number);
+      const startMinutes = parts[0] * 60 + parts[1];
+      const endMinutes = startMinutes + minutes;
+      const overlaps = events.some(item => {
+        if (item.date !== date) return false;
+        const other = item.time.split(":").map(Number);
+        const otherStart = other[0] * 60 + other[1];
+        const otherEnd = otherStart + item.minutes;
+        return startMinutes < otherEnd && otherStart < endMinutes;
+      });
+      if (overlaps) {
+        formError.textContent = "Dette tidspunktet overlapper med en annen time. Velg et annet tidspunkt.";
+        formError.hidden = false;
+        return;
+      }
+      const previous = events.filter(item => item.name === name).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))[0];
+      events.push({
+        id: Date.now(), name, date, time, minutes, place: "Online",
+        topic: previous ? previous.topic : "Sangundervisning",
+        level: previous ? previous.level : "Elev",
+        kind: "online"
+      });
+      saveEvents();
+      selected = date;
+      cursor = dateOf(date);
+      view = "day";
+      document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("is-active", button.dataset.view === view));
+      render();
+      closeLessonModal();
+    });
+
     document.getElementById('calendarPrev').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-(view==='month'?1:0),cursor.getDate()-(view==='week'?7:0));selected=iso(cursor);render()});
     document.getElementById('calendarNext').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(view==='month'?1:0),cursor.getDate()+(view==='week'?7:0));selected=iso(cursor);render()});
-    document.getElementById('calendarToday').addEventListener('click',()=>{cursor=new Date(2026,11,6);selected=iso(cursor);render()});
+    document.getElementById('calendarToday').addEventListener('click',()=>{cursor=new Date();selected=iso(cursor);render()});
     document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x===b));render()}));
     grid.addEventListener('click',e=>{const d=e.target.closest('[data-date]');if(d){selected=d.dataset.date;cursor=dateOf(selected);view='day';document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));render();return;}const ev=e.target.closest('[data-event]');if(ev){const item=events.find(x=>x.id===Number(ev.dataset.event));if(item)alert(item.name+'\n'+fmtDate(item.date)+' · '+item.time+'–'+endTime(item)+'\n'+item.minutes+' min · '+item.place+'\n'+item.topic+' · '+item.level)}});
     const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
     document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal()}});
     render();
   })();
   </script>
