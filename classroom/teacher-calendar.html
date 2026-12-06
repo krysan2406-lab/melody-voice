@@ -34,7 +34,7 @@
         <p class="nav-label">ARBEIDSOMRÅDE</p>
         <a class="nav-link" href="./teacher-dashboard.html#overview" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg><span>Oversikt</span></a>
         <a class="nav-link is-active" href="./teacher-calendar.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"></path></svg><span>Kalender</span></a>
-        <a class="nav-link" href="./teacher-students.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg><span>Elever</span><span class="nav-count">18</span></a>
+        <a class="nav-link" href="./teacher-students.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg><span>Elever</span><span class="nav-count" id="teacherActiveNavCount">03</span></a>
         <a class="nav-link" href="./teacher-dashboard.html#packages" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12v9m-4-15 8 4.5"></path></svg><span>Undervisningspakker</span></a>
         <p class="nav-label nav-label-spaced">UNDERVISNING</p>
         <a class="nav-link" href="./teacher-materials.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"></path><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h7"></path></svg><span>Materiell</span></a>
@@ -137,6 +137,17 @@
       </div>
   <script>
   (() => {
+    function updateActiveStudentNavCount(){
+      const key='melodyVoiceTeacherStudentsDemoV1';
+      const fallback=[{completed:1,total:4},{completed:3,total:4},{completed:2,total:4}];
+      let students=fallback;
+      try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))students=saved}catch{}
+      const active=students.filter(student=>Number(student.total)>Number(student.completed)).length;
+      const badge=document.getElementById('teacherActiveNavCount');
+      if(badge)badge.textContent=String(active).padStart(2,'0');
+    }
+    updateActiveStudentNavCount();
+    window.addEventListener('storage',event=>{if(event.key==='melodyVoiceTeacherStudentsDemoV1')updateActiveStudentNavCount()});
     const STORAGE_KEY = "melodyVoiceTeacherCalendarEvents";
     const seedEvents = [
       {id:1,name:'Emma Larsen',subject:'voice',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online'},
