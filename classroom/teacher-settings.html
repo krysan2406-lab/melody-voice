@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-6">
-  <link rel="stylesheet" href="./assets/css/teacher-settings.css?v=20261206-1">
+  <link rel="stylesheet" href="./assets/css/teacher-settings.css?v=20261206-2">
   <script src="./assets/js/language.js?v=20261206-18" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
@@ -186,6 +186,18 @@
  menu.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open));});
  document.querySelectorAll('[data-teacher-nav]').forEach(link=>link.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}));
  document.querySelectorAll('.teacher-settings-nav a').forEach(link=>link.addEventListener('click',()=>{document.querySelectorAll('.teacher-settings-nav a').forEach(item=>item.classList.remove('is-current'));link.classList.add('is-current')}));
+ const cards=[...document.querySelectorAll('.teacher-settings-card')];
+ if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+   cards.forEach(card=>card.classList.add('reveal-pending'));
+   const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+     if(entry.isIntersecting){entry.target.classList.remove('reveal-pending');entry.target.classList.add('reveal-visible');revealObserver.unobserve(entry.target);}
+   }),{threshold:.08,rootMargin:'0px 0px -35px 0px'});
+   cards.forEach(card=>revealObserver.observe(card));
+   const sectionObserver=new IntersectionObserver(entries=>{
+     entries.forEach(entry=>{if(entry.isIntersecting){const active=document.querySelector('.teacher-settings-nav a[href="#'+entry.target.id+'"]');if(active){document.querySelectorAll('.teacher-settings-nav a').forEach(link=>link.classList.remove('is-current'));active.classList.add('is-current');}}});
+   },{rootMargin:'-18% 0px -68% 0px',threshold:0});
+   cards.forEach(card=>sectionObserver.observe(card));
+ }
  document.addEventListener('keydown',event=>{if(event.key==='Escape'){sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}});
 })();
 </script>
