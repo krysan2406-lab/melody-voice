@@ -179,3 +179,45 @@
 .time-picker-options::-webkit-scrollbar-track{border-radius:8px;background:#f5f0e9}
 .time-picker-options::-webkit-scrollbar-thumb{border:2px solid #f5f0e9;border-radius:8px;background:#c6ad8c}
 @media(prefers-reduced-motion:reduce){.time-picker-option{transition:none}}
+
+/* Optical centering for modal close and picker chevrons */
+.lesson-modal-close{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  padding:0;
+  line-height:1;
+  text-align:center;
+}
+.student-picker-chevron,
+.date-picker-trigger-chevron{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  align-self:center;
+  flex:0 0 18px;
+  width:18px;
+  height:22px;
+  margin:0;
+  padding:0;
+  line-height:1;
+  text-align:center;
+}
+.time-picker-trigger{position:relative}
+.time-picker-trigger .time-input-chevron{
+  position:absolute;
+  top:50%;
+  right:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:18px;
+  height:18px;
+  margin:0;
+  padding:0;
+  line-height:1;
+  transform:translateY(-50%);
+}
+.time-picker-trigger{padding-right:38px}
+.lesson-modal-close{font-family:Arial,sans-serif;font-size:17px}
