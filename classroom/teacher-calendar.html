@@ -250,21 +250,21 @@
     const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
     function eventCard(e){
       const cancelled=e.status==='cancelled';
-      return '<button type="button" class="calendar-event '+e.kind+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+(cancelled?' is-cancelled':'')+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+tr(e.subject==='piano'?'Piano':'Vokal')+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small>'+(cancelled?'<em class="calendar-cancelled-badge">'+tr(e.cancelledBy==='teacher'?'Avlyst av lærer':'Avlyst av elev')+'</em>':'')+'</button>';
+      return '<button type="button" draggable="'+(!cancelled)+'" class="calendar-event '+e.kind+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+(cancelled?' is-cancelled':'')+'" data-event="'+e.id+'"'+(cancelled?'':' title="Dra for å flytte timen"')+'>'<strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+tr(e.subject==='piano'?'Piano':'Vokal')+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small>'+(cancelled?'<em class="calendar-cancelled-badge">'+tr(e.cancelledBy==='teacher'?'Avlyst av lærer':'Avlyst av elev')+'</em>':'')+'</button>';
     }
     function renderMonth(){
       const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first),offset=(first.getDay()+6)%7;start.setDate(first.getDate()-offset);
       let out=dayNames().map(n=>'<div class="calendar-day-name">'+n+'</div>').join('');
-      for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);out+='<button type="button" class="calendar-day '+(d.getMonth()!==cursor.getMonth()?'is-muted ':'')+(key===selected?'is-selected':'')+'" data-date="'+key+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-events">'+items.map(e=>'<span class="calendar-mini-event '+e.kind+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+'">'+e.time+' · '+(e.subject==='piano'?'Piano':'Vokal')+' · '+e.name+'</span>').join('')+'</span></button>'}
+      for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);out+='<button type="button" class="calendar-day '+(d.getMonth()!==cursor.getMonth()?'is-muted ':'')+(key===selected?'is-selected':'')+'" data-date="'+key+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-events">'+items.map(e=>'<span class="calendar-mini-event '+e.kind+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+(e.status==='cancelled'?' is-cancelled':'')+'" '+(e.status==='cancelled'?'':'draggable="true" data-calendar-drag-event="'+e.id+'" title="Dra for å flytte timen"')+'>'+e.time+' · '+(e.subject==='piano'?'Piano':'Vokal')+' · '+e.name+'</span>').join('')+'</span></button>'}
       grid.className='calendar-grid month-view';grid.innerHTML=out;
     }
     function weekStart(d){const x=new Date(d),offset=(x.getDay()+6)%7;x.setDate(x.getDate()-offset);return x}
     function renderWeek(){
-      const start=weekStart(cursor);let out=dayNames().map((n,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return '<div class="calendar-week-day"><div class="calendar-week-heading"><span>'+n+'</span><strong>'+d.getDate()+'</strong></div><div class="calendar-week-events">'+lessonsFor(iso(d)).map(eventCard).join('')+'</div></div>'}).join('');
+      const start=weekStart(cursor);let out=dayNames().map((n,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return '<div class="calendar-week-day" data-date="'+iso(d)+'"><div class="calendar-week-heading"><span>'+n+'</span><strong>'+d.getDate()+'</strong></div><div class="calendar-week-events">'+lessonsFor(iso(d)).map(eventCard).join('')+'</div></div>'}).join('');
       grid.className='calendar-grid week-view';grid.innerHTML=out;
     }
     function renderDay(){
-      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+tr(e.topic)+' · '+tr(e.level)+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
+      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus" data-date="'+selected+'"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+tr(e.topic)+' · '+tr(e.level)+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
     }
     function renderUpcoming(){
       const list=events.filter(e=>!selectedStudent||e.name===selectedStudent).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -654,13 +654,13 @@
       rescheduleError.hidden=true;
     });
     function closeReschedule(){rescheduleModal.hidden=true;eventToReschedule=null;document.body.classList.remove('modal-open')}
-    function openReschedule(item){
+    function openReschedule(item,preferredDate){
       eventToReschedule=item;
       document.getElementById('rescheduleLessonSummary').textContent=item.name+' · '+tr(item.subject==='piano'?'Piano':'Vokal')+' · '+item.minutes+' '+tr('min');
       document.getElementById('rescheduleOldTime').textContent=fmtDate(item.date)+' · '+item.time;
       const minDate=iso(new Date());
       rescheduleDate.min=minDate;
-      rescheduleDate.value=item.date>=minDate?item.date:minDate;
+      rescheduleDate.value=preferredDate&&preferredDate>=minDate?preferredDate:(item.date>=minDate?item.date:minDate);
       const initialPickerDate=dateOf(rescheduleDate.value);studioRescheduleCursor=new Date(initialPickerDate.getFullYear(),initialPickerDate.getMonth(),1);
       renderRescheduleDatePicker();refreshRescheduleSlots();
       rescheduleModal.hidden=false;document.body.classList.add('modal-open');document.getElementById('rescheduleDateTrigger').focus();
@@ -718,6 +718,34 @@
       pushClassroomNotice(item.name,'Undervisningstime avlyst','Læreren har avlyst timen '+fmtDate(item.date)+' kl. '+item.time+'.','calendar');
       saveEvents();render();
     });
+    let draggedLessonId=null;
+    grid.addEventListener('dragstart',event=>{
+      const draggable=event.target.closest('[data-calendar-drag-event], [data-event]');
+      if(!draggable||draggable.classList.contains('is-cancelled')){event.preventDefault();return}
+      const id=draggable.dataset.calendarDragEvent||draggable.dataset.event;
+      const item=events.find(entry=>String(entry.id)===String(id));
+      if(!item||item.status==='cancelled'){event.preventDefault();return}
+      draggedLessonId=String(item.id);event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',draggedLessonId);
+      requestAnimationFrame(()=>draggable.classList.add('is-dragging'));
+    });
+    grid.addEventListener('dragover',event=>{
+      if(!draggedLessonId)return;const target=event.target.closest('[data-date]');if(!target)return;
+      event.preventDefault();event.dataTransfer.dropEffect='move';
+      grid.querySelectorAll('.is-drop-target').forEach(el=>el.classList.remove('is-drop-target'));target.classList.add('is-drop-target');
+    });
+    grid.addEventListener('dragleave',event=>{const target=event.target.closest('.is-drop-target');if(target&&!target.contains(event.relatedTarget))target.classList.remove('is-drop-target')});
+    grid.addEventListener('drop',event=>{
+      if(!draggedLessonId)return;const target=event.target.closest('[data-date]');if(!target)return;
+      event.preventDefault();const item=events.find(entry=>String(entry.id)===draggedLessonId),newDate=target.dataset.date;
+      grid.querySelectorAll('.is-drop-target,.is-dragging').forEach(el=>el.classList.remove('is-drop-target','is-dragging'));draggedLessonId=null;
+      if(!item||item.status==='cancelled'||!newDate||newDate===item.date)return;
+      if(getFreeSlots(newDate,item).includes(item.time)){
+        const previousDate=item.date;item.date=newDate;item.previousDate=previousDate;item.previousTime=item.time;item.rescheduledAt=new Date().toISOString();item.status='rescheduled';
+        pushClassroomNotice(item.name,'Undervisningstime flyttet','Ny tid: '+fmtDate(item.date)+' kl. '+item.time,'calendar');
+        saveEvents();selected=newDate;cursor=dateOf(newDate);render();
+      }else{openReschedule(item,newDate)}
+    });
+    grid.addEventListener('dragend',()=>{draggedLessonId=null;grid.querySelectorAll('.is-drop-target,.is-dragging').forEach(el=>el.classList.remove('is-drop-target','is-dragging'))});
     grid.addEventListener('click',e=>{const d=e.target.closest('[data-date]');if(d){selected=d.dataset.date;cursor=dateOf(selected);view='day';document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));render();return;}const ev=e.target.closest('[data-event]');if(ev){const item=events.find(x=>x.id===Number(ev.dataset.event));if(item)alert(item.name+'\n'+fmtDate(item.date)+' · '+item.time+'–'+endTime(item)+'\n'+item.minutes+' min · '+item.place+'\n'+item.topic+' · '+item.level)}});
     const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
