@@ -115,7 +115,13 @@
               </div>
             </div>
             <label for="lessonTime">Starttid</label>
-            <div class="time-input-wrap"><span class="time-input-icon">◷</span><select id="lessonTime" name="time" required aria-label="Velg starttid"></select><span class="time-input-chevron">⌄</span></div>
+            <div class="time-picker-wrap" id="timePickerWrap">
+              <button class="time-picker-trigger" id="timePickerTrigger" type="button" aria-expanded="false" aria-haspopup="listbox">
+                <span class="time-input-icon">◷</span><span id="timePickerValue">10:00</span><span class="time-input-chevron">⌄</span>
+              </button>
+              <div class="time-picker-options" id="timePickerOptions" role="listbox" aria-label="Velg starttid" hidden></div>
+              <input id="lessonTime" name="time" type="hidden" value="10:00" required>
+            </div>
             <p class="lesson-form-error" id="lessonFormError" role="alert" hidden></p>
             <div class="lesson-form-actions"><button class="lesson-cancel-button" type="button" id="cancelLessonModal">Avbryt</button><button class="calendar-add-button" type="submit">Lagre time</button></div>
           </form>
@@ -249,18 +255,56 @@
     });
 
 
+    const timePickerWrap = document.getElementById("timePickerWrap");
+    const timePickerTrigger = document.getElementById("timePickerTrigger");
+    const timePickerValue = document.getElementById("timePickerValue");
+    const timePickerOptions = document.getElementById("timePickerOptions");
     const timeChoices = [];
     for (let hour = 8; hour <= 21; hour++) {
       for (let minute = 0; minute < 60; minute += 15) {
         if (hour === 21 && minute > 0) continue;
         const value = pad(hour) + ":" + pad(minute);
-        timeChoices.push('<option value="' + value + '">' + value + '</option>');
+        timeChoices.push(value);
       }
     }
-    timeInput.innerHTML = timeChoices.join("");
+    function updateTimePickerValue() {
+      timePickerValue.textContent = timeInput.value || "Velg tid";
+      timePickerOptions.querySelectorAll("[data-time]").forEach(option => {
+        option.classList.toggle("is-selected", option.dataset.time === timeInput.value);
+        option.setAttribute("aria-selected", String(option.dataset.time === timeInput.value));
+      });
+    }
+    timePickerOptions.innerHTML = timeChoices.map(value =>
+      '<button type="button" class="time-picker-option" role="option" data-time="' + value + '" aria-selected="' + (value === "10:00") + '">' +
+      '<span>' + value + '</span><i>✓</i></button>'
+    ).join("");
+    function closeTimePicker() {
+      timePickerOptions.hidden = true;
+      timePickerTrigger.setAttribute("aria-expanded", "false");
+    }
+    function openTimePicker() {
+      closeStudentPicker();
+      closeDatePicker();
+      timePickerOptions.hidden = false;
+      timePickerTrigger.setAttribute("aria-expanded", "true");
+      placeFloatingPanel(timePickerOptions, timePickerTrigger, 320);
+      const selectedOption = timePickerOptions.querySelector('[data-time="' + timeInput.value + '"]');
+      if (selectedOption) selectedOption.scrollIntoView({block:"center"});
+    }
+    timePickerTrigger.addEventListener("click", () => {
+      timePickerOptions.hidden ? openTimePicker() : closeTimePicker();
+    });
+    timePickerOptions.addEventListener("click", event => {
+      const option = event.target.closest("[data-time]");
+      if (!option) return;
+      timeInput.value = option.dataset.time;
+      updateTimePickerValue();
+      closeTimePicker();
+    });
     // Popovers live at document level so the modal's scroll container cannot clip them.
     document.body.appendChild(studentOptions);
     document.body.appendChild(datePickerPopover);
+    document.body.appendChild(timePickerOptions);
     function placeFloatingPanel(panel, anchor, preferredHeight) {
       const rect = anchor.getBoundingClientRect();
       const gap = 7, margin = 12;
@@ -295,6 +339,7 @@
     window.addEventListener("resize", () => {
       if (studentPicker.classList.contains("is-open")) placeFloatingPanel(studentOptions, studentTrigger, 260);
       if (!datePickerPopover.hidden) placeFloatingPanel(datePickerPopover, datePickerTrigger, 340);
+      if (!timePickerOptions.hidden) placeFloatingPanel(timePickerOptions, timePickerTrigger, 320);
     });
     window.addEventListener("scroll", () => {
       if (studentPicker.classList.contains("is-open")) placeFloatingPanel(studentOptions, studentTrigger, 260);
@@ -323,7 +368,7 @@
     });
 
     const todayKey = iso(new Date());
-    function closeLessonModal() { modal.hidden = true; formError.hidden = true; closeStudentPicker(); closeDatePicker(); }
+    function closeLessonModal() { modal.hidden = true; formError.hidden = true; closeStudentPicker(); closeDatePicker(); closeTimePicker(); }
     function openLessonModal() {
       form.reset();
       formError.hidden = true;
@@ -338,7 +383,9 @@
       dateInput.value = selected && selected >= todayKey ? selected : todayKey;
       updateDatePickerValue();
       closeDatePicker();
+      closeTimePicker();
       timeInput.value = "10:00";
+      updateTimePickerValue();
       modal.hidden = false;
       studentInput.focus();
     }
@@ -398,7 +445,7 @@
     const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
     document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal();closeDatePicker()}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal();closeDatePicker();closeTimePicker()}});
     render();
   })();
   </script>
