@@ -22,36 +22,27 @@
       <section class="login-intro">
         <p class="eyebrow">MELODY VOICE · ELEVOMRÅDE</p>
         <h1>Velkommen <em>tilbake.</em></h1>
-        <p>Logg inn for å finne dine timer, øvelser og læringsmaterialer.</p>
+        <p>Gå inn i Classroom og utforsk hvordan ditt personlige læringsrom vil fungere.</p>
         <div class="login-decoration"><span class="deco-ring ring-one"></span><span class="deco-ring ring-two"></span><span class="deco-letter">M</span></div>
       </section>
       <section class="login-card">
-        <p class="eyebrow">DIN PERSONLIGE KONTO</p>
-        <h2>Logg inn</h2>
-        <p class="login-card-copy">Bruk kontoen du har fått tilgang til gjennom Melody Voice.</p>
-        <form id="loginForm">
-          <label for="email">E-postadresse</label>
-          <input id="email" name="email" type="email" autocomplete="username" placeholder="navn@epost.no" required>
-          <label for="password">Passord</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Skriv inn passord" required>
-          <button class="primary-cta login-submit" type="submit">Logg inn <span>↗</span></button>
-          <p class="auth-message" id="authMessage" role="status" aria-live="polite">Innlogging er under klargjøring. Ikke skriv inn ditt vanlige passord her ennå.</p>
-        </form>
-        <div class="login-divider"><span></span><small>FORHÅNDSVISNING</small><span></span></div>
-        <a class="demo-login-link" href="./dashboard.html">Se en demonstrasjon av elevkontoen <span>↗</span></a>
+        <p class="eyebrow">DEMO · INGEN REGISTRERING</p>
+        <h2>Velkommen inn.</h2>
+        <p class="login-card-copy">Du trenger ikke opprette konto eller oppgi e-post og passord for å utforske Classroom akkurat nå.</p>
+        <div class="demo-access-panel">
+          <span class="demo-access-icon" aria-hidden="true">M</span>
+          <div>
+            <strong>Åpne demo-elevkonto</strong>
+            <span>Se kalender, undervisningsmateriell og elevoversikten.</span>
+          </div>
+        </div>
+        <a class="primary-cta demo-access-button" href="./dashboard.html">Gå inn i Classroom <span>↗</span></a>
+        <p class="demo-access-footnote">Dette er en forhåndsvisning med eksempeldata. Ingen personlig informasjon lagres.</p>
+        <div class="login-divider"><span></span><small>NÅR PLATTFORMEN ER KLAR</small><span></span></div>
+        <p class="future-login-note">Personlig innlogging med egen konto blir tilgjengelig når sikker brukerregistrering er satt opp.</p>
       </section>
     </main>
     <footer class="login-footer"><span>MELODY VOICE CLASSROOM</span><span>ET TRYGT ROM FOR UTVIKLING</span></footer>
   </div>
-  <script>
-    document.getElementById('loginForm')?.addEventListener('submit', event => {
-      event.preventDefault();
-      const message = document.getElementById('authMessage');
-      if (message) {
-        message.textContent = 'Innlogging er ennå ikke aktivert. Bruk demonstrasjonslenken under for å se elevkontoen.';
-        message.classList.add('is-visible');
-      }
-    });
-  </script>
 </body>
 </html>
