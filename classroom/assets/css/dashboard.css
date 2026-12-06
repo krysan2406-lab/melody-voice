@@ -625,3 +625,11 @@ body{font-size:15px;line-height:1.7}
 @media(max-width:500px){
   body{font-size:13px}
 }
+
+.student-teacher-social{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 0 54px;padding-top:13px;border-top:1px solid var(--line)}
+.student-teacher-social[hidden]{display:none}
+.student-teacher-social a{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:3px;color:var(--ink-soft,var(--ink));background:var(--cream);font-size:10px;font-weight:600;text-decoration:none;transition:transform .2s ease,border-color .2s ease,background .2s ease,color .2s ease}
+.student-teacher-social a>span{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;color:var(--bronze);font-size:11px;font-weight:700}
+.student-teacher-social a>b{color:var(--bronze);font-size:11px;font-weight:500}
+.student-teacher-social a:hover{transform:translateY(-2px);border-color:var(--bronze);color:var(--bronze-dark);background:var(--white)}
+@media(max-width:600px){.student-teacher-social{margin-left:0}}
