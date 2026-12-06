@@ -100,3 +100,11 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .student-choice-option{background:#25221e}
 :root[data-theme="dark"] .student-choice-option.is-selected{color:#fff;background:var(--bronze)}
 @media(max-width:420px){.student-form-grid.student-choice-grid{grid-template-columns:1fr}.student-choice-option{min-height:54px}}
+
+
+/* Student subject labels */
+.student-subject-tag{display:inline-flex;align-items:center;padding:5px 9px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:.04em}
+.student-subject-tag.is-voice{color:#8b6a45;background:#f2eadd}
+.student-subject-tag.is-piano{color:#6f638d;background:#ece9f4}
+.student-subject-field{grid-column:1/-1}
+.student-subject-options{max-width:280px}
