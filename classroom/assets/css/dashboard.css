@@ -601,3 +601,27 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Melody Voice responsive readability scale */
+body{font-size:15px;line-height:1.7}
+@media(min-width:1600px){
+  .app-shell{grid-template-columns:270px minmax(0,1fr)}
+  .sidebar{width:270px;padding-left:20px;padding-right:20px}
+  .main-content,.dashboard-main,.content-area{max-width:1900px}
+  .sidebar-user-copy strong{font-size:13px}
+  .sidebar-user-copy span{font-size:11px}
+  .nav-label{font-size:10px}
+  .nav-link{font-size:13px;min-height:48px}
+  .nav-count{font-size:10px;width:21px;height:21px}
+  .brand-caption{font-size:9px}
+}
+@media(max-width:1180px){
+  body{font-size:14px}
+}
+@media(max-width:720px){
+  body{font-size:14px}
+  .nav-link{font-size:13px}
+}
+@media(max-width:500px){
+  body{font-size:13px}
+}
