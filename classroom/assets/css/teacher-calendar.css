@@ -376,3 +376,17 @@
 :root[data-theme="dark"] .calendar-event.is-cancelled{border-color:#9d6e67!important;background:#3b2c2a!important}
 :root[data-theme="dark"] .calendar-cancelled-badge,:root[data-theme="dark"] .upcoming-cancelled-status strong{border-color:#77504a;color:#e1aaa0;background:#452f2c}
 :root[data-theme="dark"] .upcoming-cancelled-status span,:root[data-theme="dark"] .upcoming-cancelled-status small,:root[data-theme="dark"] .upcoming-cancelled-note{color:#c49a91}
+
+
+/* Package progress sits beside the date; cancellation action occupies the far right */
+.upcoming-row{display:grid;grid-template-columns:75px 62px minmax(0,1fr) auto 8px;align-items:center;gap:14px}
+.upcoming-progress{margin-left:0;align-items:flex-start;min-width:0}
+.upcoming-progress-track{width:42px}
+.upcoming-cancel-button{justify-self:end;min-height:30px;padding:0 11px;border:1px solid #d9c6ad;border-radius:3px;color:#8e6844;background:#fbf7f1;font:700 8px Manrope,Arial,sans-serif;letter-spacing:.035em;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.upcoming-cancel-button:hover{border-color:#bd8d83;color:#995e55;background:#f8eeeb}
+.upcoming-cancel-button:focus-visible{outline:2px solid #a8875e;outline-offset:2px}
+.upcoming-cancelled-status{grid-column:4;min-width:135px}
+@media(max-width:900px){.upcoming-row{grid-template-columns:60px 54px minmax(0,1fr) auto 6px;gap:9px}}
+@media(max-width:600px){.upcoming-row{grid-template-columns:54px 48px minmax(0,1fr);gap:9px;align-items:start}.upcoming-cancel-button,.upcoming-cancelled-status{grid-column:3;justify-self:start;margin:3px 0 0}.upcoming-cancelled-status{margin-left:0}.upcoming-progress{min-width:0}.upcoming-progress strong{font-size:11px}.upcoming-progress-track{width:36px}}
+:root[data-theme="dark"] .upcoming-cancel-button{border-color:#806b52;color:#e1c59f;background:#393229}
+:root[data-theme="dark"] .upcoming-cancel-button:hover{border-color:#9d6e67;color:#e1aaa0;background:#452f2c}
