@@ -219,3 +219,13 @@ button,input{font:inherit}
 :root[data-theme="dark"] .demo-role-icon{border-color:#65533c;background:#25221e}
 :root[data-theme="dark"] .demo-role-copy strong{color:var(--ink)}
 :root[data-theme="dark"] .demo-role-copy small{color:#b9afa1}
+
+
+/* Accessible responsive type scale for the public Classroom pages */
+body{font-size:15px;line-height:1.75}
+.header-center,.preview-status,.stage-label,.stage-caption,.person-tag,.stage-footer,.demo-label{font-size:10px}
+.public-hero>p:last-child,.features-card p,.benefit-copy p{font-size:14px}
+.login-button{font-size:11px}
+@media(min-width:1600px){.public-shell{width:min(1500px,calc(100% - 96px))}.public-hero>p:last-child{font-size:15px}}
+@media(max-width:720px){body{font-size:14px}.public-shell{width:calc(100% - 36px)}.header-center{font-size:8px}.public-hero>p:last-child{font-size:13px}}
+@media(max-width:430px){body{font-size:13px}.public-shell{width:calc(100% - 28px)}.public-hero>p:last-child{font-size:12px}}
