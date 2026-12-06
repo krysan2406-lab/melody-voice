@@ -390,3 +390,12 @@
 @media(max-width:600px){.upcoming-row{grid-template-columns:54px 48px minmax(0,1fr);gap:9px;align-items:start}.upcoming-cancel-button,.upcoming-cancelled-status{grid-column:3;justify-self:start;margin:3px 0 0}.upcoming-cancelled-status{margin-left:0}.upcoming-progress{min-width:0}.upcoming-progress strong{font-size:11px}.upcoming-progress-track{width:36px}}
 :root[data-theme="dark"] .upcoming-cancel-button{border-color:#806b52;color:#e1c59f;background:#393229}
 :root[data-theme="dark"] .upcoming-cancel-button:hover{border-color:#9d6e67;color:#e1aaa0;background:#452f2c}
+
+
+/* Lesson subject selector */
+.lesson-subject-field{display:flex;flex-direction:column;gap:7px;margin:14px 0}
+.lesson-subject-field label{color:var(--muted);font-size:10px;font-weight:700}
+.lesson-form-select{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--white);font:500 12px Manrope,Arial,sans-serif}
+.calendar-event.subject-piano{border-left-color:#a49abb!important}
+.calendar-event.subject-voice{border-left-color:#b2946c!important}
+:root[data-theme="dark"] .lesson-form-select{border-color:var(--line);color:var(--ink);background:var(--white)}
