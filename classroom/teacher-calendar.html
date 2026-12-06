@@ -204,6 +204,18 @@
         return migrated.concat(seedEvents.filter(event => !knownIds.has(String(event.id))));
       } catch { return seedEvents.slice(); }
     })();
+    function pushClassroomNotice(studentName,title,body,type){
+      const key='melodyVoiceMessagesDemoV1';
+      try{
+        const data=JSON.parse(localStorage.getItem(key)||'{}');
+        if(!Array.isArray(data.threads))data.threads=[];
+        if(!Array.isArray(data.notices))data.notices=[];
+        const studentId=String(studentName||'').trim().toLocaleLowerCase('en').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+        data.notices.unshift({id:'notice-'+Date.now(),studentId,title,body,type,createdAt:new Date().toISOString(),readByTeacher:true,readByStudent:false});
+        localStorage.setItem(key,JSON.stringify(data));
+        window.dispatchEvent(new Event('melody:messages-updated'));
+      }catch(error){console.warn('Could not save classroom notice',error)}
+    }
     const saveEvents = () => {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); }
       catch { /* Keep changes for this session if storage is unavailable. */ }
@@ -680,6 +692,7 @@
       eventToReschedule.rescheduledAt=new Date().toISOString();
       eventToReschedule.previousDate=previous.date;eventToReschedule.previousTime=previous.time;
       eventToReschedule.status='rescheduled';
+      pushClassroomNotice(eventToReschedule.name,'Undervisningstime flyttet','Ny tid: '+fmtDate(eventToReschedule.date)+' kl. '+eventToReschedule.time,'calendar');
       saveEvents();closeReschedule();render();
     });
     upcoming.addEventListener('click',event=>{
@@ -692,6 +705,7 @@
       const confirmed=window.confirm(tr('Er du sikker på at du vil avlyse denne timen?'));
       if(!confirmed)return;
       item.status='cancelled';item.cancelledBy='teacher';item.cancelledAt=new Date().toISOString();
+      pushClassroomNotice(item.name,'Undervisningstime avlyst','Læreren har avlyst timen '+fmtDate(item.date)+' kl. '+item.time+'.','calendar');
       saveEvents();render();
     });
     grid.addEventListener('click',e=>{const d=e.target.closest('[data-date]');if(d){selected=d.dataset.date;cursor=dateOf(selected);view='day';document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));render();return;}const ev=e.target.closest('[data-event]');if(ev){const item=events.find(x=>x.id===Number(ev.dataset.event));if(item)alert(item.name+'\n'+fmtDate(item.date)+' · '+item.time+'–'+endTime(item)+'\n'+item.minutes+' min · '+item.place+'\n'+item.topic+' · '+item.level)}});
