@@ -65,6 +65,7 @@
         <div class="teacher-demo-notice"><span>✳</span><p><strong data-i18n>Demo — eksempeldata</strong> · Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.</p><b>DEMO</b></div>
         <section class="panel calendar-panel">
           <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-add-button" id="openLessonModal" type="button">+ Legg til time</button><button class="calendar-today-button" id="calendarToday" type="button" data-i18n>I dag</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button><button type="button" data-view="day" data-i18n>Dag</button></div></div></div>
+          <div class="calendar-student-filter" id="calendarStudentFilter" hidden><span id="calendarStudentFilterText"></span><button type="button" id="clearCalendarStudentFilter">Vis alle elever</button></div>
           <div class="calendar-grid" id="teacherCalendarGrid" aria-live="polite"></div>
           <div class="calendar-legend"><span><i class="legend-online"></i><span data-i18n>Online</span></span></div>
         </section>
@@ -166,12 +167,16 @@
     const calendarLocale=()=>({uk:'uk-UA',ru:'ru-RU',no:'nb-NO'}[document.documentElement.lang]||'nb-NO');
     const dayNames=()=>Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{weekday:'long'}).format(new Date(2026,0,5+i)));
     const monthNames=()=>Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{month:'long'}).format(new Date(2026,i,1)));
-    let cursor=new Date(2026,11,7), view='month', selected='2026-12-07';
+    const queryParams=new URLSearchParams(window.location.search);
+    let selectedStudent=queryParams.get('student')||'';
+    const requestedDate=queryParams.get('date')||'';
+    const validDate=/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)&&!Number.isNaN(new Date(requestedDate+'T12:00:00').getTime());
+    let cursor=validDate?new Date(requestedDate+'T12:00:00'):new Date(2026,11,7), view=selectedStudent?'day':'month', selected=validDate?requestedDate:'2026-12-07';
     const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     const dateOf=s=>new Date(s+'T12:00:00');
     const fmtDate=s=>dateOf(s).toLocaleDateString(calendarLocale(),{day:'numeric',month:'short'});
     const monthLabel=d=>new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(d);
-    const lessonsFor=s=>events.filter(e=>e.date===s).sort((a,b)=>a.time.localeCompare(b.time));
+    const lessonsFor=s=>events.filter(e=>e.date===s&&(!selectedStudent||e.name===selectedStudent)).sort((a,b)=>a.time.localeCompare(b.time));
     const endTime=e=>{const [h,m]=e.time.split(':').map(Number),total=h*60+m+e.minutes;return pad(Math.floor(total/60))+':'+pad(total%60)};
     const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
     function eventCard(e){return '<button type="button" class="calendar-event '+e.kind+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</small></button>'}
@@ -190,14 +195,25 @@
       const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+tr(e.topic)+' · '+tr(e.level)+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
     }
     function renderUpcoming(){
-      const list=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+      const list=events.filter(e=>!selectedStudent||e.name===selectedStudent).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
       count.textContent=String(list.length).padStart(2,'0');
       upcoming.innerHTML=list.map(e=>{
         const progress=getPackageProgress(e.name);
         return '<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span></div><div class="upcoming-progress" aria-label="'+progress.completed+' / '+progress.total+' '+tr('gjennomført')+'"><strong>'+progress.completed+' / '+progress.total+'</strong><span>'+tr('gjennomført')+'</span><div class="upcoming-progress-track"><i style="width:'+progress.percent+'%"></i></div></div><i class="upcoming-kind '+e.kind+'"></i></article>';
       }).join('');
     }
-    function render(){heading.textContent=monthLabel(cursor);if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();renderUpcoming();window.classroomRefreshTranslations?.();}
+    function render(){
+      heading.textContent=monthLabel(cursor);
+      if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();
+      renderUpcoming();
+      const filterBar=document.getElementById('calendarStudentFilter');
+      const filterText=document.getElementById('calendarStudentFilterText');
+      if(filterBar){
+        filterBar.hidden=!selectedStudent;
+        if(selectedStudent&&filterText)filterText.textContent=(window.classroomTranslateText?.('Календар учня')||'Календар учня')+': '+selectedStudent+' · '+fmtDate(selected);
+      }
+      window.classroomRefreshTranslations?.();
+    }
     window.classroomRenderCalendar = render;
     const modal = document.getElementById("lessonModal");
     const form = document.getElementById("addLessonForm");
@@ -464,6 +480,14 @@
       closeLessonModal();
     });
 
+    document.getElementById('clearCalendarStudentFilter')?.addEventListener('click',()=>{
+      selectedStudent='';
+      const url=new URL(window.location.href);url.searchParams.delete('student');url.searchParams.delete('date');
+      window.history.replaceState({},'',url);
+      view='month';
+      render();
+      document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));
+    });
     document.getElementById('calendarPrev').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-(view==='month'?1:0),cursor.getDate()-(view==='week'?7:0));selected=iso(cursor);render()});
     document.getElementById('calendarNext').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(view==='month'?1:0),cursor.getDate()+(view==='week'?7:0));selected=iso(cursor);render()});
     document.getElementById('calendarToday').addEventListener('click',()=>{cursor=new Date();selected=iso(cursor);render()});
@@ -473,6 +497,7 @@
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
     document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal();closeDatePicker();closeTimePicker()}});
+    document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));
     render();
   })();
   </script>
