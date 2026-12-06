@@ -399,3 +399,34 @@
 .calendar-event.subject-piano{border-left-color:#a49abb!important}
 .calendar-event.subject-voice{border-left-color:#b2946c!important}
 :root[data-theme="dark"] .lesson-form-select{border-color:var(--line);color:var(--ink);background:var(--white)}
+
+/* Rescheduling flow — aligned with the Melody Voice teacher studio */
+.reschedule-modal[hidden]{display:none}
+.reschedule-modal{position:fixed;z-index:1100;inset:0;display:grid;place-items:center;padding:18px;overflow:auto;background:transparent;animation:rescheduleFade .2s ease both}
+.reschedule-backdrop{position:fixed;inset:0;background:rgba(28,25,21,.58);backdrop-filter:blur(4px)}
+.reschedule-card{position:relative;width:min(100%,490px);padding:30px;border:1px solid var(--line);border-radius:7px;background:var(--white);box-shadow:0 25px 80px rgba(0,0,0,.22);animation:rescheduleRise .32s cubic-bezier(.2,.8,.2,1) both}
+.reschedule-close{position:absolute;top:15px;right:16px;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);font-size:19px;cursor:pointer}
+.reschedule-card h2{margin:5px 0 6px;color:var(--ink);font:500 35px/1.05 'Cormorant Garamond',Georgia,serif}
+.reschedule-intro{margin:0 0 18px;color:var(--muted);font-size:11px}
+.reschedule-current{display:grid;gap:5px;margin-bottom:18px;padding:13px 15px;border-left:2px solid var(--bronze);background:var(--cream)}
+.reschedule-current span{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.13em}
+.reschedule-current strong{color:var(--ink);font-size:12px}
+.reschedule-card form{display:grid;gap:9px}
+.reschedule-card form label{margin-top:4px;color:var(--ink);font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.reschedule-card input,.reschedule-card select{width:100%;min-height:43px;padding:0 12px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:#fffdfa;font:400 11px Manrope,Arial,sans-serif}
+.reschedule-card input:focus,.reschedule-card select:focus{outline:0;border-color:var(--bronze);box-shadow:0 0 0 3px rgba(173,140,97,.12)}
+.reschedule-availability-note{margin:1px 0 4px;color:var(--muted);font-size:9px;line-height:1.6}
+.reschedule-error{margin:0;padding:10px 12px;border-left:2px solid #b46a5c;color:#9d5147;background:#f8eeeb;font-size:10px}
+.reschedule-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:10px;padding-top:16px;border-top:1px solid var(--line)}
+.reschedule-secondary,.reschedule-primary{min-height:40px;padding:0 15px;border:1px solid var(--line);border-radius:3px;font:600 10px Manrope,sans-serif;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.reschedule-secondary{color:var(--ink);background:transparent}
+.reschedule-primary{border-color:#a88962;color:white;background:#a88962}
+.reschedule-primary:hover{background:#8f714d;transform:translateY(-1px)}
+.upcoming-action-group{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.upcoming-reschedule-button{min-height:31px;padding:0 10px;border:1px solid #cdbda7;border-radius:3px;color:#745e40;background:transparent;font:600 9px Manrope,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.upcoming-reschedule-button:hover{border-color:#a88962;color:white;background:#a88962}
+.upcoming-cancel-button{white-space:nowrap}
+@keyframes rescheduleFade{from{opacity:0}to{opacity:1}}
+@keyframes rescheduleRise{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:650px){.reschedule-card{padding:25px 19px}.reschedule-card h2{font-size:30px}.reschedule-actions{flex-direction:column-reverse}.reschedule-actions button{width:100%}.upcoming-action-group{align-items:flex-end;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.reschedule-modal,.reschedule-card{animation:none}}
