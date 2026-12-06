@@ -351,6 +351,7 @@
     document.addEventListener("click", event => {
       if (!studentPicker.contains(event.target) && !studentOptions.contains(event.target)) closeStudentPicker();
       if (!datePickerWrap.contains(event.target) && !datePickerPopover.contains(event.target)) closeDatePicker();
+      if (!timePickerWrap.contains(event.target) && !timePickerOptions.contains(event.target)) closeTimePicker();
     });
     studentOptions.addEventListener("click", event => {
       const option = event.target.closest("[data-student]");
