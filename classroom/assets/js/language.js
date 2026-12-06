@@ -270,7 +270,22 @@
       'PLANLEGGING':'ПЛАНУВАННЯ','EKSEMPELPLAN':'ПРИКЛАД РОЗКЛАДУ','NOTER':'НОТИ',
       'KOMMUNIKASJON':'СПІЛКУВАННЯ','INNSTILLINGER':'НАЛАШТУВАННЯ',
       'UNDERVISNINGSROM':'НАВЧАЛЬНА КІМНАТА','ELEV':'УЧЕНЬ','DU':'ВИ','DEMO':'ДЕМО',
-      'Tilbake til Classroom':'Назад до Classroom'
+      'Tilbake til Classroom':'Назад до Classroom',
+      'Min pakke':'Мій пакет занять',
+      'AKTIV':'АКТИВНИЙ',
+      'DIN AKTIVE PAKKE':'ВАШ АКТИВНИЙ ПАКЕТ',
+      'MIN':'ХВ',
+      'Individuell sangundervisning':'Індивідуальні заняття з вокалу',
+      'Med Alona Krysan':'З Алонаю Крисан',
+      'TIMER IGJEN':'ЗАЛИШИЛОСЯ УРОКІВ',
+      'av 4 timer':'із 4 уроків',
+      'PAKKEFREMGANG':'ПРОГРЕС ПАКЕТА',
+      '2 av 4 gjennomført':'2 із 4 проведено',
+      'BRUKT':'ПРОВЕДЕНО',
+      'IGJEN':'ЗАЛИШИЛОСЬ',
+      'Alle pakker inneholder 4 timer. Velg mellom 30, 45 eller 60 minutter per time.':'Кожен пакет містить 4 заняття. Тривалість одного заняття — 30, 45 або 60 хвилин.',
+      '2 av 4 timer gjennomført':'Проведено 2 із 4 уроків',
+      'To timer gjennomført, to timer gjenstår':'Два уроки проведено, два залишилося'
     },
     ru: {
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
@@ -535,7 +550,22 @@
       'PLANLEGGING':'ПЛАНИРОВАНИЕ','EKSEMPELPLAN':'ПРИМЕР РАСПИСАНИЯ','NOTER':'НОТЫ',
       'KOMMUNIKASJON':'ОБЩЕНИЕ','INNSTILLINGER':'НАСТРОЙКИ',
       'UNDERVISNINGSROM':'УЧЕБНАЯ КОМНАТА','ELEV':'УЧЕНИК','DU':'ВЫ','DEMO':'ДЕМО',
-      'Tilbake til Classroom':'Назад в Classroom'
+      'Tilbake til Classroom':'Назад в Classroom',
+      'Min pakke':'Мой пакет занятий',
+      'AKTIV':'АКТИВЕН',
+      'DIN AKTIVE PAKKE':'ВАШ АКТИВНЫЙ ПАКЕТ',
+      'MIN':'МИН',
+      'Individuell sangundervisning':'Индивидуальные занятия вокалом',
+      'Med Alona Krysan':'С Алоной Крысан',
+      'TIMER IGJEN':'УРОКОВ ОСТАЛОСЬ',
+      'av 4 timer':'из 4 уроков',
+      'PAKKEFREMGANG':'ПРОГРЕСС ПАКЕТА',
+      '2 av 4 gjennomført':'2 из 4 проведено',
+      'BRUKT':'ПРОВЕДЕНО',
+      'IGJEN':'ОСТАЛОСЬ',
+      'Alle pakker inneholder 4 timer. Velg mellom 30, 45 eller 60 minutter per time.':'Каждый пакет включает 4 занятия. Продолжительность одного занятия — 30, 45 или 60 минут.',
+      '2 av 4 timer gjennomført':'Проведено 2 из 4 уроков',
+      'To timer gjennomført, to timer gjenstår':'Два урока проведено, два осталось'
     }
   };
 
