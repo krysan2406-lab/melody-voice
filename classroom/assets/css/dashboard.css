@@ -246,6 +246,23 @@ button, a { -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 .preview-pill i { width: 6px; height: 6px; border-radius: 50%; background: #ae8e64; }
+
+.profile-menu-wrap{position:relative;display:flex;align-items:center}
+.top-profile{border:0;border-left:1px solid var(--line);border-radius:0;padding-top:0;padding-right:0;padding-bottom:0;color:var(--ink);background:transparent;text-align:left;cursor:pointer}
+.top-profile:focus-visible{outline:2px solid var(--bronze);outline-offset:5px}
+.profile-dropdown{position:absolute;z-index:40;top:calc(100% + 13px);right:0;display:grid;width:230px;padding:7px;border:1px solid var(--line);border-radius:5px;background:var(--white);box-shadow:0 16px 40px rgba(35,31,26,.16);animation:dropdown-in .18s ease both}
+.profile-dropdown[hidden]{display:none}
+.dropdown-user{display:flex;align-items:center;gap:10px;padding:9px 9px 12px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.dropdown-user .avatar{width:33px;height:33px;flex-basis:33px}
+.dropdown-user>span:last-child{display:flex;flex-direction:column;gap:1px}
+.dropdown-user strong{color:var(--ink);font-size:9px}
+.dropdown-user small{color:var(--muted);font-size:7px}
+.profile-dropdown a{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 9px;border-radius:3px;color:#5e564b;font-size:8px;transition:background .18s,color .18s}
+.profile-dropdown a:hover{color:var(--ink);background:#f4efe7}
+.dropdown-icon{width:17px;color:var(--bronze);font-size:13px;text-align:center}
+.dropdown-divider{height:1px;margin:5px 3px;background:var(--line)}
+@keyframes dropdown-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
 .top-profile { display: flex; align-items: center; gap: 9px; padding-left: 17px; border-left: 1px solid var(--line); }
 .top-profile-copy { display: flex; flex-direction: column; gap: 0; }
 .top-profile-copy strong { color: var(--ink); font-size: 9px; font-weight: 700; }
