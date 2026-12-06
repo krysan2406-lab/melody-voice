@@ -221,7 +221,7 @@
     const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     const dateOf=s=>new Date(s+'T12:00:00');
     const fmtDate=s=>dateOf(s).toLocaleDateString(calendarLocale(),{day:'numeric',month:'short'});
-    const monthLabel=d=>new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(d);
+    const monthLabel=d=>{const value=new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(d);return value.charAt(0).toLocaleUpperCase(calendarLocale())+value.slice(1);};
     const lessonsFor=s=>events.filter(e=>e.date===s&&(!selectedStudent||e.name===selectedStudent)).sort((a,b)=>a.time.localeCompare(b.time));
     const endTime=e=>{const [h,m]=e.time.split(':').map(Number),total=h*60+m+e.minutes;return pad(Math.floor(total/60))+':'+pad(total%60)};
     const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
