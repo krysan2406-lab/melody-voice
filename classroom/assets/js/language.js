@@ -4,6 +4,7 @@
 
   const dictionaries = {
   "no": {
+    "Undervisningsfag": "Undervisningsfag", "Vokal": "Vokal", "Piano": "Piano", "Vokalundervisning": "Vokalundervisning", "Pianoundervisning": "Pianoundervisning", "Pianoteknikk": "Pianoteknikk", "Piano · Grunnteknikk": "Piano · Grunnteknikk",
     "Avlyste time": "Avlyse time",
     "Avlyst av lærer": "Avlyst av lærer",
     "Læreren avlyste denne timen": "Læreren avlyste denne timen",
@@ -24,6 +25,7 @@
     "timer": "timer"
   },
   "uk": {
+    "Undervisningsfag": "Напрям навчання", "Vokal": "Вокал", "Piano": "Піаніно", "Vokalundervisning": "Заняття з вокалу", "Pianoundervisning": "Заняття з піаніно", "Pianoteknikk": "Техніка гри на піаніно", "Piano · Grunnteknikk": "Піаніно · Базова техніка",
     "Avlyste time": "Скасувати урок",
     "Avlyst av lærer": "Скасовано викладачем",
     "Læreren avlyste denne timen": "Викладач скасував це заняття",
@@ -504,6 +506,7 @@
     "timer": "занять"
   },
   "ru": {
+    "Undervisningsfag": "Направление обучения", "Vokal": "Вокал", "Piano": "Пианино", "Vokalundervisning": "Уроки вокала", "Pianoundervisning": "Уроки игры на пианино", "Pianoteknikk": "Техника игры на пианино", "Piano · Grunnteknikk": "Пианино · Базовая техника",
     "Avlyste time": "Отменить урок",
     "Avlyst av lærer": "Отменено преподавателем",
     "Læreren avlyste denne timen": "Преподаватель отменил это занятие",
