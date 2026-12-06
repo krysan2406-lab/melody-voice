@@ -81,7 +81,7 @@
           <button class="lesson-modal-close" type="button" id="closeLessonModal" aria-label="Lukk">×</button>
           <p class="eyebrow">TEACHER STUDIO · ONLINE</p>
           <h2 id="lessonModalTitle">Legg til online-time</h2>
-          <p class="lesson-modal-intro">Velg elev og tidspunkt for den nye undervisningstimen.</p>
+          <p class="lesson-modal-intro">Velg elev, undervisningsfag og tidspunkt for den nye timen.</p>
           <form id="addLessonForm">
             <label for="lessonStudent">Elev</label>
             <div class="student-picker" id="studentPicker">
@@ -164,8 +164,13 @@
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (!Array.isArray(saved)) return seedEvents.slice();
         // Add newly introduced demo records without replacing any existing teacher entries.
-        const knownIds = new Set(saved.map(event => String(event.id)));
-        return saved.concat(seedEvents.filter(event => !knownIds.has(String(event.id))));
+        const seedById = new Map(seedEvents.map(event => [String(event.id), event]));
+        const migrated = saved.map(event => {
+          const seed = seedById.get(String(event.id));
+          return {...(seed||{}), ...event, subject:event.subject||(seed&&seed.subject)||'voice'};
+        });
+        const knownIds = new Set(migrated.map(event => String(event.id)));
+        return migrated.concat(seedEvents.filter(event => !knownIds.has(String(event.id))));
       } catch { return seedEvents.slice(); }
     })();
     const saveEvents = () => {
