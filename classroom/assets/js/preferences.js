@@ -29,9 +29,10 @@
     });
     const status = document.getElementById('themeStatus');
     if (status) {
-      status.textContent = safeTheme === 'dark'
+      const message = safeTheme === 'dark'
         ? 'Mørkt tema er aktivert og lagret i denne nettleseren.'
         : 'Lyst tema er aktivert og lagret i denne nettleseren.';
+      status.textContent = window.classroomTranslateText ? window.classroomTranslateText(message) : message;
     }
   }
 
@@ -45,7 +46,8 @@
       applyTheme(requestedTheme);
       const status = document.getElementById('themeStatus');
       if (status && !saved) {
-        status.textContent = 'Temaet er endret, men nettleseren tillater ikke lagring av valget.';
+        const message = 'Temaet er endret, men nettleseren tillater ikke lagring av valget.';
+        status.textContent = window.classroomTranslateText ? window.classroomTranslateText(message) : message;
       }
     });
   });
