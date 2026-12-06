@@ -180,6 +180,7 @@
       upcoming.innerHTML=list.map(e=>'<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(e.topic)+' · '+e.minutes+' '+tr('min')+' · '+tr(e.place)+'</span></div><i class="upcoming-kind '+e.kind+'"></i></article>').join('');
     }
     function render(){heading.textContent=monthLabel(cursor);if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();renderUpcoming();window.classroomRefreshTranslations?.();}
+    window.classroomRenderCalendar = render;
     const modal = document.getElementById("lessonModal");
     const form = document.getElementById("addLessonForm");
     const dateInput = document.getElementById("lessonDate");
