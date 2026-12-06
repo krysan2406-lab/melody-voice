@@ -244,3 +244,201 @@
 }
 
 
+
+
+/* Classroom teaser — public announcement, intentionally non-interactive. */
+.classroom-teaser {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(34px, 6vw, 82px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(34px, 5vw, 62px) clamp(26px, 5vw, 58px);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 100% 0%, #a68a6612, transparent 48%),
+    #fffdfa;
+}
+.classroom-teaser-copy { min-width: 0; }
+.classroom-teaser-copy h2 {
+  max-width: 470px;
+  margin: 17px 0 16px;
+  font-size: clamp(42px, 4.6vw, 61px);
+  line-height: .99;
+  letter-spacing: -.035em;
+}
+.classroom-teaser-copy > p:not(.kicker) {
+  max-width: 440px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.85;
+}
+.classroom-teaser-features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 24px 0 25px;
+  padding: 0;
+  list-style: none;
+}
+.classroom-teaser-features li {
+  position: relative;
+  padding-left: 15px;
+  color: #514b43;
+  font-size: 10px;
+  line-height: 1.55;
+}
+.classroom-teaser-features li::before {
+  position: absolute;
+  top: .55em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--bronze);
+  content: "";
+}
+.classroom-coming-soon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid #c7b395;
+  color: #806849;
+  background: #f8f4ed;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  user-select: none;
+}
+.classroom-teaser-visual {
+  min-width: 0;
+  position: relative;
+  padding: 14px;
+  background: #292722;
+  box-shadow: 0 22px 48px #29272220;
+  transform: rotate(.6deg);
+}
+.classroom-preview-window {
+  padding: 12px;
+  border: 1px solid #ffffff26;
+  background: linear-gradient(145deg, #38332d, #24221f);
+}
+.classroom-preview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 2px 12px;
+  border-bottom: 1px solid #ffffff20;
+}
+.classroom-preview-brand {
+  color: #fbf9f5;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.classroom-preview-brand em { color: #c5a77d; font-style: normal; }
+.classroom-preview-tag {
+  color: #d5c2a5;
+  font-size: 7px;
+  letter-spacing: .13em;
+}
+.classroom-preview-people {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 9px;
+  padding: 13px 0;
+}
+.classroom-preview-teacher,
+.classroom-preview-student {
+  position: relative;
+  min-width: 0;
+  min-height: 190px;
+  overflow: hidden;
+  background: #51483d;
+}
+.classroom-preview-teacher img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 190px;
+  object-fit: cover;
+  object-position: center 28%;
+  filter: saturate(.75) brightness(.82);
+}
+.classroom-preview-teacher::after {
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, #171614c9);
+  content: "";
+}
+.classroom-preview-teacher > span {
+  position: absolute;
+  z-index: 1;
+  left: 11px;
+  bottom: 10px;
+  color: #fffaf2;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.classroom-preview-student {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background:
+    radial-gradient(circle at center, #a68a663d, transparent 45%),
+    linear-gradient(145deg, #494137, #282621);
+}
+.classroom-preview-monogram {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #c5a77d99;
+  border-radius: 50%;
+  color: #e2c9a7;
+  font: 500 19px 'Cormorant Garamond', Georgia, serif;
+}
+.classroom-preview-student small {
+  color: #d0c5b5;
+  font-size: 6px;
+  letter-spacing: .15em;
+}
+.classroom-preview-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding-top: 11px;
+  border-top: 1px solid #ffffff20;
+}
+.classroom-preview-tools span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 29px;
+  padding: 0 9px;
+  border: 1px solid #ffffff25;
+  color: #c5a77d;
+  font-size: 11px;
+}
+.classroom-preview-tools b {
+  color: #e6dfd4;
+  font-size: 6px;
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+.classroom-preview-caption {
+  display: block;
+  padding: 12px 0 0;
+  color: #c9b99f;
+  text-align: right;
+  font-size: 7px;
+  letter-spacing: .16em;
+}
