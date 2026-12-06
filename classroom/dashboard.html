@@ -266,7 +266,7 @@
 
         <section class="bottom-grid">
           <article class="panel message-panel" id="messages">
-            <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Siste melding</h2></div><span class="message-unread">2 NYE</span></div>
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Siste melding</h2></div><span class="message-unread" id="studentMessageUnreadLabel">00 NYE</span></div>
             <div class="message-preview"><div class="teacher-avatar"><img src="../assets/alona-about.webp" alt=""></div><div class="message-copy"><strong>Alona Krysan</strong><span>Husk å varme opp stemmen før neste time. Vi sees snart!</span><small>Eksempelmelding · 10:24</small></div><span class="message-indicator"></span></div>
             <a class="message-open-link" href="./student-messages.html">Åpne meldinger <span>↗</span></a>
             <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
@@ -392,5 +392,6 @@
       });
     })();
   </script>
+<script>(()=>{const K='melodyVoiceMessagesDemoV1',id='studentMessageNavCount';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const t=d?.threads?.find(x=>x.studentId==='emma-larsen');const n=t?t.messages.filter(m=>m.from==='teacher'&&!m.readByStudent).length:0;const el=document.getElementById(id);if(el)el.textContent=String(n).padStart(2,'0');const preview=document.getElementById('studentMessageUnreadLabel');if(preview)preview.textContent=String(n).padStart(2,'0')+' NYE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
 </body>
 </html>
