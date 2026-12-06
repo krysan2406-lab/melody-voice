@@ -88,3 +88,61 @@
 .teacher-settings-savebar button:hover{background:#8f714d}
 @media(max-width:1000px){.teacher-settings-layout{grid-template-columns:1fr}.teacher-settings-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.teacher-settings-nav a{font-size:10px}}
 @media(max-width:650px){.teacher-settings-wrap{padding:20px 14px}.teacher-settings-heading h1{font-size:39px}.settings-heading-mark{width:43px;height:43px;font-size:25px}.settings-demo-note{align-items:flex-start}.demo-note-tag{display:none}.teacher-settings-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.teacher-settings-nav a{min-height:37px;padding:0 6px;font-size:9px}.teacher-settings-card{padding:17px 14px}.teacher-settings-card-head h2{font-size:25px}.teacher-settings-form-grid,.teacher-check-grid{grid-template-columns:1fr}.field-wide{grid-column:auto}.availability-grid{gap:4px}.availability-grid label span{font-size:9px}.profile-demo-badge{font-size:7px}.teacher-settings-savebar{bottom:5px;padding:9px}.teacher-settings-savebar span{font-size:8px}.teacher-settings-savebar button{padding:10px 12px;font-size:9px}}
+
+
+/* Unified Melody Voice visual language and refined motion */
+.teacher-settings-wrap{max-width:1760px;padding-top:29px}
+.teacher-settings-heading{margin-bottom:23px;animation:reveal-up .62s cubic-bezier(.2,.7,.2,1) both}
+.teacher-settings-heading h1{font-size:clamp(42px,3.8vw,54px);letter-spacing:-.045em}
+.settings-heading-mark{width:62px;height:62px;background:var(--white);box-shadow:var(--shadow);transition:transform .45s ease,border-color .3s ease}
+.teacher-settings-heading:hover .settings-heading-mark{transform:rotate(-8deg) scale(1.04);border-color:var(--bronze)}
+.settings-demo-note{border-radius:5px;background:linear-gradient(110deg,var(--white),var(--cream));box-shadow:0 5px 18px rgba(44,39,32,.025);animation:reveal-up .65s .08s both}
+.teacher-settings-layout{grid-template-columns:238px minmax(0,1fr);gap:21px}
+.teacher-settings-nav{padding:11px;border-radius:5px;box-shadow:0 5px 22px rgba(44,39,32,.035)}
+.teacher-settings-nav a{position:relative;min-height:42px;padding:0 12px;border-radius:4px;font-size:12px;transition:color .24s ease,background .24s ease,transform .24s ease}
+.teacher-settings-nav a:hover{transform:translateX(3px)}
+.teacher-settings-nav a.is-current{color:var(--ink);background:var(--paper);font-weight:700}
+.teacher-settings-nav a.is-current:before{position:absolute;top:9px;bottom:9px;left:0;width:2px;border-radius:2px;background:var(--bronze);content:""}
+.teacher-settings-nav a>span{font-size:15px}
+.teacher-settings-sections{gap:16px}
+.teacher-settings-card{position:relative;overflow:hidden;padding:25px 28px;border-radius:5px;box-shadow:0 5px 22px rgba(44,39,32,.035);transition:border-color .28s ease,box-shadow .28s ease,transform .28s ease}
+.teacher-settings-card:before{position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,rgba(166,138,102,.7),rgba(166,138,102,0));content:"";opacity:0;transition:opacity .3s ease}
+.teacher-settings-card:hover{border-color:#d9cbb8;box-shadow:0 12px 30px rgba(44,39,32,.065);transform:translateY(-2px)}
+.teacher-settings-card:hover:before{opacity:1}
+.teacher-settings-card-head{margin-bottom:22px}
+.teacher-settings-card-head h2{font-size:30px;letter-spacing:-.02em}
+.teacher-settings-card-head .eyebrow{font-size:9px;letter-spacing:.17em}
+.teacher-settings-card-head p:last-child{font-size:12px}
+.settings-card-icon{width:39px;height:39px;flex-basis:39px;background:var(--cream);transition:transform .35s ease,background .3s ease}
+.teacher-settings-card:hover .settings-card-icon{transform:rotate(-7deg);background:var(--paper)}
+.teacher-profile-preview{border:1px solid var(--line);border-radius:4px;background:linear-gradient(110deg,var(--cream),var(--white))}
+.teacher-settings-avatar{width:52px;height:52px;flex-basis:52px;box-shadow:0 3px 12px rgba(44,39,32,.1)}
+.teacher-field{font-size:11px;letter-spacing:.01em}
+.teacher-field input,.teacher-field select,.teacher-field textarea{min-height:43px;border-radius:4px;background:var(--cream);font-size:13px;transition:border-color .22s ease,background .22s ease,box-shadow .22s ease,transform .22s ease}
+.teacher-field input:hover,.teacher-field select:hover,.teacher-field textarea:hover{border-color:#cdbb9f;background:var(--white)}
+.teacher-field input:focus,.teacher-field select:focus,.teacher-field textarea:focus{transform:translateY(-1px);background:var(--white)}
+.teacher-check-card{border-radius:4px;transition:border-color .22s ease,background .22s ease,transform .22s ease,box-shadow .22s ease}
+.teacher-check-card:hover{transform:translateY(-2px);border-color:#cdbb9f;box-shadow:0 7px 18px rgba(44,39,32,.045)}
+.check-symbol{transition:transform .28s ease}
+.teacher-check-card:hover .check-symbol{transform:scale(1.06) rotate(-4deg)}
+.availability-grid label span{border-radius:3px;transition:color .2s ease,border-color .2s ease,background .2s ease,transform .2s ease}
+.availability-grid label span:hover{transform:translateY(-2px);border-color:var(--bronze)}
+.teacher-setting-toggle{transition:background .2s ease,padding .2s ease}
+.teacher-setting-toggle:hover{padding-right:8px;padding-left:8px;background:var(--cream)}
+.teacher-setting-toggle i{transition:background .25s ease,box-shadow .25s ease}
+.teacher-setting-toggle input:checked+i{box-shadow:0 0 0 3px rgba(166,138,102,.12)}
+.settings-caution{border-radius:0 4px 4px 0}
+.teacher-plan-preview{border-radius:4px;background:linear-gradient(115deg,var(--cream),var(--white))}
+.teacher-settings-savebar{border-radius:5px;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--white) 92%,transparent);box-shadow:0 9px 30px rgba(40,32,24,.11);transition:box-shadow .25s ease}
+.teacher-settings-savebar button{min-height:42px;border-radius:4px;transition:transform .22s ease,background .22s ease,box-shadow .22s ease}
+.teacher-settings-savebar button:hover{transform:translateY(-2px);background:#8f714d;box-shadow:0 6px 15px rgba(143,113,77,.2)}
+.teacher-secondary-button{border-radius:4px;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.teacher-secondary-button:hover{transform:translateY(-1px);border-color:var(--bronze);background:var(--cream)}
+.teacher-text-button:hover{color:var(--bronze-dark)}
+.teacher-settings-card.reveal-pending{opacity:0;transform:translateY(18px)}
+.teacher-settings-card.reveal-visible{opacity:1;transform:translateY(0);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1),border-color .28s ease,box-shadow .28s ease}
+.teacher-settings-card.reveal-visible:hover{transform:translateY(-2px)}
+@media(min-width:1600px){.teacher-settings-layout{grid-template-columns:255px minmax(0,1fr);gap:24px}.teacher-settings-card{padding:29px 32px}.teacher-settings-card-head h2{font-size:33px}.teacher-settings-nav a{min-height:45px;font-size:13px}.teacher-field input,.teacher-field select,.teacher-field textarea{min-height:47px;font-size:14px}}
+@media(max-width:1000px){.teacher-settings-layout{grid-template-columns:1fr}.teacher-settings-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.teacher-settings-nav a:hover{transform:translateY(-2px)}}
+@media(max-width:650px){.teacher-settings-wrap{padding-top:21px}.teacher-settings-heading h1{font-size:42px}.settings-heading-mark{width:48px;height:48px;font-size:26px}.teacher-settings-card{padding:19px 16px}.teacher-settings-card-head h2{font-size:27px}.teacher-settings-nav a{min-height:40px}.teacher-settings-savebar{backdrop-filter:blur(10px)}}
+@media(prefers-reduced-motion:reduce){.teacher-settings-wrap *, .teacher-settings-wrap *:before,.teacher-settings-wrap *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.teacher-settings-card.reveal-pending{opacity:1;transform:none}}
