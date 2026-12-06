@@ -9,7 +9,7 @@
       "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.",
       "Måned":"Måned","Uke":"Uke","Dag":"Dag","I dag":"I dag","Kommende timer":"Kommende timer",
       "Ingen timer denne dagen.":"Ingen timer denne dagen.","Tilbake til oversikten":"Tilbake til oversikten",
-      "Online":"Online","Øvingshotellet":"Øvingshotellet"
+      "Online":"Online",
     },
     uk: {
       "FULL KALENDER":"ПОВНИЙ КАЛЕНДАР",
@@ -17,21 +17,21 @@
       "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Тут відображаються всі заплановані заняття: учень, дата, час і тривалість.",
       "Måned":"Місяць","Uke":"Тиждень","Dag":"День","I dag":"Сьогодні","Kommende timer":"Найближчі заняття",
       "Ingen timer denne dagen.":"На цей день занять немає.","Tilbake til oversikten":"Назад до огляду",
-      "Online":"Онлайн","Øvingshotellet":"Øvingshotellet",
+      "Online":"Онлайн",
     ru: {
       "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
       "Timeplan for undervisningen":"Расписание занятий",
       "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Здесь отображаются все запланированные занятия: ученик, дата, время и длительность.",
       "Måned":"Месяц","Uke":"Неделя","Dag":"День","I dag":"Сегодня","Kommende timer":"Ближайшие занятия",
       "Ingen timer denne dagen.":"На этот день занятий нет.","Tilbake til oversikten":"Назад к обзору",
-      "Online":"Онлайн","Øvingshotellet":"Øvingshotellet",
+      "Online":"Онлайн",
 
       "FULL KALENDER":"ПОЛНЫЙ КАЛЕНДАРЬ",
       "Timeplan for undervisningen":"Расписание занятий",
       "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.":"Здесь отображаются все запланированные занятия: ученик, дата, время и длительность.",
       "Måned":"Месяц","Uke":"Неделя","Dag":"День","I dag":"Сегодня","Kommende timer":"Ближайшие занятия",
       "Ingen timer denne dagen.":"На этот день занятий нет.","Tilbake til oversikten":"Назад к обзору",
-      "Online":"Онлайн","Øvingshotellet":"Øvingshotellet",
+      "Online":"Онлайн",
 
       'Melody Voice Classroom | Et rom for å finne tonen':'Melody Voice Classroom | Пространство, чтобы найти свой голос',
       'Elevoversikt | Melody Voice Classroom':'Обзор ученика | Melody Voice Classroom',
@@ -442,7 +442,7 @@
       "Undervisningssted":"Место проведения", "Demo — eksempeldata":"Демо — тестовые данные",
       "Tilbake til oversikten":"Назад к обзору", "Mandag":"Понедельник", "Tirsdag":"Вторник",
       "Onsdag":"Среда", "Torsdag":"Четверг", "Fredag":"Пятница", "Lørdag":"Суббота", "Søndag":"Воскресенье",
-      "Online":"Онлайн", "Øvingshotellet":"Øvingshotellet", "Vokalteknikk":"Вокальная техника",
+      "Online":"Онлайн", "Vokalteknikk":"Вокальная техника",
       "Repertoar":"Репертуар", "Pust og støtte":"Дыхание и опора",
     }
   };
