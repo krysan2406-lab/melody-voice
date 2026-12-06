@@ -562,8 +562,8 @@
       const original = textOriginals.get(node);
       const trimmed = original.trim();
       const translated = translateText(trimmed, language);
-      const leading = original.match(/^\\s*/)?.[0] || '';
-      const trailing = original.match(/\\s*$/)?.[0] || '';
+      const leading = original.match(/^\s*/)?.[0] || '';
+      const trailing = original.match(/\s*$/)?.[0] || '';
       node.nodeValue = leading + translated + trailing;
     }
   }
@@ -698,8 +698,8 @@
       for (const node of record.addedNodes) {
         if (node.nodeType === Node.TEXT_NODE && node.nodeValue.trim()) {
           const source = node.nodeValue.trim();
-          const leading = node.nodeValue.match(/^\\s*/)?.[0] || '';
-          const trailing = node.nodeValue.match(/\\s*$/)?.[0] || '';
+          const leading = node.nodeValue.match(/^\s*/)?.[0] || '';
+          const trailing = node.nodeValue.match(/\s*$/)?.[0] || '';
           node.nodeValue = leading + translateText(source, currentLanguage) + trailing;
         } else if (node.nodeType === Node.ELEMENT_NODE) {
           const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
@@ -707,8 +707,8 @@
           while ((child = walker.nextNode())) {
             const source = child.nodeValue.trim();
             if (source) {
-              const leading = child.nodeValue.match(/^\\s*/)?.[0] || '';
-              const trailing = child.nodeValue.match(/\\s*$/)?.[0] || '';
+              const leading = child.nodeValue.match(/^\s*/)?.[0] || '';
+              const trailing = child.nodeValue.match(/\s*$/)?.[0] || '';
               child.nodeValue = leading + translateText(source, currentLanguage) + trailing;
             }
           }
