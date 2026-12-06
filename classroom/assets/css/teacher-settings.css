@@ -177,3 +177,6 @@
  #privacy .teacher-secondary-button{width:100%;margin:0 0 8px}
  #privacy .teacher-text-button{width:100%;text-align:center}
 }
+
+/* Reset legacy generic span styling: the status indicator is only the first dot */
+#privacy .data-status-list>div>span:nth-child(2){width:auto;height:auto;min-width:0;flex:initial;border-radius:0;background:transparent;box-shadow:none}
