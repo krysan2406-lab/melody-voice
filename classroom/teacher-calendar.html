@@ -106,7 +106,7 @@
                   </button>
                   <div class="date-picker-popover" id="datePickerPopover" role="dialog" aria-label="Velg dato" hidden>
                     <div class="date-picker-header"><button type="button" id="datePickerPrev" aria-label="Forrige måned">‹</button><strong id="datePickerMonth"></strong><button type="button" id="datePickerNext" aria-label="Neste måned">›</button></div>
-                    <div class="date-picker-weekdays"><span>Ma</span><span>Ti</span><span>On</span><span>To</span><span>Fr</span><span>Lø</span><span>Sø</span></div>
+                    <div class="date-picker-weekdays" id="datePickerWeekdays"></div>
                     <div class="date-picker-grid" id="datePickerGrid"></div>
                     <div class="date-picker-footer"><button type="button" id="datePickerClear">Nullstill</button><button type="button" id="datePickerToday">I dag</button></div>
                   </div>
@@ -148,36 +148,37 @@
 
     const grid=document.getElementById('teacherCalendarGrid'), heading=document.getElementById('calendarHeading');
     const upcoming=document.getElementById('upcomingList'), count=document.getElementById('upcomingCount');
-    const dayNames=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
-    const monthNames=['Januar','Februar','Mars','April','Mai','Juni','Juli','August','September','Oktober','November','Desember'];
+    const calendarLocale=()=>({uk:'uk-UA',ru:'ru-RU',no:'nb-NO'}[document.documentElement.lang]||'nb-NO');
+    const dayNames=()=>Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{weekday:'long'}).format(new Date(2026,0,5+i)));
+    const monthNames=()=>Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{month:'long'}).format(new Date(2026,i,1)));
     let cursor=new Date(2026,11,7), view='month', selected='2026-12-07';
     const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
     const dateOf=s=>new Date(s+'T12:00:00');
-    const fmtDate=s=>dateOf(s).toLocaleDateString('no-NO',{day:'numeric',month:'short'});
-    const monthLabel=d=>monthNames[d.getMonth()]+' '+d.getFullYear();
+    const fmtDate=s=>dateOf(s).toLocaleDateString(calendarLocale(),{day:'numeric',month:'short'});
+    const monthLabel=d=>new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(d);
     const lessonsFor=s=>events.filter(e=>e.date===s).sort((a,b)=>a.time.localeCompare(b.time));
     const endTime=e=>{const [h,m]=e.time.split(':').map(Number),total=h*60+m+e.minutes;return pad(Math.floor(total/60))+':'+pad(total%60)};
     function eventCard(e){return '<button type="button" class="calendar-event '+e.kind+'" data-event="'+e.id+'"><strong>'+e.name+'</strong><span>'+e.time+'–'+endTime(e)+'</span><small>'+e.minutes+' min · '+e.place+'</small></button>'}
     function renderMonth(){
       const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first),offset=(first.getDay()+6)%7;start.setDate(first.getDate()-offset);
-      let out=dayNames.map(n=>'<div class="calendar-day-name">'+n+'</div>').join('');
+      let out=dayNames().map(n=>'<div class="calendar-day-name">'+n+'</div>').join('');
       for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);out+='<button type="button" class="calendar-day '+(d.getMonth()!==cursor.getMonth()?'is-muted ':'')+(key===selected?'is-selected':'')+'" data-date="'+key+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-events">'+items.map(e=>'<span class="calendar-mini-event '+e.kind+'">'+e.time+' · '+e.name+'</span>').join('')+'</span></button>'}
       grid.className='calendar-grid month-view';grid.innerHTML=out;
     }
     function weekStart(d){const x=new Date(d),offset=(x.getDay()+6)%7;x.setDate(x.getDate()-offset);return x}
     function renderWeek(){
-      const start=weekStart(cursor);let out=dayNames.map((n,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return '<div class="calendar-week-day"><div class="calendar-week-heading"><span>'+n+'</span><strong>'+d.getDate()+'</strong></div><div class="calendar-week-events">'+lessonsFor(iso(d)).map(eventCard).join('')+'</div></div>'}).join('');
+      const start=weekStart(cursor);let out=dayNames().map((n,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return '<div class="calendar-week-day"><div class="calendar-week-heading"><span>'+n+'</span><strong>'+d.getDate()+'</strong></div><div class="calendar-week-events">'+lessonsFor(iso(d)).map(eventCard).join('')+'</div></div>'}).join('');
       grid.className='calendar-grid week-view';grid.innerHTML=out;
     }
     function renderDay(){
-      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus"><p class="eyebrow">'+new Intl.DateTimeFormat('no-NO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+e.topic+' · '+e.level+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
+      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+e.topic+' · '+e.level+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
     }
     function renderUpcoming(){
       const list=events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
       count.textContent=String(list.length).padStart(2,'0');
       upcoming.innerHTML=list.map(e=>'<article class="upcoming-row"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div><div class="upcoming-info"><strong>'+e.name+'</strong><span>'+e.topic+' · '+e.minutes+' min · '+e.place+'</span></div><i class="upcoming-kind '+e.kind+'"></i></article>').join('');
     }
-    function render(){heading.textContent=monthLabel(cursor);if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();renderUpcoming();}
+    function render(){heading.textContent=monthLabel(cursor);if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();renderUpcoming();window.classroomRefreshTranslations?.();}
     const modal = document.getElementById("lessonModal");
     const form = document.getElementById("addLessonForm");
     const dateInput = document.getElementById("lessonDate");
@@ -197,9 +198,10 @@
     const datePickerPopover = document.getElementById("datePickerPopover");
     const datePickerMonth = document.getElementById("datePickerMonth");
     const datePickerGrid = document.getElementById("datePickerGrid");
+    const datePickerWeekdays = document.getElementById("datePickerWeekdays");
     const datePickerValue = document.getElementById("datePickerValue");
     let datePickerCursor = new Date();
-    const dateMonthNames = ["Januar","Februar","Mars","April","Mai","Juni","Juli","August","September","Oktober","November","Desember"];
+    const dateMonthNames = () => Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{month:"long"}).format(new Date(2026,i,1)));
     function displayDate(value) {
       if (!value) return "Velg dato";
       return dateOf(value).toLocaleDateString("no-NO",{day:"numeric",month:"long",year:"numeric"});
@@ -210,7 +212,8 @@
     }
     function renderDatePicker() {
       const year = datePickerCursor.getFullYear(), month = datePickerCursor.getMonth();
-      datePickerMonth.textContent = dateMonthNames[month] + " " + year;
+      datePickerMonth.textContent = new Intl.DateTimeFormat(calendarLocale(),{month:"long",year:"numeric"}).format(new Date(year,month,1));
+      datePickerWeekdays.innerHTML = Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{weekday:"short"}).format(new Date(2026,0,5+i))).map(day=>"<span>"+day+"</span>").join("");
       const first = new Date(year,month,1);
       const offset = (first.getDay()+6)%7;
       const start = new Date(year,month,1-offset);
