@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-3">
+  <script>try{if(localStorage.getItem('melodyVoiceTeacherSidebarCollapsedV1')==='1'&&window.matchMedia('(min-width:721px)').matches)document.documentElement.classList.add('teacher-sidebar-compact')}catch(e){}</script>
+<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261207-2">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-6">
@@ -23,7 +24,7 @@
 <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
 <div class="app-shell teacher-app-shell">
   <aside class="sidebar" id="teacherSidebar">
-    <div class="sidebar-brand"><a href="./teacher-dashboard.html" class="brand-mark" aria-label="Melody Voice Lærerstudio"><img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52"></a><div class="brand-caption">Melody Voice<br>Lærerstudio</div></div>
+    <div class="sidebar-brand"><a href="./teacher-dashboard.html" class="brand-mark" aria-label="Melody Voice Lærerstudio"><img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52"></a><div class="brand-caption">Melody Voice<br>Lærerstudio</div><button class="sidebar-collapse-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Згорнути меню" title="Згорнути меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>
     <div class="sidebar-user teacher-sidebar-user"><div class="teacher-side-avatar"><img src="../assets/alona-about.webp" alt=""></div><div class="sidebar-user-copy"><strong>Alona Krysan</strong><span>Lærerkonto <i class="demo-dot"></i></span></div><span class="user-menu-mark" aria-hidden="true">⌄</span></div>
     <nav class="side-nav" aria-label="Hovedmeny">
       <p class="nav-label">ARBEIDSOMRÅDE</p>
@@ -116,5 +117,6 @@
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu.setAttribute('aria-expanded','false')}});
 })();
 </script>
+<script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1',mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 </body>
 </html>
