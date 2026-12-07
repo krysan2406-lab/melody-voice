@@ -92,3 +92,45 @@
 .materials-student-filter select{width:100%;height:41px;padding:0 27px 0 10px;border:1px solid #cbb99f;border-radius:4px;color:var(--ink);background:#fbf8f2;font:10px Manrope,sans-serif}
 .material-assignment{line-height:1.55;min-height:28px;overflow-wrap:anywhere}
 @media(max-width:720px){.materials-student-filter{flex:1;min-width:135px}}
+
+
+/* Student-first resource workspace */
+.materials-student-workspace{display:grid;gap:14px;margin:18px 0 22px}
+.materials-student-select,.materials-selected-student{padding:22px;border:1px solid var(--line);border-radius:5px;background:var(--white)}
+.materials-student-select{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(260px,1fr);gap:10px 28px;align-items:center}
+.materials-student-select h2{margin:5px 0;color:var(--ink);font:500 31px/1.05 'Cormorant Garamond',serif}
+.materials-student-select p:not(.eyebrow){margin:5px 0 0;color:var(--muted);font-size:11px}
+.materials-student-search{display:grid;gap:5px}
+.materials-student-search label{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.materials-student-search input,.materials-student-search select{width:100%;height:40px;padding:0 11px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:var(--paper);font:11px Manrope,sans-serif;outline:0}
+.materials-student-search input:focus,.materials-student-search select:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(166,138,102,.1)}
+.materials-student-results{grid-column:2;display:grid;gap:4px;max-height:180px;overflow:auto}
+.materials-student-results:empty{display:none}
+.materials-student-results>p{margin:0;padding:9px;color:var(--muted);font-size:10px}
+.materials-student-results button{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid transparent;border-radius:3px;text-align:left;background:var(--cream);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.materials-student-results button:hover,.materials-student-results button[aria-selected=true]{border-color:var(--line);background:#f0e8dc;transform:translateX(2px)}
+.student-result-avatar,.materials-profile-avatar{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #d7c7b1;border-radius:50%;color:var(--bronze-dark);background:#f4eee5;font:500 18px 'Cormorant Garamond',serif}
+.materials-student-results button>span:nth-child(2){display:grid;gap:2px;min-width:0;flex:1}
+.materials-student-results strong{color:var(--ink);font-size:10px}
+.materials-student-results small{overflow:hidden;color:var(--muted);font-size:9px;text-overflow:ellipsis}
+.materials-student-results button i{color:var(--bronze-dark);font-size:8px;font-style:normal}
+.materials-selected-student{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1.5fr) auto;gap:20px;align-items:center;animation:materials-profile-in .35s ease both}
+.materials-profile-main{display:flex;align-items:center;gap:12px;min-width:0}
+.materials-profile-avatar{width:48px;height:48px;flex-basis:48px;font-size:24px}
+.materials-profile-main .eyebrow{margin:0 0 3px;color:var(--bronze);font-size:8px;letter-spacing:.15em}
+.materials-profile-main h3{margin:0;color:var(--ink);font:500 25px/1.05 'Cormorant Garamond',serif}
+.materials-profile-main p:last-child{margin:4px 0 0;color:var(--muted);font-size:9px}
+.materials-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.materials-profile-stats>div{display:grid;gap:4px;padding-left:13px;border-left:1px solid var(--line)}
+.materials-profile-stats span{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.1em}
+.materials-profile-stats strong{color:var(--ink);font:500 19px 'Cormorant Garamond',serif;overflow-wrap:anywhere}
+.materials-profile-stats small{color:var(--muted);font-size:8px}
+.materials-selected-student .materials-primary-btn{white-space:nowrap}
+.materials-student-materials-toolbar{margin-top:20px}
+.materials-student-materials-toolbar h2{margin:5px 0;color:var(--ink);font:500 29px 'Cormorant Garamond',serif}
+.materials-student-materials-toolbar .materials-tools select:disabled,.materials-student-materials-toolbar input:disabled{opacity:.45;cursor:not-allowed}
+.materials-empty[hidden],.materials-card-grid[hidden]{display:none!important}
+@keyframes materials-profile-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.materials-student-select{grid-template-columns:1fr;gap:14px}.materials-student-results{grid-column:1}.materials-selected-student{grid-template-columns:1fr;gap:14px}.materials-selected-student .materials-primary-btn{justify-self:start}}
+@media(max-width:560px){.materials-student-select,.materials-selected-student{padding:16px}.materials-profile-stats{gap:7px}.materials-profile-stats>div{padding-left:8px}.materials-profile-stats strong{font-size:16px}.materials-student-materials-toolbar{align-items:flex-start;flex-direction:column}.materials-student-materials-toolbar .materials-tools{width:100%}}
+@media(prefers-reduced-motion:reduce){.materials-student-results button,.materials-selected-student{animation:none!important;transition:none!important}}
