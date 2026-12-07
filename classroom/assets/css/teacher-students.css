@@ -113,3 +113,13 @@ body.modal-open{overflow:hidden}
 .student-subject-field legend{padding:0 5px;color:var(--muted);font-size:10px;font-weight:700}
 .student-subject-options{display:flex;gap:8px}
 .student-subject-options .student-choice-option{min-width:82px}
+
+
+/* Student profile editing actions and form fields */
+.student-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.student-edit-button{padding:7px 9px;border:1px solid var(--line);border-radius:3px;color:var(--bronze-dark);background:transparent;font:inherit;font-size:10px;cursor:pointer;transition:all .2s}
+.student-edit-button:hover{border-color:var(--bronze);background:rgba(166,138,102,.08)}
+.student-edit-only[hidden]{display:none!important}
+.student-admin-card .student-edit-only{display:block}
+.student-admin-card label.student-edit-only{margin-top:7px}
+@media(max-width:620px){.student-row-actions{justify-content:flex-start;flex-wrap:wrap}.student-row-actions button{padding:7px}}
