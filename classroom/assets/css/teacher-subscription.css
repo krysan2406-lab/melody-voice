@@ -174,3 +174,11 @@
   .subscription-detail-card,.subscription-faq-list details,
   .subscription-faq-list summary:after{transition:none!important}
 }
+
+
+.subscription-validity{display:grid;grid-template-columns:auto auto;justify-content:start;gap:7px 22px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line);font-size:10px}
+.subscription-validity span{color:var(--muted)}
+.subscription-validity strong{color:var(--ink);font-weight:600}
+.subscription-upgrade-link{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #cdbda7;border-radius:3px;color:#705b3d;text-decoration:none;font-size:9px;font-weight:700;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.subscription-upgrade-link:hover{transform:translateY(-2px);border-color:#a88962;color:#fff;background:#a88962}
+@media(max-width:600px){.subscription-validity{grid-template-columns:1fr 1fr;gap:6px 12px}.subscription-upgrade-link{width:100%;justify-content:space-between}}
