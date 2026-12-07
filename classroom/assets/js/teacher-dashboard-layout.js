@@ -9,7 +9,6 @@
     { id: 'active-packages', title: 'Aktive pakker', selector: '.teacher-stat-grid .stat-card:nth-child(3)', size: 'small' },
     { id: 'renewal-packages', title: 'Pakker nærmer seg slutten', selector: '.teacher-stat-grid .stat-card:nth-child(4)', size: 'small' },
     { id: 'today-lessons', title: 'Dagens undervisning', selector: '.teacher-schedule-panel', size: 'large' },
-    { id: 'messages', title: 'Meldinger fra elever', selector: '.teacher-inbox-preview', size: 'medium' },
     { id: 'students', title: 'Elever', selector: '.teacher-students-panel', size: 'full' },
     { id: 'packages', title: 'Pakkeoversikt', selector: '.teacher-packages-panel', size: 'medium' },
     { id: 'materials', title: 'Sist lagt til materiell', selector: '.teacher-materials-panel', size: 'medium' }
@@ -24,6 +23,11 @@
   const rightColumn = document.querySelector('.teacher-right-column');
   const lowerGrid = document.querySelector('.teacher-lower-grid');
   const planCard = document.querySelector('.teacher-plan-card');
+  const inboxCard = document.querySelector('.teacher-inbox-preview');
+  const fixedInbox = document.createElement('aside');
+  fixedInbox.className = 'teacher-inbox-fixed';
+  fixedInbox.setAttribute('aria-label', 'Meldinger fra elever');
+  if (inboxCard) fixedInbox.append(inboxCard);
   const fixedPlan = document.createElement('aside');
   fixedPlan.className = 'teacher-plan-fixed';
   fixedPlan.setAttribute('aria-label', 'Teacher plan');
@@ -56,8 +60,12 @@
     initialOrder.forEach(id => {
       const widget = nodes.get(id);
       if (!saved.hidden || !saved.hidden.includes(id)) canvas.append(widget);
-      if (id === 'today-lessons' && planCard) canvas.append(fixedPlan);
+      if (id === 'today-lessons') {
+        if (inboxCard) canvas.append(fixedInbox);
+        if (planCard) canvas.append(fixedPlan);
+      }
     });
+    if (inboxCard && !fixedInbox.isConnected) canvas.append(fixedInbox);
     if (planCard && !fixedPlan.isConnected) canvas.append(fixedPlan);
   }
 
