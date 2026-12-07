@@ -144,7 +144,7 @@
       <button class="student-admin-close" id="closeStudentAdmin" type="button" aria-label="Lukk">×</button>
       <p class="eyebrow">TEACHER STUDIO · ELEVADMINISTRASJON</p>
       <h2 id="studentAdminTitle">Legg til en elev</h2>
-      <p class="student-modal-intro">Legg inn elevens kontaktinformasjon og avtalte undervisningslengde.</p>
+      <p class="student-modal-intro" id="studentModalIntro">Legg inn elevens kontaktinformasjon og avtalte undervisningslengde.</p>
       <form id="studentAdminForm">
         <label for="studentNameInput">Elevens navn</label><input id="studentNameInput" name="name" required maxlength="70" placeholder="Fornavn Etternavn">
         <label for="studentEmailInput">E-postadresse</label><input id="studentEmailInput" name="email" type="email" required placeholder="elev@email.no">
@@ -175,8 +175,12 @@
               <button type="button" class="student-choice-option" data-value="10" aria-pressed="false"><strong>10</strong><span>timer</span></button>
             </div>
             <select class="student-choice-native" id="studentPackageInput" name="total" aria-label="Antall timer i pakken" tabindex="-1"><option value="4" selected>4 timer</option><option value="5">5 timer</option><option value="8">8 timer</option><option value="10">10 timer</option></select>
+            <label for="studentCompletedInput" class="student-edit-only">Gjennomførte timer</label>
+            <input class="student-edit-only" id="studentCompletedInput" name="completed" type="number" min="0" max="10" value="0">
           </fieldset>
         </div>
+        <label for="studentNextInput" class="student-edit-only">Neste undervisningstime</label>
+        <input class="student-edit-only" id="studentNextInput" name="next" maxlength="80" placeholder="F.eks. 12. des. · 14:00">
         <p class="student-form-feedback" id="studentFormFeedback" role="status" aria-live="polite"></p>
         <div class="student-modal-actions"><button class="student-secondary-button" type="button" data-close-student-modal>Avbryt</button><button class="teacher-primary-button" type="submit">Lagre elev</button></div>
       </form>
@@ -201,7 +205,7 @@
     const $ = id => document.getElementById(id);
     const tbody=$('studentsTableBody'), search=$('studentsSearch'), globalSearch=$('teacherSearch'), empty=$('studentsEmpty');
     const modal=$('studentAdminModal'), deleteModal=$('studentDeleteModal'), form=$('studentAdminForm');
-    let students=loadStudents(), pendingDelete=null, currentFilter=new URLSearchParams(window.location.search).get('filter')==='one-left'?'one-left':'all';
+    let students=loadStudents(), pendingDelete=null, editingStudentId=null, currentFilter=new URLSearchParams(window.location.search).get('filter')==='one-left'?'one-left':'all';
     function loadStudents(){
       try { const saved=JSON.parse(localStorage.getItem(STORE_KEY)); return Array.isArray(saved)?saved.map(student=>({...student,subject:student.subject||'voice'})):initialStudents; }
       catch { return initialStudents; }
@@ -216,7 +220,7 @@
         const percent=Math.min(100,Math.round((s.completed/Math.max(1,s.total))*100));
         const status=s.completed>=s.total?'PAKKE FULLFØRT':s.total-s.completed<=2?'FORNY PAKKE':s.status;
         const tone=status==='FORNY PAKKE'?'warning':status==='PAKKE FULLFØRT'?'complete':'active';
-        return '<tr><td><span class="student-identity"><i class="student-avatar">'+esc(s.name.trim().charAt(0).toUpperCase())+'</i><span><strong>'+esc(s.name)+'</strong><small>'+esc(s.email)+'</small></span></span></td><td><span class="student-subject-tag '+(s.subject==='piano'?'is-piano':'is-voice')+'">'+esc(s.subject==='piano'?'Piano':'Vokal')+'</span></td><td><span class="student-duration">'+Number(s.duration)+' min</span></td><td><span class="student-progress"><strong>'+Number(s.completed)+' / '+Number(s.total)+'</strong><small>'+Math.max(0,Number(s.total)-Number(s.completed))+' igjen</small></span><span class="student-progress-track"><i style="width:'+percent+'%"></i></span></td><td class="student-next-lesson">'+esc(s.next||'Ikke planlagt')+'</td><td><span class="student-state '+tone+'">'+esc(status)+'</span></td><td><button class="student-remove-button" type="button" data-remove-student="'+esc(s.id)+'" aria-label="Fjern '+esc(s.name)+'">Fjern</button></td></tr>';
+        return '<tr><td><span class="student-identity"><i class="student-avatar">'+esc(s.name.trim().charAt(0).toUpperCase())+'</i><span><strong>'+esc(s.name)+'</strong><small>'+esc(s.email)+'</small></span></span></td><td><span class="student-subject-tag '+(s.subject==='piano'?'is-piano':'is-voice')+'">'+esc(s.subject==='piano'?'Piano':'Vokal')+'</span></td><td><span class="student-duration">'+Number(s.duration)+' min</span></td><td><span class="student-progress"><strong>'+Number(s.completed)+' / '+Number(s.total)+'</strong><small>'+Math.max(0,Number(s.total)-Number(s.completed))+' igjen</small></span><span class="student-progress-track"><i style="width:'+percent+'%"></i></span></td><td class="student-next-lesson">'+esc(s.next||'Ikke planlagt')+'</td><td><span class="student-state '+tone+'">'+esc(status)+'</span></td><td><div class="student-row-actions"><button class="student-edit-button" type="button" data-edit-student="'+esc(s.id)+'" aria-label="Rediger '+esc(s.name)+'">Rediger</button><button class="student-remove-button" type="button" data-remove-student="'+esc(s.id)+'" aria-label="Fjern '+esc(s.name)+'">Fjern</button></div></td></tr>';
       }).join('');
       empty.hidden=filtered.length!==0;
       $('activeStudentCount').textContent=students.filter(s=>s.completed<s.total).length;
@@ -232,7 +236,9 @@
       const navCount=document.querySelector('.side-nav .nav-count');
       if(navCount)navCount.textContent=String(students.filter(s=>Number(s.total)>Number(s.completed)).length).padStart(2,'0');
     }
-    function openModal(){modal.hidden=false;document.body.classList.add('modal-open');$('studentNameInput').focus();}
+    function syncChoice(selectId,value){const select=$(selectId);if(!select)return;select.value=String(value);const group=document.querySelector('[data-choice-for="'+selectId+'"]');group?.querySelectorAll('[data-value]').forEach(option=>{const selected=option.dataset.value===String(value);option.classList.toggle('is-selected',selected);option.setAttribute('aria-pressed',String(selected));});}
+    function openModal(){editingStudentId=null;form.reset();syncChoice('studentSubjectInput','voice');syncChoice('studentDurationInput','45');syncChoice('studentPackageInput','4');$('studentAdminTitle').textContent='Legg til en elev';$('studentModalIntro').textContent='Legg inn elevens kontaktinformasjon og avtalte undervisningslengde.';form.querySelector('[type="submit"]').textContent='Lagre elev';form.querySelectorAll('.student-edit-only').forEach(el=>el.hidden=true);modal.hidden=false;document.body.classList.add('modal-open');$('studentNameInput').focus();}
+    function openEditModal(student){if(!student)return;editingStudentId=student.id;form.reset();$('studentNameInput').value=student.name||'';$('studentEmailInput').value=student.email||'';syncChoice('studentSubjectInput',student.subject||'voice');syncChoice('studentDurationInput',student.duration||45);syncChoice('studentPackageInput',student.total||4);$('studentCompletedInput').value=Number(student.completed||0);$('studentCompletedInput').max=Number(student.total||4);$('studentNextInput').value=student.next||'';$('studentAdminTitle').textContent='Rediger elevprofil';$('studentModalIntro').textContent='Oppdater kontaktinformasjon og undervisningsdetaljer for eleven.';form.querySelector('[type="submit"]').textContent='Lagre endringer';form.querySelectorAll('.student-edit-only').forEach(el=>el.hidden=false);modal.hidden=false;document.body.classList.add('modal-open');$('studentNameInput').focus();}
     function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');}
     function closeDelete(){deleteModal.hidden=true;pendingDelete=null;document.body.classList.remove('modal-open');}
     document.querySelectorAll('[data-choice-for]').forEach(group=>{
@@ -255,12 +261,20 @@
     globalSearch?.addEventListener('input',()=>{search.value=globalSearch.value;render();});
     form.addEventListener('submit',event=>{
       event.preventDefault();
-      const data=new FormData(form),name=String(data.get('name')||'').trim(),email=String(data.get('email')||'').trim();
+      const data=new FormData(form),name=String(data.get('name')||'').trim(),email=String(data.get('email')||'').trim(),total=Number(data.get('total')),completed=editingStudentId?Number(data.get('completed')||0):0;
       if(!name||!email)return;
-      students.unshift({id:'student-'+Date.now(),name,email,subject:String(data.get('subject')||'voice'),duration:Number(data.get('duration')),completed:0,total:Number(data.get('total')),next:'Ikke planlagt',status:'AKTIV'});
+      if(editingStudentId){
+        const student=students.find(item=>item.id===editingStudentId);if(!student)return;
+        if(completed>total){$('studentFormFeedback').textContent='Gjennomførte timer kan ikke være høyere enn pakkens totale timer.';return;}
+        Object.assign(student,{name,email,subject:String(data.get('subject')||'voice'),duration:Number(data.get('duration')),total,completed,next:String(data.get('next')||'').trim()||'Ikke planlagt'});
+      }else{
+        students.unshift({id:'student-'+Date.now(),name,email,subject:String(data.get('subject')||'voice'),duration:Number(data.get('duration')),completed:0,total,next:'Ikke planlagt',status:'AKTIV'});
+      }
       save();render();form.reset();closeModal();
     });
     tbody.addEventListener('click',event=>{
+      const editButton=event.target.closest('[data-edit-student]');
+      if(editButton){openEditModal(students.find(s=>s.id===editButton.dataset.editStudent));return;}
       const button=event.target.closest('[data-remove-student]');if(!button)return;
       pendingDelete=button.dataset.removeStudent;
       const student=students.find(s=>s.id===pendingDelete);
