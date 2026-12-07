@@ -703,3 +703,70 @@ body{font-size:15px;line-height:1.7}
  html.teacher-sidebar-compact .app-shell .sidebar-bottom{display:flex;width:100%;flex-direction:column;align-items:center;justify-content:center;gap:8px}
  html.teacher-sidebar-compact .app-shell .sidebar-bottom>.nav-link{margin:0}
 }
+
+
+/* Refined sidebar morph: keep elements mounted and animate instead of display:none */
+.sidebar,.app-shell,.sidebar-brand,.brand-mark,.brand-mark img,.sidebar-user,.teacher-side-avatar,.teacher-side-avatar img,.sidebar-user-copy,.user-menu-mark,.side-nav,.nav-label,.nav-link,.nav-link svg,.nav-link span,.nav-count,.sidebar-bottom,.sidebar-footer,.sidebar-collapse-toggle{
+ transition:
+  width .42s cubic-bezier(.22,.75,.25,1),
+  min-width .42s cubic-bezier(.22,.75,.25,1),
+  max-width .42s cubic-bezier(.22,.75,.25,1),
+  height .42s cubic-bezier(.22,.75,.25,1),
+  flex-basis .42s cubic-bezier(.22,.75,.25,1),
+  padding .42s cubic-bezier(.22,.75,.25,1),
+  margin .42s cubic-bezier(.22,.75,.25,1),
+  gap .42s cubic-bezier(.22,.75,.25,1),
+  opacity .22s ease,
+  transform .42s cubic-bezier(.22,.75,.25,1),
+  background-color .25s ease,
+  border-color .25s ease;
+}
+.sidebar{overflow:hidden;will-change:width}
+.sidebar-brand,.sidebar-user,.nav-link{min-width:0}
+.brand-mark img,.teacher-side-avatar img{display:block;object-fit:cover;flex-shrink:0}
+.teacher-side-avatar{flex:0 0 auto;width:38px;height:38px;overflow:hidden;border-radius:50%}
+.teacher-side-avatar img{width:100%;height:100%;border-radius:50%}
+.nav-link svg{flex:0 0 18px;width:18px;height:18px}
+.nav-link span,.brand-caption,.sidebar-user-copy,.user-menu-mark,.nav-label,.sidebar-footer{white-space:nowrap;overflow:hidden}
+.sidebar-collapse-toggle svg{transition:transform .32s cubic-bezier(.22,.75,.25,1)}
+.app-shell.sidebar-is-collapsed .sidebar-collapse-toggle svg,
+html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:rotate(180deg)}
+@media(min-width:721px){
+ .app-shell.sidebar-is-collapsed .brand-caption,
+ .app-shell.sidebar-is-collapsed .sidebar-user-copy,
+ .app-shell.sidebar-is-collapsed .user-menu-mark,
+ .app-shell.sidebar-is-collapsed .nav-label,
+ .app-shell.sidebar-is-collapsed .nav-link span,
+ .app-shell.sidebar-is-collapsed .sidebar-footer,
+ html.teacher-sidebar-compact .app-shell .brand-caption,
+ html.teacher-sidebar-compact .app-shell .sidebar-user-copy,
+ html.teacher-sidebar-compact .app-shell .user-menu-mark,
+ html.teacher-sidebar-compact .app-shell .nav-label,
+ html.teacher-sidebar-compact .app-shell .nav-link span,
+ html.teacher-sidebar-compact .app-shell .sidebar-footer{
+  display:block!important;
+  width:0!important;min-width:0!important;max-width:0!important;
+  flex:0 0 0!important;max-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;
+  opacity:0;visibility:hidden;transform:translateX(-7px);
+  pointer-events:none;
+ }
+ .app-shell.sidebar-is-expanded .brand-caption,
+ .app-shell.sidebar-is-expanded .sidebar-user-copy,
+ .app-shell.sidebar-is-expanded .user-menu-mark,
+ .app-shell.sidebar-is-expanded .nav-label,
+ .app-shell.sidebar-is-expanded .nav-link span,
+ .app-shell.sidebar-is-expanded .sidebar-footer{
+  opacity:1;visibility:visible;transform:translateX(0);
+ }
+ .app-shell.sidebar-is-collapsed .brand-mark img,
+ html.teacher-sidebar-compact .app-shell .brand-mark img{width:43px;height:43px}
+ .app-shell.sidebar-is-expanded .brand-mark img{width:52px;height:52px}
+ .app-shell.sidebar-is-collapsed .sidebar-user,
+ html.teacher-sidebar-compact .app-shell .sidebar-user{gap:0}
+ .app-shell.sidebar-is-collapsed .nav-link,
+ html.teacher-sidebar-compact .app-shell .nav-link{gap:0}
+}
+@media(prefers-reduced-motion:reduce){
+ .sidebar,.app-shell,.sidebar-brand,.brand-mark,.brand-mark img,.sidebar-user,.teacher-side-avatar,.teacher-side-avatar img,.sidebar-user-copy,.user-menu-mark,.side-nav,.nav-label,.nav-link,.nav-link svg,.nav-link span,.nav-count,.sidebar-bottom,.sidebar-footer,.sidebar-collapse-toggle,.sidebar-collapse-toggle svg{transition:none!important}
+}
