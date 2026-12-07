@@ -170,9 +170,8 @@ function openAccessModal(id){
  form.querySelector('[type="submit"]').textContent='Lagre endringer';
  if(item.fileName)$('materialFilePreview').textContent='Eksisterende fil: '+item.fileName;
 }
-function openModal(){renderStudents();form.reset();showSelectedFile(null);const assignedStudent=students().find(student=>String(student.id)===String(selectedStudentId));setMaterialSubject(assignedStudent?.subject==='piano'?'piano':'voice');allStudents.checked=false;picker.hidden=false;picker.querySelectorAll('input[name="studentIds"]').forEach(input=>input.checked=input.value===selectedStudentId);$('materialModalTitle').textContent='Legg til materiell';modal.hidden=false;document.body.classList.add('modal-open');form.elements.title.focus()}
-function openModalForStudent(id){selectedStudentId=id;openModal()}
-function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');form.reset();showSelectedFile(null);$('materialFeedback').textContent=''}
+function openModal(){renderStudents();form.reset();delete form.dataset.editingId;showSelectedFile(null);setMaterialSubject('voice');allStudents.checked=false;picker.hidden=false;picker.querySelectorAll('input[name="studentIds"]').forEach(input=>input.checked=false);$('materialModalTitle').textContent='Legg til materiell';form.querySelector('[type="submit"]').textContent='Lagre materiell';$('materialFeedback').textContent='';modal.hidden=false;document.body.classList.add('modal-open');form.elements.title.focus()}
+function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');form.reset();delete form.dataset.editingId;showSelectedFile(null);$('materialFeedback').textContent=''}
 const dropzone=$('materialDropzone'),fileInput=$('materialFileInput');
 function acceptDroppedFile(file){if(!file)return;if(file.size>MAX_FILE_SIZE){$('materialFeedback').textContent='Filen er for stor. Maksimal filstørrelse er 40 MB.';return}const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;showSelectedFile(file);$('materialFeedback').textContent=''}
 modal.addEventListener('dragover',event=>{if(!modal.hidden&&event.dataTransfer?.types?.includes('Files')){event.preventDefault();dropzone.classList.add('is-dragging')}});
@@ -189,9 +188,7 @@ dropzone.addEventListener('drop',event=>{const file=event.dataTransfer?.files?.[
 document.querySelectorAll('[data-subject-choice]').forEach(button=>button.addEventListener('click',()=>setMaterialSubject(button.dataset.subjectChoice)));
 $('openMaterialModal').addEventListener('click',openModal);$('emptyAddMaterial').addEventListener('click',openModal);$('closeMaterialModal').addEventListener('click',closeModal);$('cancelMaterialModal').addEventListener('click',closeModal);
 allStudents.addEventListener('change',()=>picker.hidden=allStudents.checked);
-['materialSearch','subjectFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='materialSearch'?'input':'change',render));
-studentSearch.addEventListener('input',()=>{if(selectedStudentId){selectedStudentId='';profile.hidden=true;$('studentMaterialsTitle').textContent='Velg en elev først';$('materialSearch').disabled=true;$('subjectFilter').disabled=true;$('statusFilter').disabled=true;render();}renderStudentSearch();});
-searchResults.addEventListener('click',event=>{const button=event.target.closest('[data-select-student]');if(button)selectStudent(button.dataset.selectStudent);});
+['materialSearch','subjectFilter','categoryFilter','statusFilter','assignmentFilter'].forEach(id=>$(id).addEventListener(id==='materialSearch'?'input':'change',render));
 function notifyStudentsAboutMaterial(item){
  if(!item.published||(!item.url&&!item.fileId))return;
  const key='melodyVoiceMessagesDemoV1';
@@ -207,21 +204,24 @@ function notifyStudentsAboutMaterial(item){
  }catch(error){console.warn('Could not create material notifications',error)}
 }
 form.addEventListener('submit',async event=>{
- event.preventDefault();const data=new FormData(form),url=String(data.get('url')||'').trim(),ids=data.getAll('studentIds');
+ event.preventDefault();const data=new FormData(form),url=String(data.get('url')||'').trim(),ids=data.getAll('studentIds'),editingId=form.dataset.editingId||'',existing=editingId?materials.find(m=>m.id===editingId):null;
  if(selectedFile&&selectedFile.size>MAX_FILE_SIZE){$('materialFeedback').textContent='Filen er for stor. Maksimal filstørrelse er 40 MB.';return}
- if(!selectedFile&&!url){$('materialFeedback').textContent='Last opp en fil eller legg til en ekstern lenke før du lagrer.';return}
+ if(!selectedFile&&!url&&!existing?.fileId){$('materialFeedback').textContent='Last opp en fil eller legg til en ekstern lenke før du lagrer.';return}
  if(url){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch{$('materialFeedback').textContent='Bruk en gyldig lenke som starter med https://';return}}
  if(!allStudents.checked&&!ids.length){$('materialFeedback').textContent='Velg minst én elev, eller del med alle elevene.';return}
- let fileId=null;
- try{if(selectedFile)fileId=await saveFileBlob(selectedFile)}catch(error){$('materialFeedback').textContent='Kunne ikke lagre filen i nettleseren. Prøv en mindre fil.';return}
- const item={id:'mat-'+Date.now(),teacherId:TEACHER,title:String(data.get('title')).trim(),description:String(data.get('description')||'').trim(),subject:String(data.get('subject')),type:String(data.get('type')),category:String(data.get('category')||'').trim(),url,fileId,fileName:selectedFile?.name||'',fileSize:selectedFile?.size||0,fileType:selectedFile?.type||'',assignedTo:allStudents.checked?'all':'selected',studentIds:allStudents.checked?[]:ids,published:data.get('published')==='on',createdAt:new Date().toISOString()};
- materials.unshift(item);save();notifyStudentsAboutMaterial(item);render();closeModal();
+ let fileId=existing?.fileId||null;
+ try{if(selectedFile){const newFileId=await saveFileBlob(selectedFile);if(existing?.fileId)await removeFileBlob(existing.fileId);fileId=newFileId}}catch(error){$('materialFeedback').textContent='Kunne ikke lagre filen i nettleseren. Prøv en mindre fil.';return}
+ const item={...(existing||{}),id:existing?.id||'mat-'+Date.now(),teacherId:TEACHER,title:String(data.get('title')).trim(),description:String(data.get('description')||'').trim(),subject:String(data.get('subject')),type:String(data.get('type')),category:String(data.get('category')||'').trim(),url,fileId,fileName:selectedFile?.name||existing?.fileName||'',fileSize:selectedFile?.size||existing?.fileSize||0,fileType:selectedFile?.type||existing?.fileType||'',assignedTo:allStudents.checked?'all':'selected',studentIds:allStudents.checked?[]:ids,published:data.get('published')==='on',createdAt:existing?.createdAt||new Date().toISOString()};
+ const wasPublished=!!existing?.published;
+ if(existing){materials=materials.map(m=>m.id===editingId?item:m)}else materials.unshift(item);
+ save();if(item.published&&(!wasPublished||JSON.stringify(existing?.studentIds||[])!==JSON.stringify(item.studentIds)||existing?.assignedTo!==item.assignedTo))notifyStudentsAboutMaterial(item);
+ renderCategoryFilter();render();closeModal();
 });
 $('teacherMobileMenu').addEventListener('click',()=>{const open=$('teacherSidebar').classList.toggle('is-open');$('teacherMobileMenu').setAttribute('aria-expanded',String(open))});
 document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{$('teacherSidebar').classList.remove('is-open');$('teacherMobileMenu').setAttribute('aria-expanded','false')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
-window.addEventListener('storage',e=>{if(e.key===STUDENTS){renderStudents();renderStudentProfile(students().find(s=>s.id===selectedStudentId));render()}if(e.key===STORE){materials=load();render()}});
-renderStudents();setMaterialSubject('voice');renderStudentProfile(null);render();
+window.addEventListener('storage',e=>{if(e.key===STUDENTS){renderStudents();renderStudentProfile(students().find(s=>s.id===selectedStudentId));render()}if(e.key===STORE){materials=load();renderCategoryFilter();render()}});
+renderStudents();setMaterialSubject('voice');renderCategoryFilter();render();
 })();
 </script>
 <script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
