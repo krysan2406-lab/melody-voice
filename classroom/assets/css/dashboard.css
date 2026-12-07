@@ -797,3 +797,5 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
  .app-shell.sidebar-is-collapsed .teacher-account-menu .teacher-account-dropdown,html.teacher-sidebar-compact .app-shell .teacher-account-menu .teacher-account-dropdown{top:0;left:58px}
 }
 @media(prefers-reduced-motion:reduce){.teacher-account-menu .sidebar-user,.teacher-account-dropdown,.teacher-account-dropdown>a,.teacher-theme-switch button{transition:none;animation:none}}
+
+@media(min-width:721px){.app-shell.sidebar-is-collapsed .teacher-account-menu .teacher-account-dropdown,html.teacher-sidebar-compact .app-shell .teacher-account-menu .teacher-account-dropdown{position:fixed;top:96px;left:86px}}
