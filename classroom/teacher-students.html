@@ -291,6 +291,7 @@
     const profileModal=$('studentProfileModal');
     function openStudentProfile(student){
       if(!student)return;
+      profileModal.querySelectorAll('.student-profile-next').forEach(node=>node.remove());
       const ledger=window.MelodyLessonLedger?.read().entries||[];
       const events=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherCalendarEvents')||'[]')}catch{return []}})();
       const packages=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherPackagesDemoV1')||'[]')}catch{return []}})().filter(p=>String(p.studentId)===String(student.id));
@@ -299,7 +300,7 @@
       $('studentProfileAvatar').textContent=(student.name||'?').trim().charAt(0).toUpperCase();
       $('studentProfileName').textContent=student.name;
       $('studentProfileMeta').textContent=(student.email||'')+' · '+(student.subject==='piano'?'Piano':'Vokal')+' · '+Number(student.duration||45)+' min';
-      const totalCompleted=history.filter(x=>x.type==='lesson_completed').length;
+      const totalCompleted=Math.max(Number(student.completed||0),history.filter(x=>x.type==='lesson_completed').length);
       const currentPackage=packages.filter(p=>p.status==='active'&&Number(p.total)>Number(p.completed||0)).reduce((best,p)=>!best||Number(p.total)-Number(p.completed)<Number(best.total)-Number(best.completed)?p:best,null);
       $('studentProfileStats').innerHTML='<div><strong>'+totalCompleted+'</strong><span>Registrerte timer</span></div><div><strong>'+ (currentPackage?Math.max(0,Number(currentPackage.total)-Number(currentPackage.completed)):Math.max(0,Number(student.total)-Number(student.completed)))+'</strong><span>Timer igjen</span></div><div><strong>'+(planned[0]?planned[0].date+' · '+planned[0].time:'—')+'</strong><span>Neste time</span></div>';
       $('studentProfilePackages').innerHTML=packages.length?packages.map(p=>'<article class="student-profile-package"><div><strong>'+Number(p.completed||0)+' / '+Number(p.total)+'</strong><span>'+Math.max(0,Number(p.total)-Number(p.completed||0))+' timer igjen</span></div><small>'+(p.status==='completed'?'Fullført':p.paid?'Betalt · Aktiv':'Avventer betaling')+'</small></article>').join(''):'<p class="student-profile-empty">Ingen pakker registrert ennå.</p>';
