@@ -675,3 +675,13 @@ body{font-size:15px;line-height:1.7}
 }
 @media(max-width:720px){.sidebar-collapse-toggle{display:none}}
 @media(prefers-reduced-motion:reduce){.sidebar,.app-shell{transition:none}}
+
+/* Keep utility links stacked in compact navigation */
+@media(min-width:721px) and (max-width:960px){
+ .app-shell:not(.sidebar-is-expanded) .sidebar-bottom{flex-direction:column;align-items:center;gap:8px}
+ .app-shell:not(.sidebar-is-expanded) .sidebar-bottom>.nav-link{margin:0}
+}
+@media(min-width:961px){
+ .app-shell.sidebar-is-collapsed .sidebar-bottom{flex-direction:column;align-items:center;gap:8px}
+ .app-shell.sidebar-is-collapsed .sidebar-bottom>.nav-link{margin:0}
+}
