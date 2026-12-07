@@ -27,7 +27,7 @@
           <img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52">
         </a>
         <div class="brand-caption">Melody Voice<br>Lærerstudio</div>
-      </div>
+      <button class="sidebar-collapse-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Згорнути меню" title="Згорнути меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>
 
       <div class="sidebar-user teacher-sidebar-user">
         <div class="teacher-side-avatar"><img src="../assets/alona-about.webp" alt=""></div>
@@ -355,5 +355,6 @@
   </script>
 
 <script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
+<script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 </body>
 </html>
