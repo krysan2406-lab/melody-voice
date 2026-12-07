@@ -20,12 +20,14 @@
   const nodes = new Map();
   const widgets = new Map();
   const statGrid = document.querySelector('.teacher-stat-grid');
+  const statCards = statGrid ? [...statGrid.querySelectorAll(':scope > .stat-card')] : [];
   const mainGrid = document.querySelector('.teacher-main-grid');
   const rightColumn = document.querySelector('.teacher-right-column');
   const lowerGrid = document.querySelector('.teacher-lower-grid');
 
   definitions.forEach(def => {
-    const node = document.querySelector(def.selector);
+    const statIndex = ['students-count', 'weekly-hours', 'active-packages', 'renewal-packages'].indexOf(def.id);
+    const node = statIndex >= 0 ? statCards[statIndex] : document.querySelector(def.selector);
     if (!node) return;
     const widget = document.createElement('article');
     widget.className = 'teacher-dashboard-widget';
