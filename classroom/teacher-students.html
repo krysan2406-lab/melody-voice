@@ -146,8 +146,10 @@
       <h2 id="studentAdminTitle">Legg til en elev</h2>
       <p class="student-modal-intro" id="studentModalIntro">Legg inn elevens kontaktinformasjon og avtalte undervisningslengde.</p>
       <form id="studentAdminForm">
-        <label for="studentNameInput">Elevens navn</label><input id="studentNameInput" name="name" required maxlength="70" placeholder="Fornavn Etternavn">
-        <label for="studentEmailInput">E-postadresse</label><input id="studentEmailInput" name="email" type="email" required placeholder="elev@email.no">
+        <div class="student-form-identity">
+          <div class="student-form-field"><label for="studentNameInput">Elevens navn</label><input id="studentNameInput" name="name" required maxlength="70" placeholder="Fornavn Etternavn"></div>
+          <div class="student-form-field"><label for="studentEmailInput">E-postadresse</label><input id="studentEmailInput" name="email" type="email" required placeholder="elev@email.no"></div>
+        </div>
         <fieldset class="student-choice-field student-subject-field">
           <legend>Undervisningsfag</legend>
           <div class="student-choice-options student-subject-options" data-choice-for="studentSubjectInput">
@@ -175,12 +177,10 @@
               <button type="button" class="student-choice-option" data-value="10" aria-pressed="false"><strong>10</strong><span>timer</span></button>
             </div>
             <select class="student-choice-native" id="studentPackageInput" name="total" aria-label="Antall timer i pakken" tabindex="-1"><option value="4" selected>4 timer</option><option value="5">5 timer</option><option value="8">8 timer</option><option value="10">10 timer</option></select>
-            <label for="studentCompletedInput" class="student-edit-only">Gjennomførte timer</label>
-            <input class="student-edit-only" id="studentCompletedInput" name="completed" type="number" min="0" max="10" value="0">
+            <div class="student-form-field student-edit-only" hidden><label for="studentCompletedInput">Gjennomførte timer</label><input id="studentCompletedInput" name="completed" type="number" min="0" max="10" value="0"></div>
           </fieldset>
         </div>
-        <label for="studentNextInput" class="student-edit-only">Neste undervisningstime</label>
-        <input class="student-edit-only" id="studentNextInput" name="next" maxlength="80" placeholder="F.eks. 12. des. · 14:00">
+        <div class="student-form-field student-edit-only" hidden><label for="studentNextInput">Neste undervisningstime</label><input id="studentNextInput" name="next" maxlength="80" placeholder="F.eks. 12. des. · 14:00"></div>
         <p class="student-form-feedback" id="studentFormFeedback" role="status" aria-live="polite"></p>
         <div class="student-modal-actions"><button class="student-secondary-button" type="button" data-close-student-modal>Avbryt</button><button class="teacher-primary-button" type="submit">Lagre elev</button></div>
       </form>
