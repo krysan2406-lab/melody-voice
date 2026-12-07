@@ -5,7 +5,7 @@
 <title>Materiell | Melody Voice Lærerstudio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-3"><link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2"><link rel="stylesheet" href="./assets/css/language.css"><link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-6"><link rel="stylesheet" href="./assets/css/teacher-materials.css?v=20261206-1">
+<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-3"><link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2"><link rel="stylesheet" href="./assets/css/language.css"><link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-6"><link rel="stylesheet" href="./assets/css/teacher-materials.css?v=20261207-1">
 <script src="./assets/js/language.js?v=20261206-20" defer></script><script src="./assets/js/preferences.js" defer></script>
 </head>
 <body><a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -96,7 +96,7 @@ function render(){
  $('totalMaterials').textContent=String(materials.length).padStart(2,'0');
  $('publishedMaterials').textContent=String(materials.filter(m=>m.published&&m.url).length).padStart(2,'0');
  $('assignedMaterials').textContent=String(materials.filter(m=>m.assignedTo==='all'||(m.studentIds||[]).length).length).padStart(2,'0');
- grid.querySelectorAll('[data-toggle]').forEach(btn=>btn.addEventListener('click',()=>{const m=materials.find(x=>x.id===btn.dataset.toggle);if(m){if(!m.published&&!m.url){alert('Legg til en fil- eller ressurslenke før du publiserer.');return;}m.published=!m.published;save();render()}}));
+ grid.querySelectorAll('[data-toggle]').forEach(btn=>btn.addEventListener('click',()=>{const m=materials.find(x=>x.id===btn.dataset.toggle);if(m){if(!m.published&&!m.url&&!m.fileId){alert('Legg til en fil- eller ressurslenke før du publiserer.');return;}m.published=!m.published;save();render()}}));
  grid.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(!confirm('Slette denne ressursen fra biblioteket?'))return;const removed=materials.find(m=>m.id===btn.dataset.delete);materials=materials.filter(m=>m.id!==btn.dataset.delete);if(removed?.fileId)removeFileBlob(removed.fileId);save();render()}));
  grid.querySelectorAll('[data-download]').forEach(btn=>btn.addEventListener('click',()=>downloadFileBlob(btn.dataset.download)));
 }
@@ -120,7 +120,7 @@ allStudents.addEventListener('change',()=>picker.hidden=allStudents.checked);
 studentSearch.addEventListener('input',()=>{if(selectedStudentId){selectedStudentId='';profile.hidden=true;$('studentMaterialsTitle').textContent='Velg en elev først';$('materialSearch').disabled=true;$('subjectFilter').disabled=true;$('statusFilter').disabled=true;render();}renderStudentSearch();});
 searchResults.addEventListener('click',event=>{const button=event.target.closest('[data-select-student]');if(button)selectStudent(button.dataset.selectStudent);});
 function notifyStudentsAboutMaterial(item){
- if(!item.published||!item.url)return;
+ if(!item.published||(!item.url&&!item.fileId))return;
  const key='melodyVoiceMessagesDemoV1';
  try{
   const data=JSON.parse(localStorage.getItem(key)||'{}');
