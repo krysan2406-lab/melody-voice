@@ -57,6 +57,7 @@ function undo(){
  const all=read(EVENTS,[]),item=all.find(x=>String(x.id)===String(activeLesson.id));if(item){item.status='scheduled';item.reversedAt=new Date().toISOString();write(EVENTS,all)}window.classroomRenderCalendar?.();open({...activeLesson,status:'scheduled'});
  }else{const host=$('lessonAccountingBody');host.insertAdjacentHTML('beforeend','<p class="lesson-accounting-hint">Ingen aktiv pakketrekking å angre.</p>')}
 }
+window.MelodyLessonAccounting={open,close};
 inject();
 document.addEventListener('click',event=>{
  const card=event.target.closest('#teacherCalendarGrid [data-event]');
