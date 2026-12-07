@@ -10,7 +10,6 @@
     { id: 'renewal-packages', title: 'Pakker nærmer seg slutten', selector: '.teacher-stat-grid .stat-card:nth-child(4)', size: 'small' },
     { id: 'today-lessons', title: 'Dagens undervisning', selector: '.teacher-schedule-panel', size: 'large' },
     { id: 'messages', title: 'Meldinger fra elever', selector: '.teacher-inbox-preview', size: 'medium' },
-    { id: 'subscription', title: 'Teacher plan', selector: '.teacher-plan-card', size: 'medium' },
     { id: 'students', title: 'Elever', selector: '.teacher-students-panel', size: 'full' },
     { id: 'packages', title: 'Pakkeoversikt', selector: '.teacher-packages-panel', size: 'medium' },
     { id: 'materials', title: 'Sist lagt til materiell', selector: '.teacher-materials-panel', size: 'medium' }
@@ -24,6 +23,11 @@
   const mainGrid = document.querySelector('.teacher-main-grid');
   const rightColumn = document.querySelector('.teacher-right-column');
   const lowerGrid = document.querySelector('.teacher-lower-grid');
+  const planCard = document.querySelector('.teacher-plan-card');
+  const fixedPlan = document.createElement('aside');
+  fixedPlan.className = 'teacher-plan-fixed';
+  fixedPlan.setAttribute('aria-label', 'Teacher plan');
+  if (planCard) fixedPlan.append(planCard);
 
   definitions.forEach(def => {
     const statIndex = ['students-count', 'weekly-hours', 'active-packages', 'renewal-packages'].indexOf(def.id);
@@ -52,7 +56,9 @@
     initialOrder.forEach(id => {
       const widget = nodes.get(id);
       if (!saved.hidden || !saved.hidden.includes(id)) canvas.append(widget);
+      if (id === 'today-lessons' && planCard) canvas.append(fixedPlan);
     });
+    if (planCard && !fixedPlan.isConnected) canvas.append(fixedPlan);
   }
 
   function persist() {
