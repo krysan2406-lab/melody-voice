@@ -533,3 +533,10 @@
     will-change: auto !important;
   }
 }
+
+
+/* Keep the Google Maps label visually balanced with the Apple Maps button. */
+.map-route-link > span:first-child{
+  font:600 9px/1 Manrope,Arial,sans-serif;
+  letter-spacing:.1em;
+}
