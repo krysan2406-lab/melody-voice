@@ -242,7 +242,7 @@
       packages.unshift(p);s.completed=0;s.total=total;s.status='AKTIV';saveStudents();savePackages();render();closeModal();
     });
     $('packagesGrid').addEventListener('click',e=>{
-      const use=e.target.closest('[data-use-lesson]');if(use){const p=packages.find(x=>x.id===use.dataset.useLesson);if(!p||remaining(p)<=0)return;p.completed=Math.min(p.total,p.completed+1);if(remaining(p)===0)p.status='completed';syncStudent(p);savePackages();render();return}
+      const use=e.target.closest('[data-use-lesson]');if(use){const p=packages.find(x=>x.id===use.dataset.useLesson);if(!p||remaining(p)<=0)return;window.location.href='./teacher-students.html?student='+encodeURIComponent(p.studentId);return}
       const renew=e.target.closest('[data-new-for]');if(renew){openModal(renew.dataset.newFor);return}
       const paid=e.target.closest('[data-mark-paid]');if(paid){const p=packages.find(x=>x.id===paid.dataset.markPaid);if(p){p.paid=true;savePackages();render()}}
     });
