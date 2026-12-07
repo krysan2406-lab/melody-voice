@@ -51,7 +51,13 @@
 <label class="material-field">Kort beskrivelse<textarea name="description" rows="2" maxlength="240" placeholder="Hva skal eleven lære eller øve på?"></textarea></label>
 <div class="material-form-grid"><label class="material-field">Fag<select name="subject" required><option value="voice">Vokal</option><option value="piano">Piano</option></select></label><label class="material-field">Type ressurs<select name="type"><option value="pdf">PDF / dokument</option><option value="audio">Lyd / opptak</option><option value="video">Video</option><option value="sheet">Noter</option><option value="link">Ekstern lenke</option><option value="exercise">Øvelse / oppgave</option><option value="midi">MIDI</option></select></label></div>
 <label class="material-field">Kategori<input name="category" maxlength="45" placeholder="Teknikk, repertoar, teori..."></label>
-<label class="material-field">Lenke til fil eller ressurs<input name="url" type="url" placeholder="https://..."><small>Lim inn en lenke til filen eller ressursen. Opplasting til privat fillagring kobles til i neste backend-steg.</small></label>
+<div class="material-field"><span>Last opp fil</span>
+<div class="material-dropzone" id="materialDropzone" role="button" tabindex="0" aria-label="Velg fil eller dra den hit">
+  <input id="materialFileInput" type="file" hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.rtf,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.mov,.png,.jpg,.jpeg,.webp,.mid,.midi">
+  <span class="material-dropzone-icon">↑</span><strong>Dra filen hit</strong><span>eller <u>velg fra datamaskinen</u></span><small>PDF, dokumenter, lyd, video, bilder og noter · maks 40 MB</small>
+  <p id="materialFilePreview" hidden></p>
+</div></div>
+<label class="material-field">Eller lenke til ekstern ressurs<input name="url" type="url" placeholder="https://..."><small>Du kan laste opp en fil eller lime inn en ekstern lenke.</small></label>
 <div class="material-access-block"><strong>Hvem skal få tilgang?</strong><label class="material-check"><input type="checkbox" name="allStudents" id="allStudents"><span>Del med alle mine elever</span></label><div class="material-student-picker" id="materialStudentPicker"></div></div>
 <label class="material-check publish-check"><input type="checkbox" name="published" checked><span>Publiser med en gang</span></label>
 <div class="material-form-feedback" id="materialFeedback" role="status" aria-live="polite"></div>
