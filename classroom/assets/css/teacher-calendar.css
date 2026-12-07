@@ -468,3 +468,36 @@
 .calendar-day.is-drop-target,.calendar-week-day.is-drop-target,.calendar-day-focus.is-drop-target{outline:2px dashed #a88962;outline-offset:-4px;background:rgba(184,151,107,.12)}
 .calendar-day.is-drop-target .calendar-day-number,.calendar-week-day.is-drop-target .calendar-week-heading strong{color:#8e6c43}
 @media(prefers-reduced-motion:no-preference){.calendar-day,.calendar-week-day,.calendar-day-focus{transition:background .16s,outline-color .16s}}
+
+
+/* Lesson accounting dialog — premium teacher studio */
+.lesson-accounting-modal[hidden]{display:none!important}
+.lesson-accounting-modal{position:fixed;z-index:1400;inset:0;display:grid;place-items:center;padding:18px;overflow:auto}
+.lesson-accounting-backdrop{position:fixed;inset:0;background:rgba(20,18,15,.68);backdrop-filter:blur(5px);animation:rescheduleFade .2s ease both}
+.lesson-accounting-card{position:relative;z-index:1;width:min(100%,560px);max-height:min(88vh,820px);overflow:auto;padding:34px;border:1px solid var(--line);border-radius:7px;background:var(--white);box-shadow:0 28px 90px rgba(0,0,0,.3);animation:rescheduleRise .28s cubic-bezier(.2,.8,.2,1) both}
+.lesson-accounting-close{position:absolute;top:15px;right:16px;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:transparent;font-size:21px;cursor:pointer}
+.lesson-accounting-card h2{margin:6px 42px 5px 0;color:var(--ink);font:500 38px/1.05 'Cormorant Garamond',Georgia,serif}
+.lesson-accounting-meta{margin:0 0 19px;color:var(--muted);font-size:11px}
+.lesson-accounting-state{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+.lesson-accounting-pill{padding:6px 9px;border:1px solid var(--line);border-radius:3px;color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.09em}
+.lesson-accounting-pill.is-complete{border-color:#82947b;color:#71866b;background:rgba(130,148,123,.1)}
+.lesson-accounting-form h3,.lesson-note-view h3{margin:0 0 17px;color:var(--ink);font:500 25px 'Cormorant Garamond',Georgia,serif}
+.lesson-accounting-form>label,.lesson-note-fields label{display:flex;justify-content:space-between;gap:10px;margin:13px 0 7px;color:var(--ink);font-size:10px;font-weight:700}
+.lesson-accounting-form label small{color:var(--muted);font-size:8px;font-weight:500}
+.lesson-accounting-form select,.lesson-note-fields input,.lesson-note-fields textarea{width:100%;min-height:43px;padding:11px 12px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:var(--white);font:400 11px Manrope,Arial,sans-serif}
+.lesson-note-fields textarea{min-height:100px;resize:vertical;line-height:1.6}
+.lesson-accounting-form select:focus,.lesson-note-fields input:focus,.lesson-note-fields textarea:focus{outline:0;border-color:var(--bronze);box-shadow:0 0 0 3px rgba(173,140,97,.12)}
+.lesson-accounting-hint{margin:8px 0 13px;color:var(--muted);font-size:9px;line-height:1.6}
+.lesson-accounting-no-package{margin:8px 0 14px;padding:12px 14px;border-left:2px solid var(--bronze);color:var(--muted);background:var(--cream);font-size:10px;line-height:1.6}
+.lesson-note-fields{margin-top:16px}
+.lesson-note-fields label{margin-top:14px}
+.lesson-accounting-primary{width:100%;min-height:46px;margin-top:17px;border:1px solid #a88962;border-radius:3px;color:#fff;background:#a88962;font:700 10px Manrope,Arial,sans-serif;letter-spacing:.04em;cursor:pointer;transition:transform .2s,background .2s}
+.lesson-accounting-primary:hover{transform:translateY(-1px);background:#8f714d}
+.lesson-accounting-error{margin:12px 0 0;padding:10px 12px;border-left:2px solid #b46a5c;color:#9d5147;background:#f8eeeb;font-size:10px}
+.lesson-note-view>div{padding:12px 0;border-bottom:1px solid var(--line)}
+.lesson-note-view>div span{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.lesson-note-view>div p{margin:5px 0 0;color:var(--ink);font-size:11px;line-height:1.7;white-space:pre-wrap}
+.lesson-accounting-danger{margin-top:20px;padding:10px 13px;border:1px solid #b77c72;border-radius:3px;color:#a15f55;background:transparent;font:600 9px Manrope,Arial,sans-serif;cursor:pointer}
+.lesson-accounting-danger:hover{background:rgba(183,124,114,.1)}
+@media(max-width:600px){.lesson-accounting-card{padding:27px 20px}.lesson-accounting-card h2{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.lesson-accounting-card,.lesson-accounting-backdrop{animation:none}}
