@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem('melodyVoiceTeacherSidebarCollapsedV1')==='1'&&window.matchMedia('(min-width:721px)').matches)document.documentElement.classList.add('teacher-sidebar-compact')}catch(e){}</script>
-<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261207-9"><link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2"><link rel="stylesheet" href="./assets/css/language.css"><link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8"><link rel="stylesheet" href="./assets/css/teacher-materials.css?v=20261207-4">
+<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261207-9"><link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2"><link rel="stylesheet" href="./assets/css/language.css"><link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8"><link rel="stylesheet" href="./assets/css/teacher-materials.css?v=20261207-3">
 <script src="./assets/js/language.js?v=20261206-20" defer></script><script src="./assets/js/preferences.js" defer></script>
 </head>
 <body><a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -46,16 +46,16 @@
 <div class="content-wrap materials-wrap">
 <div class="materials-hero"><div><p class="eyebrow">LÆRINGSBIBLIOTEK</p><h1>Materiell<span>.</span></h1><p>Samle, organiser og del ressurser med elevene dine — for både vokal og piano.</p></div><button class="materials-primary-btn" id="openMaterialModal" type="button"><span>＋</span> Legg til materiell</button></div>
 <div class="materials-demo-note"><span>✳</span><p><strong>Demonstrasjonsbibliotek.</strong> Materialer og tildelinger lagres lokalt i denne nettleseren. Ekte synkronisering mellom lærer- og elevkontoer, enheter og flere lærere krever at vi kobler til sikker database og fillagring.</p><b>DEMO</b></div>
-<div class="materials-stats"><article><span>ALLE RESSURSER</span><strong id="totalMaterials">03</strong><small>I ditt bibliotek</small></article><article><span>PUBLISERT</span><strong id="publishedMaterials">00</strong><small>Synlige for elever</small></article><article><span>TILDELT</span><strong id="assignedMaterials">00</strong><small>Med elevtilgang</small></article></div>
+<div class="materials-stats"><article><span>ALLE RESSURSER</span><strong id="totalMaterials">03</strong><small>I ditt bibliotek</small></article><article><span>PUBLISERT</span><strong id="publishedMaterials">00</strong><small>Synlige for elever</small></article><article><span>TILDELT</span><strong id="assignedMaterials">00</strong><small>Med elevtilgang</small></article><article><span>FAGOMRÅDER</span><strong>02</strong><small>Vokal og piano</small></article></div>
 <section class="materials-library-panel">
-<div class="materials-toolbar materials-library-toolbar">
-<div><p class="eyebrow">PERSONLIG LÆRINGSBIBLIOTEK</p><h2>Biblioteket ditt</h2><p class="materials-toolbar-hint">Alle ressursene dine samlet på ett sted. Velg hvem som skal få tilgang når du deler.</p></div>
-<div class="materials-tools"><label class="materials-search"><span>⌕</span><input id="materialSearch" type="search" placeholder="Søk etter materiell..." aria-label="Søk etter materiell"></label><select id="subjectFilter" aria-label="Filtrer fag"><option value="all">Alle fag</option><option value="voice">Vokal</option><option value="piano">Piano</option></select><select id="categoryFilter" aria-label="Filtrer kategori"><option value="all">Alle kategorier</option></select><select id="statusFilter" aria-label="Filtrer status"><option value="all">Alle statuser</option><option value="published">Publisert</option><option value="draft">Utkast</option></select><select id="assignmentFilter" aria-label="Filtrer tildeling"><option value="all">Alle tildelinger</option><option value="assigned">Tildelt</option><option value="unassigned">Ikke tildelt</option></select></div>
-</div>
-<div class="materials-library-summary"><span id="materialsResultCount">03 ressurser</span><span>Privat bibliotek · Kun synlig for deg inntil du deler</span></div>
-<div class="materials-card-grid" id="materialsGrid"></div>
-<div class="materials-empty" id="materialsEmpty" hidden><span>▤</span><h3>Ingen materiell ennå</h3><p>Biblioteket er tomt. Legg til din første ressurs, og velg senere hvilke elever som skal få tilgang.</p><button type="button" id="emptyAddMaterial">Legg til materiell</button></div>
+<section class="materials-student-workspace" aria-labelledby="studentWorkspaceTitle">
+<div class="materials-student-select"><div><p class="eyebrow">START MED EN ELEV</p><h2 id="studentWorkspaceTitle">Velg elev</h2><p>Søk etter eleven du vil forberede materiell til.</p></div><div class="materials-student-search"><label for="studentSearch">Søk etter elev</label><input id="studentSearch" type="search" placeholder="Skriv navn eller etternavn..." autocomplete="off" aria-controls="studentSearchResults" aria-autocomplete="list"></div><div class="materials-student-results" id="studentSearchResults" role="listbox" aria-label="Elevresultater"></div></div>
+<section class="materials-selected-student" id="selectedStudentProfile" hidden aria-live="polite"></section></section>
+<div class="materials-toolbar materials-student-materials-toolbar"><div><p class="eyebrow">PERSONLIG LÆRINGSBIBLIOTEK</p><h2 id="studentMaterialsTitle">Velg en elev først</h2></div><div class="materials-tools"><label class="materials-search"><span>⌕</span><input id="materialSearch" type="search" placeholder="Søk i materiell..." disabled></label><select id="subjectFilter" aria-label="Filtrer fag" disabled><option value="all">Alle fag</option><option value="voice">Vokal</option><option value="piano">Piano</option></select><select id="statusFilter" aria-label="Filtrer status" disabled><option value="all">Alle statuser</option><option value="published">Publisert</option><option value="draft">Utkast</option></select></div></div>
+<div class="materials-card-grid" id="materialsGrid" hidden></div>
+<div class="materials-empty" id="materialsEmpty" hidden><span>▤</span><h3>Ingen materiell ennå</h3><p>Legg til den første ressursen i biblioteket ditt. Du kan dele den med alle elevene eller velge bestemte elever.</p><button type="button" id="emptyAddMaterial">Legg til materiell</button></div>
 </section>
+<div class="materials-info-grid"><article><span class="materials-info-icon">◎</span><div><strong>Din egen lærer-bibliotek</strong><p>Hver lærerkonto skal ha sitt eget private bibliotek. Andre lærere får ikke tilgang til dine ressurser eller elevtildelinger.</p></div></article><article><span class="materials-info-icon">↗</span><div><strong>Del med riktige elever</strong><p>Publiser for alle elevene dine, eller velg enkeltpersoner. Elevene skal bare se materiell som er delt med dem.</p></div></article></div>
 <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO · DEMONSTRASJON</span></footer>
 </div>
 </main></div>
@@ -78,7 +78,7 @@
   <p id="materialFilePreview" hidden></p>
 </div></div>
 <label class="material-field">Eller lenke til ekstern ressurs<input name="url" type="url" placeholder="https://..."><small>Du kan laste opp en fil eller lime inn en ekstern lenke.</small></label>
-<div class="material-access-block"><strong>Hvem skal få tilgang?</strong><p class="material-access-hint">Velg elever eller del med alle. Hvis du ikke velger noen, blir ressursen bare lagret i ditt private bibliotek.</p><label class="material-check"><input type="checkbox" name="allStudents" id="allStudents"><span>Del med alle mine elever</span></label><div class="material-student-picker" id="materialStudentPicker"></div></div>
+<div class="material-access-block"><strong>Hvem skal få tilgang?</strong><label class="material-check"><input type="checkbox" name="allStudents" id="allStudents"><span>Del med alle mine elever</span></label><div class="material-student-picker" id="materialStudentPicker"></div></div>
 <label class="material-check publish-check"><input type="checkbox" name="published" checked><span>Publiser med en gang</span></label>
 <div class="material-form-feedback" id="materialFeedback" role="status" aria-live="polite"></div>
 <div class="material-modal-actions"><button type="button" class="materials-cancel-btn" id="cancelMaterialModal">Avbryt</button><button type="submit" class="materials-primary-btn">Lagre materiell</button></div>
@@ -87,7 +87,7 @@
 <script>
 (()=>{
 const STORE='melodyVoiceMaterialsDemoV1', STUDENTS='melodyVoiceTeacherStudentsDemoV1', TEACHER='alona-demo';
-const $=id=>document.getElementById(id), grid=$('materialsGrid'), empty=$('materialsEmpty'), modal=$('materialModal'), form=$('materialForm'), picker=$('materialStudentPicker'), allStudents=$('allStudents');
+const $=id=>document.getElementById(id), grid=$('materialsGrid'), empty=$('materialsEmpty'), modal=$('materialModal'), form=$('materialForm'), picker=$('materialStudentPicker'), allStudents=$('allStudents'), studentSearch=$('studentSearch'), searchResults=$('studentSearchResults'), profile=$('selectedStudentProfile');
 const MATERIAL_CATEGORIES={
  voice:['Pust og støtte','Vokalteknikk','Resonans og klang','Intonasjon','Artikulasjon og diksjon','Oppvarming','Repertoar og sanger','Musikkteori','Øvingsplan','Lydopptak'],
  piano:['Noter og partiturer','Fingerteknikk','Skalaer og akkorder','Rytme','Gehørtrening','Repertoar og stykker','Musikkteori','Øvingsplan','Pedal og uttrykk','Lyd- og videoeksempler']
@@ -119,59 +119,33 @@ const seed=[
 {id:'demo-voice-resonance',teacherId:TEACHER,title:'Resonans og klang',description:'Utforsk en friere og klarere stemme.',subject:'voice',type:'audio',category:'Vokalteknikk',url:'',assignedTo:'all',studentIds:[],published:false,createdAt:'2026-12-02'},
 {id:'demo-piano-scales',teacherId:TEACHER,title:'Grunnleggende skalaer',description:'Øv på jevn fingerteknikk og rytme.',subject:'piano',type:'pdf',category:'Teknikk',url:'',assignedTo:'all',studentIds:[],published:false,createdAt:'2026-12-03'}
 ];
-let materials=load();
+let materials=load(),selectedStudentId='';
+function load(){try{const x=JSON.parse(localStorage.getItem(STORE));const list=Array.isArray(x)?x.filter(m=>m.teacherId===TEACHER):seed.slice();list.forEach(m=>{if(CATEGORY_MIGRATION[m.category])m.category=CATEGORY_MIGRATION[m.category][m.subject]||m.category});return list}catch{return seed.slice()}}
+function save(){localStorage.setItem(STORE,JSON.stringify(materials));window.dispatchEvent(new CustomEvent('melody:materials-updated',{detail:{teacherId:TEACHER}}));}
+function students(){const fallback=[{id:'emma-larsen',name:'Emma Larsen',subject:'voice'},{id:'julia-berg',name:'Julia Berg',subject:'voice'},{id:'markus-dahl',name:'Markus Dahl',subject:'piano'}];try{const x=JSON.parse(localStorage.getItem(STUDENTS));return Array.isArray(x)?x:fallback}catch{return fallback}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function typeLabel(t){return ({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Ekstern lenke',exercise:'Øvelse',midi:'MIDI'})[t]||'Ressurs'}
 function render(){
- const q=$('materialSearch').value.trim().toLocaleLowerCase(),subject=$('subjectFilter').value,status=$('statusFilter').value,category=$('categoryFilter').value,assignment=$('assignmentFilter').value;
+ const q=$('materialSearch').value.trim().toLocaleLowerCase(),subject=$('subjectFilter').value,status=$('statusFilter').value,selectedStudent=selectedStudentId;
  const roster=students();
- const filtered=materials.filter(m=>(subject==='all'||m.subject===subject)&&(status==='all'||(status==='published'?m.published:!m.published))&&(category==='all'||m.category===category)&&(assignment==='all'||(assignment==='assigned'?(m.assignedTo==='all'||(m.studentIds||[]).length>0):(m.assignedTo!=='all'&&!(m.studentIds||[]).length)))&&[m.title,m.description,m.category,m.subject,typeLabel(m.type)].join(' ').toLocaleLowerCase().includes(q));
- grid.innerHTML=filtered.map(m=>{
-  const recipients=m.assignedTo==='all'?'Alle elever':(m.studentIds||[]).map(id=>roster.find(s=>String(s.id)===String(id))?.name).filter(Boolean).join(', ')||'Kun i biblioteket ditt';
-  return '<article class="material-library-card"><div class="material-card-art '+(m.subject==='piano'?'art-piano':'art-voice')+'"><span>'+(m.subject==='piano'?'♬':'♫')+'</span><small>'+(m.subject==='piano'?'PIANO':'VOKAL')+'</small><i>'+esc(m.category||'RESSURS')+'</i></div><div class="material-library-copy"><div class="material-card-meta"><span>'+esc(typeLabel(m.type))+'</span><b class="'+(m.published?'published':'draft')+'">'+(m.published?'PUBLISERT':'UTKAST')+'</b></div><h3>'+esc(m.title)+'</h3><p>'+esc(m.description||'Ingen beskrivelse lagt til.')+'</p><div class="material-assignment"><span>'+esc(recipients)+'</span><button type="button" data-manage-access="'+esc(m.id)+'">Administrer tilgang</button></div><div class="material-card-actions">'+(m.fileId?'<button type="button" data-download="'+esc(m.fileId)+'">Last ned fil ↓</button><button type="button" data-remove-file="'+esc(m.id)+'">Fjern fil</button>':m.url?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">Åpne ressurs ↗</a>':'<span class="no-file">Ingen fil/lenke ennå</span>')+'<button type="button" data-toggle="'+esc(m.id)+'">'+(m.published?'Avpubliser':'Publiser')+'</button><button type="button" class="delete-material" data-delete="'+esc(m.id)+'" aria-label="Slett '+esc(m.title)+'">Slett</button></div></div></article>';
- }).join('');
- grid.hidden=filtered.length===0;empty.hidden=filtered.length!==0;
- const noMatches=materials.length>0;
- empty.querySelector('h3').textContent=noMatches?'Ingen treff':'Ingen materiell ennå';
- empty.querySelector('p').textContent=noMatches?'Prøv å endre søket eller filtrene.':'Biblioteket er tomt. Legg til din første ressurs, og velg senere hvilke elever som skal få tilgang.';
+ const filtered=materials.filter(m=>(subject==='all'||m.subject===subject)&&(status==='all'||(status==='published'?m.published:!m.published))&&(selectedStudent&&(m.assignedTo==='all'||(m.studentIds||[]).includes(selectedStudent)))&&[m.title,m.description,m.category,m.subject,typeLabel(m.type)].join(' ').toLocaleLowerCase().includes(q));
+ grid.innerHTML=filtered.map(m=>'<article class="material-library-card"><div class="material-card-art '+(m.subject==='piano'?'art-piano':'art-voice')+'"><span>'+(m.subject==='piano'?'♬':'♫')+'</span><small>'+(m.subject==='piano'?'PIANO':'VOKAL')+'</small><i>'+esc(m.category||'RESSURS')+'</i></div><div class="material-library-copy"><div class="material-card-meta"><span>'+esc(typeLabel(m.type))+'</span><b class="'+(m.published?'published':'draft')+'">'+(m.published?'PUBLISERT':'UTKAST')+'</b></div><h3>'+esc(m.title)+'</h3><p>'+esc(m.description||'Ingen beskrivelse lagt til.')+'</p><div class="material-assignment">'+(m.assignedTo==='all'?'Alle elever':(m.studentIds||[]).map(id=>roster.find(s=>s.id===id)?.name).filter(Boolean).join(', ')||'Ingen elever valgt')+'</div><div class="material-card-actions">'+(m.fileId?'<button type="button" data-download="'+esc(m.fileId)+'">Last ned '+esc(m.fileName||'fil')+' ↓</button><button type="button" data-remove-file="'+esc(m.id)+'">Fjern fil</button>':m.url?'<a href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">Åpne ressurs ↗</a>':'<span class="no-file">Ingen fil/lenke ennå</span>')+'<button type="button" data-toggle="'+esc(m.id)+'">'+(m.published?'Avpubliser':'Publiser')+'</button><button type="button" class="delete-material" data-delete="'+esc(m.id)+'" aria-label="Slett '+esc(m.title)+'">Slett</button></div></div></article>').join('');
+ empty.hidden=!!selectedStudent&&filtered.length>0;grid.hidden=!selectedStudent||filtered.length===0;
  $('totalMaterials').textContent=String(materials.length).padStart(2,'0');
  $('publishedMaterials').textContent=String(materials.filter(m=>m.published&&(m.url||m.fileId)).length).padStart(2,'0');
  $('assignedMaterials').textContent=String(materials.filter(m=>m.assignedTo==='all'||(m.studentIds||[]).length).length).padStart(2,'0');
- $('materialsResultCount').textContent=filtered.length+' av '+materials.length+' ressurser';
  grid.querySelectorAll('[data-toggle]').forEach(btn=>btn.addEventListener('click',()=>{const m=materials.find(x=>x.id===btn.dataset.toggle);if(m){if(!m.published&&!m.url&&!m.fileId){alert('Legg til en fil- eller ressurslenke før du publiserer.');return;}m.published=!m.published;save();render()}}));
  grid.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>{if(!confirm('Slette denne ressursen fra biblioteket?'))return;const removed=materials.find(m=>m.id===btn.dataset.delete);materials=materials.filter(m=>m.id!==btn.dataset.delete);if(removed?.fileId)removeFileBlob(removed.fileId);save();render()}));
  grid.querySelectorAll('[data-download]').forEach(btn=>btn.addEventListener('click',()=>downloadFileBlob(btn.dataset.download)));
  grid.querySelectorAll('[data-remove-file]').forEach(btn=>btn.addEventListener('click',async()=>{const item=materials.find(m=>m.id===btn.dataset.removeFile);if(!item?.fileId||!confirm('Fjerne den opplastede filen? Ressursen beholdes, men må få en ny fil før den kan publiseres.'))return;await removeFileBlob(item.fileId);item.fileId=null;item.fileName='';item.fileSize=0;item.fileType='';item.published=false;save();render()}));
- grid.querySelectorAll('[data-manage-access]').forEach(btn=>btn.addEventListener('click',()=>openAccessModal(btn.dataset.manageAccess)));
 }
-function renderStudents(){
- const roster=students();
- picker.innerHTML=roster.map(s=>'<label class="material-check"><input type="checkbox" name="studentIds" value="'+esc(s.id)+'"><span>'+esc(s.name)+' <small>· '+(s.subject==='piano'?'Piano':'Vokal')+'</small></span></label>').join('')||'<p class="picker-empty">Legg til elever i elevlisten først.</p>';
-}
-function renderCategoryFilter(){
- const select=$('categoryFilter'),current=select.value;
- const categories=[...new Set(materials.map(m=>m.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'no'));
- select.innerHTML='<option value="all">Alle kategorier</option>'+categories.map(value=>'<option value="'+esc(value)+'">'+esc(value)+'</option>').join('');
- if(categories.includes(current))select.value=current;
-}
-function openAccessModal(id){
- const item=materials.find(m=>m.id===id);if(!item)return;
- openModal();
- form.elements.title.value=item.title;
- form.elements.description.value=item.description||'';
- setMaterialSubject(item.subject||'voice');
- $('materialCategory').value=item.category||$('materialCategory').value;
- form.elements.type.value=item.type||'pdf';
- form.elements.url.value=item.url||'';
- form.elements.published.checked=!!item.published;
- allStudents.checked=item.assignedTo==='all';
- picker.hidden=allStudents.checked;
- picker.querySelectorAll('input[name="studentIds"]').forEach(input=>input.checked=(item.studentIds||[]).some(id=>String(id)===String(input.value)));
- $('materialModalTitle').textContent='Administrer tilgang';
- form.dataset.editingId=item.id;
- form.querySelector('[type="submit"]').textContent='Lagre endringer';
- if(item.fileName){$('materialFilePreview').hidden=false;$('materialFilePreview').textContent='Eksisterende fil: '+item.fileName+' · Klikk for å bytte fil';}
-}
-function openModal(){renderStudents();form.reset();delete form.dataset.editingId;showSelectedFile(null);setMaterialSubject('voice');allStudents.checked=false;picker.hidden=false;picker.querySelectorAll('input[name="studentIds"]').forEach(input=>input.checked=false);$('materialModalTitle').textContent='Legg til materiell';form.querySelector('[type="submit"]').textContent='Lagre materiell';$('materialFeedback').textContent='';modal.hidden=false;document.body.classList.add('modal-open');form.elements.title.focus()}
-function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');form.reset();delete form.dataset.editingId;showSelectedFile(null);$('materialFeedback').textContent=''}
+function renderStudents(){const roster=students();renderStudentSearch();picker.innerHTML=roster.map(s=>'<label class="material-check"><input type="checkbox" name="studentIds" value="'+esc(s.id)+'"><span>'+esc(s.name)+' <small>· '+(s.subject==='piano'?'Piano':'Vokal')+'</small></span></label>').join('')||'<p class="picker-empty">Legg til elever i elevlisten først.</p>'}
+function renderStudentSearch(){const q=(studentSearch.value||'').trim().toLocaleLowerCase(),roster=students().filter(s=>(s.name+' '+(s.email||'')).toLocaleLowerCase().includes(q));searchResults.innerHTML=!q?'':roster.length?roster.map(s=>'<button type="button" role="option" aria-selected="'+(s.id===selectedStudentId)+'" data-select-student="'+esc(s.id)+'"><span class="student-result-avatar">'+esc((s.name||'?').charAt(0))+'</span><span><strong>'+esc(s.name)+'</strong><small>'+esc(s.email||'')+'</small></span><i>'+(s.subject==='piano'?'Piano':'Vokal')+'</i></button>').join(''):'<p>Ingen elever funnet.</p>'}
+function renderStudentProfile(student){if(!student){profile.hidden=true;$('studentMaterialsTitle').textContent='Velg en elev først';return;}profile.hidden=false;const total=Number(student.total||0),completed=Number(student.completed||0),remaining=Math.max(0,total-completed);$('studentMaterialsTitle').textContent='Materiell for '+student.name;profile.innerHTML='<div class="materials-profile-main"><span class="materials-profile-avatar">'+esc((student.name||'?').charAt(0))+'</span><div><p class="eyebrow">ELEVPROFIL</p><h3>'+esc(student.name)+'</h3><p>'+esc(student.email||'')+' · '+(student.subject==='piano'?'Piano':'Vokal')+'</p></div></div><div class="materials-profile-stats"><div><span>NIVÅ</span><strong>'+esc(student.level||'Ikke registrert')+'</strong></div><div><span>GJENNOMFØRT</span><strong>'+completed+' / '+total+'</strong><small>'+remaining+' timer igjen</small></div><div><span>VARIGHET</span><strong>'+Number(student.duration||0)+' min</strong><small>per undervisningstime</small></div></div><button class="materials-primary-btn" id="addMaterialForStudent" type="button"><span>＋</span> Legg til materiell</button>';$('addMaterialForStudent').addEventListener('click',()=>openModalForStudent(student.id))}
+function selectStudent(id){const student=students().find(s=>s.id===id);if(!student)return;selectedStudentId=id;studentSearch.value=student.name;searchResults.innerHTML='';renderStudentProfile(student);render();$('materialSearch').disabled=false;$('subjectFilter').disabled=false;$('statusFilter').disabled=false}
+function openModal(){renderStudents();form.reset();showSelectedFile(null);const assignedStudent=students().find(student=>String(student.id)===String(selectedStudentId));setMaterialSubject(assignedStudent?.subject==='piano'?'piano':'voice');allStudents.checked=false;picker.hidden=false;picker.querySelectorAll('input[name="studentIds"]').forEach(input=>input.checked=input.value===selectedStudentId);$('materialModalTitle').textContent='Legg til materiell';modal.hidden=false;document.body.classList.add('modal-open');form.elements.title.focus()}
+function openModalForStudent(id){selectedStudentId=id;openModal()}
+function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');form.reset();showSelectedFile(null);$('materialFeedback').textContent=''}
 const dropzone=$('materialDropzone'),fileInput=$('materialFileInput');
 function acceptDroppedFile(file){if(!file)return;if(file.size>MAX_FILE_SIZE){$('materialFeedback').textContent='Filen er for stor. Maksimal filstørrelse er 40 MB.';return}const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;showSelectedFile(file);$('materialFeedback').textContent=''}
 modal.addEventListener('dragover',event=>{if(!modal.hidden&&event.dataTransfer?.types?.includes('Files')){event.preventDefault();dropzone.classList.add('is-dragging')}});
@@ -188,7 +162,9 @@ dropzone.addEventListener('drop',event=>{const file=event.dataTransfer?.files?.[
 document.querySelectorAll('[data-subject-choice]').forEach(button=>button.addEventListener('click',()=>setMaterialSubject(button.dataset.subjectChoice)));
 $('openMaterialModal').addEventListener('click',openModal);$('emptyAddMaterial').addEventListener('click',openModal);$('closeMaterialModal').addEventListener('click',closeModal);$('cancelMaterialModal').addEventListener('click',closeModal);
 allStudents.addEventListener('change',()=>picker.hidden=allStudents.checked);
-['materialSearch','subjectFilter','categoryFilter','statusFilter','assignmentFilter'].forEach(id=>$(id).addEventListener(id==='materialSearch'?'input':'change',render));
+['materialSearch','subjectFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='materialSearch'?'input':'change',render));
+studentSearch.addEventListener('input',()=>{if(selectedStudentId){selectedStudentId='';profile.hidden=true;$('studentMaterialsTitle').textContent='Velg en elev først';$('materialSearch').disabled=true;$('subjectFilter').disabled=true;$('statusFilter').disabled=true;render();}renderStudentSearch();});
+searchResults.addEventListener('click',event=>{const button=event.target.closest('[data-select-student]');if(button)selectStudent(button.dataset.selectStudent);});
 function notifyStudentsAboutMaterial(item){
  if(!item.published||(!item.url&&!item.fileId))return;
  const key='melodyVoiceMessagesDemoV1';
@@ -204,23 +180,21 @@ function notifyStudentsAboutMaterial(item){
  }catch(error){console.warn('Could not create material notifications',error)}
 }
 form.addEventListener('submit',async event=>{
- event.preventDefault();const data=new FormData(form),url=String(data.get('url')||'').trim(),ids=data.getAll('studentIds'),editingId=form.dataset.editingId||'',existing=editingId?materials.find(m=>m.id===editingId):null;
+ event.preventDefault();const data=new FormData(form),url=String(data.get('url')||'').trim(),ids=data.getAll('studentIds');
  if(selectedFile&&selectedFile.size>MAX_FILE_SIZE){$('materialFeedback').textContent='Filen er for stor. Maksimal filstørrelse er 40 MB.';return}
- if(!selectedFile&&!url&&!existing?.fileId){$('materialFeedback').textContent='Last opp en fil eller legg til en ekstern lenke før du lagrer.';return}
+ if(!selectedFile&&!url){$('materialFeedback').textContent='Last opp en fil eller legg til en ekstern lenke før du lagrer.';return}
  if(url){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch{$('materialFeedback').textContent='Bruk en gyldig lenke som starter med https://';return}}
- let fileId=existing?.fileId||null;
- try{if(selectedFile){const newFileId=await saveFileBlob(selectedFile);if(existing?.fileId)await removeFileBlob(existing.fileId);fileId=newFileId}}catch(error){$('materialFeedback').textContent='Kunne ikke lagre filen i nettleseren. Prøv en mindre fil.';return}
- const item={...(existing||{}),id:existing?.id||'mat-'+Date.now(),teacherId:TEACHER,title:String(data.get('title')).trim(),description:String(data.get('description')||'').trim(),subject:String(data.get('subject')),type:String(data.get('type')),category:String(data.get('category')||'').trim(),url,fileId,fileName:selectedFile?.name||existing?.fileName||'',fileSize:selectedFile?.size||existing?.fileSize||0,fileType:selectedFile?.type||existing?.fileType||'',assignedTo:allStudents.checked?'all':'selected',studentIds:allStudents.checked?[]:ids,published:data.get('published')==='on',createdAt:existing?.createdAt||new Date().toISOString()};
- const wasPublished=!!existing?.published;
- if(existing){materials=materials.map(m=>m.id===editingId?item:m)}else materials.unshift(item);
- save();if(item.published&&(!wasPublished||JSON.stringify(existing?.studentIds||[])!==JSON.stringify(item.studentIds)||existing?.assignedTo!==item.assignedTo))notifyStudentsAboutMaterial(item);
- renderCategoryFilter();render();closeModal();
+ if(!allStudents.checked&&!ids.length){$('materialFeedback').textContent='Velg minst én elev, eller del med alle elevene.';return}
+ let fileId=null;
+ try{if(selectedFile)fileId=await saveFileBlob(selectedFile)}catch(error){$('materialFeedback').textContent='Kunne ikke lagre filen i nettleseren. Prøv en mindre fil.';return}
+ const item={id:'mat-'+Date.now(),teacherId:TEACHER,title:String(data.get('title')).trim(),description:String(data.get('description')||'').trim(),subject:String(data.get('subject')),type:String(data.get('type')),category:String(data.get('category')||'').trim(),url,fileId,fileName:selectedFile?.name||'',fileSize:selectedFile?.size||0,fileType:selectedFile?.type||'',assignedTo:allStudents.checked?'all':'selected',studentIds:allStudents.checked?[]:ids,published:data.get('published')==='on',createdAt:new Date().toISOString()};
+ materials.unshift(item);save();notifyStudentsAboutMaterial(item);render();closeModal();
 });
 $('teacherMobileMenu').addEventListener('click',()=>{const open=$('teacherSidebar').classList.toggle('is-open');$('teacherMobileMenu').setAttribute('aria-expanded',String(open))});
 document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{$('teacherSidebar').classList.remove('is-open');$('teacherMobileMenu').setAttribute('aria-expanded','false')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
-window.addEventListener('storage',e=>{if(e.key===STUDENTS)renderStudents();if(e.key===STORE){materials=load();renderCategoryFilter();render()}});
-renderStudents();setMaterialSubject('voice');renderCategoryFilter();render();
+window.addEventListener('storage',e=>{if(e.key===STUDENTS){renderStudents();renderStudentProfile(students().find(s=>s.id===selectedStudentId));render()}if(e.key===STORE){materials=load();render()}});
+renderStudents();setMaterialSubject('voice');renderStudentProfile(null);render();
 })();
 </script>
 <script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
