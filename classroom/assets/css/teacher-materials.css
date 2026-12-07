@@ -134,3 +134,13 @@
 @media(max-width:900px){.materials-student-select{grid-template-columns:1fr;gap:14px}.materials-student-results{grid-column:1}.materials-selected-student{grid-template-columns:1fr;gap:14px}.materials-selected-student .materials-primary-btn{justify-self:start}}
 @media(max-width:560px){.materials-student-select,.materials-selected-student{padding:16px}.materials-profile-stats{gap:7px}.materials-profile-stats>div{padding-left:8px}.materials-profile-stats strong{font-size:16px}.materials-student-materials-toolbar{align-items:flex-start;flex-direction:column}.materials-student-materials-toolbar .materials-tools{width:100%}}
 @media(prefers-reduced-motion:reduce){.materials-student-results button,.materials-selected-student{animation:none!important;transition:none!important}}
+
+
+/* Single live student search: results sit directly beneath the input */
+.materials-student-search{min-width:0;width:100%}
+.materials-student-search input{box-sizing:border-box;min-width:0;width:100%}
+.materials-student-results{grid-column:2;min-width:0;width:100%;margin-top:-4px;max-height:220px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.materials-student-results button{box-sizing:border-box;width:100%;min-width:0}
+.materials-student-results button>span:nth-child(2){overflow:hidden}
+.materials-student-results:empty{display:none}
+@media(max-width:900px){.materials-student-results{grid-column:1;margin-top:-8px}}
