@@ -446,3 +446,5 @@ body.modal-open{overflow:hidden}
  .teacher-widget-toolbar{opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.teacher-dashboard-widget,.teacher-widget-toolbar,.teacher-widget-actions button,.teacher-widget-library{transition:none;animation:none}}
+
+.teacher-dashboard-widget>.stat-card,.teacher-dashboard-widget>.panel,.teacher-dashboard-widget>.teacher-plan-card{height:auto;flex:1}
