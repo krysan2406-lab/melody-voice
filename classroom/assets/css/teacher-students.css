@@ -123,3 +123,53 @@ body.modal-open{overflow:hidden}
 .student-admin-card .student-edit-only[hidden]{display:none!important}
 .student-admin-card label.student-edit-only{margin-top:7px}
 @media(max-width:620px){.student-row-actions{justify-content:flex-start;flex-wrap:wrap}.student-row-actions button{padding:7px}}
+
+
+/* Refined student profile modal — editorial spacing and quiet motion */
+.student-admin-modal,.student-delete-modal{padding:clamp(12px,3vw,28px);isolation:isolate}
+.student-admin-backdrop{background:rgba(31,28,23,.48);backdrop-filter:blur(8px);animation:student-backdrop-in .28s ease both}
+.student-admin-card{width:min(100%,640px);max-height:min(88svh,820px);padding:clamp(22px,4vw,38px);border-color:rgba(166,138,102,.32);border-radius:8px;box-shadow:0 28px 90px rgba(35,29,21,.22),0 2px 10px rgba(35,29,21,.06);overscroll-behavior:contain}
+.student-admin-card>.eyebrow{margin:0 44px 7px 0;color:var(--bronze);font-size:9px;letter-spacing:.17em}
+.student-admin-card h2{margin:0 42px 5px 0;font-size:clamp(32px,5vw,42px);letter-spacing:-.025em}
+.student-modal-intro{margin:0 0 22px;font-size:12px}
+.student-admin-card form{display:grid;gap:17px}
+.student-form-identity{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.student-form-field{display:grid;align-content:start;gap:7px;min-width:0}
+.student-admin-card .student-form-field label{margin:0;color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.student-admin-card .student-form-field input{min-width:0;min-height:46px;padding:0 13px;border-radius:3px;background:rgba(247,243,237,.42);transition:border-color .22s,box-shadow .22s,background .22s}
+.student-admin-card .student-form-field input:focus{border-color:var(--bronze);background:var(--white);box-shadow:0 0 0 3px rgba(166,138,102,.12)}
+.student-subject-field{margin:0 0 0;padding:14px 16px;border-color:rgba(166,138,102,.28);background:rgba(247,243,237,.22);transition:border-color .25s,background .25s}
+.student-subject-field:focus-within{border-color:var(--bronze);background:rgba(247,243,237,.48)}
+.student-choice-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0}
+.student-choice-field{min-width:0}
+.student-choice-field legend{margin-bottom:9px;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.student-choice-options{gap:6px}
+.student-choice-option{min-height:54px;border-radius:3px;background:var(--white);transition:transform .22s cubic-bezier(.2,.7,.2,1),border-color .22s,color .22s,background .22s,box-shadow .22s}
+.student-choice-option strong{font-size:23px}
+.student-package-options .student-choice-option{flex-direction:column;gap:3px;padding:7px 3px}
+.student-package-options .student-choice-option strong{font-size:21px}
+.student-package-options .student-choice-option span{font-size:9px}
+.student-choice-option:hover{transform:translateY(-2px);box-shadow:0 5px 13px rgba(74,57,37,.07)}
+.student-choice-option.is-selected{box-shadow:0 5px 14px rgba(126,94,59,.18)}
+.student-modal-actions{position:sticky;bottom:-1px;z-index:1;margin:0 -4px -4px;padding:15px 4px 4px;background:linear-gradient(180deg,rgba(255,253,250,0),var(--white) 28%);gap:10px}
+.student-modal-actions button{min-height:44px;padding:0 18px;transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}
+.student-modal-actions button:hover{transform:translateY(-2px)}
+.student-modal-actions .teacher-primary-button{box-shadow:0 5px 14px rgba(38,36,31,.12)}
+.student-admin-close{transition:transform .25s,border-color .2s,background .2s}
+.student-admin-close:hover{transform:rotate(90deg);border-color:var(--bronze);background:rgba(166,138,102,.08)}
+.student-form-feedback:not(:empty){padding:9px 11px;border-left:2px solid var(--bronze);background:rgba(166,138,102,.08)}
+@keyframes student-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes student-modal-in{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:620px){
+  .student-admin-modal{padding:10px}
+  .student-admin-card{width:100%;max-height:calc(100svh - 20px);padding:23px 19px;border-radius:6px}
+  .student-admin-card form{gap:14px}
+  .student-form-identity{grid-template-columns:1fr;gap:12px}
+  .student-choice-grid{grid-template-columns:1fr;gap:15px}
+  .student-subject-field{padding:12px}
+  .student-package-options .student-choice-option{min-height:49px}
+  .student-modal-actions{padding-top:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .student-admin-card,.student-admin-backdrop,.student-choice-option,.student-admin-close,.student-modal-actions button{animation:none!important;transition:none!important}
+}
