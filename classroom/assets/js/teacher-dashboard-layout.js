@@ -35,8 +35,7 @@
     widget.dataset.size = (saved.sizes && saved.sizes[def.id]) || def.size;
     const bar = document.createElement('div');
     bar.className = 'teacher-widget-toolbar';
-    bar.innerHTML = '<span class="teacher-widget-drag" draggable="true" title="Dra for å flytte" aria-label="Flytt blokk">⠿</span><span class="teacher-widget-title"></span><div class="teacher-widget-actions"><button type="button" class="teacher-widget-size" aria-label="Endre blokkstørrelse" title="Endre størrelse">↔</button><button type="button" class="teacher-widget-hide" aria-label="Skjul blokk" title="Skjul blokk">×</button></div>';
-    bar.querySelector('.teacher-widget-title').textContent = def.title;
+    bar.innerHTML = '<span class="teacher-widget-drag" draggable="true" title="Dra for å flytte" aria-label="Flytt blokk">⠿</span><div class="teacher-widget-actions"><button type="button" class="teacher-widget-size" aria-label="Endre blokkstørrelse" title="Endre størrelse">⤢</button><button type="button" class="teacher-widget-hide" aria-label="Skjul blokk" title="Skjul blokk">−</button></div>';
     widget.append(bar, node);
     nodes.set(def.id, widget);
     widgets.set(def.id, def);
