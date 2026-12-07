@@ -195,6 +195,11 @@
     "Gå inn i Classroom og utforsk hvordan ditt personlige læringsrom vil fungere.": "Увійдіть до Classroom і ознайомтеся з можливостями вашого особистого навчального простору.",
     "DEMO · INGEN REGISTRERING": "ДЕМО · БЕЗ РЕЄСТРАЦІЇ",
     "Velkommen inn.": "Раді вас вітати.",
+    "Fortsett med Google": "Продовжити з Google",
+    "ELLER UTFORSK DEMO": "АБО ПЕРЕГЛЯНУТИ ДЕМО",
+    "Google-innlogging blir aktivert når sikker kontotilkobling er konfigurert.": "Вхід через Google стане доступним після налаштування безпечної авторизації.",
+    "Demoen bruker eksempeldata. Google-innlogging kobles til personlige kontoer når autentisering er konfigurert.": "Демо використовує тестові дані. Вхід через Google буде пов'язаний з особистими обліковими записами після налаштування авторизації.",
+
     "Du trenger ikke opprette konto eller oppgi e-post og passord for å utforske Classroom akkurat nå.": "Щоб ознайомитися з Classroom, наразі не потрібно створювати обліковий запис або вводити електронну пошту й пароль.",
     "Jeg er elev": "Я учень",
     "Se dine timer, pakker og læringsmateriell.": "Переглядайте свої заняття, пакети та навчальні матеріали.",
@@ -712,6 +717,11 @@
     "Gå inn i Classroom og utforsk hvordan ditt personlige læringsrom vil fungere.": "Войдите в Classroom и познакомьтесь с возможностями вашего личного учебного пространства.",
     "DEMO · INGEN REGISTRERING": "ДЕМО · БЕЗ РЕГИСТРАЦИИ",
     "Velkommen inn.": "Добро пожаловать.",
+    "Fortsett med Google": "Продолжить с Google",
+    "ELLER UTFORSK DEMO": "ИЛИ ПОСМОТРЕТЬ ДЕМО",
+    "Google-innlogging blir aktivert når sikker kontotilkobling er konfigurert.": "Вход через Google станет доступен после настройки безопасной авторизации.",
+    "Demoen bruker eksempeldata. Google-innlogging kobles til personlige kontoer når autentisering er konfigurert.": "Демо использует тестовые данные. Вход через Google будет связан с личными аккаунтами после настройки авторизации.",
+
     "Du trenger ikke opprette konto eller oppgi e-post og passord for å utforske Classroom akkurat nå.": "Чтобы ознакомиться с Classroom, сейчас не нужно создавать учётную запись или вводить электронную почту и пароль.",
     "Åpne demo-elevkonto": "Открыть демонстрационный кабинет",
     "Se kalender, undervisningsmateriell og elevoversikten.": "Посмотрите календарь, учебные материалы и обзор кабинета ученика.",
