@@ -159,3 +159,19 @@
 .material-card-actions .delete-material{margin-left:auto}
 @media(max-width:720px){.material-dropzone{padding:21px 12px}}
 @media(prefers-reduced-motion:reduce){.material-dropzone{transition:none}}
+
+/* Subject choice and contextual category controls */
+.material-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.material-subject-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.material-subject-choice{position:relative;display:flex;align-items:center;gap:12px;min-height:76px;padding:13px 15px;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--ink);text-align:left;cursor:pointer;transition:border-color .24s,background .24s,transform .24s,box-shadow .24s}
+.material-subject-choice:hover{transform:translateY(-2px);border-color:rgba(166,138,102,.65)}
+.material-subject-choice.is-selected{border-color:var(--bronze);background:rgba(166,138,102,.09);box-shadow:inset 0 0 0 1px rgba(166,138,102,.2)}
+.material-subject-symbol{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border-radius:50%;background:rgba(166,138,102,.12);color:var(--bronze-dark);font-family:Georgia,serif;font-size:24px}
+.material-subject-choice>span:nth-child(2){display:grid;gap:4px}
+.material-subject-choice strong{font-size:10px;letter-spacing:.12em}
+.material-subject-choice small{color:var(--muted);font-size:9px}
+.material-subject-choice>i{display:grid;place-items:center;width:18px;height:18px;margin-left:auto;border:1px solid var(--line);border-radius:50%;color:transparent;font-size:10px;font-style:normal;transition:all .2s}
+.material-subject-choice.is-selected>i{border-color:var(--bronze);background:var(--bronze);color:white}
+#materialCategory{min-height:42px}
+@media(max-width:520px){.material-subject-choices{gap:7px}.material-subject-choice{gap:8px;padding:10px;min-height:70px}.material-subject-symbol{flex-basis:32px;width:32px;height:32px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){.material-subject-choice,.material-subject-choice>i{transition:none}}
