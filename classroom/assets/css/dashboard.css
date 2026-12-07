@@ -770,3 +770,30 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
 @media(prefers-reduced-motion:reduce){
  .sidebar,.app-shell,.sidebar-brand,.brand-mark,.brand-mark img,.sidebar-user,.teacher-side-avatar,.teacher-side-avatar img,.sidebar-user-copy,.user-menu-mark,.side-nav,.nav-label,.nav-link,.nav-link svg,.nav-link span,.nav-count,.sidebar-bottom,.sidebar-footer,.sidebar-collapse-toggle,.sidebar-collapse-toggle svg{transition:none!important}
 }
+
+/* Teacher account popover: profile, preferences and session actions */
+.teacher-account-menu{position:relative;z-index:35;margin:22px 4px 28px}
+.teacher-account-menu .sidebar-user{margin:0;cursor:pointer;outline:0;transition:border-color .22s,background .22s,transform .22s}
+.teacher-account-menu .sidebar-user:hover,.teacher-account-menu .sidebar-user:focus-visible,.teacher-account-menu .sidebar-user[aria-expanded="true"]{border-color:rgba(195,164,122,.48);background:rgba(255,255,255,.085)}
+.teacher-account-menu .sidebar-user:focus-visible{box-shadow:0 0 0 2px rgba(195,164,122,.22)}
+.teacher-account-dropdown{position:absolute;z-index:60;top:calc(100% + 9px);left:0;width:226px;padding:8px;border:1px solid rgba(195,164,122,.25);border-radius:5px;background:#302c26;box-shadow:0 16px 42px rgba(0,0,0,.3);color:#eee8de;animation:teacher-account-in .2s cubic-bezier(.2,.7,.2,1) both}
+.teacher-account-dropdown[hidden]{display:none}
+.teacher-account-dropdown-head{display:grid;gap:2px;padding:9px 10px 11px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:5px}
+.teacher-account-dropdown-head strong{font-size:10px;font-weight:700;color:#f6efe5}
+.teacher-account-dropdown-head span{font-size:8px;color:#a99f92}
+.teacher-account-dropdown>a,.teacher-account-theme{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:3px;color:#d6cec2;font-size:9px;transition:background .18s,color .18s}
+.teacher-account-dropdown>a:hover{color:#fffaf2;background:rgba(255,255,255,.08)}
+.account-menu-icon{display:grid;place-items:center;flex:0 0 17px;width:17px;color:#c3a47a;font-size:14px}
+.teacher-account-theme{border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);margin:4px 0}
+.teacher-theme-switch{display:flex;gap:4px;margin-left:auto;padding:3px;border:1px solid rgba(255,255,255,.1);border-radius:4px;background:rgba(0,0,0,.12)}
+.teacher-theme-switch button{display:grid;place-items:center;width:27px;height:25px;padding:0;border:0;border-radius:3px;color:#b9afa1;background:transparent;cursor:pointer;font-size:14px;transition:background .18s,color .18s}
+.teacher-theme-switch button[aria-pressed="true"]{color:#292722;background:#c3a47a}
+.teacher-account-dropdown .teacher-account-logout{color:#d6b6a7}
+.teacher-account-dropdown .teacher-account-logout .account-menu-icon{color:#d6b6a7}
+@keyframes teacher-account-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:721px){
+ .app-shell.sidebar-is-collapsed .teacher-account-menu,html.teacher-sidebar-compact .app-shell .teacher-account-menu{width:48px;margin:18px 0 22px}
+ .app-shell.sidebar-is-collapsed .teacher-account-menu .sidebar-user,html.teacher-sidebar-compact .app-shell .teacher-account-menu .sidebar-user{justify-content:center;width:48px;padding:8px 0;border:0;background:transparent}
+ .app-shell.sidebar-is-collapsed .teacher-account-menu .teacher-account-dropdown,html.teacher-sidebar-compact .app-shell .teacher-account-menu .teacher-account-dropdown{top:0;left:58px}
+}
+@media(prefers-reduced-motion:reduce){.teacher-account-menu .sidebar-user,.teacher-account-dropdown,.teacher-account-dropdown>a,.teacher-theme-switch button{transition:none;animation:none}}
