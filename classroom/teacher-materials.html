@@ -109,12 +109,18 @@ function openModal(){renderStudents();form.reset();showSelectedFile(null);allStu
 function openModalForStudent(id){selectedStudentId=id;openModal()}
 function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');form.reset();showSelectedFile(null);$('materialFeedback').textContent=''}
 const dropzone=$('materialDropzone'),fileInput=$('materialFileInput');
+function acceptDroppedFile(file){if(!file)return;if(file.size>MAX_FILE_SIZE){$('materialFeedback').textContent='Filen er for stor. Maksimal filstørrelse er 40 MB.';return}const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;showSelectedFile(file);$('materialFeedback').textContent=''}
+modal.addEventListener('dragover',event=>{if(!modal.hidden&&event.dataTransfer?.types?.includes('Files')){event.preventDefault();dropzone.classList.add('is-dragging')}});
+modal.addEventListener('dragleave',event=>{if(!modal.contains(event.relatedTarget))dropzone.classList.remove('is-dragging')});
+modal.addEventListener('drop',event=>{if(!modal.hidden&&event.dataTransfer?.files?.length){event.preventDefault();event.stopPropagation();dropzone.classList.remove('is-dragging');acceptDroppedFile(event.dataTransfer.files[0])}});
+window.addEventListener('dragover',event=>{if(!modal.hidden&&event.dataTransfer?.types?.includes('Files'))event.preventDefault()});
+window.addEventListener('drop',event=>{if(!modal.hidden&&event.dataTransfer?.files?.length)event.preventDefault()});
 dropzone.addEventListener('click',()=>fileInput.click());
 dropzone.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();fileInput.click()}});
 fileInput.addEventListener('change',()=>{const file=fileInput.files?.[0];if(file)showSelectedFile(file)});
 ['dragenter','dragover'].forEach(type=>dropzone.addEventListener(type,event=>{event.preventDefault();dropzone.classList.add('is-dragging')}));
 ['dragleave','drop'].forEach(type=>dropzone.addEventListener(type,event=>{event.preventDefault();dropzone.classList.remove('is-dragging')}));
-dropzone.addEventListener('drop',event=>{const file=event.dataTransfer?.files?.[0];if(file){const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files;showSelectedFile(file)}});
+dropzone.addEventListener('drop',event=>{const file=event.dataTransfer?.files?.[0];if(file)acceptDroppedFile(file)});
 $('openMaterialModal').addEventListener('click',openModal);$('emptyAddMaterial').addEventListener('click',openModal);$('closeMaterialModal').addEventListener('click',closeModal);$('cancelMaterialModal').addEventListener('click',closeModal);
 allStudents.addEventListener('change',()=>picker.hidden=allStudents.checked);
 ['materialSearch','subjectFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='materialSearch'?'input':'change',render));
