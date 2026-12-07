@@ -64,10 +64,11 @@
 .material-modal-head .eyebrow{margin:0;color:var(--bronze-dark);font-size:8px;font-weight:700;letter-spacing:.16em}
 .material-modal-head h2{margin:5px 0;color:var(--ink);font:500 31px 'Cormorant Garamond',serif}
 .material-modal-head p:last-child{margin:0;color:var(--muted);font-size:10px}
-.material-modal-head>button{width:34px;height:34px;border:1px solid var(--line);border-radius:50%;color:var(--muted);background:var(--cream);font-size:22px;cursor:pointer}
+.material-modal-head>button{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;color:var(--muted);background:var(--cream);font-size:20px;line-height:1;cursor:pointer}
 .material-modal form{display:grid;gap:13px}
 .material-field{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:700}
 .material-field input,.material-field textarea,.material-field select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:4px;outline:0;color:var(--ink);background:var(--paper);font:12px Manrope,sans-serif}
+.material-field textarea{resize:none;min-height:104px}
 .material-field input:focus,.material-field textarea:focus,.material-field select:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(166,138,102,.1)}
 .material-field small{color:var(--muted);font-size:9px;font-weight:400;line-height:1.6}
 .material-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
