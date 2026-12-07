@@ -39,7 +39,13 @@ function complete(){
  if(!activeLesson)return;
  const summary=$('accountSummary')?.value.trim()||'';
  if(!summary){$('accountError').textContent='Skriv en kort oppsummering før du registrerer timen.';$('accountError').hidden=false;$('accountSummary').focus();return}
- const select=$('accountPackage'),packageId=select?.value||null,packages=read(PACKAGES,[]);
+ const select=$('accountPackage'),packageId=select?.value||null;
+ let packages=read(PACKAGES,null);
+ if(!Array.isArray(packages)){
+  const students=read(STUDENTS,[]);
+  packages=students.map((s,i)=>({id:'package-seed-'+s.id,studentId:s.id,studentName:s.name,subject:s.subject||'voice',duration:Number(s.duration)||45,total:Number(s.total)||4,completed:Number(s.completed)||0,price:null,paid:true,purchasedAt:'2026-12-01',status:Number(s.completed)>=Number(s.total)?'completed':'active',createdAt:new Date(Date.now()-i*86400000).toISOString()}));
+  write(PACKAGES,packages);
+ }
  const pkg=packageId?packages.find(p=>String(p.id)===String(packageId)):null;
  if(packageId&&(!pkg||Number(pkg.total)<=Number(pkg.completed||0))){$('accountError').textContent='Denne pakken har ingen timer igjen. Velg en annen pakke.';$('accountError').hidden=false;return}
  const student=getStudent(activeLesson.name);
