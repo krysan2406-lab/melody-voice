@@ -26,7 +26,7 @@
           <img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52">
         </a>
         <div class="brand-caption">Melody Voice<br>Lærerstudio</div>
-      </div>
+      <button class="sidebar-collapse-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Згорнути меню" title="Згорнути меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>
 
       <div class="sidebar-user teacher-sidebar-user">
         <div class="teacher-side-avatar"><img src="../assets/alona-about.webp" alt=""></div>
@@ -455,5 +455,6 @@
 const unread=(d.threads||[]).flatMap(t=>(t.messages||[]).filter(m=>m.from==='student'&&!m.readByTeacher).map(m=>({thread:t,message:m}))).sort((a,b)=>String(b.message.createdAt).localeCompare(String(a.message.createdAt)));
 const list=document.getElementById('teacherUnreadMessages'),badge=document.getElementById('teacherInboxUnreadCount');if(badge)badge.textContent=String(unread.length).padStart(2,'0');if(list)list.innerHTML=unread.length?unread.slice(0,4).map((x,i)=>{const t=x.thread,m=x.message,time=new Date(m.createdAt).toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'});return '<a class="teacher-inbox-row" href="./teacher-messages.html?student='+encodeURIComponent(t.studentId)+'"><span class="message-avatar '+(t.subject==='piano'?'message-avatar-lilac':i%2?'message-avatar-sage':'')+'">'+esc((t.name||'?').charAt(0))+'</span><span class="teacher-inbox-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(m.text)+'</small></span><time>'+time+'</time><i aria-hidden="true">↗</i></a>'}).join(''):'<p class="teacher-panel-note">Ingen uleste meldinger fra elever.</p>';
 const count=unread.length;document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(count).padStart(2,'0'));const label=document.getElementById('teacherUnreadPanelCount');if(label)label.textContent=String(count).padStart(2,'0')+' ULESTE'}
-render();window.addEventListener('storage',e=>{if(e.key===K)render()});window.addEventListener('melody:messages-updated',render)})();</script></body>
+render();window.addEventListener('storage',e=>{if(e.key===K)render()});window.addEventListener('melody:messages-updated',render)})();</script><script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
+</body>
 </html>
