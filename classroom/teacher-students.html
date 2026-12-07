@@ -294,7 +294,8 @@
       profileModal.querySelectorAll('.student-profile-next').forEach(node=>node.remove());
       const ledger=window.MelodyLessonLedger?.read().entries||[];
       const events=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherCalendarEvents')||'[]')}catch{return []}})();
-      const packages=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherPackagesDemoV1')||'[]')}catch{return []}})().filter(p=>String(p.studentId)===String(student.id));
+      const storedPackages=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherPackagesDemoV1')||'null')}catch{return null}})();
+      const packages=(Array.isArray(storedPackages)?storedPackages:[{id:'package-seed-'+student.id,studentId:student.id,studentName:student.name,subject:student.subject||'voice',duration:Number(student.duration)||45,total:Number(student.total)||4,completed:Number(student.completed)||0,paid:true,status:Number(student.completed)>=Number(student.total)?'completed':'active'}]).filter(p=>String(p.studentId)===String(student.id));
       const history=ledger.filter(entry=>String(entry.studentId)===String(student.id)&&['lesson_completed','lesson_no_show'].includes(entry.type)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
       const planned=events.filter(e=>e.name===student.name&&!['cancelled','completed','rescheduled'].includes(e.status)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
       $('studentProfileAvatar').textContent=(student.name||'?').trim().charAt(0).toUpperCase();
@@ -347,6 +348,8 @@
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open));});
     document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');}));
     render();
+    const requestedStudentId=new URLSearchParams(window.location.search).get('student');
+    if(requestedStudentId){const requestedStudent=students.find(s=>String(s.id)===String(requestedStudentId));if(requestedStudent)requestAnimationFrame(()=>openStudentProfile(requestedStudent));}
     if(currentFilter==='one-left') requestAnimationFrame(()=> $('studentsListPanel')?.scrollIntoView({behavior:'smooth',block:'start'}));
   })();
   </script>
