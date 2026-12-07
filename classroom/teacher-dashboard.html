@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>try{if(localStorage.getItem('melodyVoiceTeacherSidebarCollapsedV1')==='1'&&window.matchMedia('(min-width:721px)').matches)document.documentElement.classList.add('teacher-sidebar-compact')}catch(e){}</script>
-<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261207-6">
+<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261207-7">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-7">
@@ -29,21 +29,11 @@
         <div class="brand-caption">Melody Voice<br>Lærerstudio</div>
       <button class="sidebar-collapse-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Згорнути меню" title="Згорнути меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>
 
-      <div class="teacher-account-menu">
-      <div class="sidebar-user teacher-sidebar-user" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-controls="teacherAccountDropdown" data-account-menu-trigger>
-        <div class="teacher-side-avatar"><img src="../assets/alona-about.webp" alt=""></div>
-        <div class="sidebar-user-copy">
-          <strong>Alona Krysan</strong>
-          <span>Lærerkonto <i class="demo-dot"></i></span>
-        </div>
-        <span class="user-menu-mark" aria-hidden="true">⌄</span>
-      </div>
-      <div class="teacher-account-dropdown" id="teacherAccountDropdown" hidden>
-        <div class="teacher-account-dropdown-head"><strong>Alona Krysan</strong><span>Lærerkonto</span></div>
-        <a href="./teacher-settings.html"><span class="account-menu-icon">⚙</span>Innstillinger</a>
-        <div class="teacher-account-theme">
-          <span class="account-menu-icon">◐</span><span>Tema</span>
-          <div class="teacher-theme-switch"><button type="button" data-theme-choice="light" aria-label="Lyst tema" aria-pressed="true">☼</button><button type="button" data-theme-choice="dark" aria-label="Mørkt tema" aria-pressed="false">☾</button></div>
+      <a class="sidebar-user teacher-sidebar-user" href="./teacher-settings.html" aria-label="Åpne profilinnstillinger">
+      <div class="teacher-side-avatar"><img src="../assets/alona-about.webp" alt=""></div>
+      <div class="sidebar-user-copy"><strong>Alona Krysan</strong><span>Lærerkonto <i class="demo-dot"></i></span></div>
+      <span class="user-menu-mark" aria-hidden="true">↗</span>
+    </a>
         </div>
         <a class="teacher-account-logout" href="./index.html"><span class="account-menu-icon">↗</span>Logg ut</a>
       </div>
@@ -119,7 +109,17 @@
               <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
             </div>
           </div>
-          <div class="teacher-top-profile"><div class="teacher-top-avatar"><img src="../assets/alona-about.webp" alt=""></div><div><strong>Alona Krysan</strong><span>Vokal- og pianopedagog</span></div></div>
+          <div class="teacher-profile-menu">
+            <button class="teacher-top-profile" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="teacherProfileDropdown">
+              <span class="teacher-top-avatar"><img src="../assets/alona-about.webp" alt=""></span><span class="teacher-top-copy"><strong>Alona Krysan</strong><span>Vokal- og pianopedagog</span></span><span class="teacher-profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="teacher-profile-dropdown" id="teacherProfileDropdown" hidden>
+              <div class="teacher-profile-dropdown-head"><strong>Alona Krysan</strong><span>Lærerkonto</span></div>
+              <a href="./teacher-settings.html"><span>⚙</span>Profil og innstillinger</a>
+              <div class="teacher-profile-theme"><span>◐</span><span>Tema</span><div class="teacher-profile-theme-buttons"><button type="button" data-theme-choice="light" aria-label="Lyst tema" aria-pressed="true">☼</button><button type="button" data-theme-choice="dark" aria-label="Mørkt tema" aria-pressed="false">☾</button></div></div>
+              <a class="teacher-profile-logout" href="./index.html"><span>↗</span>Logg ut</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -468,6 +468,6 @@ const unread=(d.threads||[]).flatMap(t=>(t.messages||[]).filter(m=>m.from==='stu
 const list=document.getElementById('teacherUnreadMessages'),badge=document.getElementById('teacherInboxUnreadCount');if(badge)badge.textContent=String(unread.length).padStart(2,'0');if(list)list.innerHTML=unread.length?unread.slice(0,4).map((x,i)=>{const t=x.thread,m=x.message,time=new Date(m.createdAt).toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'});return '<a class="teacher-inbox-row" href="./teacher-messages.html?student='+encodeURIComponent(t.studentId)+'"><span class="message-avatar '+(t.subject==='piano'?'message-avatar-lilac':i%2?'message-avatar-sage':'')+'">'+esc((t.name||'?').charAt(0))+'</span><span class="teacher-inbox-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(m.text)+'</small></span><time>'+time+'</time><i aria-hidden="true">↗</i></a>'}).join(''):'<p class="teacher-panel-note">Ingen uleste meldinger fra elever.</p>';
 const count=unread.length;document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(count).padStart(2,'0'));const label=document.getElementById('teacherUnreadPanelCount');if(label)label.textContent=String(count).padStart(2,'0')+' ULESTE'}
 render();window.addEventListener('storage',e=>{if(e.key===K)render()});window.addEventListener('melody:messages-updated',render)})();</script><script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
-<script>(()=>{const wrap=document.querySelector('.teacher-account-menu'),trigger=document.querySelector('[data-account-menu-trigger]'),menu=document.getElementById('teacherAccountDropdown');if(!wrap||!trigger||!menu)return;function close(){menu.hidden=true;trigger.setAttribute('aria-expanded','false')}function toggle(){const opening=menu.hidden;menu.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening))}trigger.addEventListener('click',toggle);trigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle()}if(event.key==='Escape')close()});document.addEventListener('click',event=>{if(!wrap.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
+<script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
 </body>
 </html>
