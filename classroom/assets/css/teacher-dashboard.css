@@ -507,3 +507,6 @@ body.modal-open{overflow:hidden}
  .teacher-inbox-fixed,.teacher-plan-fixed{grid-column:1/-1}
  .teacher-inbox-fixed>.teacher-inbox-preview{margin-bottom:10px}
 }
+
+.teacher-inbox-fixed>.teacher-plan-fixed{display:block;width:100%;margin-top:12px}
+.teacher-inbox-fixed>.teacher-plan-fixed>.teacher-plan-card{width:100%;margin:0}
