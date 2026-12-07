@@ -685,3 +685,21 @@ body{font-size:15px;line-height:1.7}
  .app-shell.sidebar-is-collapsed .sidebar-bottom{flex-direction:column;align-items:center;gap:8px}
  .app-shell.sidebar-is-collapsed .sidebar-bottom>.nav-link{margin:0}
 }
+
+/* Apply persisted compact state before page scripts initialize to avoid layout flash */
+@media(min-width:721px){
+ html.teacher-sidebar-compact .app-shell{grid-template-columns:78px minmax(0,1fr)}
+ html.teacher-sidebar-compact .app-shell .sidebar{width:78px;align-items:center;padding:20px 10px 14px}
+ html.teacher-sidebar-compact .app-shell .sidebar-brand{justify-content:center;flex-wrap:wrap;width:100%;padding:0 0 18px}
+ html.teacher-sidebar-compact .app-shell .brand-mark img{width:43px;height:43px}
+ html.teacher-sidebar-compact .app-shell .brand-caption,html.teacher-sidebar-compact .app-shell .sidebar-user-copy,html.teacher-sidebar-compact .app-shell .user-menu-mark,html.teacher-sidebar-compact .app-shell .nav-label,html.teacher-sidebar-compact .app-shell .nav-link span,html.teacher-sidebar-compact .app-shell .sidebar-footer{display:none}
+ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle{margin:9px auto 0}
+ html.teacher-sidebar-compact .app-shell .sidebar-user{justify-content:center;width:100%;margin:18px 0 22px;padding:8px 0;border:0;background:transparent}
+ html.teacher-sidebar-compact .app-shell .nav-link{justify-content:center;width:48px;min-height:45px;padding:0}
+ html.teacher-sidebar-compact .app-shell .nav-link.is-active::before{left:-14px}
+ html.teacher-sidebar-compact .app-shell .nav-count{position:absolute;top:2px;right:0;display:grid;width:15px;height:15px;font-size:6px}
+ html.teacher-sidebar-compact .app-shell .side-nav{align-items:center;width:100%}
+ html.teacher-sidebar-compact .app-shell .nav-label-spaced{display:none}
+ html.teacher-sidebar-compact .app-shell .sidebar-bottom{display:flex;width:100%;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+ html.teacher-sidebar-compact .app-shell .sidebar-bottom>.nav-link{margin:0}
+}
