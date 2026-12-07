@@ -366,3 +366,38 @@ body.modal-open{overflow:hidden}
 .teacher-plan-validity strong{color:#806847;font-size:8px;font-weight:700}
 .teacher-plan-manage-link{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:9px 11px;border:1px solid rgba(166,138,102,.42);border-radius:3px;color:#725b3c;background:rgba(255,255,255,.32);font-size:9px;font-weight:700;text-decoration:none;transition:background .22s,border-color .22s,transform .22s}
 .teacher-plan-manage-link:hover{transform:translateY(-2px);border-color:#a88962;background:rgba(255,255,255,.7)}
+
+
+/* Top-right teacher account menu */
+.teacher-profile-menu{position:relative;display:flex;align-items:center;z-index:45}
+.teacher-profile-menu .teacher-top-profile{display:flex;align-items:center;gap:9px;padding:0 0 0 12px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.teacher-profile-menu .teacher-top-profile:focus-visible{outline:2px solid var(--bronze);outline-offset:5px}
+.teacher-profile-menu .teacher-top-avatar{display:block;flex:0 0 38px;width:38px;height:38px;overflow:hidden;border:1px solid rgba(166,138,102,.4);border-radius:50%;background:#4b4033}
+.teacher-profile-menu .teacher-top-avatar img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.teacher-profile-menu .teacher-top-copy{display:flex;flex-direction:column;gap:1px}
+.teacher-profile-menu .teacher-top-copy strong{color:var(--ink);font-size:9px;font-weight:700}
+.teacher-profile-menu .teacher-top-copy>span{color:var(--muted);font-size:8px}
+.teacher-profile-chevron{margin-left:4px;color:var(--muted);font-size:13px;transition:transform .2s ease}
+.teacher-profile-menu .teacher-top-profile[aria-expanded="true"] .teacher-profile-chevron{transform:rotate(180deg)}
+.teacher-profile-dropdown{position:absolute;top:calc(100% + 13px);right:0;z-index:80;display:grid;width:232px;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--white);box-shadow:0 16px 40px rgba(35,31,26,.16);animation:teacher-profile-in .2s ease both}
+.teacher-profile-dropdown[hidden]{display:none}
+.teacher-profile-dropdown-head{display:grid;gap:2px;padding:9px 10px 12px;border-bottom:1px solid var(--line);margin-bottom:5px}
+.teacher-profile-dropdown-head strong{color:var(--ink);font-size:10px}
+.teacher-profile-dropdown-head span{color:var(--muted);font-size:8px}
+.teacher-profile-dropdown>a,.teacher-profile-theme{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:3px;color:var(--ink);font-size:9px;transition:background .18s ease}
+.teacher-profile-dropdown>a:hover{background:var(--paper)}
+.teacher-profile-dropdown>a>span:first-child,.teacher-profile-theme>span:first-child{width:17px;color:var(--bronze);font-size:14px;text-align:center}
+.teacher-profile-theme{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0}
+.teacher-profile-theme-buttons{display:flex;gap:3px;margin-left:auto;padding:3px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+.teacher-profile-theme-buttons button{display:grid;place-items:center;width:27px;height:25px;padding:0;border:0;border-radius:3px;color:var(--muted);background:transparent;cursor:pointer;font-size:14px}
+.teacher-profile-theme-buttons button[aria-pressed="true"]{color:#fffaf2;background:var(--bronze-dark)}
+.teacher-profile-dropdown .teacher-profile-logout{color:#9c6657}
+.teacher-profile-dropdown .teacher-profile-logout>span:first-child{color:#9c6657}
+@keyframes teacher-profile-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){
+ .teacher-app-shell .teacher-top-profile{display:flex;gap:5px;padding-left:7px}
+ .teacher-profile-menu .teacher-top-avatar{width:31px;height:31px;flex-basis:31px}
+ .teacher-profile-menu .teacher-top-copy{display:none}
+ .teacher-profile-dropdown{right:0;top:calc(100% + 9px)}
+}
+@media(prefers-reduced-motion:reduce){.teacher-profile-dropdown,.teacher-profile-chevron,.teacher-profile-dropdown>a{animation:none;transition:none}}
