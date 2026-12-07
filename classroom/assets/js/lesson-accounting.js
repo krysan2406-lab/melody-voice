@@ -6,7 +6,7 @@ const read=(key,fallback)=>{try{const x=JSON.parse(localStorage.getItem(key)||'n
 const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
 let activeLesson=null;
 function getStudent(name){return read(STUDENTS,[]).find(s=>s.name===name)||null}
-function getPackages(name){const s=getStudent(name);return read(PACKAGES,[]).filter(p=>(p.studentId&&s&&String(p.studentId)===String(s.id)||p.studentName===name)&&p.status==='active'&&Number(p.total)>Number(p.completed||0))}
+function getPackages(name){const s=getStudent(name);let saved=read(PACKAGES,null);if(!Array.isArray(saved)){saved=s?[{id:'package-seed-'+s.id,studentId:s.id,studentName:s.name,total:Number(s.total)||4,completed:Number(s.completed)||0,status:'active'}]:[]}return saved.filter(p=>(p.studentId&&s&&String(p.studentId)===String(s.id)||p.studentName===name)&&p.status==='active'&&Number(p.total)>Number(p.completed||0))}
 function entries(id){return window.MelodyLessonLedger?.entriesForLesson(id)||[]}
 function getCompletion(id){return entries(id).find(x=>x.type==='lesson_completed')}
 function inject(){
