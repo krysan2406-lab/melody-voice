@@ -491,3 +491,19 @@ body.modal-open{overflow:hidden}
 @media(max-width:720px){
  .teacher-plan-fixed{grid-column:1/-1}
 }
+
+
+/* Keep student communication and subscription together in the fixed right rail */
+.teacher-inbox-fixed{grid-column:span 1;align-self:start;min-width:0}
+.teacher-inbox-fixed>.teacher-inbox-preview{width:100%;min-height:0;margin:0 0 12px;padding:15px 15px;border:1px solid #e5dccf;border-radius:5px;background:#fffdfa}
+.teacher-inbox-fixed .teacher-inbox-preview .panel-heading h2{font-size:23px}
+.teacher-inbox-fixed .teacher-inbox-preview .teacher-inbox-list{min-height:30px}
+.teacher-inbox-fixed .teacher-inbox-preview .teacher-inline-link{display:inline-flex;margin-top:8px}
+.teacher-plan-fixed{grid-column:span 1}
+@media(max-width:1100px){
+ .teacher-inbox-fixed,.teacher-plan-fixed{grid-column:span 2}
+}
+@media(max-width:720px){
+ .teacher-inbox-fixed,.teacher-plan-fixed{grid-column:1/-1}
+ .teacher-inbox-fixed>.teacher-inbox-preview{margin-bottom:10px}
+}
