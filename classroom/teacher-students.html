@@ -295,7 +295,7 @@
       const ledger=window.MelodyLessonLedger?.read().entries||[];
       const events=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherCalendarEvents')||'[]')}catch{return []}})();
       const storedPackages=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherPackagesDemoV1')||'null')}catch{return null}})();
-      const packages=(Array.isArray(storedPackages)?storedPackages:[{id:'package-seed-'+student.id,studentId:student.id,studentName:student.name,subject:student.subject||'voice',duration:Number(student.duration)||45,total:Number(student.total)||4,completed:Number(student.completed)||0,paid:true,status:Number(student.completed)>=Number(student.total)?'completed':'active'}]).filter(p=>String(p.studentId)===String(student.id));
+      const packages=(Array.isArray(storedPackages)&&storedPackages.length?storedPackages:[{id:'package-seed-'+student.id,studentId:student.id,studentName:student.name,subject:student.subject||'voice',duration:Number(student.duration)||45,total:Number(student.total)||4,completed:Number(student.completed)||0,paid:true,status:Number(student.completed)>=Number(student.total)?'completed':'active'}]).filter(p=>String(p.studentId)===String(student.id));
       const history=ledger.filter(entry=>String(entry.studentId)===String(student.id)&&['lesson_completed','lesson_no_show'].includes(entry.type)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
       const planned=events.filter(e=>e.name===student.name&&!['cancelled','completed','rescheduled'].includes(e.status)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
       $('studentProfileAvatar').textContent=(student.name||'?').trim().charAt(0).toUpperCase();
@@ -311,7 +311,7 @@
         const isNoShow=entry.type==='lesson_no_show';
         const note=entry.note||{};
         return '<article class="student-profile-history-item"><div class="student-profile-history-date"><strong>'+esc(date)+'</strong><span>'+esc(snap.time||'')+'</span></div><div class="student-profile-history-copy"><strong>'+(isNoShow?'No-show':'Undervisning gjennomført')+'</strong><span>'+esc(snap.subject==='piano'?'Piano':'Vokal')+' · '+Number(snap.minutes||student.duration||45)+' min</span>'+(note.summary?'<p>'+esc(note.summary)+'</p>':'')+(note.topics?'<small>Temaer: '+esc(note.topics)+'</small>':'')+'</div><span class="student-profile-status '+(isNoShow?'is-warning':'')+'">'+(isNoShow?'NO-SHOW':'GJENNOMFØRT')+'</span></article>';
-      }).join(''):'<p class="student-profile-empty">Ingen registrerte timer ennå. Registrer første gjennomførte time fra kalenderen.</p>';
+      }).join(''):'<p class="student-profile-empty">'+(Number(student.completed||0)>0?'Demooversikten viser '+Number(student.completed)+' tidligere gjennomførte timer. Detaljert historikk starter med nye registreringer.':'Ingen registrerte timer ennå. Registrer første gjennomførte time fra kalenderen.')+'</p>';
       if(planned[0])$('studentProfileHistory').insertAdjacentHTML('beforebegin','<div class="student-profile-next"><div><span>NESTE PLANLAGTE TIME</span><strong>'+esc(planned[0].date)+' · '+esc(planned[0].time)+'</strong></div><button type="button" class="lesson-accounting-primary" data-profile-register="'+esc(planned[0].id)+'">Registrer gjennomført time ↗</button></div>');
       profileModal.hidden=false;document.body.classList.add('modal-open');
     }
