@@ -360,3 +360,9 @@ body.modal-open{overflow:hidden}
 .teacher-stat-card-link:focus-visible{outline:2px solid #a88b65;outline-offset:3px}
 .teacher-stat-card-link .teacher-stat-trend{transition:transform .22s ease}
 .teacher-stat-card-link:hover .teacher-stat-trend{transform:translateX(3px)}
+
+
+.teacher-plan-validity{display:flex;justify-content:space-between;gap:10px;margin:12px 0 9px;padding-top:9px;border-top:1px solid rgba(166,138,102,.2);color:var(--muted);font-size:8px}
+.teacher-plan-validity strong{color:#806847;font-size:8px;font-weight:700}
+.teacher-plan-manage-link{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:9px 11px;border:1px solid rgba(166,138,102,.42);border-radius:3px;color:#725b3c;background:rgba(255,255,255,.32);font-size:9px;font-weight:700;text-decoration:none;transition:background .22s,border-color .22s,transform .22s}
+.teacher-plan-manage-link:hover{transform:translateY(-2px);border-color:#a88962;background:rgba(255,255,255,.7)}
