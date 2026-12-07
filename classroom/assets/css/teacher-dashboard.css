@@ -476,3 +476,18 @@ body.modal-open{overflow:hidden}
  .teacher-widget-drag{width:25px;height:25px}
  .teacher-widget-actions button{width:24px;height:24px}
 }
+
+
+/* Fixed subscription placement: a permanent product reminder beside today's schedule */
+.teacher-plan-fixed{grid-column:span 1;align-self:start;min-width:0;position:relative}
+.teacher-plan-fixed>.teacher-plan-card{width:100%;min-height:0;margin:0;padding:16px 15px;border:1px solid #e4dacb;border-radius:5px;background:linear-gradient(145deg,#f1eade 0%,#f8f4ec 100%);box-shadow:0 5px 18px rgba(66,53,36,.035)}
+.teacher-plan-fixed .teacher-plan-card h3{font-size:23px}
+.teacher-plan-fixed .teacher-plan-card>p{font-size:8px;line-height:1.55}
+.teacher-plan-fixed .teacher-plan-features{font-size:7px;gap:5px 8px;margin:10px 0 8px}
+.teacher-plan-fixed .teacher-plan-manage-link{min-height:32px}
+@media(max-width:1100px){
+ .teacher-plan-fixed{grid-column:span 2}
+}
+@media(max-width:720px){
+ .teacher-plan-fixed{grid-column:1/-1}
+}
