@@ -87,7 +87,7 @@
 <script>
 (()=>{
 const STORE='melodyVoiceMaterialsDemoV1', STUDENTS='melodyVoiceTeacherStudentsDemoV1', TEACHER='alona-demo';
-const $=id=>document.getElementById(id), grid=$('materialsGrid'), empty=$('materialsEmpty'), modal=$('materialModal'), form=$('materialForm'), picker=$('materialStudentPicker'), allStudents=$('allStudents'), studentSearch=$('studentSearch'), searchResults=$('studentSearchResults'), profile=$('selectedStudentProfile');
+const $=id=>document.getElementById(id), grid=$('materialsGrid'), empty=$('materialsEmpty'), modal=$('materialModal'), form=$('materialForm'), picker=$('materialStudentPicker'), allStudents=$('allStudents');
 const MATERIAL_CATEGORIES={
  voice:['Pust og støtte','Vokalteknikk','Resonans og klang','Intonasjon','Artikulasjon og diksjon','Oppvarming','Repertoar og sanger','Musikkteori','Øvingsplan','Lydopptak'],
  piano:['Noter og partiturer','Fingerteknikk','Skalaer og akkorder','Rytme','Gehørtrening','Repertoar og stykker','Musikkteori','Øvingsplan','Pedal og uttrykk','Lyd- og videoeksempler']
@@ -168,7 +168,7 @@ function openAccessModal(id){
  $('materialModalTitle').textContent='Administrer tilgang';
  form.dataset.editingId=item.id;
  form.querySelector('[type="submit"]').textContent='Lagre endringer';
- if(item.fileName)$('materialFilePreview').textContent='Eksisterende fil: '+item.fileName;
+ if(item.fileName){$('materialFilePreview').hidden=false;$('materialFilePreview').textContent='Eksisterende fil: '+item.fileName+' · Klikk for å bytte fil';}
 }
 function openModal(){renderStudents();form.reset();delete form.dataset.editingId;showSelectedFile(null);setMaterialSubject('voice');allStudents.checked=false;picker.hidden=false;picker.querySelectorAll('input[name="studentIds"]').forEach(input=>input.checked=false);$('materialModalTitle').textContent='Legg til materiell';form.querySelector('[type="submit"]').textContent='Lagre materiell';$('materialFeedback').textContent='';modal.hidden=false;document.body.classList.add('modal-open');form.elements.title.focus()}
 function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');form.reset();delete form.dataset.editingId;showSelectedFile(null);$('materialFeedback').textContent=''}
@@ -219,7 +219,7 @@ form.addEventListener('submit',async event=>{
 $('teacherMobileMenu').addEventListener('click',()=>{const open=$('teacherSidebar').classList.toggle('is-open');$('teacherMobileMenu').setAttribute('aria-expanded',String(open))});
 document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{$('teacherSidebar').classList.remove('is-open');$('teacherMobileMenu').setAttribute('aria-expanded','false')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
-window.addEventListener('storage',e=>{if(e.key===STUDENTS){renderStudents();renderStudentProfile(students().find(s=>s.id===selectedStudentId));render()}if(e.key===STORE){materials=load();renderCategoryFilter();render()}});
+window.addEventListener('storage',e=>{if(e.key===STUDENTS)renderStudents();if(e.key===STORE){materials=load();renderCategoryFilter();render()}});
 renderStudents();setMaterialSubject('voice');renderCategoryFilter();render();
 })();
 </script>
