@@ -14,9 +14,10 @@
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261207-9">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-9">
   <script src="./assets/js/language.js?v=20261206-20" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
+  <script src="./assets/js/teacher-dashboard-layout.js?v=20261207-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -135,6 +136,11 @@
           <b>DEMO</b>
         </div>
 
+        <div class="teacher-dashboard-tools">
+          <div><span class="eyebrow">DITT ARBEIDSOMRÅDE</span><p>Tilpass oversikten ved å flytte, endre størrelse på eller skjule blokker.</p></div>
+          <button class="teacher-primary-button" type="button" id="addDashboardWidget">＋ Legg til blokk</button>
+        </div>
+        <div class="teacher-dashboard-canvas" id="teacherDashboardCanvas" aria-label="Tilpassbar læreroversikt">
         <section class="stat-grid teacher-stat-grid" aria-label="Lærerens oversikt">
           <a class="stat-card stat-card-feature teacher-search-item teacher-stat-card-link" href="./teacher-students.html" data-search="aktive elever studentliste" aria-label="Åpne elevlisten">
             <div class="stat-top"><span>AKTIVE ELEVER</span><span class="stat-icon">♧</span></div>
@@ -240,6 +246,7 @@
             <a href="./teacher-materials.html" class="teacher-inline-link">Åpne materiellbiblioteket ↗</a>
           </article>
         </section>
+        </div>
 
         <section class="teacher-settings-strip" id="teacherSettings">
           <div><p class="eyebrow">LÆREROMRÅDE</p><strong>Din undervisning. Ditt digitale arbeidsrom.</strong><span>Profil, språk og utseende samles her når lærerinnstillingene er klare.</span></div>
