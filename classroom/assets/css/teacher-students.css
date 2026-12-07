@@ -210,3 +210,13 @@ body.modal-open{overflow:hidden}
 .student-profile-footer a{display:inline-flex;align-items:center;padding:0 16px;border-radius:3px;background:var(--ink);color:#fff;text-decoration:none;font-size:10px}
 @media(max-width:620px){.student-profile-modal{padding:9px}.student-profile-card{max-height:calc(100svh - 18px);padding:22px 17px}.student-profile-stats{gap:6px}.student-profile-stats>div{padding:10px}.student-profile-history-item{grid-template-columns:76px minmax(0,1fr);gap:9px}.student-profile-status{grid-column:2;justify-self:start}.student-profile-next{align-items:stretch;flex-direction:column}.student-profile-next .lesson-accounting-primary{width:100%}.student-profile-footer{display:grid;grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.student-profile-card,.student-profile-backdrop,.student-profile-close{animation:none!important;transition:none!important}}
+
+
+/* Student identity is the primary profile link */
+.student-identity-open{width:auto;padding:0;border:0;border-radius:4px;color:inherit;background:transparent;text-align:left;font:inherit;cursor:pointer;transition:opacity .18s ease}
+.student-identity-open:hover{opacity:.78}
+.student-identity-open .student-avatar{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.student-identity-open:hover .student-avatar{transform:translateY(-1px);border-color:var(--bronze);box-shadow:0 3px 10px rgba(80,62,39,.1)}
+.student-identity-open strong{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .18s ease}
+.student-identity-open:hover strong{text-decoration-color:var(--bronze)}
+.student-identity-open:focus-visible{outline:2px solid var(--bronze);outline-offset:4px}
