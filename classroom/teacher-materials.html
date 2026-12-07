@@ -46,7 +46,7 @@
 <div class="content-wrap materials-wrap">
 <div class="materials-hero"><div><p class="eyebrow">LÆRINGSBIBLIOTEK</p><h1>Materiell<span>.</span></h1><p>Samle, organiser og del ressurser med elevene dine — for både vokal og piano.</p></div><button class="materials-primary-btn" id="openMaterialModal" type="button"><span>＋</span> Legg til materiell</button></div>
 <div class="materials-demo-note"><span>✳</span><p><strong>Demonstrasjonsbibliotek.</strong> Materialer og tildelinger lagres lokalt i denne nettleseren. Ekte synkronisering mellom lærer- og elevkontoer, enheter og flere lærere krever at vi kobler til sikker database og fillagring.</p><b>DEMO</b></div>
-<div class="materials-stats"><article><span>ALLE RESSURSER</span><strong id="totalMaterials">03</strong><small>I ditt bibliotek</small></article><article><span>PUBLISERT</span><strong id="publishedMaterials">00</strong><small>Synlige for elever</small></article><article><span>TILDELT</span><strong id="assignedMaterials">00</strong><small>Med elevtilgang</small></article><article><span>FAGOMRÅDER</span><strong>02</strong><small>Vokal og piano</small></article></div>
+<div class="materials-stats"><article><span>ALLE RESSURSER</span><strong id="totalMaterials">03</strong><small>I ditt bibliotek</small></article><article><span>PUBLISERT</span><strong id="publishedMaterials">00</strong><small>Synlige for elever</small></article><article><span>TILDELT</span><strong id="assignedMaterials">00</strong><small>Med elevtilgang</small></article></div>
 <section class="materials-library-panel">
 <div class="materials-toolbar materials-library-toolbar">
 <div><p class="eyebrow">PERSONLIG LÆRINGSBIBLIOTEK</p><h2>Biblioteket ditt</h2><p class="materials-toolbar-hint">Alle ressursene dine samlet på ett sted. Velg hvem som skal få tilgang når du deler.</p></div>
@@ -78,7 +78,7 @@
   <p id="materialFilePreview" hidden></p>
 </div></div>
 <label class="material-field">Eller lenke til ekstern ressurs<input name="url" type="url" placeholder="https://..."><small>Du kan laste opp en fil eller lime inn en ekstern lenke.</small></label>
-<div class="material-access-block"><strong>Hvem skal få tilgang?</strong><label class="material-check"><input type="checkbox" name="allStudents" id="allStudents"><span>Del med alle mine elever</span></label><div class="material-student-picker" id="materialStudentPicker"></div></div>
+<div class="material-access-block"><strong>Hvem skal få tilgang?</strong><p class="material-access-hint">Velg elever eller del med alle. Hvis du ikke velger noen, blir ressursen bare lagret i ditt private bibliotek.</p><label class="material-check"><input type="checkbox" name="allStudents" id="allStudents"><span>Del med alle mine elever</span></label><div class="material-student-picker" id="materialStudentPicker"></div></div>
 <label class="material-check publish-check"><input type="checkbox" name="published" checked><span>Publiser med en gang</span></label>
 <div class="material-form-feedback" id="materialFeedback" role="status" aria-live="polite"></div>
 <div class="material-modal-actions"><button type="button" class="materials-cancel-btn" id="cancelMaterialModal">Avbryt</button><button type="submit" class="materials-primary-btn">Lagre materiell</button></div>
@@ -208,7 +208,6 @@ form.addEventListener('submit',async event=>{
  if(selectedFile&&selectedFile.size>MAX_FILE_SIZE){$('materialFeedback').textContent='Filen er for stor. Maksimal filstørrelse er 40 MB.';return}
  if(!selectedFile&&!url&&!existing?.fileId){$('materialFeedback').textContent='Last opp en fil eller legg til en ekstern lenke før du lagrer.';return}
  if(url){try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch{$('materialFeedback').textContent='Bruk en gyldig lenke som starter med https://';return}}
- if(!allStudents.checked&&!ids.length){$('materialFeedback').textContent='Velg minst én elev, eller del med alle elevene.';return}
  let fileId=existing?.fileId||null;
  try{if(selectedFile){const newFileId=await saveFileBlob(selectedFile);if(existing?.fileId)await removeFileBlob(existing.fileId);fileId=newFileId}}catch(error){$('materialFeedback').textContent='Kunne ikke lagre filen i nettleseren. Prøv en mindre fil.';return}
  const item={...(existing||{}),id:existing?.id||'mat-'+Date.now(),teacherId:TEACHER,title:String(data.get('title')).trim(),description:String(data.get('description')||'').trim(),subject:String(data.get('subject')),type:String(data.get('type')),category:String(data.get('category')||'').trim(),url,fileId,fileName:selectedFile?.name||existing?.fileName||'',fileSize:selectedFile?.size||existing?.fileSize||0,fileType:selectedFile?.type||existing?.fileType||'',assignedTo:allStudents.checked?'all':'selected',studentIds:allStudents.checked?[]:ids,published:data.get('published')==='on',createdAt:existing?.createdAt||new Date().toISOString()};
