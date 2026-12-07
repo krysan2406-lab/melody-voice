@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261206-4">
   <link rel="stylesheet" href="./assets/css/teacher-students.css?v=20261206-3">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261207-1">
   <script src="./assets/js/language.js?v=20261206-20" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head><body>
@@ -195,7 +196,20 @@
     </section>
   </div>
 
+  <div class="student-profile-modal" id="studentProfileModal" hidden>
+    <button class="student-profile-backdrop" type="button" data-close-profile aria-label="Lukk"></button>
+    <section class="student-profile-card" role="dialog" aria-modal="true" aria-labelledby="studentProfileName">
+      <button class="student-profile-close" type="button" data-close-profile aria-label="Lukk">×</button>
+      <p class="eyebrow">MELODY VOICE · STUDENT PROFILE</p>
+      <div class="student-profile-heading"><span class="student-profile-avatar" id="studentProfileAvatar">E</span><div><h2 id="studentProfileName">Elev</h2><p id="studentProfileMeta"></p></div></div>
+      <div class="student-profile-stats" id="studentProfileStats"></div>
+      <section class="student-profile-section"><div class="student-profile-section-head"><div><p class="eyebrow">UNDERVISNING</p><h3>Undervisningspakker</h3></div><a href="./teacher-packages.html">Se alle pakker ↗</a></div><div id="studentProfilePackages"></div></section>
+      <section class="student-profile-section"><div class="student-profile-section-head"><div><p class="eyebrow">HISTORIKK</p><h3>Undervisningshistorikk</h3></div><span id="studentProfileHistoryCount"></span></div><div id="studentProfileHistory"></div></section>
+      <div class="student-profile-footer"><button class="student-secondary-button" type="button" data-close-profile>Lukk</button><a class="teacher-primary-button" href="./teacher-calendar.html">Åpne kalender ↗</a></div>
+    </section>
+  </div>
   <script src="./assets/js/lesson-ledger.js"></script>
+  <script src="./assets/js/lesson-accounting.js?v=20261207-2"></script>
   <script>
   (() => {
     const STORE_KEY = 'melodyVoiceTeacherStudentsDemoV1';
@@ -222,7 +236,7 @@
         const percent=Math.min(100,Math.round((s.completed/Math.max(1,s.total))*100));
         const status=s.completed>=s.total?'PAKKE FULLFØRT':s.total-s.completed<=2?'FORNY PAKKE':s.status;
         const tone=status==='FORNY PAKKE'?'warning':status==='PAKKE FULLFØRT'?'complete':'active';
-        return '<tr><td><span class="student-identity"><i class="student-avatar">'+esc(s.name.trim().charAt(0).toUpperCase())+'</i><span><strong>'+esc(s.name)+'</strong><small>'+esc(s.email)+'</small></span></span></td><td><span class="student-subject-tag '+(s.subject==='piano'?'is-piano':'is-voice')+'">'+esc(s.subject==='piano'?'Piano':'Vokal')+'</span></td><td><span class="student-duration">'+Number(s.duration)+' min</span></td><td><span class="student-progress"><strong>'+Number(s.completed)+' / '+Number(s.total)+'</strong><small>'+Math.max(0,Number(s.total)-Number(s.completed))+' igjen</small></span><span class="student-progress-track"><i style="width:'+percent+'%"></i></span></td><td class="student-next-lesson">'+esc(s.next||'Ikke planlagt')+'</td><td><span class="student-state '+tone+'">'+esc(status)+'</span></td><td><div class="student-row-actions"><button class="student-edit-button" type="button" data-edit-student="'+esc(s.id)+'" aria-label="Rediger '+esc(s.name)+'">Rediger</button><button class="student-remove-button" type="button" data-remove-student="'+esc(s.id)+'" aria-label="Fjern '+esc(s.name)+'">Fjern</button></div></td></tr>';
+        return '<tr><td><span class="student-identity"><i class="student-avatar">'+esc(s.name.trim().charAt(0).toUpperCase())+'</i><span><strong>'+esc(s.name)+'</strong><small>'+esc(s.email)+'</small></span></span></td><td><span class="student-subject-tag '+(s.subject==='piano'?'is-piano':'is-voice')+'">'+esc(s.subject==='piano'?'Piano':'Vokal')+'</span></td><td><span class="student-duration">'+Number(s.duration)+' min</span></td><td><span class="student-progress"><strong>'+Number(s.completed)+' / '+Number(s.total)+'</strong><small>'+Math.max(0,Number(s.total)-Number(s.completed))+' igjen</small></span><span class="student-progress-track"><i style="width:'+percent+'%"></i></span></td><td class="student-next-lesson">'+esc(s.next||'Ikke planlagt')+'</td><td><span class="student-state '+tone+'">'+esc(status)+'</span></td><td><div class="student-row-actions"><button class="student-edit-button" type="button" data-open-profile="'+esc(s.id)+'" aria-label="Åpne profil for '+esc(s.name)+'">Profil</button><button class="student-edit-button" type="button" data-edit-student="'+esc(s.id)+'" aria-label="Rediger '+esc(s.name)+'">Rediger</button><button class="student-remove-button" type="button" data-remove-student="'+esc(s.id)+'" aria-label="Fjern '+esc(s.name)+'">Fjern</button></div></td></tr>';
       }).join('');
       empty.hidden=filtered.length!==0;
       $('activeStudentCount').textContent=students.filter(s=>s.completed<s.total).length;
@@ -274,7 +288,43 @@
       }
       save();render();form.reset();closeModal();
     });
+    const profileModal=$('studentProfileModal');
+    function openStudentProfile(student){
+      if(!student)return;
+      const ledger=window.MelodyLessonLedger?.read().entries||[];
+      const events=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherCalendarEvents')||'[]')}catch{return []}})();
+      const packages=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherPackagesDemoV1')||'[]')}catch{return []}})().filter(p=>String(p.studentId)===String(student.id));
+      const history=ledger.filter(entry=>String(entry.studentId)===String(student.id)&&['lesson_completed','lesson_no_show'].includes(entry.type)).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+      const planned=events.filter(e=>e.name===student.name&&!['cancelled','completed','rescheduled'].includes(e.status)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+      $('studentProfileAvatar').textContent=(student.name||'?').trim().charAt(0).toUpperCase();
+      $('studentProfileName').textContent=student.name;
+      $('studentProfileMeta').textContent=(student.email||'')+' · '+(student.subject==='piano'?'Piano':'Vokal')+' · '+Number(student.duration||45)+' min';
+      const totalCompleted=history.filter(x=>x.type==='lesson_completed').length;
+      const currentPackage=packages.filter(p=>p.status==='active'&&Number(p.total)>Number(p.completed||0)).reduce((best,p)=>!best||Number(p.total)-Number(p.completed)<Number(best.total)-Number(best.completed)?p:best,null);
+      $('studentProfileStats').innerHTML='<div><strong>'+totalCompleted+'</strong><span>Registrerte timer</span></div><div><strong>'+ (currentPackage?Math.max(0,Number(currentPackage.total)-Number(currentPackage.completed)):Math.max(0,Number(student.total)-Number(student.completed)))+'</strong><span>Timer igjen</span></div><div><strong>'+(planned[0]?planned[0].date+' · '+planned[0].time:'—')+'</strong><span>Neste time</span></div>';
+      $('studentProfilePackages').innerHTML=packages.length?packages.map(p=>'<article class="student-profile-package"><div><strong>'+Number(p.completed||0)+' / '+Number(p.total)+'</strong><span>'+Math.max(0,Number(p.total)-Number(p.completed||0))+' timer igjen</span></div><small>'+(p.status==='completed'?'Fullført':p.paid?'Betalt · Aktiv':'Avventer betaling')+'</small></article>').join(''):'<p class="student-profile-empty">Ingen pakker registrert ennå.</p>';
+      $('studentProfileHistoryCount').textContent=String(history.length).padStart(2,'0');
+      $('studentProfileHistory').innerHTML=history.length?history.map(entry=>{
+        const snap=entry.lessonSnapshot||{},date=snap.date||entry.createdAt?.slice(0,10)||'';
+        const isNoShow=entry.type==='lesson_no_show';
+        const note=entry.note||{};
+        return '<article class="student-profile-history-item"><div class="student-profile-history-date"><strong>'+esc(date)+'</strong><span>'+esc(snap.time||'')+'</span></div><div class="student-profile-history-copy"><strong>'+(isNoShow?'No-show':'Undervisning gjennomført')+'</strong><span>'+esc(snap.subject==='piano'?'Piano':'Vokal')+' · '+Number(snap.minutes||student.duration||45)+' min</span>'+(note.summary?'<p>'+esc(note.summary)+'</p>':'')+(note.topics?'<small>Temaer: '+esc(note.topics)+'</small>':'')+'</div><span class="student-profile-status '+(isNoShow?'is-warning':'')+'">'+(isNoShow?'NO-SHOW':'GJENNOMFØRT')+'</span></article>';
+      }).join(''):'<p class="student-profile-empty">Ingen registrerte timer ennå. Registrer første gjennomførte time fra kalenderen.</p>';
+      if(planned[0])$('studentProfileHistory').insertAdjacentHTML('beforebegin','<div class="student-profile-next"><div><span>NESTE PLANLAGTE TIME</span><strong>'+esc(planned[0].date)+' · '+esc(planned[0].time)+'</strong></div><button type="button" class="lesson-accounting-primary" data-profile-register="'+esc(planned[0].id)+'">Registrer gjennomført time ↗</button></div>');
+      profileModal.hidden=false;document.body.classList.add('modal-open');
+    }
+    function closeStudentProfile(){profileModal.hidden=true;document.body.classList.remove('modal-open')}
+    profileModal.querySelectorAll('[data-close-profile]').forEach(button=>button.addEventListener('click',closeStudentProfile));
+    profileModal.addEventListener('click',event=>{
+      const register=event.target.closest('[data-profile-register]');if(!register)return;
+      const events=(()=>{try{return JSON.parse(localStorage.getItem('melodyVoiceTeacherCalendarEvents')||'[]')}catch{return []}})();
+      const lesson=events.find(item=>String(item.id)===String(register.dataset.profileRegister));
+      if(lesson&&window.MelodyLessonAccounting?.open){closeStudentProfile();window.MelodyLessonAccounting.open(lesson)}
+    });
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!profileModal.hidden)closeStudentProfile()});
     tbody.addEventListener('click',event=>{
+      const profileButton=event.target.closest('[data-open-profile]');
+      if(profileButton){openStudentProfile(students.find(s=>String(s.id)===profileButton.dataset.openProfile));return;}
       const editButton=event.target.closest('[data-edit-student]');
       if(editButton){openEditModal(students.find(s=>s.id===editButton.dataset.editStudent));return;}
       const button=event.target.closest('[data-remove-student]');if(!button)return;
