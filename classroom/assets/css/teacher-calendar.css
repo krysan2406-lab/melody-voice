@@ -501,3 +501,10 @@
 .lesson-accounting-danger:hover{background:rgba(183,124,114,.1)}
 @media(max-width:600px){.lesson-accounting-card{padding:27px 20px}.lesson-accounting-card h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.lesson-accounting-card,.lesson-accounting-backdrop{animation:none}}
+
+.calendar-event.is-completed{border-color:#819477!important;background:rgba(129,148,119,.12)!important}
+.calendar-completed-badge{display:inline-flex;align-self:flex-start;margin-top:4px;padding:3px 6px;border:1px solid #a8b69f;border-radius:3px;color:#6f8666;background:rgba(129,148,119,.12);font-size:8px;font-style:normal;font-weight:700;letter-spacing:.04em}
+.upcoming-row.is-completed{background:linear-gradient(90deg,rgba(129,148,119,.07),transparent 60%)}
+.upcoming-completed-status{color:#71866b!important;background:rgba(129,148,119,.12)!important}
+:root[data-theme="dark"] .calendar-event.is-completed{border-color:#71866b!important;background:#30382d!important}
+:root[data-theme="dark"] .calendar-completed-badge,:root[data-theme="dark"] .upcoming-completed-status{border-color:#5c7356;color:#b6c9ad;background:#30382d!important}
