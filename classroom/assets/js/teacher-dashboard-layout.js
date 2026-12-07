@@ -27,11 +27,11 @@
   const fixedInbox = document.createElement('aside');
   fixedInbox.className = 'teacher-inbox-fixed';
   fixedInbox.setAttribute('aria-label', 'Meldinger fra elever');
-  if (inboxCard) fixedInbox.append(inboxCard);
   const fixedPlan = document.createElement('aside');
   fixedPlan.className = 'teacher-plan-fixed';
   fixedPlan.setAttribute('aria-label', 'Teacher plan');
-  if (planCard) fixedPlan.append(planCard);
+  if (inboxCard) fixedInbox.append(inboxCard);
+  if (planCard) fixedInbox.append(fixedPlan), fixedPlan.append(planCard);
 
   definitions.forEach(def => {
     const statIndex = ['students-count', 'weekly-hours', 'active-packages', 'renewal-packages'].indexOf(def.id);
@@ -61,12 +61,11 @@
       const widget = nodes.get(id);
       if (!saved.hidden || !saved.hidden.includes(id)) canvas.append(widget);
       if (id === 'today-lessons') {
-        if (inboxCard) canvas.append(fixedInbox);
-        if (planCard) canvas.append(fixedPlan);
+        if (inboxCard || planCard) canvas.append(fixedInbox);
       }
     });
     if (inboxCard && !fixedInbox.isConnected) canvas.append(fixedInbox);
-    if (planCard && !fixedPlan.isConnected) canvas.append(fixedPlan);
+    if ((inboxCard || planCard) && !fixedInbox.isConnected) canvas.append(fixedInbox);
   }
 
   function persist() {
