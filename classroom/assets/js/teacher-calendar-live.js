@@ -621,6 +621,10 @@ function closeFloatingPickers() {
   $("studentPickerTrigger").setAttribute("aria-expanded", "false");
   $("datePickerPopover").hidden = true;
   $("datePickerTrigger").setAttribute("aria-expanded", "false");
+  if ($("datePickerWrap") && $("datePickerPopover").parentElement !== $("datePickerWrap")) {
+    $("datePickerWrap").appendChild($("datePickerPopover"));
+    $("datePickerPopover").style.cssText = "";
+  }
   $("timePickerOptions").hidden = true;
   $("timePickerTrigger").setAttribute("aria-expanded", "false");
 }
@@ -834,6 +838,7 @@ function bindDateAndTimePickers() {
     const popover = $("datePickerPopover");
     closeFloatingPickers();
     const open = popover.hidden;
+    if (open) document.body.appendChild(popover);
     popover.hidden = !open;
     $("datePickerTrigger").setAttribute("aria-expanded", String(open));
     if (open) requestAnimationFrame(positionDatePickerPopover);
@@ -855,8 +860,7 @@ function bindDateAndTimePickers() {
     const [year, month] = $("lessonDate").value.split("-").map(Number);
     state.dateCursor = new Date(Date.UTC(year, month - 1, 1, 12));
     renderDatePicker();
-    $("datePickerPopover").hidden = true;
-    $("datePickerTrigger").setAttribute("aria-expanded", "false");
+    closeFloatingPickers();
   });
   $("datePickerClear").addEventListener("click", () => {
     $("lessonDate").value = "";
