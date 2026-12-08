@@ -645,7 +645,7 @@
         if(date===item.date&&time===item.time)continue;
         const end=minute+duration;
         const conflict=events.some(other=>{
-          if(other.id===item.id||other.status==='cancelled'||other.date!==date)return false;
+          if(String(other.id)===String(item.id)||['cancelled','rescheduled','superseded'].includes(other.status)||other.date!==date)return false;
           const [oh,om]=other.time.split(':').map(Number),otherStart=oh*60+om,otherEnd=otherStart+Number(other.minutes||45);
           return minute<otherEnd+buffer&&end+buffer>otherStart;
         });
