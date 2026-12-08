@@ -8,7 +8,7 @@ let activeLesson=null;
 function getStudent(name){return read(STUDENTS,[]).find(s=>s.name===name)||null}
 function getPackages(name){const s=getStudent(name);let saved=read(PACKAGES,null);if(!Array.isArray(saved)){saved=s?[{id:'package-seed-'+s.id,studentId:s.id,studentName:s.name,total:Number(s.total)||4,completed:Number(s.completed)||0,status:'active'}]:[]}return saved.filter(p=>(p.studentId&&s&&String(p.studentId)===String(s.id)||p.studentName===name)&&p.status==='active'&&Number(p.total)>Number(p.completed||0))}
 function entries(id){return window.MelodyLessonLedger?.entriesForLesson(id)||[]}
-function getCompletion(id){return entries(id).find(x=>x.type==='lesson_completed')}
+function getCompletion(id){return window.MelodyLessonLedger?.activeCompletionForLesson(id)||null}
 function inject(){
  if($('lessonAccountingModal'))return;
  const root=document.createElement('div');root.id='lessonAccountingModal';root.className='lesson-accounting-modal';root.hidden=true;
@@ -26,7 +26,7 @@ function open(lesson){
  const state=$('lessonAccountingState'),body=$('lessonAccountingBody');
  if(completed){
   const note=completed.note||{};
-  state.innerHTML='<span class="lesson-accounting-pill is-complete">GJENNOMFØRT</span><span class="lesson-accounting-pill">'+(records.some(x=>x.type==='lesson_debit')&&!records.some(x=>x.type==='lesson_credit')?'PAKKE DEBITERT': 'IKKE DEBITERT')+'</span>';
+  const activeDebit=window.MelodyLessonLedger?.activeDebitForLesson(lesson.id);\n  state.innerHTML='<span class="lesson-accounting-pill is-complete">GJENNOMFØRT</span><span class="lesson-accounting-pill">'+(activeDebit?'PAKKE DEBITERT': 'IKKE DEBITERT')+'</span>';
   body.innerHTML='<div class="lesson-note-view"><h3>Notater fra timen</h3>'+[['Temaer',note.topics],['Dette fungerte godt',note.wentWell],['Fokus til neste time',note.nextFocus],['Oppsummering',note.summary]].filter(x=>x[1]).map(x=>'<div><span>'+x[0]+'</span><p>'+esc(x[1])+'</p></div>').join('')+'</div><button type="button" class="lesson-accounting-danger" data-account-undo>Angre registrering av gjennomført time</button><p class="lesson-accounting-hint">Angring registreres som en egen korrigering i historikken. Den opprinnelige registreringen slettes ikke.</p>';
  }else{
   state.innerHTML='<span class="lesson-accounting-pill">PLANLAGT TIME</span>';
@@ -52,16 +52,28 @@ function complete(){
  const lesson={...activeLesson,studentId:student?.id||''};
  const result=window.MelodyLessonLedger.complete(lesson,packageId,{topics:$('accountTopics')?.value||'',wentWell:$('accountWentWell')?.value||'',nextFocus:$('accountNextFocus')?.value||'',summary});
  if(!result.ok){$('accountError').textContent=result.duplicate?'Denne timen er allerede registrert som gjennomført.':'Kunne ikke registrere timen. Kontroller opplysningene.';$('accountError').hidden=false;return}
- if(pkg){pkg.completed=Math.min(Number(pkg.total),Number(pkg.completed||0)+1);if(pkg.completed>=Number(pkg.total))pkg.status='completed';write(PACKAGES,packages);window.dispatchEvent(new Event('melody:packages-updated'));const students=read(STUDENTS,[]),s=students.find(x=>String(x.id)===String(pkg.studentId));if(s){s.completed=pkg.completed;s.total=pkg.total;s.status=pkg.completed>=pkg.total?'PAKKE FULLFØRT':'AKTIV';write(STUDENTS,students);window.dispatchEvent(new Event('melody:students-updated'))}}
+ if(pkg&&!result.alreadyDebited){pkg.completed=Math.min(Number(pkg.total),Number(pkg.completed||0)+1);if(pkg.completed>=Number(pkg.total))pkg.status='completed';write(PACKAGES,packages);window.dispatchEvent(new Event('melody:packages-updated'));const students=read(STUDENTS,[]),s=students.find(x=>String(x.id)===String(pkg.studentId));if(s){s.completed=pkg.completed;s.total=pkg.total;s.status=pkg.completed>=pkg.total?'PAKKE FULLFØRT':'AKTIV';write(STUDENTS,students);window.dispatchEvent(new Event('melody:students-updated'))}}
  const all=read(EVENTS,[]),item=all.find(x=>String(x.id)===String(activeLesson.id));if(item){item.status='completed';item.completedAt=new Date().toISOString();write(EVENTS,all)}
  window.classroomRenderCalendar?.();open({...activeLesson,status:'completed'});
 }
 function undo(){
  if(!activeLesson)return;
- const result=window.MelodyLessonLedger.reverseDebit(activeLesson.id,'Teacher reversed completed lesson');
- if(result.ok){const debit=entries(activeLesson.id).find(x=>x.type==='lesson_debit');if(debit){const packages=read(PACKAGES,[]),p=packages.find(x=>String(x.id)===String(debit.packageId));if(p){p.completed=Math.max(0,Number(p.completed||0)-1);if(p.status==='completed')p.status='active';write(PACKAGES,packages);window.dispatchEvent(new Event('melody:packages-updated'));const students=read(STUDENTS,[]),s=students.find(x=>String(x.id)===String(p.studentId));if(s){s.completed=p.completed;s.total=p.total;s.status='AKTIV';write(STUDENTS,students);window.dispatchEvent(new Event('melody:students-updated'))}}}
- const all=read(EVENTS,[]),item=all.find(x=>String(x.id)===String(activeLesson.id));if(item){item.status='scheduled';item.reversedAt=new Date().toISOString();write(EVENTS,all)}window.classroomRenderCalendar?.();open({...activeLesson,status:'scheduled'});
- }else{const host=$('lessonAccountingBody');host.insertAdjacentHTML('beforeend','<p class="lesson-accounting-hint">Ingen aktiv pakketrekking å angre.</p>')}
+ const result=window.MelodyLessonLedger.reverseCompletion(activeLesson.id,'Teacher reversed completed lesson');
+ if(result.ok){
+  const debit=result.debit;
+  if(debit){
+   const packages=read(PACKAGES,[]),pkg=packages.find(item=>String(item.id)===String(debit.packageId));
+   if(pkg){pkg.completed=Math.max(0,Number(pkg.completed||0)-1);if(pkg.status==='completed')pkg.status='active';write(PACKAGES,packages);window.dispatchEvent(new Event('melody:packages-updated'));
+    const students=read(STUDENTS,[]),student=students.find(item=>String(item.id)===String(pkg.studentId));
+    if(student){student.completed=pkg.completed;student.total=pkg.total;student.status='AKTIV';write(STUDENTS,students);window.dispatchEvent(new Event('melody:students-updated'))}
+   }
+  }
+  const all=read(EVENTS,[]),item=all.find(entry=>String(entry.id)===String(activeLesson.id));
+  if(item){item.status='planned';item.reversedAt=new Date().toISOString();write(EVENTS,all)}
+  window.classroomRenderCalendar?.();open({...activeLesson,status:'planned'});
+ }else{
+  const host=$('lessonAccountingBody');host.insertAdjacentHTML('beforeend','<p class="lesson-accounting-hint">Denne registreringen kan ikke angres på nytt.</p>');
+ }
 }
 window.MelodyLessonAccounting={open,close};
 inject();
