@@ -17,6 +17,10 @@
   <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261208-1">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
+  <style>
+body:not([data-teacher-calendar-ready="true"]) .calendar-content{visibility:hidden}
+body[data-teacher-calendar-ready="error"] .calendar-content{visibility:visible}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
