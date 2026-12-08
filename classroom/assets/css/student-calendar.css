@@ -76,3 +76,53 @@ body.student-lesson-open{overflow:hidden}
 @media(max-width:850px){.student-calendar-heading{flex-direction:column}.student-calendar-controls{justify-content:flex-start}.student-calendar-grid.week-view{grid-template-columns:repeat(4,minmax(0,1fr))}.student-calendar-week-column:nth-child(n+5){display:none}}
 @media(max-width:620px){.student-calendar-panel{padding:15px 12px}.student-calendar-controls{width:100%;justify-content:space-between;gap:5px}.student-calendar-month-control{flex:1;justify-content:space-between}.student-calendar-month-control strong{min-width:0;font-size:16px}.student-calendar-view-switch button{min-width:40px;padding:0 5px}.student-calendar-grid.month-view{grid-template-columns:repeat(7,minmax(0,1fr))}.student-calendar-weekday{font-size:6px}.student-calendar-day{min-height:62px;padding:5px 3px;gap:4px}.student-day-number{width:19px;height:19px;font-size:8px}.student-calendar-mini{padding:3px 2px;font-size:6px}.student-calendar-grid.week-view{grid-template-columns:repeat(2,minmax(0,1fr))}.student-calendar-week-column:nth-child(n+5){display:grid}.student-calendar-week-column:nth-child(n+3){display:none}.student-calendar-grid.day-view{padding:12px}.student-lesson-dialog-card{padding:22px 18px}}
 @media(prefers-reduced-motion:reduce){.student-calendar-panel *,.student-lesson-dialog *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Dedicated student calendar page refinements */
+.student-calendar-page .main-area{min-width:0}
+.student-calendar-content{max-width:1500px}
+.student-calendar-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:10px 0 24px}
+.student-calendar-page-heading h1{margin:4px 0 7px;color:var(--ink);font:500 clamp(38px,4vw,56px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.045em}
+.student-calendar-page-heading h1 em{color:var(--bronze);font-weight:400}
+.student-calendar-page-heading>div>p:last-child{margin:0;color:var(--muted);font-size:12px}
+.student-calendar-back{padding:10px 14px;border:1px solid var(--line);border-radius:3px;color:var(--bronze-dark);font-size:9px;text-decoration:none;transition:background .2s,border-color .2s}
+.student-calendar-back:hover{border-color:var(--bronze);background:var(--paper)}
+.student-calendar-full{padding:26px 25px 17px;animation:student-calendar-page-enter .45s cubic-bezier(.2,.7,.25,1) both}
+.student-calendar-full .student-calendar-heading{align-items:flex-end;margin-bottom:22px}
+.student-calendar-full .student-calendar-heading h2{font-size:clamp(28px,3vw,38px)}
+.student-calendar-full .student-calendar-subtitle{margin-top:7px;font-size:10px}
+.student-calendar-full .student-calendar-grid.month-view{min-height:490px}
+.student-calendar-full .student-calendar-day{min-height:80px;padding:9px}
+.student-calendar-full .student-calendar-mini{font-size:8px;cursor:grab}
+.student-calendar-full .student-calendar-mini[draggable="true"]:active{cursor:grabbing}
+.student-calendar-event[draggable="true"]{cursor:grab}
+.student-calendar-event.is-dragging,.student-calendar-mini.is-dragging{opacity:.45;transform:scale(.98)}
+.student-calendar-day.is-drop-target,.student-calendar-week-column.is-drop-target{position:relative;z-index:2;background:color-mix(in srgb,var(--sand) 58%,var(--white));box-shadow:inset 0 0 0 2px var(--bronze)}
+.student-calendar-day.is-drop-target:after,.student-calendar-week-column.is-drop-target:after{content:'Slipp for å velge ny dato';position:absolute;right:6px;bottom:6px;padding:4px 6px;border-radius:2px;color:var(--white);background:var(--bronze);font-size:7px;pointer-events:none}
+.student-calendar-drag-hint{color:var(--bronze-dark);font-weight:600}
+.student-calendar-note{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:15px 17px;border:1px solid var(--line);border-left:2px solid var(--bronze);border-radius:3px;background:var(--paper);animation:student-calendar-page-enter .55s .08s both}
+.student-calendar-note>span{color:var(--bronze);font-size:17px}
+.student-calendar-note p{margin:0;color:var(--muted);font-size:9px;line-height:1.7}
+.student-calendar-note strong{color:var(--ink)}
+.student-dialog-hint{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:8px;line-height:1.6}
+.student-reschedule-dialog[hidden]{display:none}
+.student-reschedule-dialog{position:fixed;z-index:1001;inset:0;display:grid;place-items:center;padding:18px}
+.student-reschedule-card{position:relative;width:min(100%,440px);padding:28px;border:1px solid var(--line);border-radius:6px;background:var(--white);box-shadow:0 25px 80px rgba(0,0,0,.2);animation:student-calendar-rise .3s cubic-bezier(.2,.7,.25,1) both}
+.student-reschedule-card h2{margin:5px 35px 8px;color:var(--ink);font:500 32px 'Cormorant Garamond',Georgia,serif}
+.student-reschedule-summary{margin:0 0 20px;color:var(--muted);font-size:9px}
+.student-reschedule-label{display:block;margin:14px 0 6px;color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.student-reschedule-card input,.student-reschedule-card select{width:100%;min-height:42px;padding:0 11px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:var(--paper);font:10px 'Manrope',sans-serif}
+.student-reschedule-availability{margin-top:8px;color:var(--muted);font-size:8px;line-height:1.5}
+.student-reschedule-error{color:#a35f4e;font-size:9px}
+.student-reschedule-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.student-reschedule-actions button{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:3px;font:600 9px 'Manrope',sans-serif;cursor:pointer}
+.student-reschedule-cancel{color:var(--muted);background:transparent}
+.student-reschedule-confirm{border-color:var(--bronze)!important;color:#fff;background:var(--bronze)}
+.student-reschedule-confirm:disabled{opacity:.45;cursor:not-allowed}
+.student-calendar-page .student-calendar-view-switch button{min-width:52px}
+.student-calendar-page .student-calendar-grid.week-view{gap:10px}
+.student-calendar-page .student-calendar-week-column{min-height:250px;padding:12px}
+.student-calendar-page .student-calendar-week-events{gap:10px}
+.student-calendar-page .student-calendar-day-focus{max-width:760px}
+@keyframes student-calendar-page-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.student-calendar-full .student-calendar-grid.month-view{min-height:0}.student-calendar-full .student-calendar-day{min-height:68px}.student-calendar-page .student-calendar-grid.week-view{grid-template-columns:repeat(4,minmax(0,1fr))}.student-calendar-page .student-calendar-week-column:nth-child(n+5){display:none}}
+@media(max-width:620px){.student-calendar-page-heading{align-items:flex-start;flex-direction:column}.student-calendar-full{padding:16px 11px}.student-calendar-full .student-calendar-heading{gap:12px}.student-calendar-page .student-calendar-controls{justify-content:flex-start}.student-calendar-full .student-calendar-day{min-height:58px;padding:4px 2px}.student-calendar-page .student-calendar-mini{font-size:6px}.student-calendar-page .student-calendar-grid.week-view{grid-template-columns:repeat(2,minmax(0,1fr))}.student-calendar-page .student-calendar-week-column:nth-child(n+3){display:none}.student-reschedule-card{padding:23px 18px}}
