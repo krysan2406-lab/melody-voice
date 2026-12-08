@@ -1,4 +1,4 @@
-import { supabase } from "./assets/js/core/supabase-client.js";
+import { supabase } from "./core/supabase-client.js";
 const $=id=>document.getElementById(id);
 const token=new URLSearchParams(location.search).get("token")||"";
 let mode="login",busy=false;
