@@ -37,7 +37,12 @@ for (const file of htmlFiles) {
     if (/\btype\s*=\s*["']application\/(?:ld\+)?json["']/i.test(match[1])) continue;
     summary.inlineScripts += 1;
     try {
-      new Script(match[2], { filename: `${path.relative(ROOT, file)} inline script` });
+      if (/\\btype\\s*=\\s*["']module["']/i.test(match[1])) {
+        const result = spawnSync(process.execPath, ['--check', '--input-type=module'], { input: match[2], encoding: 'utf8' });
+        if (result.status !== 0) throw new Error((result.stderr || result.stdout).trim());
+      } else {
+        new Script(match[2], { filename: `${path.relative(ROOT, file)} inline script` });
+      }
     } catch (error) {
       errors.push(`${path.relative(ROOT, file)}: inline JavaScript syntax error: ${error.message}`);
     }
@@ -70,7 +75,7 @@ for (const file of htmlFiles) {
 const jsFiles = walk(path.join(CLASSROOM, 'assets', 'js')).filter(file => file.endsWith('.js'));
 for (const file of jsFiles) {
   summary.javascript += 1;
-  const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, ['--check', '--input-type=module'], { input: fs.readFileSync(file, 'utf8'), encoding: 'utf8' });
   if (result.status !== 0) {
     errors.push(`${path.relative(ROOT, file)}: JavaScript syntax check failed: ${(result.stderr || result.stdout).trim()}`);
   }
