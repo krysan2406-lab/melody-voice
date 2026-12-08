@@ -251,6 +251,15 @@
 <div class="section-heading"><div><p class="eyebrow">DINE RESSURSER</p><h2>Materiell fra læreren din.</h2></div><span class="student-library-count" id="studentMaterialCount">00 RESSURSER</span></div>
 <div class="student-material-feed" id="studentMaterialFeed" aria-live="polite"></div>
 <div class="student-material-empty" id="studentMaterialEmpty" hidden><span>▤</span><h3>Ingen nye ressurser ennå</h3><p>Når læreren din deler øvelser, noter eller annet materiell med deg, vises det her.</p></div>
+<div class="student-upload-panel">
+  <div class="student-upload-copy"><p class="eyebrow">DEL MED LÆREREN DIN</p><h3>Last opp eget materiell.</h3><p>Send inn noter, lydopptak, videoer eller øvingsfiler som Alona kan se før neste time.</p></div>
+  <form id="studentMaterialUploadForm" class="student-upload-form">
+    <label class="student-upload-drop" for="studentMaterialFile"><span class="student-upload-symbol">↑</span><strong id="studentUploadFileName">Velg en fil eller dra den hit</strong><small>PDF, dokumenter, lyd, video og bilder · maks 40 MB</small><input id="studentMaterialFile" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.mov,.png,.jpg,.jpeg,.webp,.mid,.midi" required></label>
+    <div class="student-upload-fields"><label>Tittel<input name="title" maxlength="90" placeholder="For eksempel: Øvingsopptak uke 2" required></label><label>Kommentar til læreren<textarea name="comment" rows="2" maxlength="300" placeholder="Hva ønsker du at læreren skal se på?"></textarea></label></div>
+    <div class="student-upload-footer"><span id="studentUploadFeedback" role="status" aria-live="polite">Filen deles bare med læreren din.</span><button type="submit" class="student-upload-submit">Send til læreren ↗</button></div>
+  </form>
+</div>
+<div class="student-submissions" id="studentOwnSubmissions"><p class="eyebrow">SENDT TIL LÆREREN</p><div id="studentSubmissionList"></div></div>
 </section>
 
         <section class="bottom-grid">
@@ -302,6 +311,16 @@
         if(count)count.textContent=String(resources.length).padStart(2,'0')+' RESSURSER';
       }
       renderSharedMaterials();
+      const MATERIAL_DB='melodyVoiceMaterialFilesDemoV1',MATERIAL_STORE='files';
+      const uploadForm=document.getElementById('studentMaterialUploadForm'),uploadInput=document.getElementById('studentMaterialFile');
+      function openStudentFileDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(MATERIAL_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(MATERIAL_STORE))req.result.createObjectStore(MATERIAL_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+      async function saveStudentFile(file){const db=await openStudentFileDb();return new Promise((resolve,reject)=>{const id='student-file-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),tx=db.transaction(MATERIAL_STORE,'readwrite');tx.objectStore(MATERIAL_STORE).put({id,name:file.name,type:file.type||'application/octet-stream',size:file.size,blob:file,createdAt:new Date().toISOString()});tx.oncomplete=()=>{db.close();resolve(id)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+      function readStudentSubmissions(){try{const all=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');return Array.isArray(all)?all.filter(m=>m.source==='student_upload'&&m.studentId===CURRENT_STUDENT_ID):[]}catch{return []}}
+      function renderStudentSubmissions(){const host=document.getElementById('studentSubmissionList');if(!host)return;const list=readStudentSubmissions().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));host.innerHTML=list.length?list.map(m=>'<div class="student-submission-row"><span class="student-submission-icon">↗</span><span><strong>'+String(m.title||m.fileName||'Fil').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong><small>'+new Date(m.createdAt).toLocaleDateString(locale())+' · '+String(m.fileName||'Fil').replace(/[&<>"]/g,'')+'</small></span><b>'+ (m.status==='reviewed'?'SETT PÅ':'SENDT')+'</b></div>').join(''):'<p class="student-submission-empty">Du har ikke sendt inn noe materiell ennå.</p>'}
+      uploadInput?.addEventListener('change',()=>{const f=uploadInput.files?.[0];document.getElementById('studentUploadFileName').textContent=f?f.name:'Velg en fil eller dra den hit'});
+      uploadForm?.addEventListener('submit',async event=>{event.preventDefault();const file=uploadInput.files?.[0],feedback=document.getElementById('studentUploadFeedback'),button=uploadForm.querySelector('button[type="submit"]');if(!file)return;if(file.size>40*1024*1024){feedback.textContent='Filen er større enn 40 MB. Velg en mindre fil.';return}button.disabled=true;feedback.textContent='Laster opp filen …';try{const fileId=await saveStudentFile(file),all=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');const item={id:'student-submission-'+Date.now(),source:'student_upload',studentId:CURRENT_STUDENT_ID,studentName:'Emma Larsen',teacherId:'alona-demo',title:uploadForm.elements.title.value.trim(),description:uploadForm.elements.comment.value.trim(),fileId,fileName:file.name,fileSize:file.size,fileType:file.type||'application/octet-stream',type:(file.name.split('.').pop()||'file').toLowerCase(),subject:'voice',status:'submitted',published:false,createdAt:new Date().toISOString()};all.push(item);localStorage.setItem(MATERIALS_KEY,JSON.stringify(all));window.dispatchEvent(new CustomEvent('melody:materials-updated'));uploadForm.reset();document.getElementById('studentUploadFileName').textContent='Velg en fil eller dra den hit';feedback.textContent='Materiellet er sendt til læreren din.';renderStudentSubmissions()}catch(error){feedback.textContent='Kunne ikke sende filen. Prøv igjen.'}finally{button.disabled=false}});
+      renderStudentSubmissions();
+      window.addEventListener('storage',event=>{if(event.key===MATERIALS_KEY)renderStudentSubmissions()});
       function renderTeacherSocialLinks(){
         const container=document.getElementById('studentTeacherSocial');
         if(!container)return;
