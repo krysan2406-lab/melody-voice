@@ -114,6 +114,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .user-menu-mark { color: #9f9588; font-size: 16px; }
 
 .side-nav { display: flex; flex-direction: column; gap: 4px; }
+@media (min-width: 721px) {
+  .sidebar > .side-nav { margin-top: 14px; }
+}
 .nav-label {
   margin: 0 10px 10px;
   color: #8e8579;
