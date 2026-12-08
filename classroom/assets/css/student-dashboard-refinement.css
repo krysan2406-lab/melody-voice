@@ -64,3 +64,13 @@
 .student-message-empty{margin:14px 0;padding:18px}
 @media(max-width:1100px){.student-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.student-overview-grid{grid-template-columns:1fr 1fr;gap:10px}.student-empty-metric{min-height:145px;padding:15px}.student-empty-metric>strong{font-size:30px}.student-empty-state{padding:20px 16px}}
+
+/* Live lesson package summary on the student dashboard */
+.student-live-package{padding:15px 16px;margin:0 0 10px;border:1px solid rgba(169,143,109,.22);border-radius:8px;background:linear-gradient(145deg,rgba(248,245,239,.9),rgba(255,255,255,.7))}
+.student-live-package-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#827c73;font-size:10px}
+.student-live-package-top strong{color:#806849;font-size:11px;white-space:nowrap}
+.student-live-package-progress{height:5px;margin:12px 0 9px;overflow:hidden;border-radius:8px;background:#eee8de}
+.student-live-package-progress i{display:block;height:100%;border-radius:inherit;background:#b3946d;transition:width .35s ease}
+.student-live-package small{color:#827c73;font-size:9px;line-height:1.5}
+:root[data-theme="dark"] .student-live-package{border-color:var(--line);background:#302b24}
+:root[data-theme="dark"] .student-live-package-top,:root[data-theme="dark"] .student-live-package small{color:var(--muted)}
