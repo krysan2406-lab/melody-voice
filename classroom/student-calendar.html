@@ -7,12 +7,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-4"><link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2"><link rel="stylesheet" href="./assets/css/language.css"><link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261207-1"><link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-2">
 <script src="./assets/js/language.js?v=20261206-20" defer></script><script src="./assets/js/preferences.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-1">
 </head>
 <body class="student-dashboard student-calendar-page">
 <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
-<div class="app-shell">
+<div class= student-app-shell"app-shell">
 <aside class="sidebar" id="sidebar">
-<div class="sidebar-brand"><a href="./dashboard.html" class="brand-mark" aria-label="Melody Voice Classroom"><img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52"></a><div class="brand-caption">PERSONLIG<br>SANGUNDERVISNING</div></div>
+<div class="sidebar-brand"><a href="./dashboard.html" class="brand-mark" aria-label="Melody Voice Classroom"><img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52"></a><div class="brand-caption">PERSONLIG<br>SANGUNDERVISNING</div>
+      <button class="sidebar-collapse-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Skjul meny" title="Skjul meny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>
 <div class="sidebar-user"><div class="avatar avatar-large">E</div><div class="sidebar-user-copy"><strong>Emma Larsen</strong><span>Elevprofil <i class="demo-dot"></i></span></div><span class="user-menu-mark" aria-hidden="true">⌄</span></div>
 <nav class="side-nav" aria-label="Hovedmeny">
 <p class="nav-label">ARBEIDSOMRÅDE</p>
@@ -109,5 +111,9 @@ document.querySelectorAll('.side-nav .nav-link').forEach(a=>a.addEventListener('
 const messageData=read('melodyVoiceMessagesDemoV1',{}),thread=messageData.threads?.find(t=>t.studentId===STUDENT_ID);$('studentMessageNavCount').textContent=String(thread?.messages?.filter(m=>m.from==='teacher'&&!m.readByStudent).length||0).padStart(2,'0');
 load();render();
 })();
+</script>
+
+<script>
+(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
 </body></html>
