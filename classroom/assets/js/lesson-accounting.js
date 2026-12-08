@@ -20,13 +20,14 @@ function inject(){
 function close(){const m=$('lessonAccountingModal');m.hidden=true;document.body.classList.remove('modal-open');activeLesson=null}
 function open(lesson){
  inject();activeLesson=lesson;
- const completed=getCompletion(lesson.id), records=entries(lesson.id), packages=getPackages(lesson.name);
+ const completed=getCompletion(lesson.id), packages=getPackages(lesson.name);
  $('lessonAccountingTitle').textContent=lesson.name;
  $('lessonAccountingMeta').textContent=lesson.date+' · '+lesson.time+' · '+lesson.minutes+' min · '+(lesson.subject==='piano'?'Piano':'Vokal');
  const state=$('lessonAccountingState'),body=$('lessonAccountingBody');
  if(completed){
   const note=completed.note||{};
-  const activeDebit=window.MelodyLessonLedger?.activeDebitForLesson(lesson.id);\n  state.innerHTML='<span class="lesson-accounting-pill is-complete">GJENNOMFØRT</span><span class="lesson-accounting-pill">'+(activeDebit?'PAKKE DEBITERT': 'IKKE DEBITERT')+'</span>';
+  const activeDebit=window.MelodyLessonLedger?.activeDebitForLesson(lesson.id);
+  state.innerHTML='<span class="lesson-accounting-pill is-complete">GJENNOMFØRT</span><span class="lesson-accounting-pill">'+(activeDebit?'PAKKE DEBITERT': 'IKKE DEBITERT')+'</span>';
   body.innerHTML='<div class="lesson-note-view"><h3>Notater fra timen</h3>'+[['Temaer',note.topics],['Dette fungerte godt',note.wentWell],['Fokus til neste time',note.nextFocus],['Oppsummering',note.summary]].filter(x=>x[1]).map(x=>'<div><span>'+x[0]+'</span><p>'+esc(x[1])+'</p></div>').join('')+'</div><button type="button" class="lesson-accounting-danger" data-account-undo>Angre registrering av gjennomført time</button><p class="lesson-accounting-hint">Angring registreres som en egen korrigering i historikken. Den opprinnelige registreringen slettes ikke.</p>';
  }else{
   state.innerHTML='<span class="lesson-accounting-pill">PLANLAGT TIME</span>';
