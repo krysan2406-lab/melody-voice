@@ -33,11 +33,10 @@ begin
     raise exception 'PACKAGE_NOT_FOUND_OR_FORBIDDEN' using errcode = '42501';
   end if;
 
-  if p_subject not in ('voice', 'piano')
-    or p_duration_minutes not in (30, 45, 60)
-    or p_total_lessons not between 1 and 100
-    or (p_price_amount is not null and p_price_amount < 0)
-    then
+  if p_subject is null or p_subject not in ('voice', 'piano')
+    or p_duration_minutes is null or p_duration_minutes not in (30, 45, 60)
+    or p_total_lessons is null or p_total_lessons not between 1 and 100
+    or (p_price_amount is not null and p_price_amount < 0) then
     raise exception 'INVALID_PACKAGE_DETAILS' using errcode = '22023';
   end if;
 
