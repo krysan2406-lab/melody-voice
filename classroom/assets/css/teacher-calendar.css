@@ -508,3 +508,57 @@
 .upcoming-completed-status{color:#71866b!important;background:rgba(129,148,119,.12)!important}
 :root[data-theme="dark"] .calendar-event.is-completed{border-color:#71866b!important;background:#30382d!important}
 :root[data-theme="dark"] .calendar-completed-badge,:root[data-theme="dark"] .upcoming-completed-status{border-color:#5c7356;color:#b6c9ad;background:#30382d!important}
+
+/* Supabase-backed teacher calendar */
+.teacher-live-notice{
+  display:flex;align-items:center;gap:12px;margin:0 0 20px;padding:14px 17px;
+  border:1px solid rgba(170,143,108,.25);border-left:3px solid #ad906a;
+  border-radius:4px;background:#f4efe7;color:#7d7468;font-size:11px;line-height:1.65
+}
+.teacher-live-notice>span{color:#ad906a;font-size:16px}
+.teacher-live-notice p{margin:0}
+.lesson-package-field,.lesson-topic-field{display:grid;gap:7px;min-width:0;margin:15px 0}
+.lesson-package-field label,.lesson-topic-field label{color:var(--ink,#302b25);font-size:10px;font-weight:600}
+.lesson-package-hint{color:var(--muted,#82796d);font-size:9px;line-height:1.6}
+.lesson-topic-field input{width:100%;min-height:42px;padding:0 12px;border:1px solid var(--line,#e7ddd0);border-radius:4px;background:#fffdfa;color:#342c24;font:400 10px Manrope,Arial,sans-serif}
+.student-picker-empty{margin:0;padding:14px;color:#82796d;font-size:10px;line-height:1.6}
+.calendar-empty{padding:22px 18px;color:#82796d;font-size:12px;line-height:1.7}
+.calendar-week-empty{padding:9px;color:#b5a99a;text-align:center}
+.calendar-day.is-drop-target,.calendar-week-day.is-drop-target,.calendar-day-focus.is-drop-target{
+  outline:2px dashed #ad906a;outline-offset:-4px;background:#f8f0e5
+}
+.calendar-event.is-dragging,.calendar-mini-event.is-dragging{opacity:.45;transform:scale(.985)}
+.calendar-event.is-completed{opacity:.72}
+.calendar-event.is-cancelled{opacity:.6;text-decoration:line-through}
+.calendar-event.subject-piano,.calendar-mini-event.subject-piano{border-left-color:#a79ac4;background:#f0ebf7}
+.calendar-event.subject-voice,.calendar-mini-event.subject-voice{border-left-color:#b29265;background:#f4ecdf}
+.calendar-legend{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.calendar-legend>span{display:inline-flex;align-items:center;gap:6px;color:#887d70;font-size:9px}
+.calendar-legend i{width:8px;height:8px;border-radius:50%;background:#b29265}
+.calendar-legend .legend-piano{background:#a79ac4}
+.lesson-history-list{display:grid;gap:0;margin-top:22px}
+.lesson-history-list>.panel-heading{margin-bottom:8px}
+.lesson-history-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid rgba(166,138,102,.17)}
+.lesson-history-mark{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border:1px solid rgba(166,138,102,.25);border-radius:50%;color:#a88b65;background:#faf7f2;font-size:13px}
+.lesson-history-row>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.lesson-history-row strong{color:#40382f;font-size:10px;font-weight:600}
+.lesson-history-row small{color:#918577;font-size:9px}
+.upcoming-package-balance{display:flex;flex-direction:column;gap:3px;min-width:74px;color:#76634b;font-size:10px}
+.upcoming-package-balance small{color:#998e80;font-size:9px}
+.upcoming-action-group{display:flex;flex-wrap:wrap;gap:5px}
+.upcoming-action-group button{padding:6px 8px;border:1px solid #e6dccf;border-radius:3px;background:#fffdfa;color:#76634b;font:600 8px Manrope,Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
+.upcoming-action-group button:hover{border-color:#b89b73;background:#f7f1e8}
+.upcoming-action-group button[data-complete-lesson]{border-color:#d7c8ae;background:#f5eee3;color:#705735}
+.upcoming-row{gap:12px}
+.calendar-mini-event{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:grab}
+.calendar-mini-event[draggable="true"]:active{cursor:grabbing}
+@media(max-width:760px){
+ .teacher-live-notice{align-items:flex-start}
+ .upcoming-row{align-items:flex-start;flex-wrap:wrap}
+ .upcoming-action-group{width:100%;padding-left:42px}
+ .calendar-legend{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .calendar-day.is-drop-target,.calendar-event.is-dragging,.calendar-mini-event.is-dragging{transform:none}
+ .upcoming-action-group button{transition:none}
+}
