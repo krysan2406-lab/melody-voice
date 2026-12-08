@@ -176,3 +176,25 @@
 #materialCategory{min-height:42px}
 @media(max-width:520px){.material-subject-choices{gap:7px}.material-subject-choice{gap:8px;padding:10px;min-height:70px}.material-subject-symbol{flex-basis:32px;width:32px;height:32px;font-size:20px}}
 @media(prefers-reduced-motion:reduce){.material-subject-choice,.material-subject-choice>i{transition:none}}
+
+/* Incoming student submissions */
+.student-submissions-inbox{margin-top:16px}
+.student-submissions-inbox .materials-toolbar{align-items:center}
+.student-inbox-intro{margin:5px 0 0;color:var(--muted);font-size:9px}
+.student-inbox-count{color:var(--bronze-dark);font-size:8px;font-weight:700;letter-spacing:.12em;white-space:nowrap}
+.student-inbox-list{display:grid;gap:0}
+.student-inbox-item{display:flex;align-items:center;gap:13px;padding:14px 0;border-top:1px solid var(--line)}
+.student-inbox-file-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:4px;color:var(--bronze-dark);background:var(--cream);font:25px 'Cormorant Garamond',serif}
+.student-inbox-copy{display:grid;gap:4px;min-width:0;flex:1}
+.student-inbox-copy small{color:var(--bronze-dark);font-size:8px;letter-spacing:.05em}
+.student-inbox-copy strong{color:var(--ink);font:500 21px 'Cormorant Garamond',serif}
+.student-inbox-copy span{color:var(--muted);font-size:9px}
+.student-inbox-copy em{overflow:hidden;color:var(--muted);font-size:8px;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+.student-inbox-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px}
+.student-inbox-actions>b{padding:5px 7px;color:#946f45;background:#f4ecdf;font-size:7px;letter-spacing:.1em}
+.student-inbox-actions>b.is-reviewed{color:#72846b;background:#edf1e9}
+.student-inbox-actions button{padding:7px 9px;border:1px solid var(--line);border-radius:3px;color:var(--bronze-dark);background:transparent;font:700 8px Manrope,sans-serif;cursor:pointer}
+.student-inbox-actions button:hover{border-color:var(--bronze);background:var(--cream)}
+.student-inbox-empty{padding:24px 12px;border:1px dashed var(--line);color:var(--muted);font-size:10px;text-align:center}
+.student-inbox-empty[hidden]{display:none}
+@media(max-width:700px){.student-inbox-item{align-items:flex-start;flex-wrap:wrap}.student-inbox-actions{width:100%;justify-content:flex-start;padding-left:55px}}
