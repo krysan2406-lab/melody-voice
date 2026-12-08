@@ -4,7 +4,13 @@ const countNodes = () => document.querySelectorAll("#teacherActiveNavCount");
 
 function renderCount(value) {
   countNodes().forEach((node) => {
-    node.textContent = value === null ? "—" : String(value).padStart(2, "0");
+    if (value === null) {
+      node.textContent = "";
+      node.removeAttribute("data-count-ready");
+      return;
+    }
+    node.textContent = String(value).padStart(2, "0");
+    node.dataset.countReady = "true";
   });
 }
 
