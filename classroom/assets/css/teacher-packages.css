@@ -331,3 +331,6 @@
   .package-selected-student,.student-package-options .student-choice-option,
   .package-modal-card input,.package-modal-card select{transition:none}
 }
+
+.package-edit-note{margin:0;padding:10px 12px;border-left:2px solid var(--bronze);background:var(--paper);color:var(--muted);font-size:10px;line-height:1.6}
+.package-edit-note[hidden]{display:none}
