@@ -522,3 +522,10 @@ body.modal-open{overflow:hidden}
 .teacher-students-table .student-subject-tag{color:#82796d;background:#f3efe8}
 .teacher-table-footer{color:var(--muted,#827c73)}
 .teacher-table-footer a{white-space:nowrap}
+
+/* Live dashboard schedule and package summary */
+.teacher-live-timeline{display:grid;gap:10px;margin-top:10px}
+.teacher-live-package-breakdown{display:grid;gap:4px;margin-top:8px}
+.teacher-live-package-breakdown .teacher-panel-note{margin:10px 0 0}
+.teacher-live-package-breakdown .package-breakdown-row{padding:12px 0}
+.teacher-live-package-breakdown .package-breakdown-row small{display:block;margin-top:3px}
