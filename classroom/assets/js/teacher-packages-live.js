@@ -1,7 +1,7 @@
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { studioId: null, userId: null, students: [], packages: [], balances: new Map(), reservations: new Map(), busy: false };
+const state = { studioId: null, userId: null, students: [], packages: [], balances: new Map(), reservations: new Map(), busy: false, editingPackageId: null };
 
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -100,6 +100,9 @@ function packageCard(pkg, index) {
       ${pkg.payment_status !== "paid" && pkg.status === "active"
         ? `<button type="button" class="package-action-secondary" data-mark-paid="${esc(pkg.id)}">Registrer betaling</button>`
         : ""}
+      ${pkg.status === "active"
+        ? `<button type="button" class="package-action-secondary" data-edit-package="${esc(pkg.id)}">Rediger plan</button>`
+        : ""}
     </div>
   </article>`;
 }
@@ -154,15 +157,16 @@ function updateStudentPreview() {
 }
 
 function openModal(studentId = "") {
+  state.editingPackageId = null;
   $("packageForm").reset();
+  $("packageModalTitle").textContent = "Opprett undervisningspakke";
+  $("packageModalIntro").textContent = "Velg elev, fag, varighet og avtalt pakke. Gjenstående timer beregnes fra den faktiske timehistorikken.";
+  $("packageEditNote").hidden = true;
+  $("packagePaidInput").closest(".package-paid-toggle").hidden = false;
+  $("packageStudentInput").disabled = false;
+  $("savePackageButton").textContent = "Lagre pakke ↗";
   $("packagePaidInput").checked = true;
-  $("packageTotalInput").value = "4";
-  document.querySelectorAll('[data-package-choice="total"] [data-value]').forEach((button) => {
-    const active = button.dataset.value === "4";
-    button.classList.toggle("is-selected", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  $("packageDateInput").value = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Oslo" });
+  $("packageTotalInput").value = "4";  $("packageDateInput").value = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Oslo" });
   renderFilters();
   $("packageStudentInput").value = studentId;
   updateStudentPreview();
@@ -170,6 +174,27 @@ function openModal(studentId = "") {
   $("packageModal").hidden = false;
   document.body.classList.add("modal-open");
   $("packageStudentInput").focus();
+}
+
+function editPackage(packageId) {
+  const pkg = state.packages.find((item) => item.id === packageId);
+  if (!pkg || pkg.status !== "active") return;
+  openModal(pkg.student_profile_id);
+  state.editingPackageId = pkg.id;
+  $("packageModalTitle").textContent = "Rediger undervisningsplan";
+  $("packageModalIntro").textContent = "Korriger fag, varighet eller antall timer. Endringene lagres i databasen og synkroniseres med elevens planlagte timer.";
+  $("packageEditNote").hidden = false;
+  $("packagePaidInput").closest(".package-paid-toggle").hidden = true;
+  $("packageStudentInput").disabled = true;
+  $("packageSubjectInput").value = pkg.subject;
+  $("packageDurationInput").value = String(pkg.duration_minutes);
+  $("packageTotalInput").value = String(pkg.total_lessons);
+  $("packagePriceInput").value = pkg.price_amount ?? "";
+  $("packageDateInput").value = pkg.purchased_at
+    ? new Date(pkg.purchased_at).toLocaleDateString("en-CA", { timeZone: "Europe/Oslo" })
+    : new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Oslo" });
+  $("savePackageButton").textContent = "Lagre endringer ↗";
+  $("packageSubjectInput").focus();
 }
 
 function closeModal() {
@@ -276,7 +301,7 @@ async function loadData() {
   return true;
 }
 
-async function createPackage(event) {
+async function savePackage(event) {
   event.preventDefault();
   if (state.busy) return;
   const studentId = $("packageStudentInput").value;
@@ -292,8 +317,8 @@ async function createPackage(event) {
     showFeedback("Velg en aktiv elev fra listen.", true);
     return;
   }
-  if (!["voice", "piano"].includes(subject) || ![30,45,60].includes(duration) || ![4,5,8,10].includes(total)) {
-    showFeedback("Kontroller fag, varighet og antall timer.", true);
+  if (!["voice", "piano"].includes(subject) || ![30,45,60].includes(duration) || !Number.isInteger(total) || total < 1 || total > 100) {
+    showFeedback("Kontroller fag, varighet og antall timer (1–100).", true);
     return;
   }
   if (!purchaseDate || (price !== null && (!Number.isFinite(price) || price < 0))) {
@@ -303,26 +328,46 @@ async function createPackage(event) {
 
   setBusy(true);
   try {
-    const purchasedAt = paid ? new Date(`${purchaseDate}T12:00:00Z`).toISOString() : null;
-    const { error } = await supabase.from("lesson_packages").insert({
-      studio_id: state.studioId,
-      student_profile_id: studentId,
-      subject,
-      duration_minutes: duration,
-      total_lessons: total,
-      payment_status: paid ? "paid" : "unpaid",
-      status: "active",
-      price_amount: price,
-      currency: "NOK",
-      purchased_at: purchasedAt,
-      created_by: state.userId
-    });
-    if (error) throw error;
+    const purchasedAt = new Date(`${purchaseDate}T12:00:00Z`).toISOString();
+    if (state.editingPackageId) {
+      const { error } = await supabase.rpc("update_teacher_lesson_package", {
+        p_package_id: state.editingPackageId,
+        p_subject: subject,
+        p_duration_minutes: duration,
+        p_total_lessons: total,
+        p_price_amount: price,
+        p_purchased_at: purchasedAt
+      });
+      if (error) throw error;
+    } else {
+      const { error } = await supabase.from("lesson_packages").insert({
+        studio_id: state.studioId,
+        student_profile_id: studentId,
+        subject,
+        duration_minutes: duration,
+        total_lessons: total,
+        payment_status: paid ? "paid" : "unpaid",
+        status: "active",
+        price_amount: price,
+        currency: "NOK",
+        purchased_at: paid ? purchasedAt : null,
+        created_by: state.userId
+      });
+      if (error) throw error;
+    }
     closeModal();
     await loadData();
     render();
   } catch (error) {
-    showFeedback(error.message || "Kunne ikke opprette pakken.", true);
+    const message = String(error?.message || "");
+    const friendly = message.includes("PACKAGE_TOTAL_BELOW_USED_AND_RESERVED_BALANCE")
+      ? "Antall timer kan ikke være lavere enn allerede gjennomførte og planlagte timer."
+      : message.includes("23P01") || message.includes("exclusion constraint")
+        ? "Den nye varigheten overlapper med en annen time. Flytt eller juster timene først."
+        : message.includes("PACKAGE_HAS_LESSONS_OWNED_BY_ANOTHER_TEACHER")
+          ? "Noen planlagte timer tilhører en annen lærer og kan ikke endres her."
+          : error.message || "Kunne ikke lagre pakken.";
+    showFeedback(friendly, true);
   } finally {
     setBusy(false);
   }
@@ -348,19 +393,16 @@ async function markPaid(packageId, button) {
 function bind() {
   $("openPackageCreate").addEventListener("click", () => openModal());
   $("packageModal").querySelectorAll("[data-close-package]").forEach((button) => button.addEventListener("click", closeModal));
-  $("packageForm").addEventListener("submit", createPackage);
+  $("packageForm").addEventListener("submit", savePackage);
   $("packageStudentInput").addEventListener("change", updateStudentPreview);
-  document.querySelectorAll('[data-package-choice="total"] [data-value]').forEach((button) => button.addEventListener("click", () => {
-    $("packageTotalInput").value = button.dataset.value;
-    document.querySelectorAll('[data-package-choice="total"] [data-value]').forEach((option) => {
-      const active = option === button;
-      option.classList.toggle("is-selected", active);
-      option.setAttribute("aria-pressed", String(active));
-    });
-  }));
   ["packageStudentFilter","packageSubjectFilter","packageStatusFilter"].forEach((id) => $(id).addEventListener("change", render));
   $("packageSearch").addEventListener("input", render);
   $("packagesGrid").addEventListener("click", (event) => {
+    const edit = event.target.closest("[data-edit-package]");
+    if (edit) {
+      editPackage(edit.dataset.editPackage);
+      return;
+    }
     const payment = event.target.closest("[data-mark-paid]");
     if (payment) markPaid(payment.dataset.markPaid, payment);
   });
