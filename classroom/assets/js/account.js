@@ -10,7 +10,32 @@ async function continueSetup(){
  if(error){status("Kunne ikke hente kontotilgangen. Prøv igjen.");return;}
  const staff=(members||[]).find(m=>["owner","teacher"].includes(m.role));
  if(staff){location.href="./teacher-dashboard.html";return;}
- if((members||[]).some(m=>m.role==="student")){location.href="./dashboard.html";return;}
+ if((members||[]).some(m=>m.role==="student")){
+  status("Du er logget inn som elev. Logg ut av elevkontoen for å fortsette med lærerkontoen.");
+  let switchButton=$("switchAccountButton");
+  if(!switchButton){
+   switchButton=document.createElement("button");
+   switchButton.id="switchAccountButton";
+   switchButton.type="button";
+   switchButton.className="account-submit";
+   switchButton.textContent="Logg ut og bytt til lærerkonto";
+   $("accountStatus").appendChild(switchButton);
+   switchButton.addEventListener("click",async()=>{
+    switchButton.disabled=true;
+    const {error}=await supabase.auth.signOut();
+    if(error){status("Kunne ikke logge ut. Prøv igjen.");switchButton.disabled=false;return;}
+    $("accountEmail").value="";
+    $("accountPassword").value="";
+    $("studioSetup").hidden=true;
+    setMode("login");
+    status("Du er logget ut av elevkontoen. Logg nå inn med e-postadressen og passordet til lærerkontoen.");
+   });
+  }
+  switchButton.hidden=false;
+  return;
+ }
+ const existingSwitch=$("switchAccountButton");
+ if(existingSwitch)existingSwitch.hidden=true;
  $("studioSetup").hidden=false;
 }
 $("showSignup").addEventListener("click",()=>setMode("signup"));
