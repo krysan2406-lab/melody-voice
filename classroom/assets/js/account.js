@@ -1,4 +1,4 @@
-import { supabase } from "./assets/js/core/supabase-client.js";
+import { supabase } from "./core/supabase-client.js";
 const $=id=>document.getElementById(id);
 let mode="signup";
 function status(message){$("accountStatus").textContent=message;$("accountStatus").hidden=false;}
@@ -21,8 +21,20 @@ $("accountForm").addEventListener("submit",async event=>{
  try{
   if(mode==="signup"){
    const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:$("accountName").value.trim()},emailRedirectTo:location.origin+location.pathname}});
-   if(error)throw error;
-   if(!data.session){status("Vi har sendt en bekreftelseslenke til e-posten din. Bekreft adressen, og logg deretter inn her.");return;}
+   if(error) {
+    if (error.code === "email_address_not_authorized") {
+      throw new Error("Supabase sin standard e-posttjeneste tillater foreløpig bare utsending til prosjektets teammedlemmer. Kontoen ble ikke opprettet. Vi må konfigurere egen SMTP før du kan registrere deg med Gmail.");
+    }
+    throw error;
+   }
+   if (!data.user) {
+    status("Vi kunne ikke bekrefte at kontoen ble opprettet. Prøv igjen om litt.");
+    return;
+   }
+   if(!data.session){
+    status("Registreringen er mottatt. Sjekk innboksen og søppelposten til " + email + " etter en bekreftelseslenke. Når du har bekreftet e-posten, kan du logge inn med samme passord.");
+    return;
+   }
   }else{
    const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
   }
