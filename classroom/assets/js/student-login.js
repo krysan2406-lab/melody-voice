@@ -1,0 +1,63 @@
+import { supabase } from "./core/supabase-client.js";
+
+const form = document.getElementById("studentLoginForm");
+const emailInput = document.getElementById("studentEmail");
+const passwordInput = document.getElementById("studentPassword");
+const submitButton = document.getElementById("studentLoginSubmit");
+const statusBox = document.getElementById("studentLoginStatus");
+
+function showStatus(message) {
+  statusBox.textContent = message;
+  statusBox.hidden = false;
+}
+
+async function routeByStudentMembership(user) {
+  const { data: memberships, error } = await supabase
+    .from("studio_members")
+    .select("id, role, status")
+    .eq("user_id", user.id)
+    .eq("status", "active");
+
+  if (error) throw error;
+  if ((memberships || []).some((membership) => membership.role === "student")) {
+    location.replace("./dashboard.html");
+    return;
+  }
+  if ((memberships || []).some((membership) => ["owner", "teacher"].includes(membership.role))) {
+    await supabase.auth.signOut();
+    throw new Error("Denne kontoen er registrert som lærer. Bruk «Jeg er lærer» for å logge inn.");
+  }
+  await supabase.auth.signOut();
+  throw new Error("Kontoen har ikke et aktivt elevmedlemskap. Åpne invitasjonslenken fra læreren din eller kontakt læreren.");
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  submitButton.disabled = true;
+  statusBox.hidden = true;
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: emailInput.value.trim().toLowerCase(),
+      password: passwordInput.value
+    });
+    if (error) throw error;
+    if (!data.user?.email_confirmed_at) {
+      await supabase.auth.signOut();
+      throw new Error("Bekreft e-postadressen din før du logger inn.");
+    }
+    await routeByStudentMembership(data.user);
+  } catch (error) {
+    showStatus(error.message || "Kunne ikke logge inn. Kontroller e-postadresse og passord.");
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+const { data: { session } } = await supabase.auth.getSession();
+if (session?.user) {
+  try {
+    await routeByStudentMembership(session.user);
+  } catch (error) {
+    showStatus(error.message);
+  }
+}
