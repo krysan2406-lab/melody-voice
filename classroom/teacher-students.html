@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
   <link rel="stylesheet" href="./assets/css/teacher-students.css?v=20261207-3">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261207-1">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261207-1">\n  <link rel="stylesheet" href="./assets/css/student-invitations.css?v=20261208-1">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head><body>
@@ -122,7 +122,7 @@
       <div class="students-page-content">
         <section class="students-welcome">
           <div><p class="eyebrow">ELEVADMINISTRASJON</p><h1>Elevene dine</h1><p>Hold oversikt over elever, undervisningslengde og gjennomførte timer.</p></div>
-          <button class="teacher-primary-button students-add-button" type="button" id="openStudentCreate">+ Legg til elev</button>
+          <div class="students-welcome-actions"><button class="teacher-secondary-button" type="button" id="openStudentInvite">Inviter elev ↗</button><button class="teacher-primary-button students-add-button" type="button" id="openStudentCreate">+ Legg til elev</button></div>
         </section>
         <section class="students-summary" aria-label="Elevstatistikk">
           <button class="students-summary-card" type="button" data-student-filter="active" aria-pressed="false"><span>AKTIVE ELEVER</span><strong id="activeStudentCount">3</strong><small>Elever i undervisning</small><i class="summary-card-hint">Vis elever ↗</i></button>
@@ -204,6 +204,22 @@
     </section>
   </div>
 
+  <div class="student-invite-modal" id="studentInviteModal" hidden>
+    <button class="student-invite-backdrop" type="button" data-close-invite aria-label="Lukk"></button>
+    <section class="student-invite-card" role="dialog" aria-modal="true" aria-labelledby="studentInviteTitle">
+      <button class="student-invite-close" type="button" data-close-invite aria-label="Lukk">×</button>
+      <p class="eyebrow">MELODY VOICE · STUDENT ACCESS</p>
+      <h2 id="studentInviteTitle">Inviter en elev</h2>
+      <p>Eleven får en personlig invitasjon på e-post og oppretter sin egen konto. Bruk e-postadressen eleven skal logge inn med.</p>
+      <form id="studentInviteForm">
+        <label for="studentInviteEmail">Elevens e-postadresse</label>
+        <input id="studentInviteEmail" type="email" required maxlength="320" autocomplete="email" placeholder="elev@email.no">
+        <p class="student-invite-feedback" id="studentInviteFeedback" role="status" aria-live="polite"></p>
+        <div class="student-invite-actions"><button class="student-secondary-button" type="button" data-close-invite>Avbryt</button><button class="teacher-primary-button" id="sendStudentInvite" type="submit">Send invitasjon</button></div>
+      </form>
+      <small>Invitasjonen er personlig, kan brukes én gang og utløper etter 7 dager.</small>
+    </section>
+  </div>
   <div class="student-profile-modal" id="studentProfileModal" hidden>
     <button class="student-profile-backdrop" type="button" data-close-profile aria-label="Lukk"></button>
     <section class="student-profile-card" role="dialog" aria-modal="true" aria-labelledby="studentProfileName">
@@ -365,5 +381,46 @@
 <script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
+<script type="module">
+import { supabase } from "./assets/js/core/supabase-client.js";
+(() => {
+  const modal=document.getElementById("studentInviteModal");
+  const open=document.getElementById("openStudentInvite");
+  const form=document.getElementById("studentInviteForm");
+  const email=document.getElementById("studentInviteEmail");
+  const feedback=document.getElementById("studentInviteFeedback");
+  const submit=document.getElementById("sendStudentInvite");
+  if(!modal||!open||!form)return;
+  const close=()=>{modal.hidden=true;document.body.classList.remove("modal-open");};
+  open.addEventListener("click",()=>{modal.hidden=false;document.body.classList.add("modal-open");feedback.textContent="";email.focus();});
+  modal.querySelectorAll("[data-close-invite]").forEach(button=>button.addEventListener("click",close));
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close();});
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const address=email.value.trim().toLowerCase();
+    if(!address)return;
+    submit.disabled=true;feedback.textContent="Sender invitasjonen …";
+    try{
+      const {data:{session},error:sessionError}=await supabase.auth.getSession();
+      if(sessionError)throw sessionError;
+      if(!session){throw new Error("Logg inn med lærerkontoen din før du inviterer elever.");}
+      const {data:members,error:memberError}=await supabase.from("studio_members")
+        .select("studio_id,role,status").eq("user_id",session.user.id).eq("status","active");
+      if(memberError)throw memberError;
+      const studio=(members||[]).find(item=>["owner","teacher"].includes(item.role));
+      if(!studio)throw new Error("Kontoen din er ikke koblet til et lærerstudio ennå. Opprett studioet først.");
+      const {data,error}=await supabase.functions.invoke("create-student-invitation",{
+        body:{studio_id:studio.studio_id,email:address}
+      });
+      if(error)throw error;
+      if(data?.error)throw new Error(data.error);
+      feedback.textContent="Invitasjonen er sendt. Eleven kan opprette konto eller logge inn med denne e-postadressen.";
+      form.reset();
+    }catch(error){
+      feedback.textContent=error.message||"Kunne ikke sende invitasjonen. Prøv igjen.";
+    }finally{submit.disabled=false;}
+  });
+})();
+</script>
 </body>
 </html>
