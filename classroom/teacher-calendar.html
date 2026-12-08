@@ -768,6 +768,14 @@
     menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
     document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal();if(!rescheduleModal.hidden)closeReschedule();closeDatePicker();closeTimePicker()}});
+    window.addEventListener('storage',event=>{
+      if(event.key===STORAGE_KEY){
+        try{const latest=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(Array.isArray(latest)){events.splice(0,events.length,...latest);render()}}catch{}
+      }
+      if(event.key==='melodyVoiceTeacherSettingsDemoV1'||event.key==='melodyVoiceTeacherPackagesDemoV1'){
+        render();
+      }
+    });
     document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));
     render();
   })();
