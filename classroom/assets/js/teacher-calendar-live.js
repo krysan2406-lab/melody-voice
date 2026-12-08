@@ -100,11 +100,10 @@ function monthLabel(date) {
 }
 
 function weekStart(date) {
-  const d = new Date(date);
-  const offset = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - offset);
-  d.setHours(12, 0, 0, 0);
-  return d;
+  const key = localDateKey(date);
+  const [year, month, day] = key.split("-").map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, day, 12)).getUTCDay();
+  return new Date(`${addDays(key, -((weekday + 6) % 7))}T12:00:00Z`);
 }
 
 function studentFor(id) {
@@ -324,19 +323,21 @@ const weekdayNames = () => Array.from({ length: 7 }, (_, i) =>
 );
 
 function renderMonth() {
-  const first = new Date(state.cursor.getFullYear(), state.cursor.getMonth(), 1, 12);
-  const offset = (first.getDay() + 6) % 7;
+  const cursorKey = localDateKey(state.cursor);
+  const [year, month] = cursorKey.split("-").map(Number);
+  const first = new Date(Date.UTC(year, month - 1, 1, 12));
+  const offset = (first.getUTCDay() + 6) % 7;
   const start = new Date(first);
-  start.setDate(first.getDate() - offset);
+  start.setUTCDate(first.getUTCDate() - offset);
   let html = weekdayNames().map((day) => `<div class="calendar-day-name">${escapeHtml(day)}</div>`).join("");
   for (let index = 0; index < 42; index += 1) {
     const date = new Date(start);
-    date.setDate(start.getDate() + index);
-    const key = localDateKey(date);
+    date.setUTCDate(start.getUTCDate() + index);
+    const key = date.toISOString().slice(0, 10);
     const entries = lessonsFor(key);
-    html += `<button type="button" class="calendar-day ${date.getMonth() !== state.cursor.getMonth() ? "is-muted" : ""} ${key === state.selectedDate ? "is-selected" : ""}"
+    html += `<button type="button" class="calendar-day ${date.getUTCMonth() !== month - 1 ? "is-muted" : ""} ${key === state.selectedDate ? "is-selected" : ""}"
       data-date="${key}">
-      <span class="calendar-day-number">${date.getDate()}</span>
+      <span class="calendar-day-number">${date.getUTCDate()}</span>
       <span class="calendar-day-events">${entries.slice(0, 3).map((lesson) =>
         `<span class="calendar-mini-event ${lesson.subject === "piano" ? "subject-piano" : "subject-voice"} ${lesson.status === "cancelled" ? "is-cancelled" : ""} ${lesson.status === "completed" ? "is-completed" : ""}"
           ${lesson.status === "scheduled" ? 'draggable="true" data-event-id="' + escapeHtml(lesson.id) + '"' : ""}>
@@ -354,11 +355,11 @@ function renderWeek() {
   const first = weekStart(state.cursor);
   let html = weekdayNames().map((day, index) => {
     const date = new Date(first);
-    date.setDate(first.getDate() + index);
-    const key = localDateKey(date);
+    date.setUTCDate(first.getUTCDate() + index);
+    const key = date.toISOString().slice(0, 10);
     const entries = lessonsFor(key);
     return `<section class="calendar-week-day" data-date="${key}">
-      <div class="calendar-week-heading"><span>${escapeHtml(day)}</span><strong>${date.getDate()}</strong></div>
+      <div class="calendar-week-heading"><span>${escapeHtml(day)}</span><strong>${date.getUTCDate()}</strong></div>
       <div class="calendar-week-events">${entries.length ? entries.map((lesson) => eventCard(lesson)).join("") : '<p class="calendar-week-empty">—</p>'}</div>
     </section>`;
   }).join("");
@@ -383,32 +384,34 @@ function renderDay() {
 function renderUpcoming() {
   const now = Date.now();
   const planned = state.lessons
-    .filter((lesson) => lesson.status === "scheduled" && new Date(lesson.starts_at).getTime() >= now)
+    .filter((lesson) => lesson.status === "scheduled")
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   setText("upcomingCount", String(planned.length).padStart(2, "0"));
   const host = $("upcomingList");
   host.innerHTML = planned.length ? planned.slice(0, 40).map((lesson) => {
     const student = studentFor(lesson.student_profile_id);
     const pkg = packageFor(lesson.package_id);
-    const remaining = pkg ? balanceFor(pkg.id) : null;
-    return `<article class="upcoming-row">
-      <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span></div>
+    const balance = pkg ? balanceFor(pkg.id) : null;
+    const reserved = pkg ? state.packageReservations.get(pkg.id) || 0 : 0;
+    const isPast = new Date(lesson.starts_at).getTime() < now;
+    return `<article class="upcoming-row ${isPast ? "is-overdue" : ""}">
+      <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : ""}</div>
       <div class="upcoming-info"><strong>${escapeHtml(fullName(student))}</strong><span>${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · Online</span><small>${escapeHtml(lesson.topic || "Undervisningstime")}</small></div>
-      <div class="upcoming-package-balance">${pkg ? `<strong>${remaining} igjen</strong><small>av ${pkg.total_lessons} i pakken</small>` : "<small>Uten pakke</small>"}</div>
+      <div class="upcoming-package-balance">${pkg ? `<strong>${balance} igjen</strong><small>av ${pkg.total_lessons} · ${reserved} planlagt</small>` : "<small>Uten pakke</small>"}</div>
       <div class="upcoming-action-group">
         <button type="button" data-edit-lesson="${lesson.id}">Rediger</button>
         <button type="button" data-complete-lesson="${lesson.id}">Gjennomført</button>
         <button type="button" data-cancel-lesson="${lesson.id}">Avlys</button>
       </div>
     </article>`;
-  }).join("") : '<p class="calendar-empty">Ingen kommende timer registrert.</p>';
+  }).join("") : '<p class="calendar-empty">Ingen uavsluttede timer registrert.</p>';
 }
 
 function renderHistory() {
   const host = $("lessonHistoryList");
   if (!host) return;
   const rows = state.history
-    .filter((entry) => ["rescheduled", "completed", "cancelled"].includes(entry.event_type))
+    .filter((entry) => ["scheduled", "updated", "rescheduled", "completed", "cancelled"].includes(entry.event_type))
     .slice(0, 30);
   host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">HISTORIKK</p><h2>Tidligere endringer og timer</h2></div></div>` +
     (rows.length ? rows.map((entry) => {
@@ -417,15 +420,24 @@ function renderHistory() {
       const at = values.starts_at || entry.created_at;
       const date = formatDateTime(at, { day: "numeric", month: "short", year: "numeric" });
       const time = values.starts_at ? localTimeValue(values.starts_at) : "";
-      const eventText = ({ rescheduled: "Time flyttet", completed: "Time gjennomført", cancelled: "Time avlyst" })[entry.event_type];
-      return `<article class="lesson-history-row"><span class="lesson-history-mark">${entry.event_type === "completed" ? "✓" : entry.event_type === "cancelled" ? "×" : "↗"}</span>
+      const eventText = ({ scheduled: "Time opprettet", updated: "Time endret", rescheduled: "Time flyttet", completed: "Time gjennomført", cancelled: "Time avlyst" })[entry.event_type];
+      return `<article class="lesson-history-row"><span class="lesson-history-mark">${entry.event_type === "completed" ? "✓" : entry.event_type === "cancelled" ? "×" : entry.event_type === "scheduled" ? "+" : "↗"}</span>
         <span><strong>${escapeHtml(eventText)}</strong><small>${escapeHtml(fullName(student))} · ${escapeHtml(date)} ${escapeHtml(time)}</small></span>
       </article>`;
     }).join("") : '<p class="calendar-empty">Historikken vises her etter at timer er opprettet, flyttet, fullført eller avlyst.</p>');
 }
 
 function render() {
-  setText("calendarHeading", monthLabel(state.cursor));
+  const selectedDate = state.selectedDate || localDateKey(state.cursor);
+  let heading = monthLabel(state.cursor);
+  if (state.view === "day") {
+    heading = formatDate(selectedDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  } else if (state.view === "week") {
+    const start = localDateKey(weekStart(state.cursor));
+    const end = addDays(start, 6);
+    heading = `${formatDate(start, { day: "numeric", month: "short" })} – ${formatDate(end, { day: "numeric", month: "short", year: "numeric" })}`;
+  }
+  setText("calendarHeading", heading);
   if (state.view === "month") renderMonth();
   else if (state.view === "week") renderWeek();
   else renderDay();
@@ -871,27 +883,29 @@ function bindForm() {
 function bindCalendarControls() {
   $("calendarPrev").addEventListener("click", () => {
     if (state.view === "month") {
-      state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth() - 1, 1, 12);
+      const [year, month] = localDateKey(state.cursor).split("-").map(Number);
+      state.cursor = new Date(Date.UTC(year, month - 2, 1, 12));
     } else {
       const days = state.view === "week" ? 7 : 1;
-      state.cursor.setDate(state.cursor.getDate() - days);
+      state.cursor = new Date(`${addDays(localDateKey(state.cursor), -days)}T12:00:00Z`);
     }
     state.selectedDate = localDateKey(state.cursor);
     render();
   });
   $("calendarNext").addEventListener("click", () => {
     if (state.view === "month") {
-      state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth() + 1, 1, 12);
+      const [year, month] = localDateKey(state.cursor).split("-").map(Number);
+      state.cursor = new Date(Date.UTC(year, month, 1, 12));
     } else {
       const days = state.view === "week" ? 7 : 1;
-      state.cursor.setDate(state.cursor.getDate() + days);
+      state.cursor = new Date(`${addDays(localDateKey(state.cursor), days)}T12:00:00Z`);
     }
     state.selectedDate = localDateKey(state.cursor);
     render();
   });
   $("calendarToday").addEventListener("click", () => {
-    state.cursor = new Date();
     state.selectedDate = localDateKey(new Date());
+    state.cursor = new Date(`${state.selectedDate}T12:00:00Z`);
     render();
   });
   document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
