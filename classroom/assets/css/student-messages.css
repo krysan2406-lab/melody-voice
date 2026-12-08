@@ -1,1 +1,38 @@
 .student-message-conversation{max-width:950px;margin:0 auto}.student-message-feed .message-bubble{font-size:11px}.student-message-feed .message-bubble-wrap{max-width:min(76%,520px)}@media(max-width:650px){.student-message-feed .message-bubble-wrap{max-width:88%}}
+/* Student messages — same editorial hierarchy and motion as Teacher Studio */
+.student-messages-page{max-width:1500px;padding:30px 32px 46px;animation:student-message-page-in .45s ease both}
+.student-messages-workspace{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);min-height:540px;overflow:hidden;border:1px solid var(--line);border-radius:5px;background:var(--white);box-shadow:0 10px 35px rgba(53,43,31,.035);animation:student-message-card-in .55s .06s ease both}
+.student-teacher-inbox{display:flex;min-width:0;flex-direction:column;border-right:1px solid var(--line);background:#fcfaf6}
+.student-single-teacher{display:grid;align-content:start}
+.student-teacher-contact{display:flex;align-items:center;gap:10px;padding:16px 14px;border-top:1px solid #eee8de;background:#f0e8dc;box-shadow:inset 2px 0 #ad9068;cursor:default}
+.student-teacher-contact .teacher-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;overflow:hidden;border:1px solid #e4d8c7;border-radius:50%;background:#f0e7d8}
+.student-teacher-contact .teacher-avatar img,.student-message-teacher .teacher-avatar img{width:100%;height:100%;object-fit:cover}
+.student-contact-status{color:#9b8261;font-size:7px;font-weight:700;letter-spacing:.1em}
+.student-inbox-note{display:flex;gap:10px;align-items:flex-start;margin:auto 14px 15px;padding:13px;border:1px solid var(--line);border-radius:4px;background:#fffdfa}
+.student-inbox-note>span{color:var(--bronze);font-size:16px}
+.student-inbox-note p{margin:0;color:var(--muted);font-size:8px;line-height:1.7}
+.student-message-chat{display:flex;min-width:0;min-height:540px;flex-direction:column;background:#fffdfa}
+.student-message-tabs{display:flex;gap:20px;padding:0 22px;border-bottom:1px solid var(--line);background:#fcfaf6}
+.student-message-tabs button{position:relative;display:flex;align-items:center;gap:7px;min-height:49px;padding:0 2px;border:0;color:#938777;background:transparent;font:600 9px Manrope,sans-serif;cursor:pointer;transition:color .2s}
+.student-message-tabs button:hover{color:var(--bronze-dark)}
+.student-message-tabs button.is-active{color:#8e704d}
+.student-message-tabs button.is-active:after{position:absolute;right:0;bottom:-1px;left:0;height:2px;background:#a88962;content:"";animation:student-tab-in .25s ease both}
+.student-message-tabs button span{display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:12px;color:#fff;background:#ad9068;font-size:8px}
+.student-message-conversation{display:flex;min-height:0;flex:1;flex-direction:column;background:#fffdfa}
+.student-message-teacher{padding:15px 20px}
+.student-message-teacher .teacher-avatar{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;overflow:hidden;border:1px solid #e4d8c7;border-radius:50%;background:#f0e7d8}
+.student-message-feed{min-height:350px;max-height:55vh;padding:24px 28px}
+.student-message-feed .message-bubble-wrap{animation:student-bubble-in .3s ease both}
+.student-message-feed .message-bubble-wrap:nth-child(2n){animation-delay:.035s}
+.student-compose{padding:15px 20px}
+.student-updates-panel{min-height:350px;padding:18px 22px;background:#fffdfa;animation:student-message-page-in .3s ease both}
+.student-updates-panel .messages-notice-heading h2{margin:2px 0 0;font:500 29px/1 Cormorant Garamond,serif}
+.student-updates-panel .messages-notice-heading p:last-child{margin:5px 0 0;color:var(--muted);font-size:9px}
+.student-updates-panel .student-notice{padding:15px 2px}
+@keyframes student-message-page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes student-message-card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes student-tab-in{from{transform:scaleX(.5);opacity:.4}to{transform:scaleX(1);opacity:1}}
+@keyframes student-bubble-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.student-messages-page{padding:25px 20px 38px}.student-messages-workspace{grid-template-columns:235px minmax(0,1fr)}}
+@media(max-width:650px){.student-messages-page{padding:22px 14px 32px}.student-messages-workspace{grid-template-columns:1fr}.student-teacher-inbox{border-right:0;border-bottom:1px solid var(--line)}.student-inbox-note{margin:12px}.student-message-chat,.student-message-conversation{min-height:450px}.student-message-feed{min-height:300px;max-height:320px;padding:18px 14px}.student-message-teacher{padding:14px}.student-compose{padding:12px}.student-message-tabs{padding:0 15px}}
+@media(prefers-reduced-motion:reduce){.student-messages-page,.student-messages-workspace,.student-message-feed .message-bubble-wrap,.student-message-tabs button.is-active:after{animation:none}}
