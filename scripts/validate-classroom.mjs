@@ -37,7 +37,7 @@ for (const file of htmlFiles) {
     if (/\btype\s*=\s*["']application\/(?:ld\+)?json["']/i.test(match[1])) continue;
     summary.inlineScripts += 1;
     try {
-      if (/\\btype\\s*=\\s*["']module["']/i.test(match[1])) {
+      if (/\btype\s*=\s*["']module["']/i.test(match[1])) {
         const result = spawnSync(process.execPath, ['--check', '--input-type=module'], { input: match[2], encoding: 'utf8' });
         if (result.status !== 0) throw new Error((result.stderr || result.stdout).trim());
       } else {
