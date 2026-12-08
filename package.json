@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node scripts/validate-project.mjs && node scripts/validate-classroom.mjs && node --check assets/js/main.js && node --check assets/js/modules/language.js && node --check assets/js/modules/booking.js && node --check assets/js/modules/interactions.js && node --check assets/js/translations.js"
+    "check": "node scripts/validate-project.mjs && node scripts/validate-classroom.mjs && node --check assets/js/main.js && node --check assets/js/modules/language.js && node --check assets/js/modules/booking.js && node --check assets/js/modules/interactions.js && node --check assets/js/translations.js && node --check classroom/assets/js/teacher-calendar-live.js && node --check classroom/assets/js/teacher-packages-live.js"
   }
 }
