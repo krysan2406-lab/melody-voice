@@ -16,6 +16,7 @@
   <script src="./assets/js/language.js?v=20261206-20" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 <link rel="stylesheet" href="./assets/css/student-materials.css?v=20261206-1">
+  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261208-1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -102,7 +103,7 @@
         <div class="topbar-actions">
           <label class="search-box">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-            <input id="dashboardSearch" type="search" placeholder="Søk i Classroom" aria-label="Søk i Classroom">
+            <input id="dashboardSearch" type="search" placeholder="Søk i læringsrommet" aria-label="Søk i Classroom">
             <span class="search-shortcut">⌘ K</span>
           </label>
           <span class="preview-pill"><i></i> DEMO-KONTO</span>
@@ -116,12 +117,12 @@
 </div>
           <div class="profile-menu-wrap">
             <button class="top-profile" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown">
-              <span class="avatar">A</span>
+              <span class="avatar">E</span>
               <span class="top-profile-copy"><strong>Emma Larsen</strong><span>Elev</span></span>
               <span class="profile-chevron" aria-hidden="true">⌄</span>
             </button>
             <div class="profile-dropdown" id="profileDropdown" role="menu" hidden>
-              <div class="dropdown-user"><span class="avatar">A</span><span><strong>Emma Larsen</strong><small>Demo-elevkonto</small></span></div>
+              <div class="dropdown-user"><span class="avatar">E</span><span><strong>Emma Larsen</strong><small>Demo-elevkonto</small></span></div>
               <a href="./settings.html#account" role="menuitem"><span class="dropdown-icon">◉</span> Kontoinnstillinger</a>
               <a href="./settings.html#appearance" role="menuitem"><span class="dropdown-icon">◐</span> Personlige innstillinger</a>
               <div class="dropdown-divider"></div>
@@ -135,8 +136,8 @@
         <section class="welcome-row" id="overview">
           <div>
             <p class="eyebrow">DIN PERSONLIGE LÆRINGSOVERSIKT</p>
-            <h1>Hei, Anna <em>♡</em></h1>
-            <p class="welcome-copy">Velkommen tilbake. Her finner du alt du trenger til neste sangtime.</p>
+            <h1>Hei, Emma <em>♡</em></h1>
+            <p class="welcome-copy">Her får du oversikt over sangtimene dine, øvelsene og fremgangen din.</p>
           </div>
           <div class="welcome-date">
             <span class="date-label">DENNE UKEN</span>
@@ -149,33 +150,6 @@
           <p><strong>Forhåndsvisning av elevkonto.</strong> Innhold og tall er eksempeldata og blir erstattet med personlige opplysninger når innlogging og elevdata kobles til.</p>
           <span class="notice-tag">DEMO</span>
         </div>
-
-        <section class="stat-grid" aria-label="Din læringsstatus">
-          <article class="stat-card stat-card-feature search-item" data-search="timer gjennomført undervisning">
-            <div class="stat-top"><span>GJENNOMFØRTE TIMER</span><span class="stat-icon">◷</span></div>
-            <div class="stat-value">12<span class="stat-unit">/ 16</span></div>
-            <div class="stat-foot"><span class="mini-progress"><i style="width:75%"></i></span><span>75 %</span></div>
-            <p>Du er godt i gang med utviklingen din</p>
-          </article>
-          <article class="stat-card search-item" data-search="øvelser hjemmelekser fullført">
-            <div class="stat-top"><span>ØVELSER FULLFØRT</span><span class="stat-icon">♪</span></div>
-            <div class="stat-value">08<span class="stat-unit">/ 12</span></div>
-            <div class="stat-foot"><span class="mini-progress progress-sage"><i style="width:66%"></i></span><span>66 %</span></div>
-            <p>Små steg gir stor utvikling</p>
-          </article>
-          <article class="stat-card search-item" data-search="materiell noter dokumenter">
-            <div class="stat-top"><span>TILGJENGELIG MATERIELL</span><span class="stat-icon">▤</span></div>
-            <div class="stat-value">06</div>
-            <div class="stat-foot stat-foot-text"><span>Materialer fra Alona</span><span class="stat-arrow">↗</span></div>
-            <p>Noter, lydfiler og øvelser samlet</p>
-          </article>
-          <article class="stat-card stat-card-soft search-item" data-search="ukentlig øving aktivitet">
-            <div class="stat-top"><span>ØVING DENNE UKEN</span><span class="stat-icon">✳</span></div>
-            <div class="stat-value">03<span class="stat-unit"> t</span></div>
-            <div class="stat-foot stat-foot-text"><span>+ 25 min siden sist uke</span><span class="stat-arrow">↗</span></div>
-            <p>En god rytme å bygge videre på</p>
-          </article>
-        </section>
 
         <section class="dashboard-grid">
           <article class="panel calendar-panel search-item" id="calendar" data-search="kalender ukeplan time sangtime timeplan">
@@ -257,6 +231,34 @@
             </article>
           </div>
         </section>
+
+        <section class="stat-grid" aria-label="Din læringsstatus">
+          <article class="stat-card stat-card-feature search-item" data-search="timer gjennomført undervisning">
+            <div class="stat-top"><span>GJENNOMFØRTE TIMER</span><span class="stat-icon">◷</span></div>
+            <div class="stat-value">12<span class="stat-unit">/ 16</span></div>
+            <div class="stat-foot"><span class="mini-progress"><i style="width:75%"></i></span><span>75 %</span></div>
+            <p>Du er godt i gang med utviklingen din</p>
+          </article>
+          <article class="stat-card search-item" data-search="øvelser hjemmelekser fullført">
+            <div class="stat-top"><span>ØVELSER FULLFØRT</span><span class="stat-icon">♪</span></div>
+            <div class="stat-value">08<span class="stat-unit">/ 12</span></div>
+            <div class="stat-foot"><span class="mini-progress progress-sage"><i style="width:66%"></i></span><span>66 %</span></div>
+            <p>Små steg gir stor utvikling</p>
+          </article>
+          <article class="stat-card search-item" data-search="materiell noter dokumenter">
+            <div class="stat-top"><span>TILGJENGELIG MATERIELL</span><span class="stat-icon">▤</span></div>
+            <div class="stat-value">06</div>
+            <div class="stat-foot stat-foot-text"><span>Materialer fra Alona</span><span class="stat-arrow">↗</span></div>
+            <p>Noter, lydfiler og øvelser samlet</p>
+          </article>
+          <article class="stat-card stat-card-soft search-item" data-search="ukentlig øving aktivitet">
+            <div class="stat-top"><span>ØVING DENNE UKEN</span><span class="stat-icon">✳</span></div>
+            <div class="stat-value">03<span class="stat-unit"> t</span></div>
+            <div class="stat-foot stat-foot-text"><span>+ 25 min siden sist uke</span><span class="stat-arrow">↗</span></div>
+            <p>En god rytme å bygge videre på</p>
+          </article>
+        </section>
+
 
         <section class="materials-section" id="materials">
 <div class="section-heading"><div><p class="eyebrow">DINE RESSURSER</p><h2>Materiell fra læreren din.</h2></div><span class="student-library-count" id="studentMaterialCount">00 RESSURSER</span></div>
