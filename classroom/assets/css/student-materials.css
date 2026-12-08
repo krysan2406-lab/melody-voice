@@ -15,3 +15,24 @@
 .student-material-empty h3{margin:6px 0;color:var(--ink);font:500 24px 'Cormorant Garamond',serif}
 .student-material-empty p{margin:0;color:var(--muted);font-size:10px}
 @media(max-width:700px){.student-material-feed{grid-template-columns:1fr}}
+
+/* Student-to-teacher material hand-in */
+.student-upload-panel{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr);gap:24px;margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:5px;background:var(--cream);animation:student-material-enter .4s ease both}
+.student-upload-copy h3{margin:5px 0 7px;color:var(--ink);font:500 27px 'Cormorant Garamond',Georgia,serif}
+.student-upload-copy>p:last-child{max-width:300px;margin:0;color:var(--muted);font-size:9px;line-height:1.7}
+.student-upload-form{display:grid;gap:11px;min-width:0}
+.student-upload-drop{display:grid;justify-items:center;gap:5px;padding:17px;border:1px dashed #cbb99f;border-radius:4px;background:rgba(255,255,255,.55);text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.student-upload-drop:hover{border-color:var(--bronze);background:var(--white)}
+.student-upload-symbol{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;color:var(--bronze);font-size:18px}
+.student-upload-drop strong{color:var(--ink);font-size:10px}.student-upload-drop small{color:var(--muted);font-size:8px}.student-upload-drop input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.student-upload-fields{display:grid;grid-template-columns:.8fr 1.2fr;gap:10px}
+.student-upload-fields label{display:grid;gap:5px;color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.student-upload-fields input,.student-upload-fields textarea{width:100%;min-height:36px;padding:9px;border:1px solid var(--line);border-radius:3px;outline:none;color:var(--ink);background:var(--white);font:10px 'Manrope',sans-serif;resize:vertical}
+.student-upload-fields input:focus,.student-upload-fields textarea:focus{border-color:var(--bronze)}
+.student-upload-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.student-upload-footer>span{color:var(--muted);font-size:8px;line-height:1.5}
+.student-upload-submit{min-height:37px;padding:0 14px;border:1px solid var(--bronze);border-radius:3px;color:#fff;background:var(--bronze);font:700 9px 'Manrope',sans-serif;cursor:pointer;transition:transform .2s,background .2s}.student-upload-submit:hover{transform:translateY(-1px);background:var(--bronze-dark)}.student-upload-submit:disabled{opacity:.5;cursor:wait}
+.student-submissions{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}.student-submissions>.eyebrow{margin:0 0 8px}
+.student-submission-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.student-submission-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--bronze);background:var(--paper)}.student-submission-row>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}.student-submission-row strong{overflow:hidden;color:var(--ink);font-size:9px;text-overflow:ellipsis;white-space:nowrap}.student-submission-row small,.student-submission-empty{color:var(--muted);font-size:8px}.student-submission-row>b{color:var(--bronze-dark);font-size:7px;letter-spacing:.1em}.student-submission-row>b:first-letter{color:#8c9a80}
+@keyframes student-material-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:800px){.student-upload-panel{grid-template-columns:1fr;gap:14px}.student-upload-copy>p:last-child{max-width:none}}
+@media(max-width:560px){.student-upload-fields{grid-template-columns:1fr}.student-upload-footer{align-items:flex-start;flex-direction:column}.student-upload-submit{width:100%}}
