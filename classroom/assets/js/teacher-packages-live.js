@@ -61,6 +61,7 @@ function packageCard(pkg, index) {
   const name = nameOf(student);
   const left = remaining(pkg);
   const planned = state.reservations.get(pkg.id) || 0;
+  const available = Math.max(0, left - planned);
   const used = Math.max(0, Number(pkg.total_lessons) - left);
   const percent = Math.min(100, Math.round((used / Math.max(1, Number(pkg.total_lessons))) * 100));
   const status = statusOf(pkg);
@@ -70,7 +71,7 @@ function packageCard(pkg, index) {
   const purchasedDate = pkg.purchased_at
     ? new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Oslo" }).format(new Date(pkg.purchased_at))
     : "Dato ikke registrert";
-  const canUse = status.tone !== "complete" && pkg.payment_status === "paid" && left > 0 && pkg.status === "active";
+  const canUse = status.tone !== "complete" && pkg.payment_status === "paid" && available > 0 && pkg.status === "active";
   return `<article class="package-card package-${esc(status.tone)}" style="--card-index:${index}">
     <div class="package-card-top">
       <span class="package-subject">${subjectName(pkg.subject)}</span>
@@ -89,7 +90,11 @@ function packageCard(pkg, index) {
         ? `<a class="package-action-primary" href="./teacher-calendar.html?package=${encodeURIComponent(pkg.id)}">Planlegg undervisning ↗</a>`
         : status.tone === "complete"
           ? '<span class="package-action-complete">Pakken er fullført</span>'
-          : '<span class="package-action-complete">Avsluttet pakke</span>'}
+          : pkg.payment_status !== "paid"
+            ? '<span class="package-action-complete">Registrer betaling før planlegging</span>'
+            : available === 0 && left > 0
+              ? '<span class="package-action-complete">Alle gjenstående timer er planlagt</span>'
+              : '<span class="package-action-complete">Avsluttet pakke</span>'}
       ${pkg.payment_status !== "paid" && pkg.status === "active"
         ? `<button type="button" class="package-action-secondary" data-mark-paid="${esc(pkg.id)}">Registrer betaling</button>`
         : ""}
