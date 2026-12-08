@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Lærerkonto | Melody Voice Classroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/public.css?v=20261207-1">
+<style>
+.account-main{width:min(560px,calc(100% - 32px));margin:7vh auto 48px}.account-card{background:#fff;border:1px solid rgba(45,39,30,.1);border-radius:22px;padding:clamp(24px,5vw,44px);box-shadow:0 22px 70px rgba(40,32,20,.08)}.account-card h1{font:500 clamp(36px,6vw,52px)/1.05 'Cormorant Garamond',serif;margin:8px 0 12px}.account-card p{color:#777;line-height:1.65}.account-field{display:grid;gap:7px;margin:18px 0}.account-field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#716b61}.account-field input{width:100%;border:1px solid #ded9d0;border-radius:10px;padding:14px;font:inherit;background:#fff;color:#24211d}.account-submit{width:100%;border:0;border-radius:999px;padding:15px 20px;background:#292722;color:#fff;font:600 13px Manrope;cursor:pointer;margin-top:12px}.account-switch{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.account-switch button,.account-back{border:0;background:none;color:#74644c;text-decoration:underline;cursor:pointer;font:500 13px Manrope;padding:4px 0}.account-status{margin-top:18px;padding:13px 15px;border-radius:10px;background:#f4f1eb;color:#4e493f;font-size:13px;line-height:1.6}.account-status[hidden],.account-setup[hidden],.account-signup-extra[hidden]{display:none}.account-mark{font-size:10px;letter-spacing:.2em;color:#93836a}.account-setup{border-top:1px solid #e9e4dc;margin-top:24px;padding-top:22px}
+</style></head>
+<body class="login-page">
+<main class="account-main"><a class="account-back" href="./login.html">← Tilbake til Classroom</a>
+<section class="account-card">
+<div class="account-mark">MELODY VOICE · TEACHER STUDIO</div>
+<h1 id="accountTitle">Opprett lærerkonto.</h1>
+<p id="accountIntro">Logg inn eller opprett en konto for å sette opp ditt eget lærerstudio.</p>
+<form id="accountForm">
+<div class="account-field"><label for="accountEmail">E-postadresse</label><input id="accountEmail" type="email" autocomplete="email" required maxlength="320"></div>
+<div class="account-field"><label for="accountPassword">Passord</label><input id="accountPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+<div class="account-signup-extra" id="accountSignupExtra" hidden>
+<div class="account-field"><label for="accountName">Navn</label><input id="accountName" type="text" autocomplete="name" maxlength="120"></div>
+</div>
+<button class="account-submit" id="accountSubmit" type="submit">Opprett konto</button>
+</form>
+<div class="account-switch"><button type="button" id="showSignup">Opprett ny konto</button><button type="button" id="showLogin">Jeg har allerede konto</button></div>
+<section class="account-setup" id="studioSetup" hidden>
+<h2 style="font:500 30px 'Cormorant Garamond',serif;margin:0 0 8px">Opprett lærerstudio</h2>
+<p>Studioet blir ditt private arbeidsområde. Elevene inviteres inn med sin egen konto.</p>
+<form id="studioForm"><div class="account-field"><label for="studioName">Navn på studio</label><input id="studioName" required maxlength="160" placeholder="Melody Voice Studio"></div><button class="account-submit" type="submit">Opprett studio</button></form>
+</section>
+<div class="account-status" id="accountStatus" role="status" aria-live="polite" hidden></div>
+</section></main>
+<script type="module">
+import { supabase } from "./assets/js/core/supabase-client.js";
+const $=id=>document.getElementById(id);
+let mode="signup";
+function status(message){$("accountStatus").textContent=message;$("accountStatus").hidden=false;}
+function setMode(next){mode=next;const signup=mode==="signup";$("accountTitle").textContent=signup?"Opprett lærerkonto.":"Velkommen tilbake."; $("accountIntro").textContent=signup?"Opprett en personlig konto for ditt lærerstudio.":"Logg inn for å åpne lærerstudioet ditt."; $("accountSubmit").textContent=signup?"Opprett konto":"Logg inn";$("accountPassword").autocomplete=signup?"new-password":"current-password";$("accountSignupExtra").hidden=!signup;$("accountName").required=signup;$("accountStatus").hidden=true;}
+async function continueSetup(){
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)return;
+ const {data:members,error}=await supabase.from("studio_members").select("studio_id,role,status").eq("user_id",user.id).eq("status","active");
+ if(error){status("Kunne ikke hente kontotilgangen. Prøv igjen.");return;}
+ const staff=(members||[]).find(m=>["owner","teacher"].includes(m.role));
+ if(staff){location.href="./teacher-dashboard.html";return;}
+ if((members||[]).some(m=>m.role==="student")){location.href="./dashboard.html";return;}
+ $("studioSetup").hidden=false;
+}
+$("showSignup").addEventListener("click",()=>setMode("signup"));
+$("showLogin").addEventListener("click",()=>setMode("login"));
+$("accountForm").addEventListener("submit",async event=>{
+ event.preventDefault();$("accountSubmit").disabled=true;$("accountStatus").hidden=true;
+ const email=$("accountEmail").value.trim().toLowerCase(),password=$("accountPassword").value;
+ try{
+  if(mode==="signup"){
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:$("accountName").value.trim()},emailRedirectTo:location.origin+location.pathname}});
+   if(error)throw error;
+   if(!data.session){status("Vi har sendt en bekreftelseslenke til e-posten din. Bekreft adressen, og logg deretter inn her.");return;}
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
+  }
+  await continueSetup();
+ }catch(error){status(error.message||"Kunne ikke logge inn. Kontroller opplysningene.");}
+ finally{$("accountSubmit").disabled=false;}
+});
+$("studioForm").addEventListener("submit",async event=>{
+ event.preventDefault();const button=event.submitter;button.disabled=true;
+ try{
+  const {data,error}=await supabase.rpc("create_classroom_studio",{p_name:$("studioName").value.trim(),p_timezone:"Europe/Oslo"});
+  if(error)throw error;
+  if(!data)throw new Error("Studioet ble ikke opprettet.");
+  location.href="./teacher-dashboard.html";
+ }catch(error){status(error.message||"Kunne ikke opprette studioet.");}
+ finally{button.disabled=false;}
+});
+supabase.auth.getSession().then(({data})=>{if(data.session)continueSetup();});
+</script></body></html>
