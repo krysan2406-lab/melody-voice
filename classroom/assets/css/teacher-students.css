@@ -220,3 +220,9 @@ body.modal-open{overflow:hidden}
 .student-identity-open strong{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .18s ease}
 .student-identity-open:hover strong{text-decoration-color:var(--bronze)}
 .student-identity-open:focus-visible{outline:2px solid var(--bronze);outline-offset:4px}
+
+/* Live Supabase roster details */
+.student-roster-joined{display:block;margin-top:4px;color:#93897c;font-size:10px}
+.student-row-readonly{color:#a69b8c;font-size:12px}
+.live-student-state{padding:18px 16px;margin:0;color:#7e766b;font-size:13px;line-height:1.6}
+.students-demo-note{color:#82796d}
