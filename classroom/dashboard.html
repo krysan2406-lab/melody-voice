@@ -17,6 +17,12 @@
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261208-1">\n  <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-1">
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-3">
+  <style>
+    body.student-dashboard:not([data-student-auth-ready="true"]) .student-app-shell { visibility: hidden; }
+    body.student-dashboard[data-student-access-denied="true"] .sidebar,
+    body.student-dashboard[data-student-access-denied="true"] .topbar { display: none; }
+    body.student-dashboard[data-student-access-denied="true"] .main-area { margin-left: 0; width: 100%; }
+  </style>
 </head>
 <body class="student-dashboard">
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
