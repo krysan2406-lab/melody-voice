@@ -105,14 +105,29 @@ async function loadTeacherRoster() {
       return;
     }
 
-    const { data, error } = await supabase
-      .from("student_profiles")
-      .select("id, preferred_name, email, created_at")
+    const { data: studentMemberships, error: studentMembershipError } = await supabase
+      .from("studio_members")
+      .select("id")
       .eq("studio_id", studioMembership.studio_id)
-      .order("created_at", { ascending: false });
+      .eq("role", "student")
+      .eq("status", "active");
 
-    if (error) throw error;
-    students = Array.isArray(data) ? data : [];
+    if (studentMembershipError) throw studentMembershipError;
+    const activeMemberIds = (studentMemberships || []).map((member) => member.id);
+
+    let data = [];
+    if (activeMemberIds.length) {
+      const { data: profiles, error: profileError } = await supabase
+        .from("student_profiles")
+        .select("id, preferred_name, email, created_at, studio_member_id")
+        .eq("studio_id", studioMembership.studio_id)
+        .in("studio_member_id", activeMemberIds)
+        .order("created_at", { ascending: false });
+
+      if (profileError) throw profileError;
+      data = profiles || [];
+    }
+    students = data;
     render();
 
     const addDemoButton = $("openStudentCreate");
