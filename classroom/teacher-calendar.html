@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261207-1">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261208-1">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head>
@@ -36,7 +36,7 @@
         <p class="nav-label">ARBEIDSOMRÅDE</p>
         <a class="nav-link" href="./teacher-dashboard.html#overview" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg><span>Oversikt</span></a>
         <a class="nav-link is-active" href="./teacher-calendar.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"></path></svg><span>Kalender</span></a>
-        <a class="nav-link" href="./teacher-students.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg><span>Elever</span><span class="nav-count" id="teacherActiveNavCount">03</span></a>
+        <a class="nav-link" href="./teacher-students.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg><span>Elever</span><span class="nav-count" id="teacherActiveNavCount">—</span></a>
         <a class="nav-link" href="./teacher-packages.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12v9m-4-15 8 4.5"></path></svg><span>Undervisningspakker</span></a>
         <p class="nav-label nav-label-spaced">UNDERVISNING</p>
         <a class="nav-link" href="./teacher-materials.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"></path><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h7"></path></svg><span>Materiell</span></a>
@@ -45,8 +45,8 @@
       <div class="sidebar-bottom">
         <a class="nav-link" href="./teacher-subscription.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 10h18M7 15h4"></path></svg><span>Abonnement</span></a>
         <a class="nav-link" href="./teacher-settings.html" data-teacher-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg><span>Innstillinger</span></a>
-        <a class="nav-link" href="./index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg><span>Logg ut</span></a>
-        <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> DEMO</span></div>
+        <a class="nav-link" href="./index.html" data-classroom-logout><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg><span>Logg ut</span></a>
+        <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> LIVE</span></div>
       </div>
     </aside>
     <main class="main-area" id="main-content">
@@ -54,7 +54,7 @@
         <button class="mobile-menu" id="teacherMobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
         <div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>TEACHER STUDIO</span><span class="context-divider">/</span><span>CALENDAR</span></div>
         <div class="topbar-actions">
-          <span class="preview-pill"><i></i> DEMO-LÆRER</span>
+          <span class="preview-pill is-live-account"><i></i> LIVE-STUDIO</span>
           <div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button><div class="language-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button><button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button><button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button></div></div>
           <div class="teacher-profile-menu">
             <button class="teacher-top-profile" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="teacherProfileDropdown">
@@ -64,7 +64,7 @@
               <div class="teacher-profile-dropdown-head"><strong>Alona Krysan</strong><span>Lærerkonto</span></div>
               <a href="./teacher-settings.html"><span>⚙</span>Profil og innstillinger</a>
               <div class="teacher-profile-theme"><span>◐</span><span>Tema</span><div class="teacher-profile-theme-buttons"><button type="button" data-theme-choice="light" aria-label="Lyst tema" aria-pressed="true">☼</button><button type="button" data-theme-choice="dark" aria-label="Mørkt tema" aria-pressed="false">☾</button></div></div>
-              <a class="teacher-profile-logout" href="./index.html"><span>↗</span>Logg ut</a>
+              <a class="teacher-profile-logout" href="./index.html" data-classroom-logout><span>↗</span>Logg ut</a>
             </div>
           </div>
         </div>
@@ -74,39 +74,20 @@
           <div><p class="eyebrow">FULL KALENDER</p><h1 data-i18n>Timeplan for undervisningen</h1><p class="teacher-welcome-copy" data-i18n>Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.</p></div>
           <a class="calendar-back-link" href="./teacher-dashboard.html" data-i18n>Tilbake til oversikten</a>
         </section>
-        <div class="teacher-demo-notice"><span>✳</span><p><strong data-i18n>Demo — eksempeldata</strong> · Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.</p><b>DEMO</b></div>
+        <div class="teacher-live-notice"><span>✳</span><p><strong>Live kalender</strong> · Timer og elevdata lagres sikkert i studioets database. Tidspunkter vises i Europe/Oslo.</p></div>
         <section class="panel calendar-panel">
           <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-add-button" id="openLessonModal" type="button">+ Legg til time</button><button class="calendar-today-button" id="calendarToday" type="button" data-i18n>I dag</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button><button type="button" data-view="day" data-i18n>Dag</button></div></div></div>
           <div class="calendar-student-filter" id="calendarStudentFilter" hidden><span id="calendarStudentFilterText"></span><button type="button" id="clearCalendarStudentFilter">Vis alle elever</button></div>
           <div class="calendar-grid" id="teacherCalendarGrid" aria-live="polite"></div>
-          <div class="calendar-legend"><span><i class="legend-online"></i><span data-i18n>Online</span></span></div>
+          <div class="calendar-legend"><span><i class="legend-voice"></i>Vokal</span><span><i class="legend-piano"></i>Piano</span><span><i class="legend-online"></i>Online</span></div>
         </section>
-        <section class="panel upcoming-panel"><div class="panel-heading"><div><p class="eyebrow">KOMMENDE UNDERVISNING</p><h2 data-i18n>Kommende timer</h2></div><span class="upcoming-count" id="upcomingCount">03</span></div><div class="upcoming-list" id="upcomingList"></div></section>
-        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> DEMONSTRASJON</span></footer>
+        <section class="panel upcoming-panel"><div class="panel-heading"><div><p class="eyebrow">KOMMENDE UNDERVISNING</p><h2 data-i18n>Kommende timer</h2></div><span class="upcoming-count" id="upcomingCount">0</span></div><div class="upcoming-list" id="upcomingList"><p class="calendar-empty">Laster timer …</p></div>
+          <div class="lesson-history-list" id="lessonHistoryList"></div></section>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> LIVE</span></footer>
       </div>
     </main>
   </div>
 
-      <div class="reschedule-modal" id="rescheduleModal" hidden>
-        <div class="reschedule-backdrop" data-close-reschedule></div>
-        <section class="reschedule-card" role="dialog" aria-modal="true" aria-labelledby="rescheduleTitle">
-          <button type="button" class="reschedule-close" id="closeReschedule" aria-label="Lukk">×</button>
-          <p class="eyebrow">ENDRE UNDERVISNINGSTID</p>
-          <h2 id="rescheduleTitle">Flytt undervisningstime</h2>
-          <p class="reschedule-intro" id="rescheduleLessonSummary"></p>
-          <div class="reschedule-current"><span>NÅVÆRENDE TID</span><strong id="rescheduleOldTime">—</strong></div>
-          <form id="rescheduleForm">
-            <label for="rescheduleDate">Velg ny dato</label>
-            <input id="rescheduleDate" type="hidden" required>
-<div class="studio-date-picker" id="rescheduleDatePicker"><button type="button" class="studio-date-trigger" id="rescheduleDateTrigger" aria-haspopup="dialog" aria-expanded="false"><span id="rescheduleDateLabel">Velg dato</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg></button><div class="studio-date-popover" id="rescheduleDatePopover" role="dialog" aria-label="Velg dato" hidden><div class="studio-date-head"><button type="button" id="reschedulePrevMonth" aria-label="Forrige måned">‹</button><strong id="rescheduleMonthLabel"></strong><button type="button" id="rescheduleNextMonth" aria-label="Neste måned">›</button></div><div class="studio-date-weekdays" id="rescheduleWeekdays"></div><div class="studio-date-days" id="rescheduleDays"></div><div class="studio-date-foot"><button type="button" id="rescheduleToday">I dag</button></div></div></div>
-            <label for="rescheduleSlot">Ledige tidspunkt</label>
-            <select id="rescheduleSlot" required hidden><option value="">Velg dato først</option></select><div class="studio-time-picker" id="rescheduleTimePicker"><p class="studio-time-empty">Velg først en dato for å se ledige timer</p></div>
-            <p class="reschedule-availability-note" id="rescheduleAvailabilityNote">Tidspunktene beregnes fra lærerens tilgjengelighet og eksisterende timer.</p>
-            <p class="reschedule-error" id="rescheduleError" role="alert" hidden></p>
-            <div class="reschedule-actions"><button type="button" class="reschedule-secondary" id="cancelReschedule">Avbryt</button><button type="submit" class="reschedule-primary">Bekreft ny tid <span>↗</span></button></div>
-          </form>
-        </section>
-      </div>
       <div class="lesson-modal" id="lessonModal" hidden>
         <div class="lesson-modal-backdrop" data-close-lesson-modal></div>
         <section class="lesson-modal-card" role="dialog" aria-modal="true" aria-labelledby="lessonModalTitle">
@@ -122,12 +103,7 @@
                 <span class="student-picker-copy"><strong id="selectedStudentName">Velg elev</strong><small id="selectedStudentMeta">Velg hvem timen er for</small></span>
                 <span class="student-picker-chevron">⌄</span>
               </button>
-              <div class="student-picker-options" id="studentPickerOptions" role="listbox" aria-label="Velg elev">
-                <button type="button" class="student-option" role="option" data-student="Emma Larsen" data-email="emma.larsen@email.no" data-subject="voice"><span class="student-avatar avatar-rose">E</span><span><strong>Emma Larsen</strong><small>emma.larsen@email.no</small></span><i>✓</i></button>
-                <button type="button" class="student-option" role="option" data-student="Julia Berg" data-email="julia.berg@email.no" data-subject="voice"><span class="student-avatar avatar-lilac">J</span><span><strong>Julia Berg</strong><small>julia.berg@email.no</small></span><i>✓</i></button>
-                <button type="button" class="student-option" role="option" data-student="Ingrid Moen" data-email="ingrid.moen@email.no" data-subject="piano"><span class="student-avatar avatar-sage">I</span><span><strong>Ingrid Moen</strong><small>ingrid.moen@email.no</small></span><i>✓</i></button>
-                <button type="button" class="student-option" role="option" data-student="Markus Dahl" data-email="markus.dahl@email.no" data-subject="piano"><span class="student-avatar avatar-sand">M</span><span><strong>Markus Dahl</strong><small>markus.dahl@email.no</small></span><i>✓</i></button>
-              </div>
+              <div class="student-picker-options" id="studentPickerOptions" role="listbox" aria-label="Velg elev"><p class="student-picker-empty">Laster aktive elever …</p></div>
               <input id="lessonStudent" name="student" type="hidden" required>
             </div>
             <div class="lesson-subject-field">
@@ -137,6 +113,18 @@
                 <option value="piano">Pianoundervisning</option>
               </select>
             </div>
+            <div class="lesson-package-field">
+              <label for="lessonPackage">Undervisningspakke</label>
+              <select id="lessonPackage" name="package" class="lesson-form-select">
+                <option value="">Ingen pakke · prøvetime / uten pakke</option>
+              </select>
+              <small class="lesson-package-hint" id="lessonPackageHint">Velg elev, fag og varighet for å se tilgjengelige pakker.</small>
+            </div>
+            <div class="lesson-topic-field">
+              <label for="lessonTopic">Tema for timen <span>(valgfritt)</span></label>
+              <input id="lessonTopic" name="topic" type="text" maxlength="120" placeholder="F.eks. vokalteknikk eller pustestøtte">
+            </div>
+            <input id="lessonId" type="hidden" value="">
             <div class="lesson-form-grid">
               <div><label>Varighet</label><div class="duration-options" id="durationOptions" role="group" aria-label="Varighet"><button type="button" data-duration="30">30 <small>min</small></button><button type="button" class="is-selected" data-duration="45">45 <small>min</small></button><button type="button" data-duration="60">60 <small>min</small></button></div><input id="lessonDuration" name="duration" type="hidden" value="45" required></div>
               <div class="date-picker-field"><label for="datePickerTrigger">Dato</label>
@@ -163,635 +151,15 @@
               <input id="lessonTime" name="time" type="hidden" value="10:00" required>
             </div>
             <p class="lesson-form-error" id="lessonFormError" role="alert" hidden></p>
-            <div class="lesson-form-actions"><button class="lesson-cancel-button" type="button" id="cancelLessonModal">Avbryt</button><button class="calendar-add-button" type="submit">Lagre time</button></div>
+            <div class="lesson-form-actions"><button class="lesson-cancel-button" type="button" id="cancelLessonModal">Avbryt</button><button class="calendar-add-button" type="submit" id="saveLessonButton">Lagre time</button></div>
           </form>
         </section>
       </div>
-  <script src="./assets/js/lesson-ledger.js"></script>
-  <script src="./assets/js/lesson-accounting.js?v=20261207-3"></script>
-  <script>
-  (() => {
-    function updateActiveStudentNavCount(){
-      const key='melodyVoiceTeacherStudentsDemoV1';
-      const fallback=[{completed:1,total:4},{completed:3,total:4},{completed:2,total:4}];
-      let students=fallback;
-      try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))students=saved}catch{}
-      const active=students.filter(student=>Number(student.total)>Number(student.completed)).length;
-      const badge=document.getElementById('teacherActiveNavCount');
-      if(badge)badge.textContent=String(active).padStart(2,'0');
-    }
-    updateActiveStudentNavCount();
-    window.addEventListener('storage',event=>{
-      if(event.key===STORAGE_KEY){
-        try{const latest=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(Array.isArray(latest)){events.splice(0,events.length,...latest);render()}}catch{}
-      }
-      if(event.key==='melodyVoiceTeacherSettingsDemoV1'||event.key==='melodyVoiceTeacherPackagesDemoV1')render();
-    });
-    window.addEventListener('storage',event=>{if(event.key==='melodyVoiceTeacherStudentsDemoV1')updateActiveStudentNavCount()});
-    const STORAGE_KEY = "melodyVoiceTeacherCalendarEvents";
-    const seedEvents = [
-      {id:1,name:'Emma Larsen',subject:'voice',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online'},
-      {id:3,name:'Julia Berg',subject:'voice',date:'2026-12-07',time:'14:30',minutes:30,place:'Online',topic:'Pust og støtte',level:'Oppfølging',kind:'online'},
-      {id:5,name:'Ingrid Moen',subject:'piano',date:'2026-12-10',time:'16:00',minutes:45,place:'Online',topic:'Pianoteknikk',level:'Oppfølging',kind:'online'},
-      {id:6,name:'Markus Dahl',subject:'piano',date:'2026-12-08',time:'12:00',minutes:60,place:'Online',topic:'Piano · Grunnteknikk',level:'Oppfølging',kind:'online',status:'cancelled',cancelledBy:'student',cancelledAt:'2026-12-06T12:30:00'},
-    ];
-    
-    // Demonstration package progress, keyed by student (completed lessons / package size).
-    // In the production version this belongs to each student's package record.
-    const packageProgressByStudent = {
-      'Emma Larsen': { completed: 1, total: 4 },
-      'Julia Berg': { completed: 3, total: 4 },
-      'Ingrid Moen': { completed: 2, total: 4 },
-      'Markus Dahl': { completed: 1, total: 4 },
-    };
-    const getPackageProgress = name => {
-      let progress = packageProgressByStudent[name] || { completed: 0, total: 4 };
-      try {
-        const packages = JSON.parse(localStorage.getItem('melodyVoiceTeacherPackagesDemoV1') || '[]');
-        const active = Array.isArray(packages) ? packages.find(item => item.studentName === name && item.status === 'active') : null;
-        if (active) progress = { completed: active.completed, total: active.total };
-        else {
-          const students = JSON.parse(localStorage.getItem('melodyVoiceTeacherStudentsDemoV1') || '[]');
-          const student = Array.isArray(students) ? students.find(item => item.name === name) : null;
-          if (student) progress = { completed: student.completed, total: student.total };
-        }
-      } catch {}
-      const total = Math.max(1, Number(progress.total) || 4);
-      const completed = Math.max(0, Math.min(total, Number(progress.completed) || 0));
-      return { completed, total, percent: Math.round(completed / total * 100) };
-    };
-    const events = (() => {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (!Array.isArray(saved)) return seedEvents.slice();
-        // Add newly introduced demo records without replacing any existing teacher entries.
-        const seedById = new Map(seedEvents.map(event => [String(event.id), event]));
-        const migrated = saved.map(event => {
-          const seed = seedById.get(String(event.id));
-          return {...(seed||{}), ...event, subject:event.subject||(seed&&seed.subject)||'voice'};
-        });
-        const knownIds = new Set(migrated.map(event => String(event.id)));
-        return migrated.concat(seedEvents.filter(event => !knownIds.has(String(event.id))));
-      } catch { return seedEvents.slice(); }
-    })();
-    function pushClassroomNotice(studentName,title,body,type){
-      const key='melodyVoiceMessagesDemoV1';
-      try{
-        const data=JSON.parse(localStorage.getItem(key)||'{}');
-        if(!Array.isArray(data.threads))data.threads=[];
-        if(!Array.isArray(data.notices))data.notices=[];
-        const studentId=String(studentName||'').trim().toLocaleLowerCase('en').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-        data.notices.unshift({id:'notice-'+Date.now(),studentId,title,body,type,createdAt:new Date().toISOString(),readByTeacher:true,readByStudent:false});
-        localStorage.setItem(key,JSON.stringify(data));
-        window.dispatchEvent(new Event('melody:messages-updated'));
-      }catch(error){console.warn('Could not save classroom notice',error)}
-    }
-    const saveEvents = () => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(events)); }
-      catch { /* Keep changes for this session if storage is unavailable. */ }
-    };
-
-    const grid=document.getElementById('teacherCalendarGrid'), heading=document.getElementById('calendarHeading');
-    const upcoming=document.getElementById('upcomingList'), count=document.getElementById('upcomingCount');
-    const calendarLocale=()=>({uk:'uk-UA',ru:'ru-RU',no:'nb-NO'}[document.documentElement.lang]||'nb-NO');
-    const dayNames=()=>Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{weekday:'long'}).format(new Date(2026,0,5+i)));
-    const monthNames=()=>Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{month:'long'}).format(new Date(2026,i,1)));
-    const queryParams=new URLSearchParams(window.location.search);
-    let selectedStudent=queryParams.get('student')||'';
-    const requestedDate=queryParams.get('date')||'';
-    const validDate=/^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)&&!Number.isNaN(new Date(requestedDate+'T12:00:00').getTime());
-    let cursor=validDate?new Date(requestedDate+'T12:00:00'):new Date(2026,11,7), view=selectedStudent?'day':'month', selected=validDate?requestedDate:'2026-12-07';
-    const pad=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-    const dateOf=s=>new Date(s+'T12:00:00');
-    const fmtDate=s=>dateOf(s).toLocaleDateString(calendarLocale(),{day:'numeric',month:'short'});
-    const monthLabel=d=>{const value=new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(d);return value.charAt(0).toLocaleUpperCase(calendarLocale())+value.slice(1);};
-    const lessonsFor=s=>events.filter(e=>e.date===s&&!['rescheduled','superseded'].includes(e.status)&&(!selectedStudent||e.name===selectedStudent)).sort((a,b)=>a.time.localeCompare(b.time));
-    const endTime=e=>{const [h,m]=e.time.split(':').map(Number),total=h*60+m+e.minutes;return pad(Math.floor(total/60))+':'+pad(total%60)};
-    const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
-    function eventCard(e){
-      const cancelled=e.status==='cancelled',completed=e.status==='completed';
-      return '<button type="button" draggable="'+(!cancelled&&!completed)+'" class="calendar-event '+escapeHtml(e.kind)+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+(cancelled?' is-cancelled':'')+(completed?' is-completed':'')+'" data-event="'+escapeHtml(e.id)+'"'+(cancelled||completed?'':' title="Dra for å flytte timen"')+'><strong>'+escapeHtml(e.name)+'</strong><span>'+escapeHtml(e.time)+'–'+escapeHtml(endTime(e))+'</span><small>'+tr(e.subject==='piano'?'Piano':'Vokal')+' · '+escapeHtml(e.minutes)+' '+tr('min')+' · '+escapeHtml(tr(e.place))+'</small>'+(cancelled?'<em class="calendar-cancelled-badge">'+tr(e.cancelledBy==='teacher'?'Avlyst av lærer':'Avlyst av elev')+'</em>':completed?'<em class="calendar-completed-badge">'+tr('Gjennomført')+'</em>':'')+'</button>';
-    }
-    function renderMonth(){
-      const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=new Date(first),offset=(first.getDay()+6)%7;start.setDate(first.getDate()-offset);
-      let out=dayNames().map(n=>'<div class="calendar-day-name">'+n+'</div>').join('');
-      for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);out+='<button type="button" class="calendar-day '+(d.getMonth()!==cursor.getMonth()?'is-muted ':'')+(key===selected?'is-selected':'')+'" data-date="'+key+'"><span class="calendar-day-number">'+d.getDate()+'</span><span class="calendar-day-events">'+items.map(e=>'<span class="calendar-mini-event '+escapeHtml(e.kind)+' '+(e.subject==='piano'?'subject-piano':'subject-voice')+(e.status==='cancelled'?' is-cancelled':'')+'" '+(e.status==='cancelled'?'':'data-event="'+escapeHtml(e.id)+'" draggable="true" data-calendar-drag-event="'+escapeHtml(e.id)+'" title="Klikk for å åpne · dra for å flytte timen"')+'>'+escapeHtml(e.time)+' · '+(e.subject==='piano'?'Piano':'Vokal')+' · '+escapeHtml(e.name)+'</span>').join('')+'</span></button>'}
-      grid.className='calendar-grid month-view';grid.innerHTML=out;
-    }
-    function weekStart(d){const x=new Date(d),offset=(x.getDay()+6)%7;x.setDate(x.getDate()-offset);return x}
-    function renderWeek(){
-      const start=weekStart(cursor);let out=dayNames().map((n,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return '<div class="calendar-week-day" data-date="'+iso(d)+'"><div class="calendar-week-heading"><span>'+n+'</span><strong>'+d.getDate()+'</strong></div><div class="calendar-week-events">'+lessonsFor(iso(d)).map(eventCard).join('')+'</div></div>'}).join('');
-      grid.className='calendar-grid week-view';grid.innerHTML=out;
-    }
-    function renderDay(){
-      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus" data-date="'+selected+'"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+escapeHtml(tr(e.topic))+' · '+escapeHtml(tr(e.level))+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
-    }
-    function renderUpcoming(){
-      const list=events.filter(e=>!selectedStudent||e.name===selectedStudent).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-      const plannedCount=list.filter(e=>!['cancelled','completed','rescheduled'].includes(e.status)).length;
-      count.textContent=String(plannedCount).padStart(2,'0');
-      upcoming.innerHTML=list.map(e=>{
-        const cancelled=e.status==='cancelled',completed=e.status==='completed',moved=e.status==='rescheduled';
-        const progress=getPackageProgress(e.name);
-        const subjectLabel=e.subject==='piano'?'Piano':'Vokal';
-        const progressMarkup='<div class="upcoming-progress" aria-label="'+progress.completed+' / '+progress.total+' '+tr('gjennomført')+'"><strong>'+progress.completed+' / '+progress.total+'</strong><span>'+tr('gjennomført')+'</span><div class="upcoming-progress-track"><i style="width:'+progress.percent+'%"></i></div></div>';
-        const cancelledByStudent=e.cancelledBy==='student'||!e.cancelledBy;
-        const cancelledLabel=cancelled?(cancelledByStudent?'Avlyst av elev':'Avlyst av lærer'):'';
-        const statusMarkup=completed
-          ? '<div class="upcoming-cancelled-status"><strong class="upcoming-completed-status">'+tr('Gjennomført')+'</strong><span>'+tr('Registrert')+': '+(e.completedAt?new Date(e.completedAt).toLocaleString(calendarLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—')+'</span></div>'
-          : moved ? '<div class="upcoming-cancelled-status"><strong>'+tr('Flyttet')+'</strong><span>'+tr('Historisk time')+'</span></div>'
-          : cancelled
-          ? '<div class="upcoming-cancelled-status"><strong>'+tr(cancelledLabel)+'</strong><span>'+tr('Avlyst')+': '+(e.cancelledAt?new Date(e.cancelledAt).toLocaleString(calendarLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('Tidspunkt ikke registrert'))+'</span><small>'+tr('Ikke trukket fra pakken')+'</small></div>'
-          : '<div class="upcoming-action-group"><button type="button" class="upcoming-reschedule-button" data-reschedule-event="'+escapeHtml(e.id)+'">'+tr('Flytt time')+'</button><button type="button" class="upcoming-cancel-button" data-cancel-event="'+escapeHtml(e.id)+'">'+tr('Avlys')+'</button></div>';
-        return '<article class="upcoming-row '+(cancelled?'is-cancelled':completed?'is-completed':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+escapeHtml(e.time)+'</span></div>'+progressMarkup+'<div class="upcoming-info"><strong>'+escapeHtml(e.name)+'</strong><span>'+tr(subjectLabel)+' · '+escapeHtml(tr(e.topic))+' · '+escapeHtml(e.minutes)+' '+tr('min')+' · '+escapeHtml(tr(e.place))+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr(cancelledByStudent?'Eleven avlyste denne timen':'Læreren avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+escapeHtml(e.kind)+'"></i></article>';
-      }).join('');
-    }
-    function render(){
-      heading.textContent=monthLabel(cursor);
-      if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();
-      renderUpcoming();
-      const filterBar=document.getElementById('calendarStudentFilter');
-      const filterText=document.getElementById('calendarStudentFilterText');
-      if(filterBar){
-        filterBar.hidden=!selectedStudent;
-        if(selectedStudent&&filterText)filterText.textContent=(window.classroomTranslateText?.('Календар учня')||'Календар учня')+': '+selectedStudent+' · '+fmtDate(selected);
-      }
-      window.classroomRefreshTranslations?.();
-    }
-    window.classroomRenderCalendar = render;
-    const modal = document.getElementById("lessonModal");
-    const form = document.getElementById("addLessonForm");
-    const dateInput = document.getElementById("lessonDate");
-    const timeInput = document.getElementById("lessonTime");
-    const studentInput = document.getElementById("lessonStudent");
-    const durationInput = document.getElementById("lessonDuration");
-    const formError = document.getElementById("lessonFormError");
-    const studentPicker = document.getElementById("studentPicker");
-    const studentTrigger = document.getElementById("studentPickerTrigger");
-    const studentOptions = document.getElementById("studentPickerOptions");
-    const selectedStudentName = document.getElementById("selectedStudentName");
-    const selectedStudentMeta = document.getElementById("selectedStudentMeta");
-    const selectedStudentAvatar = document.getElementById("selectedStudentAvatar");
-    const durationOptions = document.getElementById("durationOptions");
-    function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-    function syncStudentPicker(){
-      try{
-        const saved=JSON.parse(localStorage.getItem('melodyVoiceTeacherStudentsDemoV1')||'null');
-        if(!Array.isArray(saved)||!saved.length)return;
-        studentOptions.innerHTML=saved.map((student,index)=>{
-          const name=escapeHtml(student.name),email=escapeHtml(student.email||''),subject=student.subject==='piano'?'piano':'voice';
-          const duration=[30,45,60].includes(Number(student.duration))?Number(student.duration):45;
-          return '<button type="button" class="student-option" role="option" data-student="'+name+'" data-email="'+email+'" data-subject="'+subject+'" data-duration="'+duration+'"><span class="student-avatar '+(['avatar-rose','avatar-lilac','avatar-sage','avatar-sand'][index%4])+'">'+name.trim().charAt(0).toUpperCase()+'</span><span><strong>'+name+'</strong><small>'+email+' · '+(subject==='piano'?'Piano':'Vokal')+'</small></span><i>✓</i></button>';
-        }).join('');
-      }catch{/* Keep the built-in demo student list if local data is unavailable. */}
-    }
-    syncStudentPicker();
-    const datePickerWrap = document.getElementById("datePickerWrap");
-    const datePickerTrigger = document.getElementById("datePickerTrigger");
-    const datePickerPopover = document.getElementById("datePickerPopover");
-    const datePickerMonth = document.getElementById("datePickerMonth");
-    const datePickerGrid = document.getElementById("datePickerGrid");
-    const datePickerWeekdays = document.getElementById("datePickerWeekdays");
-    const datePickerValue = document.getElementById("datePickerValue");
-    let datePickerCursor = new Date();
-    const dateMonthNames = () => Array.from({length:12},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{month:"long"}).format(new Date(2026,i,1)));
-    function displayDate(value) {
-      if (!value) return window.classroomTranslateText?.("Velg dato") || "Velg dato";
-      return dateOf(value).toLocaleDateString(calendarLocale(),{day:"numeric",month:"long",year:"numeric"});
-    }
-    function updateDatePickerValue() {
-      datePickerValue.textContent = displayDate(dateInput.value);
-      datePickerTrigger.classList.toggle("has-value", Boolean(dateInput.value));
-    }
-    function renderDatePicker() {
-      const year = datePickerCursor.getFullYear(), month = datePickerCursor.getMonth();
-      datePickerMonth.textContent = new Intl.DateTimeFormat(calendarLocale(),{month:"long",year:"numeric"}).format(new Date(year,month,1));
-      datePickerWeekdays.innerHTML = Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(calendarLocale(),{weekday:"short"}).format(new Date(2026,0,5+i))).map(day=>"<span>"+day+"</span>").join("");
-      const first = new Date(year,month,1);
-      const offset = (first.getDay()+6)%7;
-      const start = new Date(year,month,1-offset);
-      const today = iso(new Date()), selectedDate = dateInput.value;
-      let cells = "";
-      for (let index=0; index<42; index++) {
-        const day = new Date(start.getFullYear(),start.getMonth(),start.getDate()+index);
-        const key = iso(day);
-        const outside = day.getMonth() !== month;
-        const classes = ["date-picker-day",outside?"is-outside":"",key===today?"is-today":"",key===selectedDate?"is-selected":""].filter(Boolean).join(" ");
-        cells += '<button type="button" class="'+classes+'" data-date="'+key+'" aria-pressed="'+(key===selectedDate)+'">'+day.getDate()+'</button>';
-      }
-      datePickerGrid.innerHTML = cells;
-    }
-    function openDatePicker() {
-      closeStudentPicker();
-      closeTimePicker();
-      const current = dateInput.value ? dateOf(dateInput.value) : new Date();
-      datePickerCursor = new Date(current.getFullYear(),current.getMonth(),1);
-      renderDatePicker();
-      datePickerPopover.hidden = false;
-      datePickerTrigger.setAttribute("aria-expanded","true");
-      placeFloatingPanel(datePickerPopover, datePickerTrigger, 340);
-    }
-    function closeDatePicker() {
-      datePickerPopover.hidden = true;
-      datePickerTrigger.setAttribute("aria-expanded","false");
-    }
-    datePickerTrigger.addEventListener("click",()=>datePickerPopover.hidden?openDatePicker():closeDatePicker());
-    document.getElementById("datePickerPrev").addEventListener("click",()=>{datePickerCursor=new Date(datePickerCursor.getFullYear(),datePickerCursor.getMonth()-1,1);renderDatePicker()});
-    document.getElementById("datePickerNext").addEventListener("click",()=>{datePickerCursor=new Date(datePickerCursor.getFullYear(),datePickerCursor.getMonth()+1,1);renderDatePicker()});
-    datePickerGrid.addEventListener("click",event=>{
-      const day=event.target.closest("[data-date]");
-      if(!day)return;
-      dateInput.value=day.dataset.date;
-      updateDatePickerValue();
-      closeDatePicker();
-    });
-    document.getElementById("datePickerToday").addEventListener("click",()=>{
-      dateInput.value=iso(new Date());datePickerCursor=new Date();updateDatePickerValue();closeDatePicker();
-    });
-    document.getElementById("datePickerClear").addEventListener("click",()=>{
-      dateInput.value="";updateDatePickerValue();renderDatePicker();
-    });
-
-
-    const timePickerWrap = document.getElementById("timePickerWrap");
-    const timePickerTrigger = document.getElementById("timePickerTrigger");
-    const timePickerValue = document.getElementById("timePickerValue");
-    const timePickerOptions = document.getElementById("timePickerOptions");
-    const timeChoices = [];
-    for (let hour = 8; hour <= 21; hour++) {
-      for (let minute = 0; minute < 60; minute += 15) {
-        if (hour === 21 && minute > 0) continue;
-        const value = pad(hour) + ":" + pad(minute);
-        timeChoices.push(value);
-      }
-    }
-    function updateTimePickerValue() {
-      timePickerValue.textContent = timeInput.value || "Velg tid";
-      timePickerOptions.querySelectorAll("[data-time]").forEach(option => {
-        option.classList.toggle("is-selected", option.dataset.time === timeInput.value);
-        option.setAttribute("aria-selected", String(option.dataset.time === timeInput.value));
-      });
-    }
-    timePickerOptions.innerHTML = timeChoices.map(value =>
-      '<button type="button" class="time-picker-option" role="option" data-time="' + value + '" aria-selected="' + (value === "10:00") + '">' +
-      '<span>' + value + '</span><i>✓</i></button>'
-    ).join("");
-    function closeTimePicker() {
-      timePickerOptions.hidden = true;
-      timePickerTrigger.setAttribute("aria-expanded", "false");
-    }
-    function openTimePicker() {
-      closeStudentPicker();
-      closeDatePicker();
-      timePickerOptions.hidden = false;
-      timePickerTrigger.setAttribute("aria-expanded", "true");
-      placeFloatingPanel(timePickerOptions, timePickerTrigger, 320);
-      const selectedOption = timePickerOptions.querySelector('[data-time="' + timeInput.value + '"]');
-      if (selectedOption) selectedOption.scrollIntoView({block:"center"});
-    }
-    timePickerTrigger.addEventListener("click", () => {
-      timePickerOptions.hidden ? openTimePicker() : closeTimePicker();
-    });
-    timePickerOptions.addEventListener("click", event => {
-      const option = event.target.closest("[data-time]");
-      if (!option) return;
-      timeInput.value = option.dataset.time;
-      updateTimePickerValue();
-      closeTimePicker();
-    });
-    // Popovers live at document level so the modal's scroll container cannot clip them.
-    document.body.appendChild(studentOptions);
-    document.body.appendChild(datePickerPopover);
-    document.body.appendChild(timePickerOptions);
-    function placeFloatingPanel(panel, anchor, preferredHeight) {
-      const rect = anchor.getBoundingClientRect();
-      const gap = 7, margin = 12;
-      const width = Math.min(rect.width, window.innerWidth - margin * 2);
-      const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
-      const below = window.innerHeight - rect.bottom - gap - margin;
-      const above = rect.top - gap - margin;
-      const openAbove = below < Math.min(preferredHeight, 220) && above > below;
-      const maxHeight = Math.max(120, (openAbove ? above : below));
-      panel.style.position = "fixed";
-      panel.style.left = left + "px";
-      panel.style.width = width + "px";
-      panel.style.maxHeight = Math.min(preferredHeight, maxHeight) + "px";
-      panel.style.overflowY = "auto";
-      panel.style.top = (openAbove ? Math.max(margin, rect.top - gap - Math.min(preferredHeight,maxHeight)) : rect.bottom + gap) + "px";
-    }
-    function closeStudentPicker() {
-      studentPicker.classList.remove("is-open");
-      studentTrigger.setAttribute("aria-expanded", "false");
-      studentOptions.style.display = "none";
-    }
-    function openStudentPicker() {
-      closeDatePicker();
-      closeTimePicker();
-      studentPicker.classList.add("is-open");
-      studentTrigger.setAttribute("aria-expanded", "true");
-      studentOptions.style.display = "grid";
-      placeFloatingPanel(studentOptions, studentTrigger, 260);
-    }
-    studentTrigger.addEventListener("click", () => {
-      studentPicker.classList.contains("is-open") ? closeStudentPicker() : openStudentPicker();
-    });
-    window.addEventListener("resize", () => {
-      if (studentPicker.classList.contains("is-open")) placeFloatingPanel(studentOptions, studentTrigger, 260);
-      if (!datePickerPopover.hidden) placeFloatingPanel(datePickerPopover, datePickerTrigger, 340);
-      if (!timePickerOptions.hidden) placeFloatingPanel(timePickerOptions, timePickerTrigger, 320);
-    });
-    window.addEventListener("scroll", () => {
-      if (studentPicker.classList.contains("is-open")) placeFloatingPanel(studentOptions, studentTrigger, 260);
-      if (!datePickerPopover.hidden) placeFloatingPanel(datePickerPopover, datePickerTrigger, 340);
-    }, true);
-    document.addEventListener("click", event => {
-      if (!studentPicker.contains(event.target) && !studentOptions.contains(event.target)) closeStudentPicker();
-      if (!datePickerWrap.contains(event.target) && !datePickerPopover.contains(event.target)) closeDatePicker();
-      if (!timePickerWrap.contains(event.target) && !timePickerOptions.contains(event.target)) closeTimePicker();
-    });
-    studentOptions.addEventListener("click", event => {
-      const option = event.target.closest("[data-student]");
-      if (!option) return;
-      studentInput.value = option.dataset.student;
-      selectedStudentName.textContent = option.dataset.student;
-      selectedStudentMeta.textContent = option.dataset.email+' · '+(option.dataset.subject==='piano'?'Piano':'Vokal');
-      document.getElementById('lessonSubject').value=option.dataset.subject||'voice';
-      if([30,45,60].includes(Number(option.dataset.duration))){
-        durationInput.value=option.dataset.duration;
-        durationOptions.querySelectorAll('button').forEach(item=>item.classList.toggle('is-selected',item.dataset.duration===option.dataset.duration));
-      }
-      selectedStudentAvatar.textContent = option.dataset.student.charAt(0);
-      selectedStudentAvatar.className = "student-avatar " + option.querySelector(".student-avatar").className.replace("student-avatar ", "");
-      closeStudentPicker();
-      studentOptions.querySelectorAll(".student-option").forEach(item => item.classList.toggle("is-selected", item === option));
-    });
-    durationOptions.addEventListener("click", event => {
-      const button = event.target.closest("[data-duration]");
-      if (!button) return;
-      durationInput.value = button.dataset.duration;
-      durationOptions.querySelectorAll("button").forEach(item => item.classList.toggle("is-selected", item === button));
-    });
-
-    const todayKey = iso(new Date());
-    function closeLessonModal() { modal.hidden = true; formError.hidden = true; closeStudentPicker(); closeDatePicker(); closeTimePicker(); }
-    function openLessonModal() {
-      form.reset();
-      formError.hidden = true;
-      closeStudentPicker();
-      selectedStudentName.textContent = "Velg elev";
-      selectedStudentMeta.textContent = "Velg hvem timen er for";
-      document.getElementById("lessonSubject").value="voice";
-      selectedStudentAvatar.textContent = "♫";
-      selectedStudentAvatar.className = "student-avatar student-avatar-empty";
-      studentOptions.querySelectorAll(".student-option").forEach(item => item.classList.remove("is-selected"));
-      durationInput.value = "45";
-      durationOptions.querySelectorAll("button").forEach(item => item.classList.toggle("is-selected", item.dataset.duration === "45"));
-      dateInput.value = selected && selected >= todayKey ? selected : todayKey;
-      updateDatePickerValue();
-      closeDatePicker();
-      closeTimePicker();
-      timeInput.value = "10:00";
-      updateTimePickerValue();
-      modal.hidden = false;
-      studentInput.focus();
-    }
-    document.getElementById("openLessonModal").addEventListener("click", openLessonModal);
-    document.getElementById("closeLessonModal").addEventListener("click", closeLessonModal);
-    document.getElementById("cancelLessonModal").addEventListener("click", closeLessonModal);
-    modal.addEventListener("click", event => {
-      if (event.target.closest("[data-close-lesson-modal]")) closeLessonModal();
-    });
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      const name = studentInput.value;
-      const date = dateInput.value;
-      const time = timeInput.value;
-      const minutes = Number(durationInput.value);
-      const subject = document.getElementById("lessonSubject").value;
-      if (!name || !date || !time || ![30, 45, 60].includes(minutes)) {
-        formError.textContent = "Fyll ut alle feltene.";
-        formError.hidden = false;
-        return;
-      }
-      const parts = time.split(":").map(Number);
-      const startMinutes = parts[0] * 60 + parts[1];
-      const endMinutes = startMinutes + minutes;
-      const overlaps = events.some(item => {
-        if (item.date !== date || ['cancelled','rescheduled','superseded'].includes(item.status)) return false;
-        const other = item.time.split(":").map(Number);
-        const otherStart = other[0] * 60 + other[1];
-        const otherEnd = otherStart + item.minutes;
-        return startMinutes < otherEnd && otherStart < endMinutes;
-      });
-      if (overlaps) {
-        formError.textContent = "Dette tidspunktet overlapper med en annen time. Velg et annet tidspunkt.";
-        formError.hidden = false;
-        return;
-      }
-      const previous = events.filter(item => item.name === name).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))[0];
-      events.push({
-        id: Date.now(), name, subject, date, time, minutes, place: "Online",
-        topic: subject==="piano" ? (previous?.subject==="piano"?previous.topic:"Pianoteknikk") : (previous?.subject==="voice"?previous.topic:"Vokalteknikk"),
-        level: previous ? previous.level : "Elev",
-        kind: "online"
-      });
-      saveEvents();
-      selected = date;
-      cursor = dateOf(date);
-      view = "day";
-      document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("is-active", button.dataset.view === view));
-      render();
-      closeLessonModal();
-    });
-
-    document.getElementById('clearCalendarStudentFilter')?.addEventListener('click',()=>{
-      selectedStudent='';
-      const url=new URL(window.location.href);url.searchParams.delete('student');url.searchParams.delete('date');
-      window.history.replaceState({},'',url);
-      view='month';
-      render();
-      document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));
-    });
-    document.getElementById('calendarPrev').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-(view==='month'?1:0),cursor.getDate()-(view==='week'?7:0));selected=iso(cursor);render()});
-    document.getElementById('calendarNext').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(view==='month'?1:0),cursor.getDate()+(view==='week'?7:0));selected=iso(cursor);render()});
-    document.getElementById('calendarToday').addEventListener('click',()=>{cursor=new Date();selected=iso(cursor);render()});
-    document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x===b));render()}));
-    const rescheduleModal=document.getElementById('rescheduleModal');
-    const rescheduleForm=document.getElementById('rescheduleForm');
-    const rescheduleDate=document.getElementById('rescheduleDate');
-    const rescheduleSlot=document.getElementById('rescheduleSlot');
-    const rescheduleError=document.getElementById('rescheduleError');
-    let eventToReschedule=null;
-    function readTeacherAvailability(){
-      const defaults={dayMon:true,dayTue:true,dayWed:true,dayThu:true,dayFri:true,daySat:false,daySun:false,availableFrom:'10:00',availableTo:'18:00',bufferTime:'10'};
-      try{return {...defaults,...JSON.parse(localStorage.getItem('melodyVoiceTeacherSettingsDemoV1')||'{}')}}catch{return defaults}
-    }
-    function dateIsAvailable(date,settings){
-      const day=(dateOf(date).getDay()+6)%7;
-      const keys=['dayMon','dayTue','dayWed','dayThu','dayFri','daySat','daySun'];
-      return Boolean(settings[keys[day]]);
-    }
-    function getFreeSlots(date,item){
-      const settings=readTeacherAvailability();
-      if(!dateIsAvailable(date,settings))return [];
-      const start=Number(String(settings.availableFrom||'10:00').slice(0,2))*60+Number(String(settings.availableFrom||'10:00').slice(3,5));
-      const finish=Number(String(settings.availableTo||'18:00').slice(0,2))*60+Number(String(settings.availableTo||'18:00').slice(3,5));
-      const buffer=Math.max(0,Number(settings.bufferTime)||0),duration=Number(item.minutes)||45,slots=[];
-      const today=new Date();today.setHours(0,0,0,0);
-      const selectedDate=dateOf(date);
-      if(selectedDate<today)return [];
-      for(let minute=start;minute+duration<=finish;minute+=30){
-        const h=String(Math.floor(minute/60)).padStart(2,'0'),m=String(minute%60).padStart(2,'0'),time=h+':'+m;
-        if(date===item.date&&time===item.time)continue;
-        const end=minute+duration;
-        const conflict=events.some(other=>{
-          if(String(other.id)===String(item.id)||['cancelled','rescheduled','superseded'].includes(other.status)||other.date!==date)return false;
-          const [oh,om]=other.time.split(':').map(Number),otherStart=oh*60+om,otherEnd=otherStart+Number(other.minutes||45);
-          return minute<otherEnd+buffer&&end+buffer>otherStart;
-        });
-        if(!conflict)slots.push(time);
-      }
-      return slots;
-    }
-    function refreshRescheduleSlots(){
-      if(!eventToReschedule)return;
-      const slots=getFreeSlots(rescheduleDate.value,eventToReschedule);
-      rescheduleSlot.innerHTML=slots.length?'<option value="">Velg ledig tidspunkt</option>'+slots.map(time=>'<option value="'+time+'">'+time+'</option>').join(''):'<option value="">Ingen ledige tider denne dagen</option>';
-      const picker=document.getElementById('rescheduleTimePicker');
-      if(!slots.length){picker.innerHTML='<p class="studio-time-empty">Ingen ledige tider denne dagen</p>';}
-      else{
-        const selected=rescheduleSlot.value;
-        const groups=[{label:'Formiddag',test:t=>Number(t.slice(0,2))<12},{label:'Ettermiddag',test:t=>Number(t.slice(0,2))>=12&&Number(t.slice(0,2))<17},{label:'Kveld',test:t=>Number(t.slice(0,2))>=17}];
-        picker.innerHTML=groups.map(group=>{const times=slots.filter(group.test);return times.length?'<section class="studio-time-group"><h3>'+group.label+'</h3><div class="studio-time-options">'+times.map(time=>'<button type="button" class="studio-time-option'+(time===selected?' is-selected':'')+'" data-reschedule-time="'+time+'" aria-pressed="'+(time===selected)+'">'+time+'</button>').join('')+'</div></section>':''}).join('');
-        if(!selected)picker.insertAdjacentHTML('afterbegin','<p class="studio-time-hint">Velg et tidspunkt som passer</p>');
-      }
-      rescheduleError.hidden=true;
-      const settings=readTeacherAvailability();
-      const dayAvailable=dateIsAvailable(rescheduleDate.value,settings);
-      document.getElementById('rescheduleAvailabilityNote').textContent=dayAvailable?'Ledige tider basert på lærerens ukentlige tilgjengelighet, varighet og kalender.':'Læreren har ikke satt opp undervisning denne ukedagen.';
-    }
-    document.getElementById('rescheduleTimePicker').addEventListener('click',event=>{
-      const button=event.target.closest('[data-reschedule-time]');if(!button)return;
-      rescheduleSlot.value=button.dataset.rescheduleTime;
-      document.querySelectorAll('.studio-time-option').forEach(option=>{const active=option===button;option.classList.toggle('is-selected',active);option.setAttribute('aria-pressed',String(active))});
-      rescheduleError.hidden=true;
-    });
-    function closeReschedule(){rescheduleModal.hidden=true;eventToReschedule=null;document.body.classList.remove('modal-open')}
-    function openReschedule(item,preferredDate){
-      eventToReschedule=item;
-      document.getElementById('rescheduleLessonSummary').textContent=item.name+' · '+tr(item.subject==='piano'?'Piano':'Vokal')+' · '+item.minutes+' '+tr('min');
-      document.getElementById('rescheduleOldTime').textContent=fmtDate(item.date)+' · '+item.time;
-      const minDate=iso(new Date());
-      rescheduleDate.min=minDate;
-      rescheduleDate.value=preferredDate&&preferredDate>=minDate?preferredDate:(item.date>=minDate?item.date:minDate);
-      const initialPickerDate=dateOf(rescheduleDate.value);studioRescheduleCursor=new Date(initialPickerDate.getFullYear(),initialPickerDate.getMonth(),1);
-      renderRescheduleDatePicker();refreshRescheduleSlots();
-      rescheduleModal.hidden=false;document.body.classList.add('modal-open');document.getElementById('rescheduleDateTrigger').focus();
-    }
-    let studioRescheduleCursor=new Date();studioRescheduleCursor.setDate(1);
-    const studioReschedulePopover=document.getElementById('rescheduleDatePopover');
-    const studioRescheduleTrigger=document.getElementById('rescheduleDateTrigger');
-    function renderRescheduleDatePicker(){
-      const selected=rescheduleDate.value||iso(new Date()),date=dateOf(selected);
-      const monthText=new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(studioRescheduleCursor);
-      const monthLabel=document.getElementById('rescheduleMonthLabel');
-      monthLabel.textContent=monthText.charAt(0).toLocaleUpperCase(calendarLocale())+monthText.slice(1);
-      const monday=new Date(2024,0,1);
-      document.getElementById('rescheduleWeekdays').innerHTML=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return '<span>'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'short'}).format(d).replace('.','')+'</span>'}).join('');
-      const first=new Date(studioRescheduleCursor),offset=(first.getDay()+6)%7,start=new Date(first);start.setDate(first.getDate()-offset);
-      const minDate=rescheduleDate.min||iso(new Date()),today=iso(new Date());
-      document.getElementById('rescheduleDays').innerHTML=Array.from({length:42},(_,i)=>{const day=new Date(start);day.setDate(start.getDate()+i);const value=iso(day),outside=day.getMonth()!==studioRescheduleCursor.getMonth(),disabled=value<minDate,active=value===selected,isToday=value===today;return '<button type="button" class="studio-date-day'+(outside?' is-outside':'')+(active?' is-selected':'')+(isToday?' is-today':'')+'" data-reschedule-day="'+value+'"'+(disabled?' disabled':'')+' aria-pressed="'+active+'">'+day.getDate()+'</button>'}).join('');
-      document.getElementById('reschedulePrevMonth').disabled=new Date(studioRescheduleCursor.getFullYear(),studioRescheduleCursor.getMonth(),0)<dateOf(minDate);
-      document.getElementById('rescheduleDateLabel').textContent=date.toLocaleDateString(calendarLocale(),{day:'numeric',month:'long',year:'numeric'});
-    }
-    function setRescheduleDate(value){rescheduleDate.value=value;renderRescheduleDatePicker();refreshRescheduleSlots();studioReschedulePopover.hidden=true;studioRescheduleTrigger.setAttribute('aria-expanded','false')}
-    studioRescheduleTrigger.addEventListener('click',()=>{const open=studioReschedulePopover.hidden;studioReschedulePopover.hidden=!open;studioRescheduleTrigger.setAttribute('aria-expanded',String(open));if(open)renderRescheduleDatePicker()});
-    document.getElementById('reschedulePrevMonth').addEventListener('click',()=>{studioRescheduleCursor.setMonth(studioRescheduleCursor.getMonth()-1);renderRescheduleDatePicker()});
-    document.getElementById('rescheduleNextMonth').addEventListener('click',()=>{studioRescheduleCursor.setMonth(studioRescheduleCursor.getMonth()+1);renderRescheduleDatePicker()});
-    document.getElementById('rescheduleToday').addEventListener('click',()=>setRescheduleDate(iso(new Date())<rescheduleDate.min?rescheduleDate.min:iso(new Date())));
-    document.getElementById('rescheduleDays').addEventListener('click',event=>{const button=event.target.closest('[data-reschedule-day]');if(button&&!button.disabled)setRescheduleDate(button.dataset.rescheduleDay)});
-    document.addEventListener('click',event=>{if(!event.target.closest('#rescheduleDatePicker')){studioReschedulePopover.hidden=true;studioRescheduleTrigger.setAttribute('aria-expanded','false')}});
-    studioReschedulePopover.addEventListener('keydown',event=>{if(event.key==='Escape'){studioReschedulePopover.hidden=true;studioRescheduleTrigger.setAttribute('aria-expanded','false');studioRescheduleTrigger.focus()}});
-
-    document.getElementById('closeReschedule').addEventListener('click',closeReschedule);
-    document.getElementById('cancelReschedule').addEventListener('click',closeReschedule);
-    rescheduleModal.querySelectorAll('[data-close-reschedule]').forEach(el=>el.addEventListener('click',closeReschedule));
-    rescheduleForm.addEventListener('submit',event=>{
-      event.preventDefault();if(!eventToReschedule)return;
-      const slots=getFreeSlots(rescheduleDate.value,eventToReschedule);
-      if(!slots.includes(rescheduleSlot.value)){rescheduleError.textContent='Dette tidspunktet er ikke lenger ledig. Velg et annet tidspunkt.';rescheduleError.hidden=false;refreshRescheduleSlots();return}
-      const original={...eventToReschedule},previous={date:eventToReschedule.date,time:eventToReschedule.time},movedAt=new Date().toISOString();
-      eventToReschedule.status='rescheduled';eventToReschedule.rescheduledAt=movedAt;
-      const replacement={...original,id:'lesson-'+Date.now(),date:rescheduleDate.value,time:rescheduleSlot.value,status:'planned',previousDate:previous.date,previousTime:previous.time,rescheduledFrom:original.id,rescheduledBy:'teacher',rescheduledAt:movedAt,createdAt:movedAt,supersededByStudent:false};
-      events.push(replacement);
-      window.MelodyLessonLedger?.reschedule(original,replacement);
-      pushClassroomNotice(original.name,'Undervisningstime flyttet','Ny tid: '+fmtDate(replacement.date)+' kl. '+replacement.time,'calendar');
-      saveEvents();closeReschedule();render();
-    });
-    upcoming.addEventListener('click',event=>{
-      const moveButton=event.target.closest('[data-reschedule-event]');
-      if(moveButton){const item=events.find(entry=>String(entry.id)===moveButton.dataset.rescheduleEvent);if(item&&item.status!=='cancelled'&&item.status!=='completed')openReschedule(item);return}
-      const button=event.target.closest('[data-cancel-event]');
-      if(!button)return;
-      const item=events.find(entry=>String(entry.id)===button.dataset.cancelEvent);
-      if(!item||item.status==='cancelled'||item.status==='completed')return;
-      const confirmed=window.confirm(tr('Er du sikker på at du vil avlyse denne timen?'));
-      if(!confirmed)return;
-      item.status='cancelled';item.cancelledBy='teacher';item.cancelledAt=new Date().toISOString();
-      pushClassroomNotice(item.name,'Undervisningstime avlyst','Læreren har avlyst timen '+fmtDate(item.date)+' kl. '+item.time+'.','calendar');
-      saveEvents();render();
-    });
-    let draggedLessonId=null;
-    grid.addEventListener('dragstart',event=>{
-      const draggable=event.target.closest('[data-calendar-drag-event], [data-event]');
-      if(!draggable||draggable.classList.contains('is-cancelled')){event.preventDefault();return}
-      const id=draggable.dataset.calendarDragEvent||draggable.dataset.event;
-      const item=events.find(entry=>String(entry.id)===String(id));
-      if(!item||item.status==='cancelled'){event.preventDefault();return}
-      draggedLessonId=String(item.id);event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',draggedLessonId);
-      requestAnimationFrame(()=>draggable.classList.add('is-dragging'));
-    });
-    grid.addEventListener('dragover',event=>{
-      if(!draggedLessonId)return;const target=event.target.closest('[data-date]');if(!target)return;
-      event.preventDefault();event.dataTransfer.dropEffect='move';
-      grid.querySelectorAll('.is-drop-target').forEach(el=>el.classList.remove('is-drop-target'));target.classList.add('is-drop-target');
-    });
-    grid.addEventListener('dragleave',event=>{const target=event.target.closest('.is-drop-target');if(target&&!target.contains(event.relatedTarget))target.classList.remove('is-drop-target')});
-    grid.addEventListener('drop',event=>{
-      if(!draggedLessonId)return;const target=event.target.closest('[data-date]');if(!target)return;
-      event.preventDefault();const item=events.find(entry=>String(entry.id)===draggedLessonId),newDate=target.dataset.date;
-      grid.querySelectorAll('.is-drop-target,.is-dragging').forEach(el=>el.classList.remove('is-drop-target','is-dragging'));draggedLessonId=null;
-      if(!item||item.status==='cancelled'||!newDate||newDate===item.date)return;
-      if(getFreeSlots(newDate,item).includes(item.time)){
-        const original={...item},movedAt=new Date().toISOString();
-        item.status='rescheduled';item.rescheduledAt=movedAt;
-        const movedLesson={...original,id:'lesson-'+Date.now(),date:newDate,time:original.time,status:'planned',previousDate:original.date,previousTime:original.time,rescheduledFrom:original.id,rescheduledBy:'teacher',rescheduledAt:movedAt,createdAt:movedAt,supersededByStudent:false};
-        events.push(movedLesson);
-        window.MelodyLessonLedger?.reschedule(original,movedLesson);
-        pushClassroomNotice(movedLesson.name,'Undervisningstime flyttet','Ny tid: '+fmtDate(movedLesson.date)+' kl. '+movedLesson.time,'calendar');
-        saveEvents();selected=newDate;cursor=dateOf(newDate);render();
-      }else{openReschedule(item,newDate)}
-    });
-    grid.addEventListener('dragend',()=>{draggedLessonId=null;grid.querySelectorAll('.is-drop-target,.is-dragging').forEach(el=>el.classList.remove('is-drop-target','is-dragging'))});
-    grid.addEventListener('click',e=>{const d=e.target.closest('[data-date]');if(d){selected=d.dataset.date;cursor=dateOf(selected);view='day';document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));render();return;}const ev=e.target.closest('[data-event]');if(ev){const item=events.find(x=>x.id===Number(ev.dataset.event));if(item)alert(item.name+'\n'+fmtDate(item.date)+' · '+item.time+'–'+endTime(item)+'\n'+item.minutes+' min · '+item.place+'\n'+item.topic+' · '+item.level)}});
-    const sidebar=document.getElementById('teacherSidebar'),menu=document.getElementById('teacherMobileMenu');
-    menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
-    document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'){sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false');if(!modal.hidden)closeLessonModal();if(!rescheduleModal.hidden)closeReschedule();closeDatePicker();closeTimePicker()}});
-    window.addEventListener('storage',event=>{
-      if(event.key===STORAGE_KEY){
-        try{const latest=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(Array.isArray(latest)){events.splice(0,events.length,...latest);render()}}catch{}
-      }
-      if(event.key==='melodyVoiceTeacherSettingsDemoV1'||event.key==='melodyVoiceTeacherPackagesDemoV1'){
-        render();
-      }
-    });
-    document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('is-active',x.dataset.view===view));
-    render();
-  })();
-  </script>
-<script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
+  
+<script>(()=>{document.getElementById("teacherMessageNavCount")?.replaceChildren("0")})();</script>
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
+  <script type="module" src="./assets/js/teacher-calendar-live.js?v=20261208-1"></script>
+  <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
 </body>
 </html>
