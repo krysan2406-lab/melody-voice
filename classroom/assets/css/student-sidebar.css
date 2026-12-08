@@ -1,27 +1,43 @@
-/* Student sidebar: mirrors the teacher workspace navigation */
-.student-app-shell .sidebar-brand{min-height:112px;gap:12px;padding:8px 8px 25px;justify-content:flex-start}
-.student-app-shell .sidebar-brand .brand-mark{width:92px;height:92px;flex:0 0 92px}
-.student-app-shell .sidebar-brand .brand-mark img{width:92px;height:92px;max-width:none;object-fit:contain;filter:brightness(0) invert(1);opacity:.94}
-.student-app-shell .sidebar-brand .brand-caption{text-transform:uppercase;color:rgba(255,255,255,.92);font-size:9px;letter-spacing:.14em;line-height:1.65;font-weight:600}
-.student-app-shell .sidebar-collapse-toggle{margin-left:auto}
-.student-app-shell .sidebar{transition:width .3s cubic-bezier(.2,.7,.2,1),padding .3s cubic-bezier(.2,.7,.2,1)}
-.student-app-shell{transition:grid-template-columns .3s cubic-bezier(.2,.7,.2,1)}
-@media(min-width:961px){
- .student-app-shell.sidebar-is-collapsed .sidebar-brand{justify-content:center;min-height:0;flex-wrap:wrap;padding:0 0 18px}
- .student-app-shell.sidebar-is-collapsed .brand-mark img{width:43px;height:43px}
- .student-app-shell.sidebar-is-collapsed .sidebar-collapse-toggle{margin:9px auto 0}
+/* Student sidebar controls — explicit overrides for all desktop widths */
+.student-app-shell .sidebar-collapse-toggle{position:relative;z-index:30;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
+.student-app-shell .sidebar{z-index:40}
+.student-app-shell .side-nav,.student-app-shell .sidebar-bottom{position:relative;z-index:2}
+.student-app-shell .nav-link{position:relative;z-index:2;pointer-events:auto;cursor:pointer}
+@media(min-width:721px){
+ .student-app-shell.sidebar-is-collapsed{grid-template-columns:78px minmax(0,1fr)!important}
+ .student-app-shell.sidebar-is-collapsed .sidebar{width:78px!important;min-width:78px;align-items:center!important;padding:20px 10px 14px!important}
+ .student-app-shell.sidebar-is-collapsed .sidebar-brand{justify-content:center!important;min-height:0!important;flex-wrap:wrap;width:100%;padding:0 0 18px!important}
+ .student-app-shell.sidebar-is-collapsed .sidebar-brand .brand-mark,.student-app-shell.sidebar-is-collapsed .sidebar-brand .brand-mark img{width:43px!important;height:43px!important;flex-basis:43px}
+ .student-app-shell.sidebar-is-collapsed .sidebar-brand .brand-caption,
+ .student-app-shell.sidebar-is-collapsed .sidebar-user-copy,
+ .student-app-shell.sidebar-is-collapsed .user-menu-mark,
+ .student-app-shell.sidebar-is-collapsed .nav-label,
+ .student-app-shell.sidebar-is-collapsed .nav-link span,
+ .student-app-shell.sidebar-is-collapsed .sidebar-footer{display:none!important}
+ .student-app-shell.sidebar-is-collapsed .sidebar-collapse-toggle{margin:9px auto 0!important}
+ .student-app-shell.sidebar-is-collapsed .sidebar-user{justify-content:center!important;width:100%;margin:18px 0 22px!important;padding:8px 0!important;border:0!important;background:transparent!important}
+ .student-app-shell.sidebar-is-collapsed .side-nav{align-items:center!important;width:100%}
+ .student-app-shell.sidebar-is-collapsed .nav-link{justify-content:center!important;width:48px!important;min-height:45px;padding:0!important}
+ .student-app-shell.sidebar-is-collapsed .nav-link svg{display:block;flex:0 0 16px}
+ .student-app-shell.sidebar-is-collapsed .nav-count{position:absolute;top:2px;right:0;display:grid!important;width:15px;height:15px;font-size:6px}
+ .student-app-shell.sidebar-is-collapsed .nav-label-spaced{display:none!important}
+ .student-app-shell.sidebar-is-collapsed .sidebar-bottom{display:flex!important;width:100%;justify-content:center}
+ .student-app-shell.sidebar-is-collapsed .sidebar-bottom>.nav-link{margin:0!important}
 }
 @media(min-width:721px) and (max-width:960px){
- .student-app-shell.sidebar-is-expanded .sidebar-brand{justify-content:flex-start;min-height:112px;width:auto;padding:8px 8px 25px}
- .student-app-shell.sidebar-is-expanded .sidebar-brand .brand-mark img{width:92px;height:92px}
- .student-app-shell.sidebar-is-expanded .sidebar-brand .brand-caption{display:block}
- .student-app-shell.sidebar-is-expanded .sidebar-collapse-toggle{margin-left:auto}
+ .student-app-shell.sidebar-is-expanded{grid-template-columns:244px minmax(0,1fr)!important}
+ .student-app-shell.sidebar-is-expanded .sidebar{width:244px!important;min-width:244px;align-items:stretch!important;padding:27px 17px 18px!important}
+ .student-app-shell.sidebar-is-expanded .sidebar-brand{justify-content:flex-start!important;min-height:112px!important;width:auto;padding:8px 8px 25px!important}
+ .student-app-shell.sidebar-is-expanded .sidebar-brand .brand-mark,.student-app-shell.sidebar-is-expanded .sidebar-brand .brand-mark img{width:92px!important;height:92px!important}
+ .student-app-shell.sidebar-is-expanded .sidebar-brand .brand-caption,
+ .student-app-shell.sidebar-is-expanded .sidebar-user-copy,
+ .student-app-shell.sidebar-is-expanded .user-menu-mark,
+ .student-app-shell.sidebar-is-expanded .nav-label,
+ .student-app-shell.sidebar-is-expanded .nav-link span,
+ .student-app-shell.sidebar-is-expanded .sidebar-footer{display:initial!important}
+ .student-app-shell.sidebar-is-expanded .sidebar-collapse-toggle{margin-left:auto!important}
+ .student-app-shell.sidebar-is-expanded .nav-link{justify-content:flex-start;width:auto;min-height:43px;padding:0 11px}
+ .student-app-shell.sidebar-is-expanded .side-nav{align-items:stretch}
+ .student-app-shell.sidebar-is-expanded .sidebar-bottom{display:block;width:auto}
+ .student-app-shell.sidebar-is-expanded .sidebar-bottom>.nav-link{margin-bottom:18px}
 }
-@media(max-width:720px){
- .student-app-shell .sidebar-brand{min-height:94px;gap:12px;padding:0 10px 20px}
- .student-app-shell .sidebar-brand .brand-mark,.student-app-shell .sidebar-brand .brand-mark img{width:68px;height:68px}
- .student-app-shell .sidebar-brand .brand-mark{flex-basis:68px}
- .student-app-shell .sidebar-brand .brand-caption{font-size:9px}
- .student-app-shell .sidebar-collapse-toggle{display:none}
-}
-@media(prefers-reduced-motion:reduce){.student-app-shell,.student-app-shell .sidebar{transition:none}}
