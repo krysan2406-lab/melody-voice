@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
-  <link rel="stylesheet" href="./assets/css/teacher-packages.css?v=20261208-3">
+  <link rel="stylesheet" href="./assets/css/teacher-packages.css?v=20261208-4">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <style>body:not([data-packages-ready="true"]) .packages-page-content{visibility:hidden}</style>
@@ -147,7 +147,7 @@
       <button class="package-modal-close" type="button" data-close-package aria-label="Lukk">×</button>
       <p class="eyebrow">TEACHER STUDIO · PAKKEADMINISTRASJON</p>
       <h2 id="packageModalTitle">Opprett undervisningspakke</h2>
-      <p class="package-modal-intro">Velg elev, fag, varighet og avtalt pakke. Gjenstående timer beregnes fra den faktiske timehistorikken.</p>
+      <p class="package-modal-intro" id="packageModalIntro">Velg elev, fag, varighet og avtalt pakke. Gjenstående timer beregnes fra den faktiske timehistorikken.</p>
       <form id="packageForm">
         <label for="packageStudentInput">Velg elev</label><select id="packageStudentInput" required><option value="">Laster aktive elever …</option></select>
         <div class="package-selected-student" id="packageSelectedStudent"><span class="package-student-avatar">?</span><span><strong>Velg elev</strong><small>Fag og varighet vises her</small></span></div>
@@ -155,18 +155,12 @@
           <div><label for="packageSubjectInput">Undervisningsfag</label><select id="packageSubjectInput" required><option value="voice">Vokalundervisning</option><option value="piano">Pianoundervisning</option></select></div>
           <div><label for="packageDurationInput">Varighet per time</label><select id="packageDurationInput" required><option value="30">30 minutter</option><option value="45">45 minutter</option><option value="60">60 minutter</option></select></div>
         </div>
-        <fieldset class="student-choice-field">
-          <legend>Antall undervisningstimer</legend>
-          <div class="student-choice-options student-package-options" data-package-choice="total">
-            <button type="button" class="student-choice-option is-selected" data-value="4" aria-pressed="true"><strong>4</strong><span>timer</span></button>
-            <button type="button" class="student-choice-option" data-value="5" aria-pressed="false"><strong>5</strong><span>timer</span></button>
-            <button type="button" class="student-choice-option" data-value="8" aria-pressed="false"><strong>8</strong><span>timer</span></button>
-            <button type="button" class="student-choice-option" data-value="10" aria-pressed="false"><strong>10</strong><span>timer</span></button>
-          </div>
-          <input type="hidden" id="packageTotalInput" name="total" value="4">
-        </fieldset>
         <div class="package-form-grid">
+          <div><label for="packageTotalInput">Antall undervisningstimer</label><input id="packageTotalInput" name="total" type="number" min="1" max="100" step="1" value="4" required></div>
           <div><label for="packagePriceInput">Avtalt pris (NOK)</label><input id="packagePriceInput" name="price" type="number" min="0" step="1" placeholder="Valgfritt"></div>
+        </div>
+        <p class="package-edit-note" id="packageEditNote" hidden>Endringen oppdaterer pakken og alle planlagte timer som hører til den. Gjennomførte timer beholder historikken sin.</p>
+        <div class="package-form-grid">
           <div><label for="packageDateInput">Kjøpsdato</label><input id="packageDateInput" name="date" type="date" required></div>
         </div>
         <label class="package-paid-toggle"><input id="packagePaidInput" type="checkbox" checked><span><strong>Betaling mottatt</strong><small>Marker pakken som betalt</small></span></label>
