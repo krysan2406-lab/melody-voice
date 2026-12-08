@@ -88,13 +88,15 @@ function packageCard(pkg, index) {
     <div class="package-card-actions">
       ${canUse
         ? `<a class="package-action-primary" href="./teacher-calendar.html?package=${encodeURIComponent(pkg.id)}">Planlegg undervisning ↗</a>`
-        : status.tone === "complete"
-          ? '<span class="package-action-complete">Pakken er fullført</span>'
-          : pkg.payment_status !== "paid"
-            ? '<span class="package-action-complete">Registrer betaling før planlegging</span>'
-            : available === 0 && left > 0
-              ? '<span class="package-action-complete">Alle gjenstående timer er planlagt</span>'
-              : '<span class="package-action-complete">Avsluttet pakke</span>'}
+        : pkg.status === "cancelled"
+          ? '<span class="package-action-complete">Pakken er avsluttet</span>'
+          : status.tone === "complete"
+            ? '<span class="package-action-complete">Pakken er fullført</span>'
+            : pkg.payment_status !== "paid"
+              ? '<span class="package-action-complete">Registrer betaling før planlegging</span>'
+              : available === 0 && left > 0
+                ? '<span class="package-action-complete">Alle gjenstående timer er planlagt</span>'
+                : '<span class="package-action-complete">Ingen timer tilgjengelig</span>'}
       ${pkg.payment_status !== "paid" && pkg.status === "active"
         ? `<button type="button" class="package-action-secondary" data-mark-paid="${esc(pkg.id)}">Registrer betaling</button>`
         : ""}
