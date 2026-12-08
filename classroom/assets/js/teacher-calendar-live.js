@@ -23,7 +23,8 @@ const state = {
   editingLessonId: null,
   busy: false,
   draggedLessonId: null,
-  requestedPackageId: ""
+  requestedPackageId: "",
+  upcomingRefreshTimer: null
 };
 
 const calendarLocale = () => ({
@@ -408,6 +409,18 @@ function renderUpcoming() {
       </div>
     </article>`;
   }).join("") : '<p class="calendar-empty">Ingen uavsluttede timer registrert.</p>';
+
+  if (state.upcomingRefreshTimer) window.clearTimeout(state.upcomingRefreshTimer);
+  const nextStart = planned.reduce((nearest, lesson) => {
+    const startsAt = new Date(lesson.starts_at).getTime();
+    return Number.isFinite(startsAt) && startsAt > now ? Math.min(nearest, startsAt) : nearest;
+  }, Number.POSITIVE_INFINITY);
+  if (Number.isFinite(nextStart)) {
+    const delay = Math.min(Math.max(0, nextStart - now + 250), 2147483647);
+    state.upcomingRefreshTimer = window.setTimeout(renderUpcoming, delay);
+  } else {
+    state.upcomingRefreshTimer = null;
+  }
 }
 
 function renderHistory() {
