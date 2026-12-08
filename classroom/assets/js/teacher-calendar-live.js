@@ -585,6 +585,7 @@ function renderTimeOptions() {
 
 function closeFloatingPickers() {
   $("studentPickerOptions").hidden = true;
+  $("studentPicker").classList.remove("is-open");
   $("studentPickerTrigger").setAttribute("aria-expanded", "false");
   $("datePickerPopover").hidden = true;
   $("datePickerTrigger").setAttribute("aria-expanded", "false");
@@ -862,6 +863,7 @@ function bindDateAndTimePickers() {
     }
     if (!event.target.closest("#studentPicker")) {
       $("studentPickerOptions").hidden = true;
+      $("studentPicker").classList.remove("is-open");
       $("studentPickerTrigger").setAttribute("aria-expanded", "false");
     }
   });
@@ -879,6 +881,7 @@ function bindForm() {
     const open = menu.hidden;
     closeFloatingPickers();
     menu.hidden = !open;
+    $("studentPicker").classList.toggle("is-open", open);
     $("studentPickerTrigger").setAttribute("aria-expanded", String(open));
   });
   $("studentPickerOptions").addEventListener("click", (event) => {
@@ -887,6 +890,7 @@ function bindForm() {
     $("lessonStudent").value = button.dataset.studentId;
     renderStudentOptions();
     $("studentPickerOptions").hidden = true;
+    $("studentPicker").classList.remove("is-open");
     $("studentPickerTrigger").setAttribute("aria-expanded", "false");
     refreshPackageOptions();
   });
