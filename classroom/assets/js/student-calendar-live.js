@@ -13,6 +13,9 @@ const state = {
   studioName: "Melody Voice",
   timezone: "Europe/Oslo",
   lessons: [],
+  packages: [],
+  realtimeChannel: null,
+  refreshing: false,
   cursor: new Date(),
   selectedDate: "",
   view: "month",
@@ -194,6 +197,73 @@ async function loadStudentLessons() {
 
 function lessonsFor(key) {
   return state.lessons.filter((lesson) => lesson.date === key);
+}
+
+async function loadStudentPackages() {
+  const host = document.getElementById("studentPackageContent");
+  if (!host || !state.student) return;
+  const { data: packages, error: packageError } = await supabase
+    .from("lesson_packages")
+    .select("id, subject, duration_minutes, total_lessons, status, payment_status, purchased_at, created_at")
+    .eq("studio_id", state.studioId)
+    .eq("student_profile_id", state.student.id)
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (packageError) throw packageError;
+  const rows = packages || [];
+  const ids = rows.map((pkg) => pkg.id);
+  let ledger = [];
+  if (ids.length) {
+    const { data, error } = await supabase.from("lesson_package_ledger")
+      .select("package_id, entry_type, quantity")
+      .eq("studio_id", state.studioId)
+      .in("package_id", ids);
+    if (error) throw error;
+    ledger = data || [];
+  }
+  const balances = new Map();
+  for (const entry of ledger) {
+    const delta = entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity);
+    balances.set(entry.package_id, (balances.get(entry.package_id) || 0) + delta);
+  }
+  state.packages = rows.map((pkg) => {
+    const remaining = Math.max(0, Number(pkg.total_lessons) + (balances.get(pkg.id) || 0));
+    return { ...pkg, remaining, used: Math.max(0, Number(pkg.total_lessons) - remaining) };
+  });
+  const active = state.packages.filter((pkg) => pkg.status === "active" && pkg.payment_status === "paid" && pkg.remaining > 0);
+  if (!active.length) {
+    host.innerHTML = '<div class="student-empty-state"><span class="student-empty-icon" aria-hidden="true">✳</span><strong>Ingen aktiv pakke ennå</strong><p>Når læreren din registrerer en undervisningspakke, vises timer og fremgang her.</p></div>';
+    return;
+  }
+  host.innerHTML = active.map((pkg) => {
+    const progress = Math.min(100, Math.round((pkg.used / Math.max(1, Number(pkg.total_lessons))) * 100));
+    const subject = pkg.subject === "piano" ? "Piano" : "Vokal";
+    return '<article class="student-live-package">' +
+      '<div class="student-live-package-top"><span>' + subject + ' · ' + Number(pkg.duration_minutes) + ' min per time</span><strong>' + pkg.remaining + (pkg.remaining === 1 ? " time igjen" : " timer igjen") + '</strong></div>' +
+      '<div class="student-live-package-progress"><i style="width:' + progress + '%"></i></div>' +
+      '<small>' + pkg.used + " av " + pkg.total_lessons + " timer gjennomført · " + pkg.total_lessons + " timer i pakken</small></article>";
+  }).join("");
+}
+
+async function refreshStudentData() {
+  if (state.refreshing) return;
+  state.refreshing = true;
+  try {
+    await Promise.all([loadStudentLessons(), loadStudentPackages()]);
+  } finally {
+    state.refreshing = false;
+  }
+}
+
+function subscribeStudentUpdates() {
+  if (!state.student || state.realtimeChannel) return;
+  const refresh = () => refreshStudentData().catch((error) => console.error("Student sync failed", { message: error?.message || "Unknown error" }));
+  state.realtimeChannel = supabase
+    .channel("student-classroom:" + state.student.id)
+    .on("postgres_changes", { event: "*", schema: "public", table: "lessons", filter: "student_profile_id=eq." + state.student.id }, refresh)
+    .on("postgres_changes", { event: "*", schema: "public", table: "lesson_packages", filter: "student_profile_id=eq." + state.student.id }, refresh)
+    .on("postgres_changes", { event: "*", schema: "public", table: "lesson_package_ledger", filter: "studio_id=eq." + state.studioId }, refresh)
+    .subscribe();
 }
 
 function lessonClasses(lesson) {
@@ -403,17 +473,18 @@ async function init() {
     const ready = await loadStudentContext();
     if (!ready) return;
     bindControls();
-    await loadStudentLessons();
+    await refreshStudentData();
+    subscribeStudentUpdates();
 
     window.addEventListener("focus", () => {
-      loadStudentLessons().catch((error) => {
-        console.error("Student calendar refresh failed", { message: error?.message || "Unknown error" });
+      refreshStudentData().catch((error) => {
+        console.error("Student dashboard refresh failed", { message: error?.message || "Unknown error" });
       });
     });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
-        loadStudentLessons().catch((error) => {
-          console.error("Student calendar refresh failed", { message: error?.message || "Unknown error" });
+        refreshStudentData().catch((error) => {
+          console.error("Student dashboard refresh failed", { message: error?.message || "Unknown error" });
         });
       }
     });
