@@ -170,27 +170,55 @@
       const CURRENT_STUDENT_ID='emma-larsen';
       const materialFeed=document.getElementById('studentMaterialFeed');
       const materialEmpty=document.getElementById('studentMaterialEmpty');
+      function safeText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
       function renderSharedMaterials(){
         let resources=[];
         try{
           const saved=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');
-          resources=Array.isArray(saved)?saved.filter(item=>item.teacherId==='alona-demo'&&item.published&&item.url&&(item.assignedTo==='all'||(Array.isArray(item.studentIds)&&item.studentIds.includes(CURRENT_STUDENT_ID)))):[];
+          resources=Array.isArray(saved)?saved.filter(item=>item.teacherId==='alona-demo'&&item.published&&(item.fileId||item.url)&&(item.assignedTo==='all'||(Array.isArray(item.studentIds)&&item.studentIds.includes(CURRENT_STUDENT_ID)))):[];
         }catch{resources=[]}
         if(!materialFeed)return;
         materialFeed.innerHTML=resources.map(item=>{
           const subject=item.subject==='piano'?'Piano':'Vokal';
           const kind=({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Lenke',exercise:'Øvelse',midi:'MIDI'})[item.type]||'Ressurs';
           const icon=item.subject==='piano'?'♬':'♫';
-          const url=String(item.url).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
-          const title=String(item.title).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-          const description=String(item.description||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
-          return '<a class="student-shared-material" href="'+url+'" target="_blank" rel="noopener noreferrer"><span class="student-shared-icon '+(item.subject==='piano'?'piano':'voice')+'">'+icon+'</span><span class="student-shared-copy"><small>'+subject+' · '+kind+'</small><strong>'+title+'</strong><span>'+description+'</span></span><span class="student-shared-open">Åpne ↗</span></a>';
+          const title=safeText(item.title),description=safeText(item.description||'');
+          const body='<span class="student-shared-icon '+(item.subject==='piano'?'piano':'voice')+'">'+icon+'</span><span class="student-shared-copy"><small>'+subject+' · '+kind+'</small><strong>'+title+'</strong><span>'+description+'</span></span><span class="student-shared-open">'+(item.fileId?'Last ned ↓':'Åpne ↗')+'</span>';
+          return item.fileId
+            ?'<button type="button" class="student-shared-material student-shared-material-button" data-student-material-download="'+safeText(item.fileId)+'">'+body+'</button>'
+            :'<a class="student-shared-material" href="'+safeText(item.url)+'" target="_blank" rel="noopener noreferrer">'+body+'</a>';
         }).join('');
         materialFeed.hidden=resources.length===0;
         materialEmpty.hidden=resources.length>0;
         const count=document.getElementById('studentMaterialCount');
         if(count)count.textContent=String(resources.length).padStart(2,'0')+' RESSURSER';
       }
+      async function downloadSharedMaterial(fileId){
+        let db;
+        try{
+          db=await new Promise((resolve,reject)=>{
+            const request=indexedDB.open('melodyVoiceMaterialFilesDemoV1',1);
+            request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('files'))request.result.createObjectStore('files',{keyPath:'id'})};
+            request.onsuccess=()=>resolve(request.result);
+            request.onerror=()=>reject(request.error);
+          });
+          const record=await new Promise((resolve,reject)=>{
+            const request=db.transaction('files','readonly').objectStore('files').get(fileId);
+            request.onsuccess=()=>resolve(request.result);
+            request.onerror=()=>reject(request.error);
+          });
+          if(!record?.blob)throw new Error('file_missing');
+          const objectUrl=URL.createObjectURL(record.blob),link=document.createElement('a');
+          link.href=objectUrl;link.download=record.name||'Melody-Voice-material';document.body.appendChild(link);link.click();link.remove();
+          window.setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+        }catch(error){
+          alert('Filen finnes ikke lenger i denne nettleseren. Be læreren om å dele den på nytt.');
+        }finally{db?.close()}
+      }
+      materialFeed?.addEventListener('click',event=>{
+        const button=event.target.closest('[data-student-material-download]');
+        if(button)downloadSharedMaterial(button.dataset.studentMaterialDownload);
+      });
       renderSharedMaterials();
       const MATERIAL_DB='melodyVoiceMaterialFilesDemoV1',MATERIAL_STORE='files';
       const uploadForm=document.getElementById('studentMaterialUploadForm'),uploadInput=document.getElementById('studentMaterialFile');
@@ -205,7 +233,7 @@
       uploadDrop?.addEventListener('drop',event=>{event.preventDefault();uploadDrop.classList.remove('is-dragging');if(event.dataTransfer?.files?.length){uploadInput.files=event.dataTransfer.files;uploadInput.dispatchEvent(new Event('change',{bubbles:true}))}});
       uploadForm?.addEventListener('submit',async event=>{event.preventDefault();const file=uploadInput.files?.[0],feedback=document.getElementById('studentUploadFeedback'),button=uploadForm.querySelector('button[type="submit"]');if(!file)return;if(file.size>40*1024*1024){feedback.textContent='Filen er større enn 40 MB. Velg en mindre fil.';return}button.disabled=true;feedback.textContent='Laster opp filen …';try{const fileId=await saveStudentFile(file),all=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');const item={id:'student-submission-'+Date.now(),source:'student_upload',studentId:CURRENT_STUDENT_ID,studentName:'Emma Larsen',teacherId:'alona-demo',title:uploadForm.elements.title.value.trim(),description:uploadForm.elements.comment.value.trim(),fileId,fileName:file.name,fileSize:file.size,fileType:file.type||'application/octet-stream',type:(file.name.split('.').pop()||'file').toLowerCase(),subject:'voice',status:'submitted',published:false,createdAt:new Date().toISOString()};all.push(item);localStorage.setItem(MATERIALS_KEY,JSON.stringify(all));window.dispatchEvent(new CustomEvent('melody:materials-updated'));uploadForm.reset();document.getElementById('studentUploadFileName').textContent='Velg en fil eller dra den hit';feedback.textContent='Materiellet er sendt til læreren din.';renderStudentSubmissions()}catch(error){feedback.textContent='Kunne ikke sende filen. Prøv igjen.'}finally{button.disabled=false}});
       renderStudentSubmissions();
-      window.addEventListener('storage',event=>{if(event.key===MATERIALS_KEY)renderStudentSubmissions()});
+      
       function renderTeacherSocialLinks(){
         const container=document.getElementById('studentTeacherSocial');
         if(!container)return;
@@ -219,7 +247,7 @@
       renderTeacherSocialLinks();
       window.addEventListener('storage',event=>{if(event.key==='melodyVoiceTeacherSettingsDemoV1')renderTeacherSocialLinks()});
 
-      window.addEventListener('storage',event=>{if(event.key===MATERIALS_KEY)renderSharedMaterials()});
+      window.addEventListener('storage',event=>{if(event.key===MATERIALS_KEY){renderSharedMaterials();renderStudentSubmissions()}});
       window.addEventListener('melody:materials-updated',renderSharedMaterials);
       const menuButton = document.getElementById('mobileMenu');
       const sidebar = document.getElementById('sidebar');
