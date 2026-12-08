@@ -21,7 +21,8 @@ const state = {
   selectedStudentId: "",
   editingLessonId: null,
   busy: false,
-  draggedLessonId: null
+  draggedLessonId: null,
+  requestedPackageId: ""
 };
 
 const calendarLocale = () => ({
@@ -330,7 +331,10 @@ function renderMonth() {
       data-date="${key}">
       <span class="calendar-day-number">${date.getDate()}</span>
       <span class="calendar-day-events">${entries.slice(0, 3).map((lesson) =>
-        `<span class="calendar-mini-event ${lesson.subject === "piano" ? "subject-piano" : "subject-voice"} ${lesson.status === "cancelled" ? "is-cancelled" : ""}">${escapeHtml(localTimeValue(lesson.starts_at))} · ${subjectLabel(lesson.subject)} · ${escapeHtml(fullName(studentFor(lesson.student_profile_id)))}</span>`
+        `<span class="calendar-mini-event ${lesson.subject === "piano" ? "subject-piano" : "subject-voice"} ${lesson.status === "cancelled" ? "is-cancelled" : ""} ${lesson.status === "completed" ? "is-completed" : ""}"
+          ${lesson.status === "scheduled" ? 'draggable="true" data-event-id="' + escapeHtml(lesson.id) + '"' : ""}>
+          ${escapeHtml(localTimeValue(lesson.starts_at))} · ${subjectLabel(lesson.subject)} · ${escapeHtml(fullName(studentFor(lesson.student_profile_id)))}
+        </span>`
       ).join("")}${entries.length > 3 ? `<small>+${entries.length - 3}</small>` : ""}</span>
     </button>`;
   }
@@ -563,6 +567,13 @@ function openLessonModal(lesson = null, dateKey = state.selectedDate) {
   updateDurationButtons();
   refreshPackageOptions();
   if (lesson?.package_id) $("lessonPackage").value = lesson.package_id;
+  else if (state.requestedPackageId) {
+    const requestedPackage = packageFor(state.requestedPackageId);
+    if (requestedPackage && requestedPackage.student_profile_id === $("lessonStudent").value) {
+      $("lessonPackage").value = requestedPackage.id;
+    }
+    state.requestedPackageId = "";
+  }
   updateDatePickerValue();
   renderTimeOptions();
   const [year, month] = $("lessonDate").value.split("-").map(Number);
@@ -1002,6 +1013,21 @@ async function init() {
     bindCalendarInteractions();
     render();
     document.body.dataset.teacherCalendarReady = "true";
+    if (requestedPackageId) {
+      const requestedPackage = packageFor(requestedPackageId);
+      if (requestedPackage) {
+        state.requestedPackageId = requestedPackage.id;
+        state.selectedDate = localDateKey(new Date());
+        openLessonModal(null, state.selectedDate);
+        $("lessonStudent").value = requestedPackage.student_profile_id;
+        $("lessonSubject").value = requestedPackage.subject;
+        $("lessonDuration").value = String(requestedPackage.duration_minutes);
+        renderStudentOptions();
+        updateDurationButtons();
+        refreshPackageOptions();
+        $("lessonPackage").value = requestedPackage.id;
+      }
+    }
     window.addEventListener("focus", async () => {
       try {
         await loadCalendarData();
