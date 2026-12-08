@@ -38,3 +38,6 @@
 @media(max-width:560px){.student-upload-fields{grid-template-columns:1fr}.student-upload-footer{align-items:flex-start;flex-direction:column}.student-upload-submit{width:100%}}
 
 .student-upload-drop.is-dragging{border-color:var(--bronze);background:var(--white);transform:scale(1.005)}
+
+.student-shared-material-button{width:100%;border:1px solid var(--line);font:inherit;text-align:left;cursor:pointer}
+.student-shared-material-button:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
