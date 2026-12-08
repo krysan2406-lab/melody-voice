@@ -13,6 +13,7 @@ const state = {
   students: [],
   packages: [],
   packageBalances: new Map(),
+  packageReservations: new Map(),
   lessons: [],
   history: [],
   view: "month",
@@ -253,6 +254,12 @@ async function loadCalendarData() {
   state.packages = packageResult.data || [];
   state.lessons = lessonResult.data || [];
   state.history = historyResult.data || [];
+  state.packageReservations = new Map();
+  for (const lesson of state.lessons) {
+    if (lesson.status !== "scheduled" || !lesson.package_id) continue;
+    state.packageReservations.set(lesson.package_id,
+      (state.packageReservations.get(lesson.package_id) || 0) + 1);
+  }
 
   const packageIds = state.packages.map((item) => item.id);
   state.packageBalances = new Map();
@@ -439,16 +446,21 @@ function render() {
   window.classroomRefreshTranslations?.();
 }
 
-function matchingPackages(studentId, subject, duration, exceptPackageId = null) {
-  return state.packages.filter((pkg) =>
-    pkg.student_profile_id === studentId &&
-    pkg.subject === subject &&
-    Number(pkg.duration_minutes) === Number(duration) &&
-    pkg.status === "active" &&
-    pkg.payment_status === "paid" &&
-    balanceFor(pkg.id) > 0 &&
-    (exceptPackageId === null || pkg.id === exceptPackageId)
-  );
+function matchingPackages(studentId, subject, duration, exceptLessonId = null) {
+  const editingLesson = exceptLessonId
+    ? state.lessons.find((lesson) => lesson.id === exceptLessonId)
+    : null;
+  return state.packages.filter((pkg) => {
+    const ownReservation = editingLesson?.package_id === pkg.id ? 1 : 0;
+    const reservedForOthers = Math.max(0, (state.packageReservations.get(pkg.id) || 0) - ownReservation);
+    const availableToSchedule = balanceFor(pkg.id) - reservedForOthers;
+    return pkg.student_profile_id === studentId &&
+      pkg.subject === subject &&
+      Number(pkg.duration_minutes) === Number(duration) &&
+      pkg.status === "active" &&
+      pkg.payment_status === "paid" &&
+      availableToSchedule > 0;
+  });
 }
 
 function refreshPackageOptions() {
@@ -457,14 +469,18 @@ function refreshPackageOptions() {
   const duration = Number($("lessonDuration").value);
   const select = $("lessonPackage");
   const current = select.value;
-  const list = matchingPackages(studentId, subject, duration);
+  const list = matchingPackages(studentId, subject, duration, state.editingLessonId);
   select.innerHTML = '<option value="">Ingen pakke · prøvetime / uten pakke</option>' +
-    list.map((pkg) => `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons} timer · ${balanceFor(pkg.id)} igjen · ${pkg.payment_status === "paid" ? "Betalt" : "Ubetalt"}</option>`).join("");
+    list.map((pkg) => {
+      const reserved = Math.max(0, (state.packageReservations.get(pkg.id) || 0) - (state.lessons.find((lesson) => lesson.id === state.editingLessonId && lesson.package_id === pkg.id) ? 1 : 0));
+      const available = Math.max(0, balanceFor(pkg.id) - reserved);
+      return `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons} timer · ${balanceFor(pkg.id)} igjen · ${available} ledig til planlegging</option>`;
+    }).join("");
   if (list.some((pkg) => pkg.id === current)) select.value = current;
   const hint = $("lessonPackageHint");
   if (hint) hint.textContent = list.length
-    ? "Velg pakken som skal knyttes til timen. Ett klipp registreres først når timen markeres som gjennomført."
-    : "Ingen aktiv, betalt pakke med denne fagkombinasjonen og varigheten. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
+    ? "Planlagte timer reserverer en time. Saldoen trekkes først når læreren markerer timen som gjennomført."
+    : "Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
 }
 
 function renderStudentOptions() {
