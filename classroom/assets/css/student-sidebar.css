@@ -1,6 +1,12 @@
+/* Student sidebar branding matches the teacher workspace */
+.student-app-shell .sidebar-brand{min-height:112px;gap:12px;padding:8px 8px 25px;justify-content:flex-start}
+.student-app-shell .sidebar-brand .brand-mark{width:92px;height:92px;flex:0 0 92px}
+.student-app-shell .sidebar-brand .brand-mark img{width:92px;height:92px;max-width:none;object-fit:contain;filter:brightness(0) invert(1);opacity:.94}
+.student-app-shell .sidebar-brand .brand-caption{text-transform:uppercase;color:rgba(255,255,255,.92);font-size:9px;letter-spacing:.14em;line-height:1.65;font-weight:600}
 /* Student sidebar controls — explicit overrides for all desktop widths */
 .student-app-shell .sidebar-collapse-toggle{position:relative;z-index:30;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
-.student-app-shell .sidebar{z-index:40}
+.student-app-shell .sidebar{z-index:40;transition:width .3s cubic-bezier(.2,.7,.2,1),padding .3s cubic-bezier(.2,.7,.2,1)}
+.student-app-shell{transition:grid-template-columns .3s cubic-bezier(.2,.7,.2,1)}
 .student-app-shell .side-nav,.student-app-shell .sidebar-bottom{position:relative;z-index:2}
 .student-app-shell .nav-link{position:relative;z-index:2;pointer-events:auto;cursor:pointer}
 @media(min-width:721px){
@@ -41,3 +47,11 @@
  .student-app-shell.sidebar-is-expanded .sidebar-bottom{display:block;width:auto}
  .student-app-shell.sidebar-is-expanded .sidebar-bottom>.nav-link{margin-bottom:18px}
 }
+@media(max-width:720px){
+ .student-app-shell .sidebar-brand{min-height:94px;gap:12px;padding:0 10px 20px}
+ .student-app-shell .sidebar-brand .brand-mark,.student-app-shell .sidebar-brand .brand-mark img{width:68px;height:68px}
+ .student-app-shell .sidebar-brand .brand-mark{flex-basis:68px}
+ .student-app-shell .sidebar-brand .brand-caption{font-size:9px}
+ .student-app-shell .sidebar-collapse-toggle{display:none}
+}
+@media(prefers-reduced-motion:reduce){.student-app-shell,.student-app-shell .sidebar{transition:none}}
