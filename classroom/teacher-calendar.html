@@ -284,7 +284,7 @@
       grid.className='calendar-grid week-view';grid.innerHTML=out;
     }
     function renderDay(){
-      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus" data-date="'+selected+'"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+tr(e.topic)+' · '+tr(e.level)+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
+      const items=lessonsFor(selected);grid.className='calendar-grid day-view';grid.innerHTML='<div class="calendar-day-focus" data-date="'+selected+'"><p class="eyebrow">'+new Intl.DateTimeFormat(calendarLocale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(dateOf(selected))+'</p>'+(items.length?items.map(e=>'<div class="calendar-day-detail">'+eventCard(e)+'<p>'+escapeHtml(tr(e.topic))+' · '+escapeHtml(tr(e.level))+'</p></div>').join(''):'<p class="calendar-empty" data-i18n>Ingen timer denne dagen.</p>')+'</div>';
     }
     function renderUpcoming(){
       const list=events.filter(e=>!selectedStudent||e.name===selectedStudent).slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -303,7 +303,7 @@
           : cancelled
           ? '<div class="upcoming-cancelled-status"><strong>'+tr(cancelledLabel)+'</strong><span>'+tr('Avlyst')+': '+(e.cancelledAt?new Date(e.cancelledAt).toLocaleString(calendarLocale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):tr('Tidspunkt ikke registrert'))+'</span><small>'+tr('Ikke trukket fra pakken')+'</small></div>'
           : '<div class="upcoming-action-group"><button type="button" class="upcoming-reschedule-button" data-reschedule-event="'+escapeHtml(e.id)+'">'+tr('Flytt time')+'</button><button type="button" class="upcoming-cancel-button" data-cancel-event="'+escapeHtml(e.id)+'">'+tr('Avlys')+'</button></div>';
-        return '<article class="upcoming-row '+(cancelled?'is-cancelled':completed?'is-completed':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+e.time+'</span></div>'+progressMarkup+'<div class="upcoming-info"><strong>'+e.name+'</strong><span>'+tr(subjectLabel)+' · '+tr(e.topic)+' · '+escapeHtml(e.minutes)+' '+tr('min')+' · '+escapeHtml(tr(e.place))+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr(cancelledByStudent?'Eleven avlyste denne timen':'Læreren avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+escapeHtml(e.kind)+'"></i></article>';
+        return '<article class="upcoming-row '+(cancelled?'is-cancelled':completed?'is-completed':'')+'"><div class="upcoming-date"><strong>'+fmtDate(e.date)+'</strong><span>'+escapeHtml(e.time)+'</span></div>'+progressMarkup+'<div class="upcoming-info"><strong>'+escapeHtml(e.name)+'</strong><span>'+tr(subjectLabel)+' · '+escapeHtml(tr(e.topic))+' · '+escapeHtml(e.minutes)+' '+tr('min')+' · '+escapeHtml(tr(e.place))+'</span>'+(cancelled?'<small class="upcoming-cancelled-note">'+tr(cancelledByStudent?'Eleven avlyste denne timen':'Læreren avlyste denne timen')+'</small>':'')+'</div>'+statusMarkup+'<i class="upcoming-kind '+escapeHtml(e.kind)+'"></i></article>';
       }).join('');
     }
     function render(){
