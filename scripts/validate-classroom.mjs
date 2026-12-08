@@ -1,0 +1,102 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { Script } from 'node:vm';
+
+const ROOT = process.cwd();
+const CLASSROOM = path.join(ROOT, 'classroom');
+const errors = [];
+const summary = { html: 0, inlineScripts: 0, javascript: 0, css: 0, localReferences: 0 };
+
+function walk(directory) {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const fullPath = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(fullPath) : [fullPath];
+  });
+}
+
+const htmlFiles = walk(CLASSROOM).filter(file => file.endsWith('.html'));
+const htmlSources = new Map();
+const markupIds = new Map();
+
+for (const file of htmlFiles) {
+  const source = fs.readFileSync(file, 'utf8');
+  htmlSources.set(file, source);
+  summary.html += 1;
+
+  const markup = source
+    .replace(/<script\b[\s\S]*?<\/script>/gi, '')
+    .replace(/<style\b[\s\S]*?<\/style>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '');
+  const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
+  const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+  if (duplicates.length) errors.push(`${path.relative(ROOT, file)}: duplicate HTML IDs: ${duplicates.join(', ')}`);
+  markupIds.set(file, new Set(ids));
+
+  for (const match of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if (/\bsrc\s*=/.test(match[1])) continue;
+    if (/\btype\s*=\s*["']application\/(?:ld\+)?json["']/i.test(match[1])) continue;
+    summary.inlineScripts += 1;
+    try {
+      new Script(match[2], { filename: `${path.relative(ROOT, file)} inline script` });
+    } catch (error) {
+      errors.push(`${path.relative(ROOT, file)}: inline JavaScript syntax error: ${error.message}`);
+    }
+  }
+
+  for (const match of markup.matchAll(/\b(href|src)=["']([^"']+)["']/gi)) {
+    const [, attribute, rawReference] = match;
+    const reference = rawReference.trim();
+    if (!reference || reference.startsWith('#') || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(reference)) continue;
+
+    const pathname = reference.split(/[?#]/)[0];
+    if (!pathname) continue;
+    const target = pathname.startsWith('/')
+      ? path.resolve(ROOT, `.${pathname}`)
+      : path.resolve(path.dirname(file), pathname);
+    summary.localReferences += 1;
+    if (!fs.existsSync(target)) {
+      errors.push(`${path.relative(ROOT, file)}: missing local ${attribute} target: ${reference}`);
+    }
+  }
+}
+
+const jsFiles = walk(path.join(CLASSROOM, 'assets', 'js')).filter(file => file.endsWith('.js'));
+for (const file of jsFiles) {
+  summary.javascript += 1;
+  const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  if (result.status !== 0) {
+    errors.push(`${path.relative(ROOT, file)}: JavaScript syntax check failed: ${(result.stderr || result.stdout).trim()}`);
+  }
+}
+
+const cssFiles = walk(path.join(CLASSROOM, 'assets', 'css')).filter(file => file.endsWith('.css'));
+for (const file of cssFiles) {
+  summary.css += 1;
+  const source = fs.readFileSync(file, 'utf8');
+  const structural = source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+  let depth = 0;
+  let minimumDepth = 0;
+  for (const character of structural) {
+    if (character === '{') depth += 1;
+    if (character === '}') depth -= 1;
+    minimumDepth = Math.min(minimumDepth, depth);
+  }
+  if (depth !== 0 || minimumDepth < 0) {
+    errors.push(`${path.relative(ROOT, file)}: unbalanced CSS braces (final depth ${depth})`);
+  }
+}
+
+if (errors.length) {
+  console.error(errors.map(error => `✗ ${error}`).join('\n'));
+  process.exit(1);
+}
+
+console.log(`✓ Classroom HTML: ${summary.html} pages, unique markup IDs`);
+console.log(`✓ Inline JavaScript syntax: ${summary.inlineScripts} blocks`);
+console.log(`✓ External JavaScript syntax: ${summary.javascript} files`);
+console.log(`✓ Classroom CSS structure: ${summary.css} files`);
+console.log(`✓ Local HTML/CSS/JS/image references: ${summary.localReferences} checked`);
