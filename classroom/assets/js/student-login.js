@@ -53,11 +53,5 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-const { data: { session } } = await supabase.auth.getSession();
-if (session?.user) {
-  try {
-    await routeByStudentMembership(session.user);
-  } catch (error) {
-    showStatus(error.message);
-  }
-}
+// Do not silently reuse an existing browser session on the student entry page.
+// The student must submit their email and password each time they choose this route.
