@@ -408,7 +408,7 @@
     }catch{return seed.slice()}
   }
   let events=readEvents();
-  let cursor=new Date(2026,11,7),selected='2026-12-07',view='month';
+  let cursor=new Date(),selected=iso(new Date()),view='month';
   const lessonsFor=date=>events.filter(e=>e.date===date&&e.status!=='rescheduled').sort((a,b)=>a.time.localeCompare(b.time));
   const endTime=e=>{const [h,m]=e.time.split(':').map(Number),v=h*60+m+(Number(e.minutes)||45);return pad(Math.floor(v/60))+':'+pad(v%60)};
   const statusLabel=e=>e.status==='cancelled'?(e.cancelledBy==='teacher'?'Avlyst av lærer':'Avlyst av elev'):e.status==='completed'?'Gjennomført':'Planlagt';
