@@ -18,6 +18,9 @@
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <script src="./assets/js/teacher-dashboard-layout.js?v=20261208-1" defer></script>
+  <style>
+    body:not([data-teacher-live-ready="true"]) .teacher-content { visibility: hidden; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -49,7 +52,7 @@
         <a class="nav-link" href="/classroom/teacher-students.html" data-teacher-nav>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg>
           <span>Elever</span>
-          <span class="nav-count" id="teacherActiveNavCount">03</span>
+          <span class="nav-count" id="teacherActiveNavCount">—</span>
         </a>
         <a class="nav-link" href="./teacher-packages.html" data-teacher-nav>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12v9m-4-15 8 4.5"></path></svg>
@@ -81,7 +84,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
           <span>Logg ut</span>
         </a>
-        <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> DEMO</span></div>
+        <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> LIVE</span></div>
       </div>
     </aside>
 
@@ -97,7 +100,7 @@
             <input id="teacherSearch" type="search" placeholder="Søk etter elev eller time" aria-label="Søk etter elev eller time">
             <span class="search-shortcut">⌘ K</span>
           </label>
-          <span class="preview-pill"><i></i> DEMO-LÆRER</span>
+          <span class="preview-pill is-live-account"><i></i> LIVE-STUDIO</span>
           <div class="languages">
             <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
             <div class="language-menu" role="menu" hidden>
@@ -123,18 +126,12 @@
       <div class="content-wrap teacher-content">
         <section class="teacher-welcome" id="overview">
           <div>
-            <p class="eyebrow">MANDAG · LÆREROVERSIKT</p>
+            <p class="eyebrow" id="teacherWelcomeDate">LÆREROVERSIKT</p>
             <h1>God morgen, Alona <em>♡</em></h1>
             <p class="teacher-welcome-copy">Her har du oversikten over elevene dine, dagens timer og det som trenger oppmerksomhet.</p>
           </div>
-          <div class="teacher-date-card"><span>DENNE UKEN</span><strong>07—13 <small>DES</small></strong><i>Din undervisningsuke</i></div>
+          <div class="teacher-date-card"><span>DITT STUDIO</span><strong id="teacherStudioName">Melody Voice</strong><i id="teacherWeekLabel">Din undervisningsuke</i></div>
         </section>
-
-        <div class="teacher-demo-notice">
-          <span>✳</span>
-          <p><strong>Forhåndsvisning av lærerområdet.</strong> Elever, timer og beløp er eksempeldata. I den ferdige plattformen får hver lærer sin egen konto og sine egne elevdata.</p>
-          <b>DEMO</b>
-        </div>
 
         <div class="teacher-dashboard-tools">
           <div><span class="eyebrow">DITT ARBEIDSOMRÅDE</span><p>Tilpass oversikten ved å flytte, endre størrelse på eller skjule blokker.</p></div>
@@ -144,27 +141,27 @@
         <section class="stat-grid teacher-stat-grid" aria-label="Lærerens oversikt">
           <a class="stat-card stat-card-feature teacher-search-item teacher-stat-card-link" href="./teacher-students.html" data-search="aktive elever studentliste" aria-label="Åpne elevlisten">
             <div class="stat-top"><span>AKTIVE ELEVER</span><span class="stat-icon">♧</span></div>
-            <div class="stat-value" id="teacherStudentCount">03</div>
-            <div class="stat-foot stat-foot-text"><span>Elever med aktiv undervisning</span><span class="teacher-stat-trend">↗</span></div>
+            <div class="stat-value" id="teacherStudentCount">—</div>
+            <div class="stat-foot stat-foot-text"><span>Aktive elevkontoer i studioet</span><span class="teacher-stat-trend">↗</span></div>
             <p>Din nåværende elevoversikt</p>
           </a>
           <a class="stat-card teacher-search-item teacher-stat-card-link" href="./teacher-calendar.html" data-search="undervisning timer uke kalender" aria-label="Åpne kalenderen">
             <div class="stat-top"><span>TIMER DENNE UKEN</span><span class="stat-icon">◷</span></div>
-            <div class="stat-value">12</div>
-            <div class="stat-foot stat-foot-text"><span>6 timer gjenstår denne uken</span><span class="teacher-stat-trend">→</span></div>
-            <p>Planlagte individuelle timer</p>
+            <div class="stat-value">—</div>
+            <div class="stat-foot stat-foot-text"><span>Kalenderdata er ikke registrert ennå</span></div>
+            <p>Planlagte timer vises her når kalenderen kobles til.</p>
           </a>
           <a class="stat-card teacher-search-item teacher-stat-card-link" href="./teacher-packages.html" data-search="pakker aktive saldo fire timer" aria-label="Åpne undervisningspakker">
             <div class="stat-top"><span>AKTIVE PAKKER</span><span class="stat-icon">▤</span></div>
-            <div class="stat-value">14</div>
-            <div class="stat-foot stat-foot-text"><span>4 elever nærmer seg siste time</span><span class="teacher-stat-trend">!</span></div>
-            <p>Pakker med gjenstående timer</p>
+            <div class="stat-value">—</div>
+            <div class="stat-foot stat-foot-text"><span>Ingen pakkedata tilgjengelig ennå</span></div>
+            <p>Pakker vises når de registreres i studioet.</p>
           </a>
-          <article class="stat-card stat-card-soft teacher-search-item teacher-renewal-card" data-search="pakker snart ferdig siste betalte time forny elev" role="link" tabindex="0" aria-label="Se elever med én betalt time igjen" id="teacherRenewalCard">
+          <article class="stat-card stat-card-soft teacher-search-item teacher-renewal-card">
             <div class="stat-top"><span>PAKKER NÆRMER SEG SLUTTEN</span><span class="stat-icon">↗</span></div>
-            <div class="stat-value" id="teacherOneLessonLeftCount">0</div>
-            <div class="stat-foot stat-foot-text"><span>Elever med én betalt time igjen</span><span class="teacher-stat-trend">↗</span></div>
-            <p>Åpne elevlisten for oppfølging</p>
+            <div class="stat-value">—</div>
+            <div class="stat-foot stat-foot-text"><span>Ingen pakkedata tilgjengelig ennå</span></div>
+            <p>Oppfølging blir synlig når pakker registreres.</p>
           </article>
         </section>
 
@@ -174,31 +171,18 @@
               <div><p class="eyebrow">MANDAG · 7. DESEMBER</p><h2>Dagens undervisning</h2></div>
               <a href="./teacher-calendar.html" class="teacher-view-link">UKEOVERSIKT ↗</a>
             </div>
-            <div class="teacher-timeline">
-              <div class="teacher-time-row">
-                <time>09:00</time><span class="timeline-line"></span>
-                <a class="teacher-lesson-card lesson-sand teacher-lesson-card-link" href="./teacher-calendar.html?student=Emma%20Larsen&date=2026-12-07" aria-label="Åpne kalenderen for Emma Larsen 7. desember">
-                  <span class="lesson-time-label">60 MIN · ONLINE</span>
-                  <strong>Emma Larsen</strong><small>Vokal · Vokalteknikk · Nybegynner</small>
-                  <span class="lesson-card-action">ÅPNE TIME <b>↗</b></span>
-                </a>
-              </div>
-              <div class="teacher-time-row">
-                <time>14:30</time><span class="timeline-line"></span>
-                <a class="teacher-lesson-card lesson-lilac teacher-lesson-card-link" href="./teacher-calendar.html?student=Julia%20Berg&date=2026-12-07" aria-label="Åpne kalenderen for Julia Berg 7. desember">
-                  <span class="lesson-time-label">30 MIN · ONLINE</span>
-                  <strong>Julia Berg</strong><small>Vokal · Pust og støtte · Oppfølging</small>
-                  <span class="lesson-card-action">ÅPNE TIME <b>↗</b></span>
-                </a>
-              </div>
+            <div class="teacher-live-empty" id="teacherTodayLessons">
+              <span class="teacher-live-empty-mark">◷</span>
+              <strong>Ingen undervisning registrert ennå</strong>
+              <p>Når du legger inn timer i kalenderen, vises dagens avtaler her.</p>
             </div>
-            <div class="schedule-footer"><span><i></i> Neste ledige tidspunkt: onsdag kl. 10:00</span><a href="#students">Se elevoversikt ↗</a></div>
+            <div class="schedule-footer"><span><i></i> Kalenderen viser registrerte undervisningstimer.</span><a href="./teacher-calendar.html">Åpne kalender ↗</a></div>
           </article>
 
           <div class="teacher-right-column">
             <article class="panel teacher-attention-panel teacher-inbox-preview teacher-search-item" data-search="meldinger elev innboks kommunikasjon uleste">
-              <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Meldinger fra elever</h2></div><span class="teacher-attention-count" id="teacherInboxUnreadCount">00</span></div>
-              <div class="teacher-inbox-list" id="teacherUnreadMessages"><p class="teacher-panel-note">Laster meldinger …</p></div>
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Meldinger fra elever</h2></div><span class="teacher-attention-count" id="teacherInboxUnreadCount">0</span></div>
+              <div class="teacher-inbox-list" id="teacherUnreadMessages"><div class="teacher-live-empty teacher-live-empty-compact"><span class="teacher-live-empty-mark">✉</span><strong>Ingen meldinger ennå</strong><p>Meldinger fra elever vises her når meldingsmodulen er aktivert.</p></div></div>
               <a href="./teacher-messages.html" class="teacher-inline-link">Åpne alle meldinger ↗</a>
             </article>
 
@@ -217,32 +201,30 @@
         <section class="panel teacher-students-panel teacher-search-item" id="students" data-search="elever elevliste aktive sangtimer vokal piano">
           <div class="panel-heading teacher-students-heading">
             <div><p class="eyebrow">OVERSIKT OVER ELEVENE DINE</p><h2>Elever</h2><p>Følg vokal- og pianoundervisningen, og se hvor mye elevene har igjen av pakkene sine.</p></div>
-            <button class="teacher-primary-button" type="button" id="openAddStudent">+ Legg til elev</button>
+            <a class="teacher-primary-button" href="./teacher-students.html">Administrer elever ↗</a>
           </div>
           <div class="teacher-table-wrap">
             <table class="teacher-students-table">
               <thead><tr><th>ELEV</th><th>FAG</th><th>PAKKE</th><th>GJENSTÅENDE</th><th>NESTE TIME</th><th>STATUS</th></tr></thead>
-              <tbody id="teacherStudentsBody">
-                <tr class="teacher-student-row"><td><span class="student-cell"><i class="student-avatar">E</i><span><strong>Emma Larsen</strong><small>emma.larsen@email.no</small></span></span></td><td><span class="student-subject-tag is-voice">Vokal</span></td><td>4 × 60 min</td><td><span class="lesson-balance"><b>1</b> / 4</span></td><td>7. des. · 09:00</td><td><span class="student-status status-active">AKTIV</span></td></tr>
-                <tr class="teacher-student-row"><td><span class="student-cell"><i class="student-avatar avatar-lilac">J</i><span><strong>Julia Berg</strong><small>julia.berg@email.no</small></span></span></td><td><span class="student-subject-tag is-voice">Vokal</span></td><td>4 × 30 min</td><td><span class="lesson-balance"><b>2</b> / 4</span></td><td>7. des. · 14:30</td><td><span class="student-status status-active">AKTIV</span></td></tr>
-                <tr class="teacher-student-row"><td><span class="student-cell"><i class="student-avatar avatar-rose">M</i><span><strong>Markus Dahl</strong><small>markus.dahl@email.no</small></span></span></td><td><span class="student-subject-tag is-piano">Piano</span></td><td>4 × 60 min</td><td><span class="lesson-balance"><b>2</b> / 4</span></td><td>8. des. · 12:00</td><td><span class="student-status status-followup">FØLG OPP</span></td></tr>
-              </tbody>
+              <tbody id="teacherStudentsBody"><tr><td colspan="6"><p class="teacher-live-empty-inline">Henter aktive elevkontoer fra Supabase …</p></td></tr></tbody>
             </table>
           </div>
-          <div class="teacher-table-footer"><span>Viser 3 av 18 elever · demo</span><a href="./teacher-packages.html">Se alle undervisningspakker ↗</a></div>
+          <div class="teacher-table-footer"><span id="teacherStudentTableCount">Henter elever …</span><a href="./teacher-students.html">Se alle elever ↗</a></div>
         </section>
 
         <section class="teacher-lower-grid">
           <article class="panel teacher-packages-panel teacher-search-item" id="packages" data-search="undervisningspakker vokal piano sangundervisning pianoundervisning">
             <div class="panel-heading compact-heading"><div><p class="eyebrow">PAKKER OG TIMER</p><h2>Pakkeoversikt</h2></div><a class="teacher-view-link" href="./teacher-packages.html">ÅPNE PAKKEOVERSIKT ↗</a></div>
-            <div class="package-breakdown-row"><span class="package-type-mark mark-30">♫</span><div><strong>Vokalundervisning</strong><small>Individuelle sangtimer og vokalteknikk</small></div><b>♫</b></div>
-            <div class="package-breakdown-row"><span class="package-type-mark mark-45">♬</span><div><strong>Pianoundervisning</strong><small>Individuelle pianotimer og teknikk</small></div><b>♬</b></div>
-            <p class="teacher-panel-note">Administrer elevpakker, registrer gjennomførte timer og følg opp betalinger i den samlede pakkeoversikten.</p>
+            <div class="teacher-live-empty teacher-live-empty-compact">
+              <span class="teacher-live-empty-mark">▤</span>
+              <strong>Ingen undervisningspakker registrert</strong>
+              <p>Pakker og gjenstående timer vises her når pakkemodulen er koblet til studioets database.</p>
+            </div>
           </article>
 
           <article class="panel teacher-materials-panel teacher-search-item" id="materials" data-search="materiell noter lydfiler øvelser">
-            <div class="panel-heading compact-heading"><div><p class="eyebrow">RESSURSER</p><h2>Sist lagt til materiell</h2></div><span class="teacher-material-count" id="teacherMaterialCount">00</span></div>
-            <div id="teacherRecentMaterials"><div class="teacher-resource-row"><span class="resource-icon">♫</span><span><strong>Materiellbiblioteket</strong><small>Administrer øvelser, noter og filer</small></span></div></div>
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">RESSURSER</p><h2>Sist lagt til materiell</h2></div><span class="teacher-material-count" id="teacherMaterialCount">0</span></div>
+            <div id="teacherRecentMaterials"><div class="teacher-live-empty teacher-live-empty-compact"><span class="teacher-live-empty-mark">♫</span><strong>Ingen materiell registrert ennå</strong><p>Publisert undervisningsmateriell vises her.</p></div></div>
             <a href="./teacher-materials.html" class="teacher-inline-link">Åpne materiellbiblioteket ↗</a>
           </article>
         </section>
@@ -254,224 +236,51 @@
         </section>
 
         <div class="teacher-search-empty" id="teacherSearchEmpty" hidden>Ingen treff. Prøv et annet søkeord.</div>
-        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> DEMONSTRASJON</span></footer>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> LIVE</span></footer>
       </div>
     </main>
   </div>
 
-  <div class="teacher-modal" id="teacherModal" hidden>
-    <div class="teacher-modal-backdrop" data-close-modal></div>
-    <section class="teacher-modal-card" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
-      <button class="teacher-modal-close" type="button" id="closeTeacherModal" aria-label="Lukk">×</button>
-      <p class="eyebrow">DEMO · ELEVADMINISTRASJON</p>
-      <h2 id="teacherModalTitle">Legg til en elev</h2>
-      <p>Opprett en eksempelrad i denne demonstrasjonen. Informasjonen lagres ikke på en server.</p>
-      <form id="teacherAddStudentForm">
-        <label for="newStudentName">Elevens navn</label>
-        <input id="newStudentName" name="name" required maxlength="70" placeholder="Fornavn Etternavn">
-        <label for="newStudentEmail">E-postadresse</label>
-        <input id="newStudentEmail" name="email" type="email" required placeholder="elev@email.no">
-        <label for="newStudentPackage">Undervisningspakke</label>
-        <select id="newStudentPackage" name="package">
-          <option value="4 × 30 min">4 × 30 minutter</option>
-          <option value="4 × 45 min">4 × 45 minutter</option>
-          <option value="4 × 60 min" selected>4 × 60 minutter</option>
-        </select>
-        <button class="teacher-primary-button modal-submit" type="submit">Legg til i elevlisten <span>↗</span></button>
-        <p class="teacher-form-feedback" id="teacherFormFeedback" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-  </div>
-
   <script>
-    (() => {
-      const sidebar = document.getElementById('teacherSidebar');
-      const menuButton = document.getElementById('teacherMobileMenu');
-      const search = document.getElementById('teacherSearch');
-      const searchable = [...document.querySelectorAll('.teacher-search-item')];
-      const empty = document.getElementById('teacherSearchEmpty');
-      const modal = document.getElementById('teacherModal');
-      const addButton = document.getElementById('openAddStudent');
-      const closeButton = document.getElementById('closeTeacherModal');
-      const form = document.getElementById('teacherAddStudentForm');
-      const tableBody = document.getElementById('teacherStudentsBody');
-      const studentCount = document.getElementById('teacherStudentCount');
-      const renewalCard = document.getElementById('teacherRenewalCard');
-      const renewalCount = document.getElementById('teacherOneLessonLeftCount');
-      const feedback = document.getElementById('teacherFormFeedback');
-
-      function updateActiveStudentCount(){
-        const key='melodyVoiceTeacherStudentsDemoV1';
-        const fallback=[{completed:1,total:4},{completed:3,total:4},{completed:2,total:4}];
-        let students=fallback;
-        try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved))students=saved}catch{}
-        const active=students.filter(student=>Number(student.total)>Number(student.completed)).length;
-        const nav=document.getElementById('teacherActiveNavCount');
-        if(nav)nav.textContent=String(active).padStart(2,'0');
-        if(studentCount)studentCount.textContent=String(active).padStart(2,'0');
-      }
-      updateActiveStudentCount();
-      window.addEventListener('storage',event=>{if(event.key==='melodyVoiceTeacherStudentsDemoV1')updateActiveStudentCount()});
-      function renderTeacherMaterials(){
-        const key='melodyVoiceMaterialsDemoV1';
-        const host=document.getElementById('teacherRecentMaterials');
-        const count=document.getElementById('teacherMaterialCount');
-        if(!host)return;
-        let items=[];
-        try{const saved=JSON.parse(localStorage.getItem(key)||'[]');items=Array.isArray(saved)?saved.filter(item=>item.teacherId==='alona-demo').slice(0,3):[]}catch{}
-        if(count)count.textContent=String(items.length).padStart(2,'0');
-        host.innerHTML=items.length?items.map((item,index)=>{
-          const icon=item.subject==='piano'?'♬':(item.type==='pdf'?'▤':'♫');
-          const kind=({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Lenke',exercise:'Øvelse',midi:'MIDI'})[item.type]||'Ressurs';
-          return '<div class="teacher-resource-row"><span class="resource-icon '+(item.subject==='piano'?'resource-lilac':index===2?'resource-sage':'')+'">'+icon+'</span><span><strong>'+String(item.title).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))+'</strong><small>'+(item.subject==='piano'?'Piano':'Vokal')+' · '+kind+(item.published?' · Publisert':' · Utkast')+'</small></span></div>';
-        }).join(''):'<p class="teacher-panel-note">Du har ikke lagt til materiell ennå.</p>';
-      }
-      renderTeacherMaterials();
-      window.addEventListener('storage',event=>{if(event.key==='melodyVoiceMaterialsDemoV1')renderTeacherMaterials()});
-      window.addEventListener('melody:materials-updated',renderTeacherMaterials);
-
-      function updateRenewalCount() {
-        const key = 'melodyVoiceTeacherStudentsDemoV1';
-        const fallback = [
-          {completed:1,total:4},{completed:3,total:4},{completed:2,total:4}
-        ];
-        try {
-          const saved = JSON.parse(localStorage.getItem(key));
-          const students = Array.isArray(saved) ? saved : fallback;
-          const count = students.filter(student => Number(student.total) - Number(student.completed) === 1).length;
-          if (renewalCount) renewalCount.textContent = String(count).padStart(2, '0');
-        } catch {
-          if (renewalCount) renewalCount.textContent = '01';
-        }
-      }
-      function openRenewalList() {
-        window.location.href = './teacher-students.html?filter=one-left';
-      }
-      renewalCard?.addEventListener('click', openRenewalList);
-      renewalCard?.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          openRenewalList();
-        }
-      });
-      updateRenewalCount();
-      window.addEventListener('storage', event => {
-        if (event.key === 'melodyVoiceTeacherStudentsDemoV1') updateRenewalCount();
-      });
-
-      function closeModal() {
-        if (modal) modal.hidden = true;
-        document.body.classList.remove('modal-open');
-      }
-      function openModal() {
-        if (modal) modal.hidden = false;
-        document.body.classList.add('modal-open');
-        document.getElementById('newStudentName')?.focus();
-      }
-
-      addButton?.addEventListener('click', openModal);
-      closeButton?.addEventListener('click', closeModal);
-      modal?.querySelector('[data-close-modal]')?.addEventListener('click', closeModal);
-
-      menuButton?.addEventListener('click', () => {
-        const open = sidebar.classList.toggle('is-open');
-        menuButton.setAttribute('aria-expanded', String(open));
-      });
-
-      document.querySelectorAll('[data-teacher-nav]').forEach(link => {
-        link.addEventListener('click', () => {
-          document.querySelectorAll('[data-teacher-nav]').forEach(item => item.classList.remove('is-active'));
-          link.classList.add('is-active');
-          sidebar.classList.remove('is-open');
-          menuButton?.setAttribute('aria-expanded', 'false');
-        });
-      });
-
-      search?.addEventListener('input', () => {
-        const query = search.value.trim().toLocaleLowerCase();
-        let visible = 0;
-        searchable.forEach(item => {
-          const match = !query || (item.dataset.search || item.textContent).toLocaleLowerCase().includes(query);
-          item.hidden = !match;
-          if (match) visible++;
-        });
-        if (empty) {
-          empty.hidden = visible !== 0;
-          empty.textContent = window.classroomTranslateText
-            ? window.classroomTranslateText('Ingen treff. Prøv et annet søkeord.')
-            : 'Ingen treff. Prøv et annet søkeord.';
-        }
-      });
-
-      form?.addEventListener('submit', event => {
-        event.preventDefault();
-        const data = new FormData(form);
-        const name = String(data.get('name') || '').trim();
-        const email = String(data.get('email') || '').trim();
-        const packageName = String(data.get('package') || '4 × 60 min');
-        if (!name || !email || !tableBody) return;
-
-        const firstName = name.charAt(0).toLocaleUpperCase();
-        const row = document.createElement('tr');
-        row.className = 'teacher-student-row teacher-new-student';
-        const cell = document.createElement('td');
-        const identity = document.createElement('span');
-        identity.className = 'student-cell';
-        const avatar = document.createElement('i');
-        avatar.className = 'student-avatar';
-        avatar.textContent = firstName;
-        const copy = document.createElement('span');
-        const strong = document.createElement('strong');
-        strong.textContent = name;
-        const small = document.createElement('small');
-        small.textContent = email;
-        copy.append(strong,small);
-        identity.append(avatar,copy);
-        cell.append(identity);
-        const packageCell = document.createElement('td');
-        packageCell.textContent = packageName;
-        const balanceCell = document.createElement('td');
-        balanceCell.innerHTML = '<span class="lesson-balance"><b>4</b> / 4</span>';
-        const nextCell = document.createElement('td');
-        const translate = window.classroomTranslateText || (value => value);
-        nextCell.textContent = translate('Ikke planlagt');
-        const statusCell = document.createElement('td');
-        const status = document.createElement('span');
-        status.className = 'student-status status-active';
-        status.textContent = translate('AKTIV');
-        statusCell.append(status);
-        packageCell.textContent = translate(packageName);
-        row.append(cell,packageCell,balanceCell,nextCell,statusCell);
-        tableBody.prepend(row);
-        updateActiveStudentCount();
-        feedback.textContent = window.classroomTranslateText ? window.classroomTranslateText('Eleven er lagt til i demo-listen.') : 'Eleven er lagt til i demo-listen.';
-        form.reset();
-        window.setTimeout(() => {
-          closeModal();
-          feedback.textContent = '';
-        }, 900);
-      });
-
-      document.addEventListener('keydown', event => {
-        if (event.key === 'Escape') {
-          closeModal();
-          sidebar.classList.remove('is-open');
-          menuButton?.setAttribute('aria-expanded','false');
-        }
-        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-          event.preventDefault();
-          search?.focus();
-        }
-      });
-    })();
-  </script>
-<script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
-<script>(()=>{const K='melodyVoiceMessagesDemoV1',esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));function readData(){let d;try{d=JSON.parse(localStorage.getItem(K)||'null')}catch{}if(!d||!Array.isArray(d.threads)||!d.threads.length){d={...(d&&typeof d==='object'?d:{}),threads:[{studentId:'emma-larsen',name:'Emma Larsen',subject:'voice',messages:[{id:'e1',from:'student',text:'Hei Alona! Kan vi flytte neste time til torsdag?',createdAt:'2026-12-06T09:24:00',readByTeacher:false,readByStudent:true},{id:'e2',from:'teacher',text:'Hei Emma! Jeg skal se på kalenderen og komme tilbake til deg.',createdAt:'2026-12-06T09:40:00',readByTeacher:true,readByStudent:true}]},{studentId:'julia-berg',name:'Julia Berg',subject:'voice',messages:[{id:'j1',from:'teacher',text:'Husk å øve rolig på pustestøtten før neste time.',createdAt:'2026-12-05T15:10:00',readByTeacher:true,readByStudent:false}]},{studentId:'markus-dahl',name:'Markus Dahl',subject:'piano',messages:[{id:'m1',from:'student',text:'Jeg har fullført øvelsene du sendte. Takk!',createdAt:'2026-12-05T11:20:00',readByTeacher:false,readByStudent:true}]}]};localStorage.setItem(K,JSON.stringify(d))}return d}function render(){const d=readData();
-const unread=(d.threads||[]).flatMap(t=>(t.messages||[]).filter(m=>m.from==='student'&&!m.readByTeacher).map(m=>({thread:t,message:m}))).sort((a,b)=>String(b.message.createdAt).localeCompare(String(a.message.createdAt)));
-const list=document.getElementById('teacherUnreadMessages'),badge=document.getElementById('teacherInboxUnreadCount');if(badge)badge.textContent=String(unread.length).padStart(2,'0');if(list)list.innerHTML=unread.length?unread.slice(0,4).map((x,i)=>{const t=x.thread,m=x.message,time=new Date(m.createdAt).toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'});return '<a class="teacher-inbox-row" href="./teacher-messages.html?student='+encodeURIComponent(t.studentId)+'"><span class="message-avatar '+(t.subject==='piano'?'message-avatar-lilac':i%2?'message-avatar-sage':'')+'">'+esc((t.name||'?').charAt(0))+'</span><span class="teacher-inbox-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(m.text)+'</small></span><time>'+time+'</time><i aria-hidden="true">↗</i></a>'}).join(''):'<p class="teacher-panel-note">Ingen uleste meldinger fra elever.</p>';
-const count=unread.length;document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(count).padStart(2,'0'));const label=document.getElementById('teacherUnreadPanelCount');if(label)label.textContent=String(count).padStart(2,'0')+' ULESTE'}
-render();window.addEventListener('storage',e=>{if(e.key===K)render()});window.addEventListener('melody:messages-updated',render)})();</script><script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
+(() => {
+  const sidebar=document.getElementById('teacherSidebar');
+  const menuButton=document.getElementById('teacherMobileMenu');
+  const search=document.getElementById('teacherSearch');
+  const searchable=[...document.querySelectorAll('.teacher-search-item')];
+  const empty=document.getElementById('teacherSearchEmpty');
+  menuButton?.addEventListener('click',()=>{
+    const open=sidebar.classList.toggle('is-open');
+    menuButton.setAttribute('aria-expanded',String(open));
+  });
+  document.querySelectorAll('[data-teacher-nav]').forEach(link=>link.addEventListener('click',()=>{
+    document.querySelectorAll('[data-teacher-nav]').forEach(item=>item.classList.remove('is-active'));
+    link.classList.add('is-active');
+    sidebar.classList.remove('is-open');
+    menuButton?.setAttribute('aria-expanded','false');
+  }));
+  search?.addEventListener('input',()=>{
+    const query=search.value.trim().toLocaleLowerCase('no');
+    let visible=0;
+    searchable.forEach(item=>{
+      const match=!query||(item.dataset.search||item.textContent).toLocaleLowerCase('no').includes(query);
+      item.hidden=!match;
+      if(match)visible++;
+    });
+    if(empty){
+      empty.hidden=visible!==0;
+      empty.textContent=window.classroomTranslateText?window.classroomTranslateText('Ingen treff. Prøv et annet søkeord.'):'Ingen treff. Prøv et annet søkeord.';
+    }
+  });
+  document.addEventListener('keydown',event=>{
+    if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();search?.focus()}
+    if(event.key==='Escape'){sidebar.classList.remove('is-open');menuButton?.setAttribute('aria-expanded','false')}
+  });
+})();
+</script>
+<script>(()=>{document.getElementById("teacherMessageNavCount")?.replaceChildren("0")})();</script>
+<script>(()=>{document.getElementById("teacherInboxUnreadCount")?.replaceChildren("0")})();</script><script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
+  <script type="module" src="./assets/js/teacher-dashboard-live.js?v=20261208-1"></script>
 </body>
 </html>
