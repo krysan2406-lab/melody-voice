@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Godta invitasjon | Melody Voice Classroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/public.css?v=20261207-1">
+<style>
+.account-main{width:min(560px,calc(100% - 32px));margin:7vh auto 48px}.account-card{background:#fff;border:1px solid rgba(45,39,30,.1);border-radius:22px;padding:clamp(24px,5vw,44px);box-shadow:0 22px 70px rgba(40,32,20,.08)}.account-card h1{font:500 clamp(36px,6vw,52px)/1.05 'Cormorant Garamond',serif;margin:8px 0 12px}.account-card p{color:#777;line-height:1.65}.account-field{display:grid;gap:7px;margin:18px 0}.account-field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#716b61}.account-field input{width:100%;border:1px solid #ded9d0;border-radius:10px;padding:14px;font:inherit;background:#fff;color:#24211d}.account-submit{width:100%;border:0;border-radius:999px;padding:15px 20px;background:#292722;color:#fff;font:600 13px Manrope;cursor:pointer;margin-top:12px}.account-switch{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.account-switch button{border:0;background:none;color:#74644c;text-decoration:underline;cursor:pointer;font:500 13px Manrope;padding:4px 0}.account-status{margin-top:18px;padding:13px 15px;border-radius:10px;background:#f4f1eb;color:#4e493f;font-size:13px;line-height:1.6}.account-status[hidden],.account-signup-extra[hidden]{display:none}.account-mark{font-size:10px;letter-spacing:.2em;color:#93836a}
+</style></head>
+<body class="login-page"><main class="account-main"><a class="account-switch" href="./login.html">← Tilbake til Classroom</a>
+<section class="account-card"><div class="account-mark">MELODY VOICE · CLASSROOM</div>
+<h1>Du er invitert.</h1><p id="inviteIntro">Logg inn eller opprett en konto med e-postadressen som mottok invitasjonen.</p>
+<form id="inviteAuthForm">
+<div class="account-field"><label for="inviteEmail">E-postadresse</label><input id="inviteEmail" type="email" autocomplete="email" required maxlength="320"></div>
+<div class="account-field"><label for="invitePassword">Passord</label><input id="invitePassword" type="password" autocomplete="current-password" minlength="8" required></div>
+<div class="account-signup-extra" id="inviteSignupExtra" hidden><div class="account-field"><label for="inviteName">Navn</label><input id="inviteName" type="text" autocomplete="name" maxlength="120"></div></div>
+<button class="account-submit" id="inviteSubmit" type="submit">Logg inn og godta invitasjon</button>
+</form>
+<div class="account-switch"><button id="inviteShowSignup" type="button">Opprett ny konto</button><button id="inviteShowLogin" type="button">Jeg har allerede konto</button></div>
+<div class="account-status" id="inviteStatus" role="status" aria-live="polite" hidden></div>
+</section></main>
+<script type="module">
+import { supabase } from "./assets/js/core/supabase-client.js";
+const $=id=>document.getElementById(id);
+const token=new URLSearchParams(location.search).get("token")||"";
+let mode="login",busy=false;
+function status(message){$("inviteStatus").textContent=message;$("inviteStatus").hidden=false;}
+function setMode(next){mode=next;const signup=mode==="signup";$("inviteSignupExtra").hidden=!signup;$("inviteName").required=signup;$("invitePassword").autocomplete=signup?"new-password":"current-password";$("inviteSubmit").textContent=signup?"Opprett konto og fortsett":"Logg inn og godta invitasjon";$("inviteStatus").hidden=true;}
+async function accept(){
+ if(busy)return;busy=true;$("inviteSubmit").disabled=true;
+ try{
+  const {data,error}=await supabase.rpc("accept_student_invitation",{p_token:token});
+  if(error)throw error;
+  status("Invitasjonen er godtatt. Kontoen din er nå koblet til studioet.");
+  setTimeout(()=>location.href="./dashboard.html",900);
+ }catch(error){status(error.message||"Kunne ikke godta invitasjonen. Kontroller at du bruker riktig e-postadresse.");}
+ finally{busy=false;$("inviteSubmit").disabled=false;}
+}
+$("inviteShowSignup").addEventListener("click",()=>setMode("signup"));
+$("inviteShowLogin").addEventListener("click",()=>setMode("login"));
+$("inviteAuthForm").addEventListener("submit",async event=>{
+ event.preventDefault();if(!token){status("Invitasjonslenken mangler eller er ugyldig.");return;}
+ const email=$("inviteEmail").value.trim().toLowerCase(),password=$("invitePassword").value;
+ $("inviteSubmit").disabled=true;
+ try{
+  if(mode==="signup"){
+   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:$("inviteName").value.trim()},emailRedirectTo:location.href}});
+   if(error)throw error;
+   if(!data.session){status("Vi har sendt en bekreftelseslenke til e-posten din. Åpne den på denne enheten for å fullføre invitasjonen.");return;}
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
+  }
+  await accept();
+ }catch(error){status(error.message||"Kunne ikke logge inn eller opprette kontoen.");}
+ finally{$("inviteSubmit").disabled=false;}
+});
+supabase.auth.getSession().then(({data})=>{if(data.session&&token)accept();});
+if(!token){$("inviteSubmit").disabled=true;status("Invitasjonslenken mangler token. Be læreren sende en ny invitasjon.");}
+</script></body></html>
