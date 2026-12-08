@@ -64,15 +64,15 @@ function setTodayAndWeek(timezone) {
     timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit"
   }).formatToParts(now);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const localDate = new Date(Number(values.year), Number(values.month) - 1, Number(values.day));
-  const dayOfWeek = (localDate.getDay() + 6) % 7;
+  const localDate = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day)));
+  const dayOfWeek = (localDate.getUTCDay() + 6) % 7;
   const monday = new Date(localDate);
-  monday.setDate(localDate.getDate() - dayOfWeek);
+  monday.setUTCDate(localDate.getUTCDate() - dayOfWeek);
   const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
   const dayMonth = (date) => new Intl.DateTimeFormat("nb-NO", {
     day: "2-digit", month: "short", timeZone: "UTC"
-  }).format(new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())));
+  }).format(date);
   setText("teacherWeekLabel", `${dayMonth(monday)} – ${dayMonth(sunday)} · Din undervisningsuke`);
 }
 
