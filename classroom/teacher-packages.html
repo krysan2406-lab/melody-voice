@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
-  <link rel="stylesheet" href="./assets/css/teacher-packages.css?v=20261206-1">
+  <link rel="stylesheet" href="./assets/css/teacher-packages.css?v=20261208-1">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head><body>
@@ -48,7 +48,7 @@
         <a class="nav-link" href="./teacher-students.html" data-teacher-nav>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8M18 15a5 5 0 0 1 3.5 4.5"></path></svg>
           <span>Elever</span>
-          <span class="nav-count" id="teacherActiveNavCount">03</span>
+          <span class="nav-count" id="teacherActiveNavCount">—</span>
         </a>
         <a class="nav-link is-active" href="./teacher-packages.html" data-teacher-nav>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"></path><path d="m4 7.5 8 4.6 8-4.6M12 12v9m-4-15 8 4.5"></path></svg>
@@ -76,11 +76,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg>
           <span>Innstillinger</span>
         </a>
-        <a class="nav-link" href="./index.html">
+        <a class="nav-link" href="./index.html" data-classroom-logout>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
           <span>Logg ut</span>
         </a>
-        <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> DEMO</span></div>
+        <div class="sidebar-footer"><span>MELODY VOICE</span><span>TEACHER <b>·</b> LIVE</span></div>
       </div>
     </aside>
     <main class="main-area" id="main-content">
@@ -95,7 +95,7 @@
             <input id="teacherSearch" type="search" placeholder="Søk etter elev eller time" aria-label="Søk etter elev eller time">
             <span class="search-shortcut">⌘ K</span>
           </label>
-          <span class="preview-pill"><i></i> DEMO-LÆRER</span>
+          <span class="preview-pill is-live-account"><i></i> LIVE-STUDIO</span>
           <div class="languages">
             <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
             <div class="language-menu" role="menu" hidden>
@@ -112,7 +112,7 @@
               <div class="teacher-profile-dropdown-head"><strong>Alona Krysan</strong><span>Lærerkonto</span></div>
               <a href="./teacher-settings.html"><span>⚙</span>Profil og innstillinger</a>
               <div class="teacher-profile-theme"><span>◐</span><span>Tema</span><div class="teacher-profile-theme-buttons"><button type="button" data-theme-choice="light" aria-label="Lyst tema" aria-pressed="true">☼</button><button type="button" data-theme-choice="dark" aria-label="Mørkt tema" aria-pressed="false">☾</button></div></div>
-              <a class="teacher-profile-logout" href="./index.html"><span>↗</span>Logg ut</a>
+              <a class="teacher-profile-logout" href="./index.html" data-classroom-logout><span>↗</span>Logg ut</a>
             </div>
           </div>
         </div>
@@ -124,10 +124,10 @@
           <button class="teacher-primary-button" type="button" id="openPackageCreate">＋ Opprett pakke</button>
         </section>
         <section class="packages-summary" aria-label="Pakkestatistikk">
-          <article class="packages-summary-card"><span>AKTIVE PAKKER</span><strong id="activePackageCount">03</strong><small>Pakker med timer igjen</small></article>
-          <article class="packages-summary-card"><span>GJENSTÅENDE TIMER</span><strong id="remainingLessonCount">07</strong><small>Betalte timer i aktive pakker</small></article>
-          <article class="packages-summary-card packages-summary-soft"><span>ÉN TIME IGJEN</span><strong id="renewalPackageCount">01</strong><small>Elever som bør følges opp</small></article>
-          <article class="packages-summary-card"><span>FULLFØRTE PAKKER</span><strong id="completedPackageCount">00</strong><small>Historikk i demooversikten</small></article>
+          <article class="packages-summary-card"><span>AKTIVE PAKKER</span><strong id="activePackageCount">—</strong><small>Pakker med timer igjen</small></article>
+          <article class="packages-summary-card"><span>GJENSTÅENDE TIMER</span><strong id="remainingLessonCount">—</strong><small>Betalte timer i aktive pakker</small></article>
+          <article class="packages-summary-card packages-summary-soft"><span>ÉN TIME IGJEN</span><strong id="renewalPackageCount">—</strong><small>Elever som bør følges opp</small></article>
+          <article class="packages-summary-card"><span>FULLFØRTE PAKKER</span><strong id="completedPackageCount">—</strong><small>Historikk i demooversikten</small></article>
         </section>
         <section class="packages-toolbar panel">
           <div><p class="eyebrow">DIN PAKKEOVERSIKT</p><h2>Alle pakker</h2><p>Hver pakke tilhører én elev og ett undervisningsfag.</p></div>
@@ -140,8 +140,8 @@
         </section>
         <section class="packages-grid" id="packagesGrid" aria-live="polite"></section>
         <div class="packages-empty panel" id="packagesEmpty" hidden><span>◇</span><h2>Ingen pakker funnet</h2><p>Prøv å endre filtrene eller opprett en ny undervisningspakke.</p></div>
-        <p class="packages-demo-note"><span>✦</span> Demonstrasjonsoversikt. Pakker og timeføring lagres lokalt i denne nettleseren. Sikker synkronisering mellom lærer- og elevkontoer kobles til databasen senere.</p>
-        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> DEMONSTRASJON</span></footer>
+        <p class="packages-demo-note"><span>✦</span> Pakkeoversikten viser aktive pakker og registrerte betalinger fra studioets database. En time trekkes først når læreren markerer en planlagt time som gjennomført.</p>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO <b>·</b> LIVE</span></footer>
       </div>
     </main>
   </div>
@@ -154,8 +154,12 @@
       <h2 id="packageModalTitle">Opprett undervisningspakke</h2>
       <p class="package-modal-intro">Velg en elev og registrer den avtalte pakken. Fag og varighet hentes fra elevprofilen.</p>
       <form id="packageForm">
-        <label for="packageStudentInput">Velg elev</label><select id="packageStudentInput" required></select>
-        <div class="package-selected-student" id="packageSelectedStudent"><span class="package-student-avatar">E</span><span><strong>Velg elev</strong><small>Fag og varighet vises her</small></span></div>
+        <label for="packageStudentInput">Velg elev</label><select id="packageStudentInput" required><option value="">Laster aktive elever …</option></select>
+        <div class="package-selected-student" id="packageSelectedStudent"><span class="package-student-avatar">?</span><span><strong>Velg elev</strong><small>Fag og varighet vises her</small></span></div>
+        <div class="package-form-grid">
+          <div><label for="packageSubjectInput">Undervisningsfag</label><select id="packageSubjectInput" required><option value="voice">Vokalundervisning</option><option value="piano">Pianoundervisning</option></select></div>
+          <div><label for="packageDurationInput">Varighet per time</label><select id="packageDurationInput" required><option value="30">30 minutter</option><option value="45">45 minutter</option><option value="60">60 minutter</option></select></div>
+        </div>
         <fieldset class="student-choice-field">
           <legend>Antall undervisningstimer</legend>
           <div class="student-choice-options student-package-options" data-package-choice="total">
@@ -172,100 +176,17 @@
         </div>
         <label class="package-paid-toggle"><input id="packagePaidInput" type="checkbox" checked><span><strong>Betaling mottatt</strong><small>Marker pakken som betalt</small></span></label>
         <p class="package-form-feedback" id="packageFormFeedback" role="status" aria-live="polite"></p>
-        <div class="package-modal-actions"><button class="student-secondary-button" type="button" data-close-package>Avbryt</button><button class="teacher-primary-button" type="submit">Lagre pakke ↗</button></div>
+        <div class="package-modal-actions"><button class="student-secondary-button" type="button" data-close-package>Avbryt</button><button class="teacher-primary-button" type="submit" id="savePackageButton">Lagre pakke ↗</button></div>
       </form>
     </section>
   </div>
-  <script src="./assets/js/lesson-ledger.js"></script>
-  <script>
-  (() => {
-    const STUDENTS_KEY='melodyVoiceTeacherStudentsDemoV1';
-    const PACKAGES_KEY='melodyVoiceTeacherPackagesDemoV1';
-    const initialStudents=[
-      {id:'emma-larsen',name:'Emma Larsen',email:'emma.larsen@email.no',subject:'voice',duration:60,completed:1,total:4,next:'7. des. · 09:00',status:'AKTIV'},
-      {id:'julia-berg',name:'Julia Berg',email:'julia.berg@email.no',subject:'voice',duration:45,completed:3,total:4,next:'7. des. · 14:30',status:'AKTIV'},
-      {id:'markus-dahl',name:'Markus Dahl',email:'markus.dahl@email.no',subject:'piano',duration:60,completed:2,total:4,next:'Ikke planlagt',status:'FØLG OPP'}
-    ];
-    const $=id=>document.getElementById(id);
-    let students=loadStudents(),packages=loadPackages();
-    const modal=$('packageModal'),form=$('packageForm');
-    function loadStudents(){try{const data=JSON.parse(localStorage.getItem(STUDENTS_KEY));return Array.isArray(data)?data.map(s=>({...s,subject:s.subject||'voice'})):initialStudents.map(s=>({...s}))}catch{return initialStudents.map(s=>({...s}))}}
-    function saveStudents(){localStorage.setItem(STUDENTS_KEY,JSON.stringify(students));window.dispatchEvent(new CustomEvent('melody:students-updated'))}
-    function seedPackages(){return students.map((s,i)=>({id:'package-seed-'+s.id,studentId:s.id,studentName:s.name,subject:s.subject||'voice',duration:Number(s.duration)||45,total:Number(s.total)||4,completed:Number(s.completed)||0,price:null,paid:true,purchasedAt:'2026-12-01',status:Number(s.completed)>=Number(s.total)?'completed':'active',createdAt:new Date(Date.now()-i*86400000).toISOString()}))}
-    function loadPackages(){try{const saved=JSON.parse(localStorage.getItem(PACKAGES_KEY));return Array.isArray(saved)?saved:seedPackages()}catch{return seedPackages()}}
-    function savePackages(){localStorage.setItem(PACKAGES_KEY,JSON.stringify(packages));window.dispatchEvent(new CustomEvent('melody:packages-updated'))}
-    function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
-    function remaining(p){return Math.max(0,Number(p.total)-Number(p.completed))}
-    function subjectName(v){return v==='piano'?'Piano':'Vokal'}
-    function formatDate(v){if(!v)return '—';const d=new Date(v+'T12:00:00');return d.toLocaleDateString('no-NO',{day:'numeric',month:'short',year:'numeric'})}
-    function syncStudent(p){const s=students.find(x=>x.id===p.studentId);if(!s)return;s.subject=p.subject;s.duration=p.duration;s.total=p.total;s.completed=p.completed;s.status=remaining(p)>0?'AKTIV':'PAKKE FULLFØRT';saveStudents()}
-    function renderFilters(){
-      const select=$('packageStudentFilter'),current=select.value||'all';
-      select.innerHTML='<option value="all">Alle elever</option>'+students.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('');
-      select.value=students.some(s=>s.id===current)?current:'all';
-      const modalSelect=$('packageStudentInput'),chosen=modalSelect.value;
-      modalSelect.innerHTML='<option value="">Velg elev…</option>'+students.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+' · '+subjectName(s.subject)+'</option>').join('');
-      if(students.some(s=>s.id===chosen))modalSelect.value=chosen;
-    }
-    function render(){
-      renderFilters();
-      const active=packages.filter(p=>p.status==='active'&&remaining(p)>0);
-      $('activePackageCount').textContent=String(active.length).padStart(2,'0');
-      $('remainingLessonCount').textContent=String(active.reduce((n,p)=>n+remaining(p),0)).padStart(2,'0');
-      $('renewalPackageCount').textContent=String(active.filter(p=>remaining(p)===1).length).padStart(2,'0');
-      $('completedPackageCount').textContent=String(packages.filter(p=>p.status==='completed'||remaining(p)===0).length).padStart(2,'0');
-      const student=$('packageStudentFilter').value,subject=$('packageSubjectFilter').value,status=$('packageStatusFilter').value,q=$('packageSearch').value.trim().toLocaleLowerCase();
-      const list=packages.filter(p=>{
-        const r=remaining(p),matchesStatus=status==='all'?true:status==='active'?p.status==='active'&&r>0:status==='ending'?p.status==='active'&&r===1:status==='completed'?r===0||p.status==='completed':status==='unpaid'?!p.paid:true;
-        return (student==='all'||p.studentId===student)&&(subject==='all'||p.subject===subject)&&matchesStatus&&(p.studentName+' '+subjectName(p.subject)).toLocaleLowerCase().includes(q);
-      }).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
-      $('packagesGrid').innerHTML=list.map((p,i)=>{
-        const r=remaining(p),pct=Math.min(100,Math.round(p.completed/Math.max(1,p.total)*100)),complete=r===0||p.status==='completed',replaced=p.status==='replaced',closed=complete||replaced,tone=closed?'complete':r===1?'warning':p.subject==='piano'?'piano':'voice';
-        const state=replaced?'ERSTATTET':complete?'FULLFØRT':r===1?'ÉN TIME IGJEN':p.paid?'AKTIV · BETALT':'AVVENTER BETALING';
-        const price=p.price!==null&&p.price!==''?Number(p.price).toLocaleString('no-NO')+' kr':'Pris ikke registrert';
-        return '<article class="package-card package-'+tone+'" style="--card-index:'+i+'"><div class="package-card-top"><span class="package-subject">'+subjectName(p.subject)+'</span><span class="package-status '+tone+'">'+state+'</span></div><div class="package-card-student"><span class="package-avatar">'+esc((p.studentName||'?').charAt(0).toUpperCase())+'</span><div><h3>'+esc(p.studentName)+'</h3><p>'+Number(p.duration)+' min per time · '+Number(p.total)+'-pakke</p></div></div><div class="package-progress-copy"><span>PAKKEFREMGANG</span><strong>'+Number(p.completed)+' <i>/</i> '+Number(p.total)+'</strong></div><div class="package-progress-track"><i style="width:'+pct+'%"></i></div><div class="package-balance"><span><strong>'+r+'</strong> '+(r===1?'betalt time igjen':'betalte timer igjen')+'</span><span>'+price+'</span></div><div class="package-card-meta"><span>Kjøpt '+formatDate(p.purchasedAt)+'</span><span>'+(p.paid?'Betalt':'Ikke betalt')+'</span></div><div class="package-card-actions">'+(closed?'<button type="button" class="package-action-secondary" data-new-for="'+esc(p.studentId)+'">Ny pakke ↗</button>':'<button type="button" class="package-action-primary" data-use-lesson="'+esc(p.id)+'">Registrer gjennomført time</button>')+(!p.paid?'<button type="button" class="package-action-secondary" data-mark-paid="'+esc(p.id)+'">Registrer betaling</button>':'')+'</div></article>';
-      }).join('');
-      $('packagesEmpty').hidden=list.length>0;
-    }
-    function updateStudentPreview(){
-      const s=students.find(x=>x.id===$('packageStudentInput').value),host=$('packageSelectedStudent');
-      if(!s){host.innerHTML='<span class="package-student-avatar">?</span><span><strong>Velg elev</strong><small>Fag og varighet vises her</small></span>';return}
-      host.innerHTML='<span class="package-student-avatar">'+esc(s.name.charAt(0))+'</span><span><strong>'+esc(s.name)+'</strong><small>'+subjectName(s.subject)+' · '+Number(s.duration||45)+' min per time</small></span>';
-    }
-    function openModal(studentId){
-      form.reset();$('packageDateInput').value=new Date().toISOString().slice(0,10);$('packagePaidInput').checked=true;
-      $('packageTotalInput').value='4';document.querySelectorAll('[data-package-choice="total"] [data-value]').forEach(b=>{const on=b.dataset.value==='4';b.classList.toggle('is-selected',on);b.setAttribute('aria-pressed',String(on))});
-      renderFilters();if(studentId)$('packageStudentInput').value=studentId;updateStudentPreview();modal.hidden=false;document.body.classList.add('modal-open');$('packageStudentInput').focus();
-    }
-    function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open')}
-    $('openPackageCreate').addEventListener('click',()=>openModal());
-    modal.querySelectorAll('[data-close-package]').forEach(b=>b.addEventListener('click',closeModal));
-    $('packageStudentInput').addEventListener('change',updateStudentPreview);
-    document.querySelectorAll('[data-package-choice="total"] [data-value]').forEach(b=>b.addEventListener('click',()=>{ $('packageTotalInput').value=b.dataset.value;document.querySelectorAll('[data-package-choice="total"] [data-value]').forEach(x=>{const on=x===b;x.classList.toggle('is-selected',on);x.setAttribute('aria-pressed',String(on))})}));
-    form.addEventListener('submit',e=>{
-      e.preventDefault();const s=students.find(x=>x.id===$('packageStudentInput').value);if(!s){$('packageFormFeedback').textContent='Velg en elev før du lagrer pakken.';return}
-      const total=Number($('packageTotalInput').value),date=$('packageDateInput').value,price=$('packagePriceInput').value;
-      packages.filter(p=>p.studentId===s.id&&p.status==='active'&&remaining(p)>0).forEach(p=>p.status='replaced');
-      const p={id:'package-'+Date.now(),studentId:s.id,studentName:s.name,subject:s.subject||'voice',duration:Number(s.duration)||45,total,completed:0,price:price===''?null:Number(price),paid:$('packagePaidInput').checked,purchasedAt:date,status:'active',createdAt:new Date().toISOString()};
-      packages.unshift(p);s.completed=0;s.total=total;s.status='AKTIV';saveStudents();savePackages();render();closeModal();
-    });
-    $('packagesGrid').addEventListener('click',e=>{
-      const use=e.target.closest('[data-use-lesson]');if(use){const p=packages.find(x=>x.id===use.dataset.useLesson);if(!p||remaining(p)<=0)return;window.location.href='./teacher-students.html?student='+encodeURIComponent(p.studentId);return}
-      const renew=e.target.closest('[data-new-for]');if(renew){openModal(renew.dataset.newFor);return}
-      const paid=e.target.closest('[data-mark-paid]');if(paid){const p=packages.find(x=>x.id===paid.dataset.markPaid);if(p){p.paid=true;savePackages();render()}}
-    });
-    ['packageStudentFilter','packageSubjectFilter','packageStatusFilter'].forEach(id=>$(id).addEventListener('change',render));
-    $('packageSearch').addEventListener('input',render);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
-    const sidebar=$('teacherSidebar'),menu=$('teacherMobileMenu');menu?.addEventListener('click',()=>{const open=sidebar.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(open))});
-    document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{sidebar.classList.remove('is-open');menu?.setAttribute('aria-expanded','false')}));
-    window.addEventListener('storage',e=>{if([STUDENTS_KEY,PACKAGES_KEY].includes(e.key)){students=loadStudents();packages=loadPackages();render()}});
-    render();
-  })();
-  </script>
+  
+  
 
-<script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
+<script>(()=>{document.getElementById("teacherMessageNavCount")?.replaceChildren("0")})();</script>
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
+  <script type="module" src="./assets/js/teacher-packages-live.js?v=20261208-1"></script>
+  <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
 </body>
 </html>
