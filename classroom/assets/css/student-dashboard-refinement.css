@@ -47,3 +47,20 @@
 @media(max-width:900px){.student-dashboard .dashboard-grid{grid-template-columns:1fr}.student-dashboard .right-column{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.student-dashboard .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.student-dashboard .content-wrap{padding:22px 15px 0}.student-dashboard .welcome-row{align-items:flex-start}.student-dashboard .welcome-row h1{font-size:42px}.student-dashboard .welcome-copy{font-size:10px}.student-dashboard .welcome-date{min-width:90px;padding:8px}.student-dashboard .right-column,.student-dashboard .bottom-grid{grid-template-columns:1fr}.student-dashboard .calendar-panel{padding:15px 12px}.student-dashboard .calendar-tools{gap:6px}.student-dashboard .week-caption{font-size:7px}.student-dashboard .stat-grid{gap:9px}.student-dashboard .stat-card{min-height:125px;padding:13px}.student-dashboard .materials-section{padding:15px}.student-dashboard .demo-notice{align-items:flex-start}.student-dashboard .notice-tag{display:none}}
 @media(prefers-reduced-motion:reduce){.student-dashboard .calendar-panel,.student-dashboard .package-panel,.student-dashboard .tasks-panel,.student-dashboard .stat-card,.student-dashboard .materials-section,.student-dashboard .bottom-grid>.panel{animation:none!important;transition:none!important}.student-dashboard .panel:hover,.student-dashboard .stat-card:hover,.student-dashboard .calendar-event:hover{transform:none}}
+
+/* Authenticated student dashboard: honest empty states until live modules are available */
+.student-studio-name{display:block;max-width:240px;font:500 20px/1.15 'Cormorant Garamond',serif;color:var(--text-primary,#292722);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.student-empty-panel{min-height:250px}
+.student-empty-state{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:26px 22px 22px;border:1px solid rgba(169,143,109,.18);border-radius:12px;background:linear-gradient(145deg,rgba(248,245,239,.9),rgba(255,255,255,.65))}
+.student-empty-icon{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(169,143,109,.38);border-radius:50%;color:#a88b65;font-size:17px}
+.student-empty-state strong{font:500 23px/1.15 'Cormorant Garamond',serif;color:#302b25}
+.student-empty-state p{max-width:340px;margin:0;color:#827c73;font-size:12px;line-height:1.7}
+.student-empty-state-compact{padding:18px}
+.student-empty-state-compact strong{font-size:20px}
+.student-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}
+.student-empty-metric{min-height:160px}
+.student-empty-metric>strong{display:block;margin:14px 0 7px;font:500 38px/1 'Cormorant Garamond',serif;color:#a88b65}
+.student-empty-metric>p{margin:0;color:#827c73;font-size:11px;line-height:1.6}
+.student-message-empty{margin:14px 0;padding:18px}
+@media(max-width:1100px){.student-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.student-overview-grid{grid-template-columns:1fr 1fr;gap:10px}.student-empty-metric{min-height:145px;padding:15px}.student-empty-metric>strong{font-size:30px}.student-empty-state{padding:20px 16px}}
