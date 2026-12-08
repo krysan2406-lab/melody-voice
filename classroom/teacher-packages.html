@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="./assets/css/teacher-packages.css?v=20261208-1">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
+  <style>body:not([data-packages-ready="true"]) .packages-page-content{visibility:hidden}</style>
 </head><body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
   <div class="app-shell teacher-app-shell">
@@ -120,14 +121,14 @@
 
       <div class="packages-page-content">
         <section class="packages-welcome">
-          <div><p class="eyebrow">PAKKEADMINISTRASJON</p><h1>Undervisningspakker</h1><p>Administrer kjøp, undervisningstimer og gjenstående saldo for vokal- og pianoelevene dine.</p></div>
+          <div><p class="eyebrow">PAKKEADMINISTRASJON</p><h1>Undervisningspakker</h1><p>Administrer aktive pakker, betalinger og gjenstående timer for elevene dine.</p></div>
           <button class="teacher-primary-button" type="button" id="openPackageCreate">＋ Opprett pakke</button>
         </section>
         <section class="packages-summary" aria-label="Pakkestatistikk">
           <article class="packages-summary-card"><span>AKTIVE PAKKER</span><strong id="activePackageCount">—</strong><small>Pakker med timer igjen</small></article>
           <article class="packages-summary-card"><span>GJENSTÅENDE TIMER</span><strong id="remainingLessonCount">—</strong><small>Betalte timer i aktive pakker</small></article>
           <article class="packages-summary-card packages-summary-soft"><span>ÉN TIME IGJEN</span><strong id="renewalPackageCount">—</strong><small>Elever som bør følges opp</small></article>
-          <article class="packages-summary-card"><span>FULLFØRTE PAKKER</span><strong id="completedPackageCount">—</strong><small>Historikk i demooversikten</small></article>
+          <article class="packages-summary-card"><span>FULLFØRTE PAKKER</span><strong id="completedPackageCount">—</strong><small>Fullførte pakker i studioet</small></article>
         </section>
         <section class="packages-toolbar panel">
           <div><p class="eyebrow">DIN PAKKEOVERSIKT</p><h2>Alle pakker</h2><p>Hver pakke tilhører én elev og ett undervisningsfag.</p></div>
@@ -152,7 +153,7 @@
       <button class="package-modal-close" type="button" data-close-package aria-label="Lukk">×</button>
       <p class="eyebrow">TEACHER STUDIO · PAKKEADMINISTRASJON</p>
       <h2 id="packageModalTitle">Opprett undervisningspakke</h2>
-      <p class="package-modal-intro">Velg en elev og registrer den avtalte pakken. Fag og varighet hentes fra elevprofilen.</p>
+      <p class="package-modal-intro">Velg elev, fag, varighet og avtalt pakke. Gjenstående timer beregnes fra den faktiske timehistorikken.</p>
       <form id="packageForm">
         <label for="packageStudentInput">Velg elev</label><select id="packageStudentInput" required><option value="">Laster aktive elever …</option></select>
         <div class="package-selected-student" id="packageSelectedStudent"><span class="package-student-avatar">?</span><span><strong>Velg elev</strong><small>Fag og varighet vises her</small></span></div>
