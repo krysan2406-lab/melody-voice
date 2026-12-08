@@ -17,12 +17,10 @@ function walk(directory) {
 }
 
 const htmlFiles = walk(CLASSROOM).filter(file => file.endsWith('.html'));
-const htmlSources = new Map();
 const markupIds = new Map();
 
 for (const file of htmlFiles) {
   const source = fs.readFileSync(file, 'utf8');
-  htmlSources.set(file, source);
   summary.html += 1;
 
   const markup = source
@@ -48,7 +46,14 @@ for (const file of htmlFiles) {
   for (const match of markup.matchAll(/\b(href|src)=["']([^"']+)["']/gi)) {
     const [, attribute, rawReference] = match;
     const reference = rawReference.trim();
-    if (!reference || reference.startsWith('#') || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(reference)) continue;
+    if (!reference || /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(reference)) continue;
+    if (reference.startsWith('#')) {
+      const anchor = reference.slice(1);
+      if (anchor && !markupIds.get(file).has(anchor)) {
+        errors.push(\`\${path.relative(ROOT, file)}: missing in-page target: \${reference}\`);
+      }
+      continue;
+    }
 
     const pathname = reference.split(/[?#]/)[0];
     if (!pathname) continue;
