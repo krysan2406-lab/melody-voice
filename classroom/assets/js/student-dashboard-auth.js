@@ -3,6 +3,8 @@ import { supabase } from "./core/supabase-client.js";
 const $ = (selector) => document.querySelector(selector);
 
 function showAccessError(message) {
+  document.body.dataset.studentAccessDenied = "true";
+  document.body.dataset.studentAuthReady = "true";
   const main = $(".content-wrap");
   if (!main) return;
   main.innerHTML = `<section class="panel" style="margin:48px auto;max-width:680px;padding:32px">
@@ -80,6 +82,7 @@ async function loadStudentIdentity() {
   }
 
   document.body.dataset.studentAuth = "authenticated";
+  document.body.dataset.studentAuthReady = "true";
   document.body.dataset.studentStudio = studio?.name || "";
   document.body.dataset.studentEmail = student?.email || user.email || "";
 }
