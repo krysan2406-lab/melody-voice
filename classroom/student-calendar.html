@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-4"><link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2"><link rel="stylesheet" href="./assets/css/language.css"><link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261207-1"><link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-2">
 <script src="./assets/js/language.js?v=20261206-20" defer></script><script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-3">
+<script src="./assets/js/lesson-ledger.js?v=20261208-1" defer></script>
 </head>
 <body class="student-dashboard student-calendar-page">
 <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -64,11 +65,18 @@ function availableSlots(date,item){
  const s=settings();if(!dayAvailable(date,s))return [];
  const maxDays=Math.max(1,Number(s.bookingWindow)||60),today=new Date();today.setHours(0,0,0,0);const d=dateOf(date);
  if(d<today||d>new Date(today.getFullYear(),today.getMonth(),today.getDate()+maxDays))return [];
- const from=minutes(s.availableFrom||'10:00'),to=minutes(s.availableTo||'18:00'),notice=Math.max(0,Number(s.bookingNotice)||24),buffer=Math.max(0,Number(s.bufferTime)||0),duration=Number(item.minutes)||45,slots=[];
- const own=events.filter(e=>String(e.id)!==String(item.id)&&e.status!=='cancelled'&&e.status!=='superseded'&&e.date===date);
- for(let m=from;m+duration<=to;m+=15){const time=pad(Math.floor(m/60))+':'+pad(m%60);const end=m+duration;
- const clash=own.some(e=>{const start=minutes(e.time),finish=start+(Number(e.minutes)||45);return m<finish+buffer&&end+buffer>start});
- if(!clash)slots.push(time)}
+ const from=minutes(s.availableFrom||'10:00'),to=minutes(s.availableTo||'18:00');
+ const notice=Math.max(0,Number(s.bookingNotice)||24),buffer=Math.max(0,Number(s.bufferTime)||0),duration=Number(item.minutes)||45,slots=[];
+ if(to<=from||duration<=0)return [];
+ const earliest=Date.now()+notice*60*60*1000;
+ const own=events.filter(e=>String(e.id)!==String(item.id)&&!e.supersededByStudent&&!['cancelled','superseded','rescheduled'].includes(e.status)&&e.date===date);
+ for(let m=from;m+duration<=to;m+=30){
+  const time=pad(Math.floor(m/60))+':'+pad(m%60),end=m+duration;
+  const candidate=dateOf(date);candidate.setHours(Math.floor(m/60),m%60,0,0);
+  if(candidate.getTime()<earliest||(date===item.date&&time===item.time))continue;
+  const clash=own.some(e=>{const start=minutes(e.time),finish=start+(Number(e.minutes)||45);return m<finish+buffer&&end+buffer>start});
+  if(!clash)slots.push(time);
+ }
  return slots;
 }
 function monthText(d){const x=new Intl.DateTimeFormat(locale(),{month:'long',year:'numeric'}).format(d);return x.charAt(0).toLocaleUpperCase(locale())+x.slice(1)}
@@ -86,9 +94,19 @@ function openMove(e,date){activeMove=e;$('studentRescheduleSummary').textContent
 function refreshSlots(){if(!activeMove)return;const date=$('studentRescheduleDate').value,slots=availableSlots(date,activeMove),select=$('studentRescheduleTime');select.innerHTML=slots.length?'<option value="">Velg ledig tidspunkt</option>'+slots.map(t=>'<option value="'+t+'">'+t+'</option>').join(''):'<option value="">Ingen ledige tider denne dagen</option>';$('studentRescheduleAvailability').textContent=slots.length?'Læreren er tilgjengelig denne dagen. Velg et tidspunkt.':'Læreren har ingen ledige tider denne dagen.';$('studentRescheduleConfirm').disabled=!slots.length}
 function closeMove(){rescheduleDialog.hidden=true;document.body.classList.remove('student-lesson-open');activeMove=null}
 function persistMove(){if(!activeMove)return;const date=$('studentRescheduleDate').value,time=$('studentRescheduleTime').value,slots=availableSlots(date,activeMove);if(!slots.includes(time)){$('studentRescheduleError').textContent='Dette tidspunktet er ikke lenger ledig. Velg en annen tid.';$('studentRescheduleError').hidden=false;refreshSlots();return}
- const old={date:activeMove.date,time:activeMove.time};activeMove.rescheduledAt=new Date().toISOString();activeMove.status='rescheduled';activeMove.supersededByStudent=true;activeMove.studentRescheduled=true;activeMove.rescheduledBy='student';
- const replacement={...activeMove,id:Date.now(),date,time,status:'planned',previousDate:old.date,previousTime:old.time,rescheduledFrom:activeMove.id,studentRescheduled:true,rescheduledBy:'student',createdAt:new Date().toISOString()};events.push(replacement);
- try{localStorage.setItem(EVENTS_KEY,JSON.stringify(events));const msg=read('melodyVoiceMessagesDemoV1',{});if(!Array.isArray(msg.notices))msg.notices=[];msg.notices.unshift({id:'notice-'+Date.now(),studentId:STUDENT_ID,title:'Elev har flyttet undervisningstime',body:'Ny tid: '+date+' kl. '+time, type:'calendar',createdAt:new Date().toISOString(),readByTeacher:false,readByStudent:true});localStorage.setItem('melodyVoiceMessagesDemoV1',JSON.stringify(msg));window.dispatchEvent(new Event('melody:teacher-calendar-updated'))}catch{}
+ const oldLesson={...activeMove},old={date:activeMove.date,time:activeMove.time},movedAt=new Date().toISOString();
+ activeMove.rescheduledAt=movedAt;activeMove.status='rescheduled';activeMove.supersededByStudent=true;activeMove.studentRescheduled=true;activeMove.rescheduledBy='student';
+ const replacement={...oldLesson,id:'lesson-'+Date.now(),date,time,status:'planned',supersededByStudent:false,previousDate:old.date,previousTime:old.time,rescheduledFrom:oldLesson.id,studentRescheduled:true,rescheduledBy:'student',rescheduledAt:movedAt,createdAt:movedAt};
+ events.push(replacement);
+ try{
+  localStorage.setItem(EVENTS_KEY,JSON.stringify(events));
+  window.MelodyLessonLedger?.reschedule(oldLesson,replacement);
+  const msg=read('melodyVoiceMessagesDemoV1',{});
+  if(!Array.isArray(msg.notices))msg.notices=[];
+  msg.notices.unshift({id:'notice-'+Date.now(),studentId:STUDENT_ID,title:'Elev har flyttet undervisningstime',body:'Ny tid: '+date+' kl. '+time,type:'calendar',createdAt:movedAt,readByTeacher:false,readByStudent:true});
+  localStorage.setItem('melodyVoiceMessagesDemoV1',JSON.stringify(msg));
+  window.dispatchEvent(new Event('melody:teacher-calendar-updated'));
+ }catch(error){$('studentRescheduleError').textContent='Kunne ikke lagre endringen. Prøv igjen.';$('studentRescheduleError').hidden=false;return}
  closeMove();load();render();
 }
 $('studentCalendarPrev').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-(view==='month'?1:0),cursor.getDate()-(view==='week'?7:0));selected=iso(cursor);render()});
