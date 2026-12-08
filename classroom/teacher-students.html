@@ -129,6 +129,10 @@
           <button class="students-summary-card" type="button" data-student-filter="completed" aria-pressed="false"><span>GJENNOMFØRTE TIMER</span><strong id="completedLessonCount">6</strong><small>Registrert i demooversikten</small><i class="summary-card-hint">Vis elever ↗</i></button>
           <button class="students-summary-card" type="button" data-student-filter="one-left" aria-pressed="false"><span>PAKKER NÆRMER SEG SLUTTEN</span><strong id="oneLessonLeftCount">1</strong><small>Én betalt time igjen</small><i class="summary-card-hint">Vis elever ↗</i></button>
         </section>
+        <section class="live-student-roster panel" id="liveStudentRoster">
+          <div class="live-student-heading"><div><p class="eyebrow">SUPABASE · LIVE DATA</p><h2>Elever med konto</h2><p>Elever som har godtatt invitasjonen og koblet sin konto til studioet.</p></div><span class="live-student-count" id="liveStudentCount">—</span></div>
+          <div class="live-student-list" id="liveStudentList"><p class="live-student-state">Kontrollerer tilkoblingen …</p></div>
+        </section>
         <section class="panel students-list-panel" id="studentsListPanel">
           <div class="students-list-heading"><div><p class="eyebrow">OVERSIKT</p><h2 id="studentsListTitle">Alle elever</h2><p id="studentsListDescription">Se undervisningslengde, fremdrift og administrer elevlisten.</p><button class="students-reset-filter" id="resetStudentFilter" type="button" hidden>Vis alle elever</button></div><label class="students-search"><span aria-hidden="true">⌕</span><input id="studentsSearch" type="search" placeholder="Søk etter elev…" aria-label="Søk etter elev"></label></div>
           <div class="students-table-wrap">
@@ -420,6 +424,41 @@ import { supabase } from "./assets/js/core/supabase-client.js";
       feedback.textContent=error.message||"Kunne ikke sende invitasjonen. Prøv igjen.";
     }finally{submit.disabled=false;}
   });
+})();
+</script>
+<script type="module">
+import { supabase } from "./assets/js/core/supabase-client.js";
+(() => {
+ const section=document.getElementById("liveStudentRoster");
+ const list=document.getElementById("liveStudentList");
+ const count=document.getElementById("liveStudentCount");
+ if(!section||!list||!count)return;
+ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+ async function loadRoster(){
+  try{
+   const {data:{session},error:sessionError}=await supabase.auth.getSession();
+   if(sessionError)throw sessionError;
+   if(!session){count.textContent="DEMO";list.innerHTML='<p class="live-student-state">Logg inn med en lærerkonto for å se elever som har godtatt invitasjonen. <a href="./account.html">Åpne lærerkonto ↗</a></p>';return;}
+   const {data:members,error:memberError}=await supabase.from("studio_members").select("studio_id,role,status").eq("user_id",session.user.id).eq("status","active");
+   if(memberError)throw memberError;
+   const studio=(members||[]).find(item=>["owner","teacher"].includes(item.role));
+   if(!studio){count.textContent="—";list.innerHTML='<p class="live-student-state">Denne kontoen har ikke et aktivt lærerstudio.</p>';return;}
+   const {data:students,error}=await supabase.from("student_profiles")
+    .select("id,preferred_name,email,created_at").eq("studio_id",studio.studio_id).order("created_at",{ascending:false});
+   if(error)throw error;
+   count.textContent=String(students.length).padStart(2,"0");
+   if(!students.length){list.innerHTML='<p class="live-student-state">Ingen elever har godtatt invitasjonen ennå. Når en elev oppretter konto og godtar invitasjonen, vises profilen her.</p>';return;}
+   list.innerHTML=students.map(student=>{
+    const name=student.preferred_name?.trim()||student.email?.split("@")[0]||"Elev";
+    const initials=name.split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase();
+    const date=student.created_at?new Date(student.created_at).toLocaleDateString("no-NO",{day:"numeric",month:"short",year:"numeric"}):"";
+    return '<article class="live-student-row"><span class="live-student-avatar">'+escapeHtml(initials)+'</span><span class="live-student-copy"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(student.email)+'</small></span><span class="live-student-meta">Aktiv elev<small>Ble med '+escapeHtml(date)+'</small></span></article>';
+   }).join("");
+  }catch(error){count.textContent="!";list.innerHTML='<p class="live-student-state">'+escapeHtml(error.message||"Kunne ikke laste elevlisten.")+'</p>';}
+ }
+ loadRoster();
+ supabase.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"||event==="SIGNED_OUT")loadRoster();});
+ window.addEventListener("focus",loadRoster);
 })();
 </script>
 </body>
