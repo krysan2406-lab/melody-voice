@@ -55,6 +55,11 @@
 <div class="materials-card-grid" id="materialsGrid" hidden></div>
 <div class="materials-empty" id="materialsEmpty" hidden><span>▤</span><h3>Ingen materiell ennå</h3><p>Legg til den første ressursen i biblioteket ditt. Du kan dele den med alle elevene eller velge bestemte elever.</p><button type="button" id="emptyAddMaterial">Legg til materiell</button></div>
 </section>
+<section class="materials-library-panel student-submissions-inbox" id="studentSubmissionsInbox">
+  <div class="materials-toolbar"><div><p class="eyebrow">INNKOMMENDE FRA ELEVER</p><h2>Materiell fra elevene dine</h2><p class="student-inbox-intro">Filer og opptak som elevene sender inn, vises her.</p></div><span class="student-inbox-count" id="studentSubmissionCount">00 INNSENDINGER</span></div>
+  <div class="student-inbox-list" id="teacherStudentSubmissions"></div>
+  <div class="student-inbox-empty" id="teacherStudentSubmissionsEmpty" hidden>Ingen elever har sendt inn materiell ennå.</div>
+</section>
 <div class="materials-info-grid"><article><span class="materials-info-icon">◎</span><div><strong>Din egen lærer-bibliotek</strong><p>Hver lærerkonto skal ha sitt eget private bibliotek. Andre lærere får ikke tilgang til dine ressurser eller elevtildelinger.</p></div></article><article><span class="materials-info-icon">↗</span><div><strong>Del med riktige elever</strong><p>Publiser for alle elevene dine, eller velg enkeltpersoner. Elevene skal bare se materiell som er delt med dem.</p></div></article></div>
 <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>TEACHER STUDIO · DEMONSTRASJON</span></footer>
 </div>
@@ -125,6 +130,16 @@ function save(){localStorage.setItem(STORE,JSON.stringify(materials));window.dis
 function students(){const fallback=[{id:'emma-larsen',name:'Emma Larsen',subject:'voice'},{id:'julia-berg',name:'Julia Berg',subject:'voice'},{id:'markus-dahl',name:'Markus Dahl',subject:'piano'}];try{const x=JSON.parse(localStorage.getItem(STUDENTS));return Array.isArray(x)?x:fallback}catch{return fallback}}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function typeLabel(t){return ({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Ekstern lenke',exercise:'Øvelse',midi:'MIDI'})[t]||'Ressurs'}
+async function renderStudentSubmissions(){
+ const host=$('teacherStudentSubmissions'),emptyState=$('teacherStudentSubmissionsEmpty');if(!host)return;
+ let incoming=[];try{const all=JSON.parse(localStorage.getItem(STORE)||'[]');incoming=Array.isArray(all)?all.filter(m=>m.source==='student_upload'&&m.teacherId===TEACHER):[]}catch{}
+ incoming.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+ $('studentSubmissionCount').textContent=String(incoming.length).padStart(2,'0')+' INNSENDINGER';
+ host.innerHTML=incoming.map(m=>'<article class="student-inbox-item"><div class="student-inbox-file-icon">↑</div><div class="student-inbox-copy"><small>'+esc(m.studentName||'Elev')+' · '+new Date(m.createdAt).toLocaleDateString('nb-NO')+'</small><strong>'+esc(m.title||m.fileName||'Innsendt fil')+'</strong><span>'+esc(m.description||'Ingen kommentar')+'</span><em>'+esc(m.fileName||'Fil')+' · '+(Number(m.fileSize||0)/1024/1024).toFixed(1)+' MB</em></div><div class="student-inbox-actions"><b class="'+(m.status==='reviewed'?'is-reviewed':'')+'">'+(m.status==='reviewed'?'SETT PÅ':'NY')+'</b><button type="button" data-incoming-download="'+esc(m.fileId)+'">Last ned ↓</button><button type="button" data-incoming-reviewed="'+esc(m.id)+'">'+(m.status==='reviewed'?'Marker som ny':'Marker sett på')+'</button></div></article>').join('');
+ emptyState.hidden=incoming.length>0;host.hidden=incoming.length===0;
+ host.querySelectorAll('[data-incoming-download]').forEach(btn=>btn.addEventListener('click',()=>downloadFileBlob(btn.dataset.incomingDownload)));
+ host.querySelectorAll('[data-incoming-reviewed]').forEach(btn=>btn.addEventListener('click',()=>{const all=JSON.parse(localStorage.getItem(STORE)||'[]'),item=all.find(x=>x.id===btn.dataset.incomingReviewed);if(item){item.status=item.status==='reviewed'?'submitted':'reviewed';localStorage.setItem(STORE,JSON.stringify(all));window.dispatchEvent(new CustomEvent('melody:materials-updated'));renderStudentSubmissions()}}));
+}
 function render(){
  const q=$('materialSearch').value.trim().toLocaleLowerCase(),subject=$('subjectFilter').value,status=$('statusFilter').value,selectedStudent=selectedStudentId;
  const roster=students();
@@ -195,6 +210,9 @@ document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('c
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
 window.addEventListener('storage',e=>{if(e.key===STUDENTS){renderStudents();renderStudentProfile(students().find(s=>s.id===selectedStudentId));render()}if(e.key===STORE){materials=load();render()}});
 renderStudents();setMaterialSubject('voice');renderStudentProfile(null);render();
+renderStudentSubmissions();
+window.addEventListener('storage',event=>{if(event.key===STORE)renderStudentSubmissions()});
+window.addEventListener('melody:materials-updated',renderStudentSubmissions);
 })();
 </script>
 <script>(()=>{const K='melodyVoiceMessagesDemoV1';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const n=(d?.threads||[]).reduce((sum,t)=>sum+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0);document.querySelectorAll('#teacherMessageNavCount').forEach(el=>el.textContent=String(n).padStart(2,'0'));const panel=document.getElementById('teacherUnreadPanelCount');if(panel)panel.textContent=String(n).padStart(2,'0')+' ULESTE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
