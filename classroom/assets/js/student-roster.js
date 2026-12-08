@@ -1,33 +1,160 @@
 import { supabase } from "./core/supabase-client.js";
-(() => {
- const section=document.getElementById("liveStudentRoster");
- const list=document.getElementById("liveStudentList");
- const count=document.getElementById("liveStudentCount");
- if(!section||!list||!count)return;
- const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
- async function loadRoster(){
-  try{
-   const {data:{session},error:sessionError}=await supabase.auth.getSession();
-   if(sessionError)throw sessionError;
-   if(!session){count.textContent="DEMO";list.innerHTML='<p class="live-student-state">Logg inn med en lærerkonto for å se elever som har godtatt invitasjonen. <a href="./account.html">Åpne lærerkonto ↗</a></p>';return;}
-   const {data:members,error:memberError}=await supabase.from("studio_members").select("studio_id,role,status").eq("user_id",session.user.id).eq("status","active");
-   if(memberError)throw memberError;
-   const studio=(members||[]).find(item=>["owner","teacher"].includes(item.role));
-   if(!studio){count.textContent="—";list.innerHTML='<p class="live-student-state">Denne kontoen har ikke et aktivt lærerstudio.</p>';return;}
-   const {data:students,error}=await supabase.from("student_profiles")
-    .select("id,preferred_name,email,created_at").eq("studio_id",studio.studio_id).order("created_at",{ascending:false});
-   if(error)throw error;
-   count.textContent=String(students.length).padStart(2,"0");
-   if(!students.length){list.innerHTML='<p class="live-student-state">Ingen elever har godtatt invitasjonen ennå. Når en elev oppretter konto og godtar invitasjonen, vises profilen her.</p>';return;}
-   list.innerHTML=students.map(student=>{
-    const name=student.preferred_name?.trim()||student.email?.split("@")[0]||"Elev";
-    const initials=name.split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase();
-    const date=student.created_at?new Date(student.created_at).toLocaleDateString("no-NO",{day:"numeric",month:"short",year:"numeric"}):"";
-    return '<article class="live-student-row"><span class="live-student-avatar">'+escapeHtml(initials)+'</span><span class="live-student-copy"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(student.email)+'</small></span><span class="live-student-meta">Aktiv elev<small>Ble med '+escapeHtml(date)+'</small></span></article>';
-   }).join("");
-  }catch(error){count.textContent="!";list.innerHTML='<p class="live-student-state">'+escapeHtml(error.message||"Kunne ikke laste elevlisten.")+'</p>';}
- }
- loadRoster();
- supabase.auth.onAuthStateChange((event)=>{if(event==="SIGNED_IN"||event==="SIGNED_OUT")loadRoster();});
- window.addEventListener("focus",loadRoster);
-})();
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[char]);
+
+const tbody = $("studentsTableBody");
+const searchInput = $("studentsSearch");
+const globalSearchInput = $("teacherSearch");
+const emptyState = $("studentsEmpty");
+const countLabel = $("studentsListCount");
+const pageDescription = $("studentsListDescription");
+
+let students = [];
+let currentQuery = "";
+
+function setRosterStatus(message) {
+  tbody.innerHTML = `<tr><td colspan="7"><p class="live-student-state">${escapeHtml(message)}</p></td></tr>`;
+  if (emptyState) emptyState.hidden = true;
+}
+
+function setMetric(id, value) {
+  const node = $(id);
+  if (node) node.textContent = value;
+}
+
+function studentName(student) {
+  return student.preferred_name?.trim()
+    || student.email?.split("@")[0]
+    || "Elev";
+}
+
+function render() {
+  const query = currentQuery.trim().toLocaleLowerCase("no");
+  const filtered = students.filter((student) => {
+    const searchable = `${studentName(student)} ${student.email || ""}`.toLocaleLowerCase("no");
+    return searchable.includes(query);
+  });
+
+  tbody.innerHTML = filtered.map((student) => {
+    const name = studentName(student);
+    const initial = name.trim().charAt(0).toLocaleUpperCase("no") || "E";
+    const joined = student.created_at
+      ? new Date(student.created_at).toLocaleDateString("no-NO", { day: "numeric", month: "short", year: "numeric" })
+      : "Dato ikke tilgjengelig";
+
+    return `<tr>
+      <td>
+        <div class="student-identity">
+          <i class="student-avatar">${escapeHtml(initial)}</i>
+          <span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(student.email || "E-post ikke registrert")}</small></span>
+        </div>
+      </td>
+      <td><span class="student-subject-tag">Ikke registrert</span></td>
+      <td><span class="student-duration">—</span></td>
+      <td><span class="student-progress"><strong>—</strong><small>Ingen historikk ennå</small></span></td>
+      <td class="student-next-lesson">Ikke planlagt</td>
+      <td><span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small></td>
+      <td><span class="student-row-readonly">—</span></td>
+    </tr>`;
+  }).join("");
+
+  if (emptyState) {
+    emptyState.hidden = filtered.length > 0;
+    emptyState.textContent = students.length
+      ? "Ingen elever samsvarer med søket."
+      : "Ingen elever er knyttet til studioet ennå. Send en invitasjon for å legge til den første eleven.";
+  }
+
+  setMetric("activeStudentCount", String(students.length));
+  setMetric("completedLessonCount", "—");
+  setMetric("oneLessonLeftCount", "—");
+  setMetric("teacherActiveNavCount", String(students.length).padStart(2, "0"));
+  if (countLabel) {
+    countLabel.textContent = query
+      ? `Viser ${filtered.length} av ${students.length} elever`
+      : `Viser ${students.length} ${students.length === 1 ? "elev" : "elever"}`;
+  }
+  if (pageDescription) {
+    pageDescription.textContent = "Aktive elevkontoer i studioet. Fag, pakker og timehistorikk vises når disse opplysningene er registrert.";
+  }
+}
+
+async function loadTeacherRoster() {
+  try {
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session?.user) {
+      location.replace("./account.html");
+      return;
+    }
+
+    const { data: memberships, error: membershipError } = await supabase
+      .from("studio_members")
+      .select("studio_id, role, status")
+      .eq("user_id", session.user.id)
+      .eq("status", "active")
+      .in("role", ["owner", "teacher"]);
+
+    if (membershipError) throw membershipError;
+    const studioMembership = memberships?.[0];
+    if (!studioMembership) {
+      setRosterStatus("Denne kontoen har ikke et aktivt lærerstudio.");
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("student_profiles")
+      .select("id, preferred_name, email, created_at")
+      .eq("studio_id", studioMembership.studio_id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    students = Array.isArray(data) ? data : [];
+    render();
+
+    const addDemoButton = $("openStudentCreate");
+    if (addDemoButton) addDemoButton.hidden = true;
+
+    const demoNote = document.querySelector(".students-demo-note");
+    if (demoNote) {
+      demoNote.textContent = "Elevlisten viser kontoer som er knyttet til studioet via Supabase. Undervisningsfag, pakker og timehistorikk blir synlige når disse modulene er koblet til.";
+    }
+
+    const previewPill = document.querySelector(".preview-pill");
+    if (previewPill) previewPill.innerHTML = "<i></i> LIVE-STUDIO";
+
+    const tableFooter = document.querySelector(".students-list-footer > span:last-child");
+    if (tableFooter) tableFooter.textContent = "LIVE · SUPABASE";
+
+    const sidebarLabel = document.querySelector(".sidebar-footer span:last-child");
+    if (sidebarLabel) sidebarLabel.innerHTML = "TEACHER <b>·</b> STUDIO";
+  } catch (error) {
+    console.error("Could not load live student roster", {
+      message: error?.message || "Unknown error",
+      code: error?.code || null
+    });
+    setRosterStatus("Kunne ikke laste den virkelige elevlisten. Oppdater siden eller prøv igjen.");
+    setMetric("activeStudentCount", "—");
+    setMetric("completedLessonCount", "—");
+    setMetric("oneLessonLeftCount", "—");
+  } finally {
+    document.body.dataset.studentRosterReady = "true";
+  }
+}
+
+searchInput?.addEventListener("input", () => {
+  currentQuery = searchInput.value;
+  if (globalSearchInput) globalSearchInput.value = currentQuery;
+  render();
+});
+
+globalSearchInput?.addEventListener("input", () => {
+  currentQuery = globalSearchInput.value;
+  if (searchInput) searchInput.value = currentQuery;
+  render();
+});
+
+loadTeacherRoster();
