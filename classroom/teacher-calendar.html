@@ -181,6 +181,12 @@
       if(badge)badge.textContent=String(active).padStart(2,'0');
     }
     updateActiveStudentNavCount();
+    window.addEventListener('storage',event=>{
+      if(event.key===STORAGE_KEY){
+        try{const latest=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');if(Array.isArray(latest)){events.splice(0,events.length,...latest);render()}}catch{}
+      }
+      if(event.key==='melodyVoiceTeacherSettingsDemoV1'||event.key==='melodyVoiceTeacherPackagesDemoV1')render();
+    });
     window.addEventListener('storage',event=>{if(event.key==='melodyVoiceTeacherStudentsDemoV1')updateActiveStudentNavCount()});
     const STORAGE_KEY = "melodyVoiceTeacherCalendarEvents";
     const seedEvents = [
@@ -714,12 +720,12 @@
       event.preventDefault();if(!eventToReschedule)return;
       const slots=getFreeSlots(rescheduleDate.value,eventToReschedule);
       if(!slots.includes(rescheduleSlot.value)){rescheduleError.textContent='Dette tidspunktet er ikke lenger ledig. Velg et annet tidspunkt.';rescheduleError.hidden=false;refreshRescheduleSlots();return}
-      const previous={date:eventToReschedule.date,time:eventToReschedule.time};
-      eventToReschedule.date=rescheduleDate.value;eventToReschedule.time=rescheduleSlot.value;
-      eventToReschedule.rescheduledAt=new Date().toISOString();
-      eventToReschedule.previousDate=previous.date;eventToReschedule.previousTime=previous.time;
-      eventToReschedule.status='rescheduled';
-      pushClassroomNotice(eventToReschedule.name,'Undervisningstime flyttet','Ny tid: '+fmtDate(eventToReschedule.date)+' kl. '+eventToReschedule.time,'calendar');
+      const original={...eventToReschedule},previous={date:eventToReschedule.date,time:eventToReschedule.time},movedAt=new Date().toISOString();
+      eventToReschedule.status='rescheduled';eventToReschedule.rescheduledAt=movedAt;
+      const replacement={...original,id:'lesson-'+Date.now(),date:rescheduleDate.value,time:rescheduleSlot.value,status:'planned',previousDate:previous.date,previousTime:previous.time,rescheduledFrom:original.id,rescheduledBy:'teacher',rescheduledAt:movedAt,createdAt:movedAt,supersededByStudent:false};
+      events.push(replacement);
+      window.MelodyLessonLedger?.reschedule(original,replacement);
+      pushClassroomNotice(original.name,'Undervisningstime flyttet','Ny tid: '+fmtDate(replacement.date)+' kl. '+replacement.time,'calendar');
       saveEvents();closeReschedule();render();
     });
     upcoming.addEventListener('click',event=>{
