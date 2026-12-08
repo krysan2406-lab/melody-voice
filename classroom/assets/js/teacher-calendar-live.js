@@ -871,8 +871,7 @@ function bindDateAndTimePickers() {
     if (!button) return;
     $("lessonDate").value = button.dataset.pickerDate;
     updateDatePickerValue();
-    $("datePickerPopover").hidden = true;
-    $("datePickerTrigger").setAttribute("aria-expanded", "false");
+    closeFloatingPickers();
     refreshPackageOptions();
   });
   $("timePickerTrigger").addEventListener("click", () => {
