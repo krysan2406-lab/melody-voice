@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#292722">
+  <meta name="description" content="Melody Voice Classroom — ditt personlige rom for sangundervisning.">
+  <title>Elevoversikt | Melody Voice Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261208-2">
+  <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <script src="./assets/js/language.js?v=20261206-20" defer></script>
+  <script src="./assets/js/preferences.js" defer></script>
+<link rel="stylesheet" href="./assets/css/student-materials.css?v=20261208-2">
+  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261208-1">\n  <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-1">
+</head>
+<body class="student-dashboard">
+  <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="./index.html" class="brand-mark" aria-label="Melody Voice Classroom">
+          <img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52">
+        </a>
+        <div class="brand-caption">PERSONLIG<br>SANGUNDERVISNING</div>
+      </div>
+
+      <div class="sidebar-user">
+        <div class="avatar avatar-large">E</div>
+        <div class="sidebar-user-copy">
+          <strong>Emma Larsen</strong>
+          <span>Elevprofil <i class="demo-dot"></i></span>
+        </div>
+        <span class="user-menu-mark" aria-hidden="true">⌄</span>
+      </div>
+
+      <nav class="side-nav" aria-label="Hovedmeny">
+        <p class="nav-label">ARBEIDSOMRÅDE</p>
+        <a class="nav-link" href="./dashboard.html" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>
+          <span>Oversikt</span>
+        </a>
+        <a class="nav-link" href="./student-calendar.html" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h7"></path></svg>
+          <span>Kalender</span>
+        </a>
+        <a class="nav-link" href="./lesson.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg>
+          <span>Undervisningsrom</span>
+          <span class="nav-arrow">↗</span>
+        </a>
+
+        <p class="nav-label nav-label-spaced">LÆRINGSMATERIELL</p>
+        <a class="nav-link is-active" href="./student-materials.html" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"></path><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h7"></path></svg>
+          <span>Materiell</span>
+        </a>
+        <a class="nav-link" href="./dashboard.html#practice" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+          <span>Øvelser og noter</span>
+        </a>
+        <a class="nav-link" href="./student-messages.html" data-nav-link>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"></path><path d="M8 9h8M8 13h5"></path></svg>
+          <span>Meldinger</span>
+          <span class="nav-count" id="studentMessageNavCount">00</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="nav-link" href="./settings.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg>
+          <span>Innstillinger</span>
+        </a>
+        <a class="nav-link" href="mailto:melodyvoice.no@mail.com">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.8 1.4-1.8 3M12 17.5v.1"></path></svg>
+          <span>Hjelp og støtte</span>
+        </a>
+        <a class="nav-link signout-link" href="./index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+          <span>Logg ut</span>
+        </a>
+        <div class="sidebar-footer">
+          <span>MELODY VOICE</span>
+          <span>CLASSROOM <b>·</b> 01</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area" id="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+        <div class="topbar-context">
+          <span class="context-overline">MELODY VOICE</span>
+          <span class="context-divider">/</span>
+          <span>MITT MATERIELL</span>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="dashboardSearch" type="search" placeholder="Søk i læringsrommet" aria-label="Søk i Classroom">
+            <span class="search-shortcut">⌘ K</span>
+          </label>
+          <span class="preview-pill"><i></i> DEMO-KONTO</span>
+          <div class="languages">
+  <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
+  <div class="language-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
+    <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
+    <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
+  </div>
+</div>
+          <div class="profile-menu-wrap">
+            <button class="top-profile" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown">
+              <span class="avatar">E</span>
+              <span class="top-profile-copy"><strong>Emma Larsen</strong><span>Elev</span></span>
+              <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown" role="menu" hidden>
+              <div class="dropdown-user"><span class="avatar">E</span><span><strong>Emma Larsen</strong><small>Demo-elevkonto</small></span></div>
+              <a href="./settings.html#account" role="menuitem"><span class="dropdown-icon">◉</span> Kontoinnstillinger</a>
+              <a href="./settings.html#appearance" role="menuitem"><span class="dropdown-icon">◐</span> Personlige innstillinger</a>
+              <div class="dropdown-divider"></div>
+              <a href="./index.html" role="menuitem"><span class="dropdown-icon">↪</span> Logg ut</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-wrap student-materials-page">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow">LÆRINGSMATERIELL</p>
+            <h1>Materiell<em>.</em></h1>
+            <p class="welcome-copy">Noter, øvelser og ressurser fra læreren din — samlet på ett sted.</p>
+          </div>
+        </section>
+        <div class="demo-notice">
+          <span class="notice-icon">✳</span>
+          <p><strong>Ditt personlige læringsbibliotek.</strong> Her finner du materiell læreren din har delt med deg. Du kan også sende inn egne filer til læreren.</p>
+          <span class="notice-tag">DEMO</span>
+        </div>
+        <section class="materials-section" id="materials">
+          <div class="section-heading"><div><p class="eyebrow">RESSURSER FRA LÆREREN</p><h2>Mitt materiell.</h2></div><span class="student-library-count" id="studentMaterialCount">00 RESSURSER</span></div>
+          <div class="student-material-feed" id="studentMaterialFeed" aria-live="polite"></div>
+          <div class="student-material-empty" id="studentMaterialEmpty" hidden><span>▤</span><h3>Ingen nye ressurser ennå</h3><p>Når læreren din deler øvelser, noter eller annet materiell med deg, vises det her.</p></div>
+          <div class="student-upload-panel">
+            <div class="student-upload-copy"><p class="eyebrow">DEL MED LÆREREN DIN</p><h3>Last opp eget materiell.</h3><p>Send inn noter, lydopptak, videoer eller øvingsfiler som Alona kan se før neste time.</p></div>
+            <form id="studentMaterialUploadForm" class="student-upload-form">
+              <label class="student-upload-drop" for="studentMaterialFile"><span class="student-upload-symbol">↑</span><strong id="studentUploadFileName">Velg en fil eller dra den hit</strong><small>PDF, dokumenter, lyd, video og bilder · maks 40 MB</small><input id="studentMaterialFile" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.mov,.png,.jpg,.jpeg,.webp,.mid,.midi" required></label>
+              <div class="student-upload-fields"><label>Tittel<input name="title" maxlength="90" placeholder="For eksempel: Øvingsopptak uke 2" required></label><label>Kommentar til læreren<textarea name="comment" rows="2" maxlength="300" placeholder="Hva ønsker du at læreren skal se på?"></textarea></label></div>
+              <div class="student-upload-footer"><span id="studentUploadFeedback" role="status" aria-live="polite">Filen deles bare med læreren din.</span><button type="submit" class="student-upload-submit">Send til læreren ↗</button></div>
+            </form>
+          </div>
+          <div class="student-submissions" id="studentOwnSubmissions"><p class="eyebrow">SENDT TIL LÆREREN</p><div id="studentSubmissionList"></div></div>
+        </section>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>ET PERSONLIG ROM FOR UTVIKLING <b>·</b> OSLO</span></footer>
+      </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const MATERIALS_KEY='melodyVoiceMaterialsDemoV1';
+      const CURRENT_STUDENT_ID='emma-larsen';
+      const materialFeed=document.getElementById('studentMaterialFeed');
+      const materialEmpty=document.getElementById('studentMaterialEmpty');
+      function renderSharedMaterials(){
+        let resources=[];
+        try{
+          const saved=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');
+          resources=Array.isArray(saved)?saved.filter(item=>item.teacherId==='alona-demo'&&item.published&&item.url&&(item.assignedTo==='all'||(Array.isArray(item.studentIds)&&item.studentIds.includes(CURRENT_STUDENT_ID)))):[];
+        }catch{resources=[]}
+        if(!materialFeed)return;
+        materialFeed.innerHTML=resources.map(item=>{
+          const subject=item.subject==='piano'?'Piano':'Vokal';
+          const kind=({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Lenke',exercise:'Øvelse',midi:'MIDI'})[item.type]||'Ressurs';
+          const icon=item.subject==='piano'?'♬':'♫';
+          const url=String(item.url).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+          const title=String(item.title).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+          const description=String(item.description||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+          return '<a class="student-shared-material" href="'+url+'" target="_blank" rel="noopener noreferrer"><span class="student-shared-icon '+(item.subject==='piano'?'piano':'voice')+'">'+icon+'</span><span class="student-shared-copy"><small>'+subject+' · '+kind+'</small><strong>'+title+'</strong><span>'+description+'</span></span><span class="student-shared-open">Åpne ↗</span></a>';
+        }).join('');
+        materialFeed.hidden=resources.length===0;
+        materialEmpty.hidden=resources.length>0;
+        const count=document.getElementById('studentMaterialCount');
+        if(count)count.textContent=String(resources.length).padStart(2,'0')+' RESSURSER';
+      }
+      renderSharedMaterials();
+      const MATERIAL_DB='melodyVoiceMaterialFilesDemoV1',MATERIAL_STORE='files';
+      const uploadForm=document.getElementById('studentMaterialUploadForm'),uploadInput=document.getElementById('studentMaterialFile');
+      function openStudentFileDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(MATERIAL_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(MATERIAL_STORE))req.result.createObjectStore(MATERIAL_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+      async function saveStudentFile(file){const db=await openStudentFileDb();return new Promise((resolve,reject)=>{const id='student-file-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),tx=db.transaction(MATERIAL_STORE,'readwrite');tx.objectStore(MATERIAL_STORE).put({id,name:file.name,type:file.type||'application/octet-stream',size:file.size,blob:file,createdAt:new Date().toISOString()});tx.oncomplete=()=>{db.close();resolve(id)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+      function readStudentSubmissions(){try{const all=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');return Array.isArray(all)?all.filter(m=>m.source==='student_upload'&&m.studentId===CURRENT_STUDENT_ID):[]}catch{return []}}
+      function renderStudentSubmissions(){const host=document.getElementById('studentSubmissionList');if(!host)return;const list=readStudentSubmissions().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));host.innerHTML=list.length?list.map(m=>'<div class="student-submission-row"><span class="student-submission-icon">↗</span><span><strong>'+String(m.title||m.fileName||'Fil').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong><small>'+new Date(m.createdAt).toLocaleDateString(({uk:'uk-UA',ru:'ru-RU',no:'nb-NO'}[document.documentElement.lang]||'nb-NO'))+' · '+String(m.fileName||'Fil').replace(/[&<>"]/g,'')+'</small></span><b>'+ (m.status==='reviewed'?'SETT PÅ':'SENDT')+'</b></div>').join(''):'<p class="student-submission-empty">Du har ikke sendt inn noe materiell ennå.</p>'}
+      uploadInput?.addEventListener('change',()=>{const f=uploadInput.files?.[0];document.getElementById('studentUploadFileName').textContent=f?f.name:'Velg en fil eller dra den hit'});
+      const uploadDrop=document.querySelector('.student-upload-drop');
+      uploadDrop?.addEventListener('dragover',event=>{event.preventDefault();uploadDrop.classList.add('is-dragging')});
+      uploadDrop?.addEventListener('dragleave',()=>uploadDrop.classList.remove('is-dragging'));
+      uploadDrop?.addEventListener('drop',event=>{event.preventDefault();uploadDrop.classList.remove('is-dragging');if(event.dataTransfer?.files?.length){uploadInput.files=event.dataTransfer.files;uploadInput.dispatchEvent(new Event('change',{bubbles:true}))}});
+      uploadForm?.addEventListener('submit',async event=>{event.preventDefault();const file=uploadInput.files?.[0],feedback=document.getElementById('studentUploadFeedback'),button=uploadForm.querySelector('button[type="submit"]');if(!file)return;if(file.size>40*1024*1024){feedback.textContent='Filen er større enn 40 MB. Velg en mindre fil.';return}button.disabled=true;feedback.textContent='Laster opp filen …';try{const fileId=await saveStudentFile(file),all=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');const item={id:'student-submission-'+Date.now(),source:'student_upload',studentId:CURRENT_STUDENT_ID,studentName:'Emma Larsen',teacherId:'alona-demo',title:uploadForm.elements.title.value.trim(),description:uploadForm.elements.comment.value.trim(),fileId,fileName:file.name,fileSize:file.size,fileType:file.type||'application/octet-stream',type:(file.name.split('.').pop()||'file').toLowerCase(),subject:'voice',status:'submitted',published:false,createdAt:new Date().toISOString()};all.push(item);localStorage.setItem(MATERIALS_KEY,JSON.stringify(all));window.dispatchEvent(new CustomEvent('melody:materials-updated'));uploadForm.reset();document.getElementById('studentUploadFileName').textContent='Velg en fil eller dra den hit';feedback.textContent='Materiellet er sendt til læreren din.';renderStudentSubmissions()}catch(error){feedback.textContent='Kunne ikke sende filen. Prøv igjen.'}finally{button.disabled=false}});
+      renderStudentSubmissions();
+      window.addEventListener('storage',event=>{if(event.key===MATERIALS_KEY)renderStudentSubmissions()});
+      function renderTeacherSocialLinks(){
+        const container=document.getElementById('studentTeacherSocial');
+        if(!container)return;
+        let settings={};
+        try{settings=JSON.parse(localStorage.getItem('melodyVoiceTeacherSettingsDemoV1')||'{}')}catch{}
+        const safeUrl=value=>{try{const url=new URL(String(value||''));return ['https:','http:'].includes(url.protocol)?url.href:''}catch{return ''}};
+        const links=[['instagram','Instagram','◎'],['facebook','Facebook','f']].map(([key,label,icon])=>({label,icon,url:safeUrl(settings[key])})).filter(item=>item.url);
+        container.innerHTML=links.map(item=>'<a href="'+item.url.replace(/&/g,'&amp;').replace(/\"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">'+item.icon+'</span>'+item.label+' <b aria-hidden="true">↗</b></a>').join('');
+        container.hidden=links.length===0;
+      }
+      renderTeacherSocialLinks();
+      window.addEventListener('storage',event=>{if(event.key==='melodyVoiceTeacherSettingsDemoV1')renderTeacherSocialLinks()});
+
+      window.addEventListener('storage',event=>{if(event.key===MATERIALS_KEY)renderSharedMaterials()});
+      window.addEventListener('melody:materials-updated',renderSharedMaterials);
+      const menuButton = document.getElementById('mobileMenu');
+      const sidebar = document.getElementById('sidebar');
+      const search = document.getElementById('dashboardSearch');
+      const searchable = [...document.querySelectorAll('.search-item')];
+      const empty = document.getElementById('searchEmpty');
+      const navLinks = [...document.querySelectorAll('[data-nav-link]')];
+      const profileButton = document.getElementById('profileMenuButton');
+      const profileDropdown = document.getElementById('profileDropdown');
+
+      profileButton?.addEventListener('click', () => {
+        const isOpen = profileDropdown?.hidden;
+        if (profileDropdown) profileDropdown.hidden = !isOpen;
+        profileButton.setAttribute('aria-expanded', String(Boolean(isOpen)));
+      });
+
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.profile-menu-wrap')) {
+          if (profileDropdown) profileDropdown.hidden = true;
+          profileButton?.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      menuButton?.addEventListener('click', () => {
+        const isOpen = sidebar.classList.toggle('is-open');
+        menuButton.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          navLinks.forEach(item => item.classList.remove('is-active'));
+          link.classList.add('is-active');
+          sidebar.classList.remove('is-open');
+          menuButton?.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      search?.addEventListener('input', () => {
+        const query = search.value.trim().toLocaleLowerCase('no');
+        let visible = 0;
+        searchable.forEach(item => {
+          const matches = !query || (item.dataset.search || item.textContent).toLocaleLowerCase('no').includes(query);
+          item.hidden = !matches;
+          if (matches) visible++;
+        });
+        if (empty) {
+          empty.textContent = window.classroomTranslateText ? window.classroomTranslateText('Ingen treff. Prøv et annet søkeord.') : 'Ingen treff. Prøv et annet søkeord.';
+          empty.hidden = visible !== 0;
+        }
+      });
+
+      document.addEventListener('keydown', event => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          search?.focus();
+        }
+        if (event.key === 'Escape') {
+          if (profileDropdown) profileDropdown.hidden = true;
+          profileButton?.setAttribute('aria-expanded', 'false');
+          sidebar.classList.remove('is-open');
+          menuButton?.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+<script>(()=>{const K='melodyVoiceMessagesDemoV1',id='studentMessageNavCount';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const t=d?.threads?.find(x=>x.studentId==='emma-larsen');const n=t?t.messages.filter(m=>m.from==='teacher'&&!m.readByStudent).length:0;const el=document.getElementById(id);if(el)el.textContent=String(n).padStart(2,'0');const preview=document.getElementById('studentMessageUnreadLabel');if(preview)preview.textContent=String(n).padStart(2,'0')+' NYE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
+<script>
+(() => {
+  const STUDENT_NAME='Emma Larsen';
+  const STORAGE_KEY='melodyVoiceTeacherCalendarEvents';
+  const seed=[{id:'student-demo-emma-1',name:STUDENT_NAME,subject:'voice',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online',status:'planned'}];
+  const grid=document.getElementById('studentCalendarGrid');
+  if(!grid)return;
+  const heading=document.getElementById('studentCalendarHeading');
+  const count=document.getElementById('studentCalendarCount');
+  const dialog=document.getElementById('studentLessonDialog');
+  const detail=document.getElementById('studentLessonDetails');
+  const pad=n=>String(n).padStart(2,'0');
+  const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const dateOf=s=>new Date(s+'T12:00:00');
+  const locale=()=>({uk:'uk-UA',ru:'ru-RU',no:'nb-NO'}[document.documentElement.lang]||'nb-NO');
+  const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
+  const monthLabel=d=>{const v=new Intl.DateTimeFormat(locale(),{month:'long',year:'numeric'}).format(d);return v.charAt(0).toLocaleUpperCase(locale())+v.slice(1)};
+  const dayNames=()=>Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(locale(),{weekday:'short'}).format(new Date(2024,0,1+i)));
+  function readEvents(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+      if(!Array.isArray(saved))return seed.slice();
+      return saved.filter(e=>e&&e.name===STUDENT_NAME&&/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)&&e.time&&Number(e.minutes)>0);
+    }catch{return seed.slice()}
+  }
+  let events=readEvents();
+  let cursor=new Date(),selected=iso(new Date()),view='month';
+  const lessonsFor=date=>events.filter(e=>e.date===date).sort((a,b)=>a.time.localeCompare(b.time));
+  const endTime=e=>{const [h,m]=e.time.split(':').map(Number),v=h*60+m+(Number(e.minutes)||45);return pad(Math.floor(v/60))+':'+pad(v%60)};
+  const statusLabel=e=>e.status==='cancelled'?(e.cancelledBy==='teacher'?'Avlyst av lærer':'Avlyst av elev'):e.status==='completed'?'Gjennomført':e.status==='rescheduled'?'Flyttet':'Planlagt';
+  function card(e){
+    const subject=e.subject==='piano'?'Piano':'Vokal';
+    const status=e.status==='cancelled'?'is-cancelled':e.status==='completed'?'is-completed':e.status==='rescheduled'?'is-rescheduled':'';
+    return '<button type="button" class="student-calendar-event '+(e.subject==='piano'?'is-piano':'is-vocal')+' '+status+'" data-student-event="'+String(e.id).replace(/[^a-zA-Z0-9_-]/g,'')+'"><span class="student-event-time">'+e.time+'–'+endTime(e)+'</span><strong>'+(e.topic||'Undervisningstime')+'</strong><small>'+subject+' · '+e.minutes+' min · '+(e.place||'Online')+'</small>'+(e.status==='planned'||!e.status?'':'<em>'+tr(statusLabel(e))+'</em>')+'</button>';
+  }
+  function weekStart(d){const x=new Date(d),off=(x.getDay()+6)%7;x.setDate(x.getDate()-off);return x}
+  function renderMonth(){
+    const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),start=weekStart(first);
+    let out=dayNames().map(n=>'<div class="student-calendar-weekday">'+n+'</div>').join('');
+    for(let i=0;i<42;i++){
+      const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);
+      out+='<button type="button" class="student-calendar-day '+(d.getMonth()!==cursor.getMonth()?'is-outside':'')+(key===selected?' is-selected':'')+(key===iso(new Date())?' is-today':'')+'" data-student-date="'+key+'"><span class="student-day-number">'+d.getDate()+'</span><span class="student-day-events">'+items.slice(0,2).map(e=>'<span class="student-calendar-mini '+(e.subject==='piano'?'is-piano':'is-vocal')+'">'+e.time+' · '+(e.subject==='piano'?'Piano':'Vokal')+'</span>').join('')+(items.length>2?'<small>+'+(items.length-2)+'</small>':'')+'</span></button>';
+    }
+    grid.className='student-calendar-grid month-view';grid.innerHTML=out;
+  }
+  function renderWeek(){
+    const start=weekStart(cursor);
+    let out=dayNames().map((name,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);const key=iso(d),items=lessonsFor(key);return '<section class="student-calendar-week-column '+(key===iso(new Date())?'is-today':'')+'"><button type="button" class="student-calendar-week-head" data-student-date="'+key+'"><span>'+name+'</span><strong>'+d.getDate()+'</strong></button><div class="student-calendar-week-events">'+(items.length?items.map(card).join(''):'<span class="student-calendar-no-event">—</span>')+'</div></section>'}).join('');
+    grid.className='student-calendar-grid week-view';grid.innerHTML=out;
+  }
+  function renderDay(){
+    const items=lessonsFor(selected);
+    grid.className='student-calendar-grid day-view';
+    grid.innerHTML='<div class="student-calendar-day-focus"><p class="eyebrow">'+dateOf(selected).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</p>'+(items.length?items.map(card).join(''):'<div class="student-calendar-empty"><span>♪</span><strong>Ingen undervisning denne dagen</strong><small>Velg en annen dag for å se kommende timer.</small></div>')+'</div>';
+  }
+  function render(){
+    heading.textContent=monthLabel(cursor);
+    if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();
+    const total=events.filter(e=>e.status!=='cancelled'&&e.status!=='completed').length;
+    count.textContent=String(total).padStart(2,'0')+' TIMER';
+    document.querySelectorAll('[data-student-view]').forEach(b=>{const active=b.dataset.studentView===view;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active))});
+    window.classroomRefreshTranslations?.();
+  }
+  function openDetail(id){
+    const e=events.find(item=>String(item.id)===String(id));if(!e)return;
+    document.getElementById('studentLessonTitle').textContent=e.topic||'Undervisningstime';
+    detail.innerHTML='<div class="student-lesson-detail-row"><span>Dato</span><strong>'+dateOf(e.date).toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</strong></div><div class="student-lesson-detail-row"><span>Tid</span><strong>'+e.time+'–'+endTime(e)+'</strong></div><div class="student-lesson-detail-row"><span>Fag</span><strong>'+(e.subject==='piano'?'Piano':'Vokal')+'</strong></div><div class="student-lesson-detail-row"><span>Varighet</span><strong>'+e.minutes+' min</strong></div><div class="student-lesson-detail-row"><span>Undervisning</span><strong>'+(e.place||'Online')+'</strong></div><div class="student-lesson-detail-row"><span>Status</span><strong>'+tr(statusLabel(e))+'</strong></div>';
+    dialog.hidden=false;document.body.classList.add('student-lesson-open');dialog.querySelector('.student-lesson-close').focus();
+  }
+  function closeDetail(){dialog.hidden=true;document.body.classList.remove('student-lesson-open')}
+  document.getElementById('studentCalendarPrev').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()-(view==='month'?1:0),cursor.getDate()-(view==='week'?7:0));selected=iso(cursor);render()});
+  document.getElementById('studentCalendarNext').addEventListener('click',()=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+(view==='month'?1:0),cursor.getDate()+(view==='week'?7:0));selected=iso(cursor);render()});
+  document.getElementById('studentCalendarToday').addEventListener('click',()=>{cursor=new Date();selected=iso(cursor);render()});
+  document.querySelectorAll('[data-student-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.studentView;render()}));
+  grid.addEventListener('click',event=>{
+    const lesson=event.target.closest('[data-student-event]');
+    if(lesson){openDetail(lesson.dataset.studentEvent);return}
+    const day=event.target.closest('[data-student-date]');
+    if(day){selected=day.dataset.studentDate;cursor=dateOf(selected);view='day';render()}
+  });
+  dialog.addEventListener('click',event=>{if(event.target.closest('[data-close-student-lesson]'))closeDetail()});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!dialog.hidden)closeDetail()});
+  window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY){events=readEvents();render()}});
+  window.addEventListener('melody:teacher-calendar-updated',()=>{events=readEvents();render()});
+  render();
+})();
+</script>
+</body>
+</html>
