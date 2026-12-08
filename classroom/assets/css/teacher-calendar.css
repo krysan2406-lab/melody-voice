@@ -565,3 +565,52 @@
 
 .upcoming-row.is-overdue{border-left:3px solid #b78a65;background:rgba(246,238,226,.35)}
 .upcoming-overdue-label{display:block;margin-top:3px;color:#a16f49;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+
+
+/* Keep the lesson form inside the viewport; scroll its content instead of overflowing the modal. */
+.lesson-modal{
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  padding:14px;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+.lesson-modal-card{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  width:min(100%,600px);
+  max-height:calc(100vh - 28px);
+  max-height:calc(100dvh - 28px);
+  min-height:0;
+  overflow:hidden;
+}
+.lesson-modal-card form{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#c6ad8c transparent;
+  padding:0 5px 2px 0;
+}
+.lesson-modal-card form::-webkit-scrollbar{width:6px}
+.lesson-modal-card form::-webkit-scrollbar-thumb{border-radius:8px;background:#c6ad8c}
+.lesson-form-actions{
+  position:sticky;
+  bottom:0;
+  z-index:2;
+  padding:12px 0 2px;
+  background:var(--white);
+}
+.time-picker-options{
+  max-height:min(240px,35dvh);
+  overflow-y:auto;
+}
+@media(max-width:600px){
+  .lesson-modal{padding:8px}
+  .lesson-modal-card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:22px 18px}
+  .lesson-modal-card form{padding-right:3px}
+}
