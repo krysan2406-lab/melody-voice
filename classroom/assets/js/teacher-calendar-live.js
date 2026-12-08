@@ -1052,6 +1052,7 @@ async function init() {
     const query = new URLSearchParams(location.search);
     const requestedDate = query.get("date");
     const requestedStudent = query.get("student");
+    const requestedPackageId = query.get("package") || "";
     if (requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
       state.selectedDate = requestedDate;
       state.cursor = new Date(`${requestedDate}T12:00:00Z`);
