@@ -826,3 +826,8 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
  html.teacher-sidebar-expanded .app-shell .sidebar-bottom{display:block;width:auto}
  html.teacher-sidebar-expanded .app-shell .sidebar-bottom>.nav-link{margin-bottom:18px}
 }
+
+
+/* The logo stays visually steady during page navigation; only the manual sidebar
+   collapse control changes its size, without an animated reload bounce. */
+.brand-mark img{transition:none!important}
