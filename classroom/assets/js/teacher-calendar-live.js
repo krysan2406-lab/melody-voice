@@ -622,7 +622,7 @@ function checkClientConflict(studentId, startsAt, duration, excludedId = null) {
   const start = new Date(startsAt).getTime();
   const end = start + duration * 60000;
   return state.lessons.find((lesson) => {
-    if (lesson.id === excludedId || lesson.status !== "scheduled") return false;
+    if (lesson.id === excludedId || !["scheduled", "completed"].includes(lesson.status)) return false;
     if (lesson.teacher_user_id !== state.session.user.id && lesson.student_profile_id !== studentId) return false;
     const otherStart = new Date(lesson.starts_at).getTime();
     const otherEnd = otherStart + Number(lesson.duration_minutes) * 60000;
