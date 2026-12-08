@@ -7,7 +7,7 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
 const nameOf = (student) => student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
-const remaining = (pkg) => Math.max(0, Number(pkg.total_lessons) + (state.balances.get(pkg.id) || 0));
+const remaining = (pkg) => Math.max(0, state.balances.has(pkg.id) ? Number(state.balances.get(pkg.id)) : Number(pkg.total_lessons));
 const subjectName = (subject) => subject === "piano" ? "Piano" : "Vokal";
 
 function statusOf(pkg) {
