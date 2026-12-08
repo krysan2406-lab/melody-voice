@@ -265,7 +265,7 @@
     const dateOf=s=>new Date(s+'T12:00:00');
     const fmtDate=s=>dateOf(s).toLocaleDateString(calendarLocale(),{day:'numeric',month:'short'});
     const monthLabel=d=>{const value=new Intl.DateTimeFormat(calendarLocale(),{month:'long',year:'numeric'}).format(d);return value.charAt(0).toLocaleUpperCase(calendarLocale())+value.slice(1);};
-    const lessonsFor=s=>events.filter(e=>e.date===s&&(!selectedStudent||e.name===selectedStudent)).sort((a,b)=>a.time.localeCompare(b.time));
+    const lessonsFor=s=>events.filter(e=>e.date===s&&!['rescheduled','superseded'].includes(e.status)&&(!selectedStudent||e.name===selectedStudent)).sort((a,b)=>a.time.localeCompare(b.time));
     const endTime=e=>{const [h,m]=e.time.split(':').map(Number),total=h*60+m+e.minutes;return pad(Math.floor(total/60))+':'+pad(total%60)};
     const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
     function eventCard(e){
@@ -577,7 +577,7 @@
       const startMinutes = parts[0] * 60 + parts[1];
       const endMinutes = startMinutes + minutes;
       const overlaps = events.some(item => {
-        if (item.date !== date || item.status === "cancelled") return false;
+        if (item.date !== date || ['cancelled','rescheduled','superseded'].includes(item.status)) return false;
         const other = item.time.split(":").map(Number);
         const otherStart = other[0] * 60 + other[1];
         const otherEnd = otherStart + item.minutes;
