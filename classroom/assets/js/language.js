@@ -1387,6 +1387,8 @@
   // Translate calendar rows and other content inserted after the initial page load.
   const translationObserver = new MutationObserver(records => {
     if (!currentLanguage || currentLanguage === 'no') return;
+    let attributesNeedTranslation = false;
+
     for (const record of records) {
       for (const node of record.addedNodes) {
         const translateAddedText = textNode => {
@@ -1398,16 +1400,19 @@
           const trailing = original.match(/\s*$/)?.[0] || '';
           textNode.nodeValue = leading + translateText(trimmed, currentLanguage) + trailing;
         };
+
         if (node.nodeType === Node.TEXT_NODE) {
           translateAddedText(node);
         } else if (node.nodeType === Node.ELEMENT_NODE) {
           const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
           let child;
           while ((child = walker.nextNode())) translateAddedText(child);
-          translateAttributes(currentLanguage);
+          attributesNeedTranslation = true;
         }
       }
     }
+
+    if (attributesNeedTranslation) translateAttributes(currentLanguage);
   });
   translationObserver.observe(document.body, { childList: true, subtree: true });
 })();
