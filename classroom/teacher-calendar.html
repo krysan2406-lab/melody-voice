@@ -763,8 +763,12 @@
       grid.querySelectorAll('.is-drop-target,.is-dragging').forEach(el=>el.classList.remove('is-drop-target','is-dragging'));draggedLessonId=null;
       if(!item||item.status==='cancelled'||!newDate||newDate===item.date)return;
       if(getFreeSlots(newDate,item).includes(item.time)){
-        const previousDate=item.date;item.date=newDate;item.previousDate=previousDate;item.previousTime=item.time;item.rescheduledAt=new Date().toISOString();item.status='rescheduled';
-        pushClassroomNotice(item.name,'Undervisningstime flyttet','Ny tid: '+fmtDate(item.date)+' kl. '+item.time,'calendar');
+        const original={...item},movedAt=new Date().toISOString();
+        item.status='rescheduled';item.rescheduledAt=movedAt;
+        const movedLesson={...original,id:'lesson-'+Date.now(),date:newDate,time:original.time,status:'planned',previousDate:original.date,previousTime:original.time,rescheduledFrom:original.id,rescheduledBy:'teacher',rescheduledAt:movedAt,createdAt:movedAt,supersededByStudent:false};
+        events.push(movedLesson);
+        window.MelodyLessonLedger?.reschedule(original,movedLesson);
+        pushClassroomNotice(movedLesson.name,'Undervisningstime flyttet','Ny tid: '+fmtDate(movedLesson.date)+' kl. '+movedLesson.time,'calendar');
         saveEvents();selected=newDate;cursor=dateOf(newDate);render();
       }else{openReschedule(item,newDate)}
     });
