@@ -48,13 +48,13 @@ const STUDENT_ID='emma-larsen',STUDENT_NAME='Emma Larsen',EVENTS_KEY='melodyVoic
 const $=id=>document.getElementById(id),grid=$('studentCalendarGrid'),dialog=$('studentLessonDialog'),rescheduleDialog=$('studentRescheduleDialog');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),dateOf=s=>new Date(s+'T12:00:00');
 const locale=()=>({uk:'uk-UA',ru:'ru-RU',no:'nb-NO'}[document.documentElement.lang]||'nb-NO'),tr=s=>window.classroomTranslateText?window.classroomTranslateText(s):s;
-const defaults={dayMon:true,dayTue:true,dayWed:true,dayThu:true,dayFri:true,daySat:false,daySun:false,availableFrom:'10:00',availableTo:'18:00',bufferTime:'10',bookingWindow:'60'};
+const defaults={dayMon:true,dayTue:true,dayWed:true,dayThu:true,dayFri:true,daySat:false,daySun:false,availableFrom:'10:00',availableTo:'18:00',bufferTime:'10',bookingWindow:'60',bookingNotice:'24'};
 let events=[],packages=[],cursor=new Date(),selected=iso(new Date()),view='month',dragId=null,activeMove=null;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function read(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v??fallback}catch{return fallback}}
 function load(){events=read(EVENTS_KEY,[]);if(!Array.isArray(events))events=[];packages=read(PACKAGES_KEY,[]);if(!Array.isArray(packages))packages=[]}
 function studentPackages(){let own=packages.filter(p=>(p.studentId===STUDENT_ID||p.studentName===STUDENT_NAME)&&p.status==='active'&&Number(p.total)>Number(p.completed));if(!own.length){const students=read(STUDENTS_KEY,[]);const s=Array.isArray(students)?students.find(x=>x.id===STUDENT_ID||x.name===STUDENT_NAME):null;if(s&&Number(s.total)>Number(s.completed))own=[{id:'package-seed-'+STUDENT_ID,studentId:STUDENT_ID,studentName:STUDENT_NAME,total:s.total,completed:s.completed,status:'active',duration:s.duration,subject:s.subject}]}return own}
-function ownLessons(){const active=studentPackages();return events.filter(e=>(e.studentId===STUDENT_ID||e.studentName===STUDENT_NAME||e.name===STUDENT_NAME)&&e.status!=='superseded'&&(!e.packageId||active.some(p=>String(p.id)===String(e.packageId))||e.status==='completed'||e.status==='cancelled')).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function ownLessons(){const active=studentPackages();return events.filter(e=>(e.studentId===STUDENT_ID||e.studentName===STUDENT_NAME||e.name===STUDENT_NAME)&&e.status!=='superseded'&&((['completed','cancelled'].includes(e.status))||(active.length>0&&(!e.packageId||active.some(p=>String(p.id)===String(e.packageId)))))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
 function settings(){return {...defaults,...read(SETTINGS_KEY,{})}}
 function dayAvailable(date,s){const key=['daySun','dayMon','dayTue','dayWed','dayThu','dayFri','daySat'][dateOf(date).getDay()];return Boolean(s[key])}
 function minutes(v){const [h,m]=String(v).split(':').map(Number);return h*60+m}
@@ -62,7 +62,7 @@ function availableSlots(date,item){
  const s=settings();if(!dayAvailable(date,s))return [];
  const maxDays=Math.max(1,Number(s.bookingWindow)||60),today=new Date();today.setHours(0,0,0,0);const d=dateOf(date);
  if(d<today||d>new Date(today.getFullYear(),today.getMonth(),today.getDate()+maxDays))return [];
- const from=minutes(s.availableFrom||'10:00'),to=minutes(s.availableTo||'18:00'),buffer=Math.max(0,Number(s.bufferTime)||0),duration=Number(item.minutes)||45,slots=[];
+ const from=minutes(s.availableFrom||'10:00'),to=minutes(s.availableTo||'18:00'),notice=Math.max(0,Number(s.bookingNotice)||24),buffer=Math.max(0,Number(s.bufferTime)||0),duration=Number(item.minutes)||45,slots=[];
  const own=events.filter(e=>String(e.id)!==String(item.id)&&e.status!=='cancelled'&&e.status!=='superseded'&&e.date===date);
  for(let m=from;m+duration<=to;m+=15){const time=pad(Math.floor(m/60))+':'+pad(m%60);const end=m+duration;
  const clash=own.some(e=>{const start=minutes(e.time),finish=start+(Number(e.minutes)||45);return m<finish+buffer&&end+buffer>start});
@@ -84,7 +84,7 @@ function openMove(e,date){activeMove=e;$('studentRescheduleSummary').textContent
 function refreshSlots(){if(!activeMove)return;const date=$('studentRescheduleDate').value,slots=availableSlots(date,activeMove),select=$('studentRescheduleTime');select.innerHTML=slots.length?'<option value="">Velg ledig tidspunkt</option>'+slots.map(t=>'<option value="'+t+'">'+t+'</option>').join(''):'<option value="">Ingen ledige tider denne dagen</option>';$('studentRescheduleAvailability').textContent=slots.length?'Læreren er tilgjengelig denne dagen. Velg et tidspunkt.':'Læreren har ingen ledige tider denne dagen.';$('studentRescheduleConfirm').disabled=!slots.length}
 function closeMove(){rescheduleDialog.hidden=true;document.body.classList.remove('student-lesson-open');activeMove=null}
 function persistMove(){if(!activeMove)return;const date=$('studentRescheduleDate').value,time=$('studentRescheduleTime').value,slots=availableSlots(date,activeMove);if(!slots.includes(time)){$('studentRescheduleError').textContent='Dette tidspunktet er ikke lenger ledig. Velg en annen tid.';$('studentRescheduleError').hidden=false;refreshSlots();return}
- const old={date:activeMove.date,time:activeMove.time};activeMove.previousDate=old.date;activeMove.previousTime=old.time;activeMove.date=date;activeMove.time=time;activeMove.rescheduledAt=new Date().toISOString();activeMove.status='rescheduled';activeMove.studentRescheduled=true;activeMove.rescheduledBy='student';
+ const old={date:activeMove.date,time:activeMove.time};activeMove.previousDate=old.date;activeMove.previousTime=old.time;activeMove.date=date;activeMove.time=time;activeMove.rescheduledAt=new Date().toISOString();activeMove.status='superseded';activeMove.studentRescheduled=true;activeMove.rescheduledBy='student';
  const replacement={...activeMove,id:'lesson-'+Date.now(),date,time,status:'planned',previousDate:old.date,previousTime:old.time,rescheduledFrom:activeMove.id,studentRescheduled:true,rescheduledBy:'student',createdAt:new Date().toISOString()};events.push(replacement);
  try{localStorage.setItem(EVENTS_KEY,JSON.stringify(events));const msg=read('melodyVoiceMessagesDemoV1',{});if(!Array.isArray(msg.notices))msg.notices=[];msg.notices.unshift({id:'notice-'+Date.now(),studentId:STUDENT_ID,title:'Elev har flyttet undervisningstime',body:'Ny tid: '+date+' kl. '+time, type:'calendar',createdAt:new Date().toISOString(),readByTeacher:false,readByStudent:true});localStorage.setItem('melodyVoiceMessagesDemoV1',JSON.stringify(msg));window.dispatchEvent(new Event('melody:teacher-calendar-updated'))}catch{}
  closeMove();load();render();
