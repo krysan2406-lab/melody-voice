@@ -440,7 +440,7 @@
   function render(){
     heading.textContent=monthLabel(cursor);
     if(view==='month')renderMonth();else if(view==='week')renderWeek();else renderDay();
-    const total=events.filter(e=>e.status!=='cancelled'&&e.status!=='completed'&&e.status!=='rescheduled').length;
+    const total=events.filter(e=>e.status!=='cancelled'&&e.status!=='completed').length;
     count.textContent=String(total).padStart(2,'0')+' TIMER';
     document.querySelectorAll('[data-student-view]').forEach(b=>{const active=b.dataset.studentView===view;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active))});
     window.classroomRefreshTranslations?.();
