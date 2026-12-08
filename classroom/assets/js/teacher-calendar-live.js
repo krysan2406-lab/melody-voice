@@ -565,6 +565,38 @@ function renderDatePicker() {
   $("datePickerGrid").innerHTML = cells;
 }
 
+function positionDatePickerPopover() {
+  const trigger = $("datePickerTrigger");
+  const popover = $("datePickerPopover");
+  if (!trigger || !popover || popover.hidden) return;
+
+  const margin = 12;
+  const gap = 8;
+  const triggerRect = trigger.getBoundingClientRect();
+  const viewportHeight = window.visualViewport?.height || window.innerHeight;
+  const viewportWidth = window.visualViewport?.width || window.innerWidth;
+  const popoverWidth = Math.min(320, viewportWidth - margin * 2);
+  const availableBelow = viewportHeight - triggerRect.bottom - gap - margin;
+  const availableAbove = triggerRect.top - gap - margin;
+  const estimatedHeight = Math.min(popover.scrollHeight || 340, 340);
+  const placeAbove = availableBelow < Math.min(estimatedHeight, 260) && availableAbove > availableBelow;
+  const availableHeight = Math.max(180, (placeAbove ? availableAbove : availableBelow));
+
+  let left = triggerRect.left;
+  left = Math.max(margin, Math.min(left, viewportWidth - popoverWidth - margin));
+
+  popover.style.position = "fixed";
+  popover.style.width = `${popoverWidth}px`;
+  popover.style.left = `${left}px`;
+  popover.style.right = "auto";
+  popover.style.top = placeAbove
+    ? `${Math.max(margin, triggerRect.top - gap - Math.min(estimatedHeight, availableHeight))}px`
+    : `${triggerRect.bottom + gap}px`;
+  popover.style.bottom = "auto";
+  popover.style.maxHeight = `${Math.max(180, Math.min(340, availableHeight))}px`;
+  popover.style.overflowY = "auto";
+}
+
 function updateDatePickerValue() {
   const date = $("lessonDate").value;
   setText("datePickerValue", date ? formatDate(date, { day: "numeric", month: "long", year: "numeric" }) : "Velg dato");
@@ -804,7 +836,11 @@ function bindDateAndTimePickers() {
     const open = popover.hidden;
     popover.hidden = !open;
     $("datePickerTrigger").setAttribute("aria-expanded", String(open));
+    if (open) requestAnimationFrame(positionDatePickerPopover);
   });
+  window.addEventListener("resize", positionDatePickerPopover, { passive: true });
+  window.addEventListener("scroll", positionDatePickerPopover, { passive: true, capture: true });
+  window.visualViewport?.addEventListener("resize", positionDatePickerPopover, { passive: true });
   $("datePickerPrev").addEventListener("click", () => {
     state.dateCursor = new Date(Date.UTC(state.dateCursor.getUTCFullYear(), state.dateCursor.getUTCMonth() - 1, 1, 12));
     renderDatePicker();
