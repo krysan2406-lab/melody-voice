@@ -1,4 +1,4 @@
-import { supabase } from "./assets/js/core/supabase-client.js";
+import { supabase } from "./core/supabase-client.js";
 (() => {
  const section=document.getElementById("liveStudentRoster");
  const list=document.getElementById("liveStudentList");
