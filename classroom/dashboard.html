@@ -15,7 +15,8 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
-  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261208-1">\n  <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-1">
+  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261208-2">
+  <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-1">
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-3">
   <style>
     body.student-dashboard:not([data-student-auth-ready="true"]) .student-app-shell { visibility: hidden; }
@@ -177,11 +178,7 @@
           <div class="right-column">
             <article class="panel package-panel student-empty-panel search-item" data-search="pakke undervisning timer">
               <div class="panel-heading compact-heading"><div><p class="eyebrow">DIN UNDERVISNING</p><h2>Min pakke</h2></div></div>
-              <div class="student-empty-state">
-                <span class="student-empty-icon" aria-hidden="true">✳</span>
-                <strong>Ingen aktiv pakke ennå</strong>
-                <p>Når læreren din har registrert en undervisningspakke, vises timer og fremgang her.</p>
-              </div>
+              <div id="studentPackageContent" aria-live="polite"><div class="student-empty-state"><span class="student-empty-icon" aria-hidden="true">✳</span><strong>Laster undervisningspakken</strong><p>Henter oppdatert informasjon fra læreren din.</p></div></div>
             </article>
 
             <article class="panel tasks-panel student-empty-panel search-item" id="practice" data-search="oppgaver hjemmelekser øvelser">
@@ -311,7 +308,7 @@
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
   <script type="module" src="./assets/js/student-dashboard-auth.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/student-calendar-live.js?v=20261208-1"></script>
+  <script type="module" src="./assets/js/student-calendar-live.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
 </body>
 </html>
