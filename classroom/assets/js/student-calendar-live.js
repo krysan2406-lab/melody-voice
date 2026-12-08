@@ -110,12 +110,6 @@ function setStudentIdentity(profile, user, studioName) {
   document.querySelectorAll(".sidebar-user-copy strong, .top-profile-copy strong, .dropdown-user strong")
     .forEach((node) => { node.textContent = name; });
 
-  document.querySelectorAll(".avatar").forEach((node) => {
-    const initials = name.split(/\s+/).filter(Boolean).slice(0, 2)
-      .map((part) => part[0]).join("").toUpperCase() || "E";
-    node.textContent = initials;
-  });
-
   const sidebarRole = $(".sidebar-user-copy span");
   if (sidebarRole) sidebarRole.textContent = `Elev · ${studioName}`;
   const topRole = $(".top-profile-copy span");
