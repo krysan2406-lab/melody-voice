@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>try{if(localStorage.getItem('melodyVoiceTeacherSidebarCollapsedV1')==='1'&&window.matchMedia('(min-width:721px)').matches)document.documentElement.classList.add('teacher-sidebar-compact')}catch(e){}</script>
+  <script>(()=>{try{const root=document.documentElement,compact=localStorage.getItem("melodyVoiceTeacherSidebarCollapsedV1")==="1",desktop=window.matchMedia("(min-width:721px)").matches;root.classList.toggle("teacher-sidebar-compact",desktop&&compact);root.classList.toggle("teacher-sidebar-expanded",desktop&&!compact&&window.matchMedia("(max-width:960px)").matches)}catch(e){}})();</script>
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261207-9">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
