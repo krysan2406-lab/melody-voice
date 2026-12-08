@@ -17,16 +17,18 @@
   <script src="./assets/js/language.js?v=20261206-20" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 <link rel="stylesheet" href="./assets/css/student-materials.css?v=20261206-1">
-  <link rel="stylesheet" href="./assets/css/student-messages.css?v=20261208-1">\n</head>
+  <link rel="stylesheet" href="./assets/css/student-messages.css?v=20261208-1">\n  <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-1">
+</head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
-  <div class="app-shell">
+  <div class= student-app-shell"app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
         <a href="./index.html" class="brand-mark" aria-label="Melody Voice Classroom">
           <img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52">
         </a>
         <div class="brand-caption">PERSONLIG<br>SANGUNDERVISNING</div>
+      <button class="sidebar-collapse-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Skjul meny" title="Skjul meny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
       </div>
 
       <div class="sidebar-user">
@@ -145,5 +147,9 @@
   </div>
 
   <script>(()=>{const K='melodyVoiceMessagesDemoV1',ID='emma-larsen',$=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),stamp=v=>new Date(v).toLocaleString('no-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});function load(){try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.threads))return d}catch{}return {threads:[],notices:[]}}let d=load();function save(){localStorage.setItem(K,JSON.stringify(d));window.dispatchEvent(new Event('melody:messages-updated'))}function thread(){return d.threads.find(t=>t.studentId===ID)}function badges(){const t=thread(),n=t?t.messages.filter(m=>m.from==='teacher'&&!m.readByStudent).length:0;$('studentMessageNavCount').textContent=String(n).padStart(2,'0')}function chat(){const t=thread();$('studentMessageFeed').innerHTML=t?t.messages.map(m=>'<article class="message-bubble-wrap '+(m.from==='student'?'is-outgoing':'is-incoming')+'"><div class="message-bubble">'+esc(m.text)+'</div><time>'+stamp(m.createdAt)+'</time></article>').join(''):'<p class="messages-empty-list">Ingen meldinger ennå. Skriv til læreren din for å starte en samtale.</p>';$('studentMessageFeed').scrollTop=$('studentMessageFeed').scrollHeight;if(t)t.messages.forEach(m=>{if(m.from==='teacher')m.readByStudent=true});save();badges()}function updates(){const ns=d.notices.filter(n=>n.studentId===ID).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('studentNoticeList').innerHTML=ns.map(n=>'<article class="student-notice"><span>'+(n.type==='material'?'▤':'◷')+'</span><div><strong>'+esc(n.title)+'</strong><p>'+esc(n.body)+'</p><small>'+stamp(n.createdAt)+'</small></div><i class="'+(n.readByStudent?'is-read':'')+'"></i></article>').join('')||'<p class="messages-empty-list">Ingen oppdateringer ennå.</p>';$('studentUnreadNotice').textContent=String(ns.filter(n=>!n.readByStudent).length).padStart(2,'0')}$('studentMessageForm').addEventListener('submit',e=>{e.preventDefault();const v=$('studentMessageInput').value.trim();if(!v)return;let t=thread();if(!t){t={studentId:ID,name:'Emma Larsen',subject:'voice',messages:[]};d.threads.push(t)}t.messages.push({id:'m'+Date.now(),from:'student',text:v,createdAt:new Date().toISOString(),readByTeacher:false,readByStudent:true});$('studentMessageInput').value='';save();chat()});document.querySelectorAll('[data-student-tab]').forEach(b=>b.addEventListener('click',()=>{const u=b.dataset.studentTab==='updates';document.querySelectorAll('[data-student-tab]').forEach(x=>x.classList.toggle('is-active',x===b));$('studentConversation').hidden=u;$('studentUpdates').hidden=!u;if(u){d.notices.filter(n=>n.studentId===ID).forEach(n=>n.readByStudent=true);save();updates()}}));window.addEventListener('storage',e=>{if(e.key===K){d=load();chat();updates()}});window.addEventListener('melody:messages-updated',()=>{updates();badges()});const menu=$('mobileMenu'),side=$('sidebar');menu?.addEventListener('click',()=>{const o=side.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(o))});chat();updates();badges()})();</script>
+
+<script>
+(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
+</script>
 </body>
 </html>
