@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Elevinnlogging | Melody Voice Classroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/public.css?v=20261207-1">
+<style>
+.student-login-main{width:min(560px,calc(100% - 32px));margin:7vh auto 48px}.student-login-card{background:#fff;border:1px solid rgba(45,39,30,.1);border-radius:22px;padding:clamp(24px,5vw,44px);box-shadow:0 22px 70px rgba(40,32,20,.08)}.student-login-card h1{font:500 clamp(36px,6vw,52px)/1.05 'Cormorant Garamond',serif;margin:8px 0 12px}.student-login-card p{color:#777;line-height:1.65}.student-login-field{display:grid;gap:7px;margin:18px 0}.student-login-field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#716b61}.student-login-field input{width:100%;border:1px solid #ded9d0;border-radius:10px;padding:14px;font:inherit;background:#fff;color:#24211d}.student-login-submit{width:100%;border:0;border-radius:999px;padding:15px 20px;background:#292722;color:#fff;font:600 13px Manrope;cursor:pointer;margin-top:12px}.student-login-submit:disabled{opacity:.6;cursor:wait}.student-login-status{margin-top:18px;padding:13px 15px;border-radius:10px;background:#f4f1eb;color:#4e493f;font-size:13px;line-height:1.6}.student-login-status[hidden]{display:none}.student-login-back{display:inline-block;margin-bottom:14px;color:#74644c;text-decoration:underline;font-size:13px}
+</style>
+</head>
+<body class="login-page">
+<main class="student-login-main">
+<a class="student-login-back" href="./login.html">← Tilbake til Classroom</a>
+<section class="student-login-card">
+<div class="account-mark">MELODY VOICE · STUDENT ACCESS</div>
+<h1>Velkommen tilbake.</h1>
+<p>Logg inn med e-postadressen du brukte da du godtok invitasjonen fra læreren din.</p>
+<form id="studentLoginForm">
+<div class="student-login-field"><label for="studentEmail">E-postadresse</label><input id="studentEmail" type="email" autocomplete="username" required maxlength="320"></div>
+<div class="student-login-field"><label for="studentPassword">Passord</label><input id="studentPassword" type="password" autocomplete="current-password" required></div>
+<button class="student-login-submit" id="studentLoginSubmit" type="submit">Logg inn som elev</button>
+</form>
+<div class="student-login-status" id="studentLoginStatus" role="status" aria-live="polite" hidden></div>
+</section>
+</main>
+<script type="module" src="./assets/js/student-login.js?v=20261208-1"></script>
+</body></html>
