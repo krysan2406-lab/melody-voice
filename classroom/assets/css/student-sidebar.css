@@ -1,0 +1,27 @@
+/* Student sidebar: mirrors the teacher workspace navigation */
+.student-app-shell .sidebar-brand{min-height:112px;gap:12px;padding:8px 8px 25px;justify-content:flex-start}
+.student-app-shell .sidebar-brand .brand-mark{width:92px;height:92px;flex:0 0 92px}
+.student-app-shell .sidebar-brand .brand-mark img{width:92px;height:92px;max-width:none;object-fit:contain;filter:brightness(0) invert(1);opacity:.94}
+.student-app-shell .sidebar-brand .brand-caption{text-transform:uppercase;color:rgba(255,255,255,.92);font-size:9px;letter-spacing:.14em;line-height:1.65;font-weight:600}
+.student-app-shell .sidebar-collapse-toggle{margin-left:auto}
+.student-app-shell .sidebar{transition:width .3s cubic-bezier(.2,.7,.2,1),padding .3s cubic-bezier(.2,.7,.2,1)}
+.student-app-shell{transition:grid-template-columns .3s cubic-bezier(.2,.7,.2,1)}
+@media(min-width:961px){
+ .student-app-shell.sidebar-is-collapsed .sidebar-brand{justify-content:center;min-height:0;flex-wrap:wrap;padding:0 0 18px}
+ .student-app-shell.sidebar-is-collapsed .brand-mark img{width:43px;height:43px}
+ .student-app-shell.sidebar-is-collapsed .sidebar-collapse-toggle{margin:9px auto 0}
+}
+@media(min-width:721px) and (max-width:960px){
+ .student-app-shell.sidebar-is-expanded .sidebar-brand{justify-content:flex-start;min-height:112px;width:auto;padding:8px 8px 25px}
+ .student-app-shell.sidebar-is-expanded .sidebar-brand .brand-mark img{width:92px;height:92px}
+ .student-app-shell.sidebar-is-expanded .sidebar-brand .brand-caption{display:block}
+ .student-app-shell.sidebar-is-expanded .sidebar-collapse-toggle{margin-left:auto}
+}
+@media(max-width:720px){
+ .student-app-shell .sidebar-brand{min-height:94px;gap:12px;padding:0 10px 20px}
+ .student-app-shell .sidebar-brand .brand-mark,.student-app-shell .sidebar-brand .brand-mark img{width:68px;height:68px}
+ .student-app-shell .sidebar-brand .brand-mark{flex-basis:68px}
+ .student-app-shell .sidebar-brand .brand-caption{font-size:9px}
+ .student-app-shell .sidebar-collapse-toggle{display:none}
+}
+@media(prefers-reduced-motion:reduce){.student-app-shell,.student-app-shell .sidebar{transition:none}}
