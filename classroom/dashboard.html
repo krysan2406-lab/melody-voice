@@ -39,8 +39,8 @@
       <div class="sidebar-user">
         <div class="avatar avatar-large">E</div>
         <div class="sidebar-user-copy">
-          <strong>Emma Larsen</strong>
-          <span>Elevprofil <i class="demo-dot"></i></span>
+          <strong>Elev</strong>
+          <span>Elevprofil</span>
         </div>
         <span class="user-menu-mark" aria-hidden="true">⌄</span>
       </div>
@@ -73,7 +73,7 @@
         <a class="nav-link" href="./student-messages.html" data-nav-link>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"></path><path d="M8 9h8M8 13h5"></path></svg>
           <span>Meldinger</span>
-          <span class="nav-count" id="studentMessageNavCount">00</span>
+          
         </a>
       </nav>
 
@@ -113,7 +113,7 @@
             <input id="dashboardSearch" type="search" placeholder="Søk i læringsrommet" aria-label="Søk i Classroom">
             <span class="search-shortcut">⌘ K</span>
           </label>
-          <span class="preview-pill"><i></i> DEMO-KONTO</span>
+          <span class="preview-pill is-live-account"><i></i> PERSONLIG KONTO</span>
           <div class="languages">
   <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
   <div class="language-menu" role="menu" hidden>
@@ -125,15 +125,15 @@
           <div class="profile-menu-wrap">
             <button class="top-profile" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown">
               <span class="avatar">E</span>
-              <span class="top-profile-copy"><strong>Emma Larsen</strong><span>Elev</span></span>
+              <span class="top-profile-copy"><strong>Elev</strong><span>Elev</span></span>
               <span class="profile-chevron" aria-hidden="true">⌄</span>
             </button>
             <div class="profile-dropdown" id="profileDropdown" role="menu" hidden>
-              <div class="dropdown-user"><span class="avatar">E</span><span><strong>Emma Larsen</strong><small>Demo-elevkonto</small></span></div>
+              <div class="dropdown-user"><span class="avatar">E</span><span><strong>Elev</strong><small>e-post</small></span></div>
               <a href="./settings.html#account" role="menuitem"><span class="dropdown-icon">◉</span> Kontoinnstillinger</a>
               <a href="./settings.html#appearance" role="menuitem"><span class="dropdown-icon">◐</span> Personlige innstillinger</a>
               <div class="dropdown-divider"></div>
-              <a href="./index.html" role="menuitem"><span class="dropdown-icon">↪</span> Logg ut</a>
+              <a href="./index.html" role="menuitem" data-classroom-logout><span class="dropdown-icon">↪</span> Logg ut</a>
             </div>
           </div>
         </div>
@@ -143,20 +143,14 @@
         <section class="welcome-row" id="overview">
           <div>
             <p class="eyebrow">DIN PERSONLIGE LÆRINGSOVERSIKT</p>
-            <h1>Hei, Emma <em>♡</em></h1>
+            <h1>Hei <em>♡</em></h1>
             <p class="welcome-copy">Her får du oversikt over sangtimene dine, øvelsene og fremgangen din.</p>
           </div>
           <div class="welcome-date">
-            <span class="date-label">DENNE UKEN</span>
-            <strong>07—13 <small>DES</small></strong>
+            <span class="date-label">DIN STUDIO</span>
+            <strong class="student-studio-name">Melody Voice</strong>
           </div>
         </section>
-
-        <div class="demo-notice">
-          <span class="notice-icon">✳</span>
-          <p><strong>Forhåndsvisning av elevkonto.</strong> Innhold og tall er eksempeldata og blir erstattet med personlige opplysninger når innlogging og elevdata kobles til.</p>
-          <span class="notice-tag">DEMO</span>
-        </div>
 
         <section class="dashboard-grid">
           <article class="panel calendar-panel student-calendar-panel search-item" id="calendar" data-search="kalender ukeplan time sangtime timeplan">
@@ -181,76 +175,31 @@
           </div>
 
           <div class="right-column">
-            <article class="panel package-panel search-item" data-search="pakke betalte timer gjenstående timer varighet 30 45 60 minutter sangundervisning">
-              <div class="panel-heading compact-heading">
-                <div><p class="eyebrow">DIN UNDERVISNING</p><h2>Min pakke</h2></div>
-                <span class="package-status">AKTIV</span>
+            <article class="panel package-panel student-empty-panel search-item" data-search="pakke undervisning timer">
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">DIN UNDERVISNING</p><h2>Min pakke</h2></div></div>
+              <div class="student-empty-state">
+                <span class="student-empty-icon" aria-hidden="true">✳</span>
+                <strong>Ingen aktiv pakke ennå</strong>
+                <p>Når læreren din har registrert en undervisningspakke, vises timer og fremgang her.</p>
               </div>
-
-              <div class="package-summary">
-                <div class="package-duration-block">
-                  <span class="package-kicker">DIN AKTIVE PAKKE</span>
-                  <strong class="package-duration">4 × 60 <small>MIN</small></strong>
-                  <span class="package-subtitle">Individuell sangundervisning</span>
-                  <span class="package-teacher">Med Alona Krysan</span>
-                </div>
-                <div class="package-remaining">
-                  <span class="remaining-label">TIMER IGJEN</span>
-                  <strong class="remaining-number">2</strong>
-                  <span class="remaining-caption">av 4 timer</span>
-                </div>
-              </div>
-
-              <div class="package-progress-block">
-                <div class="package-progress-copy"><span>PAKKEFREMGANG</span><strong>2 av 4 gjennomført</strong></div>
-                <div class="package-progress-track" role="progressbar" aria-label="2 av 4 timer gjennomført" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2">
-                  <span style="width:50%"></span>
-                </div>
-                <div class="package-lesson-scale" aria-label="To timer gjennomført, to timer gjenstår">
-                  <div class="package-lesson is-complete"><b>01</b><small>BRUKT</small></div>
-                  <div class="package-lesson is-complete"><b>02</b><small>BRUKT</small></div>
-                  <div class="package-lesson"><b>03</b><small>IGJEN</small></div>
-                  <div class="package-lesson"><b>04</b><small>IGJEN</small></div>
-                </div>
-              </div>
-
-              <p class="package-options-note">Alle pakker inneholder 4 timer. Velg mellom 30, 45 eller 60 minutter per time.</p>
-              <a href="./lesson.html" class="text-link">Gå til undervisningsrommet <span>↗</span></a>
             </article>
 
-            <article class="panel tasks-panel search-item" id="practice" data-search="kommende oppgaver hjemmelekser øvelser">
-              <div class="panel-heading compact-heading"><div><p class="eyebrow">HUSK Å ØVE</p><h2>Oppgaver</h2></div><a class="more-link" href="#practice">SE ALLE ↗</a></div>
-              <a class="task-row" href="#practice"><span class="task-symbol task-symbol-lilac">♫</span><span class="task-copy"><strong>Vokaloppvarming</strong><small>7. desember · 10 min</small></span><span class="task-chevron">›</span></a>
-              <a class="task-row" href="#practice"><span class="task-symbol task-symbol-sage">✳</span><span class="task-copy"><strong>Pust og støtte</strong><small>9. desember · 15 min</small></span><span class="task-chevron">›</span></a>
+            <article class="panel tasks-panel student-empty-panel search-item" id="practice" data-search="oppgaver hjemmelekser øvelser">
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">HUSK Å ØVE</p><h2>Oppgaver</h2></div></div>
+              <div class="student-empty-state student-empty-state-compact">
+                <span class="student-empty-icon" aria-hidden="true">♫</span>
+                <strong>Ingen oppgaver ennå</strong>
+                <p>Oppgaver fra læreren din vises her.</p>
+              </div>
             </article>
           </div>
         </section>
 
-        <section class="stat-grid" aria-label="Din læringsstatus">
-          <article class="stat-card stat-card-feature search-item" data-search="timer gjennomført undervisning">
-            <div class="stat-top"><span>GJENNOMFØRTE TIMER</span><span class="stat-icon">◷</span></div>
-            <div class="stat-value">12<span class="stat-unit">/ 16</span></div>
-            <div class="stat-foot"><span class="mini-progress"><i style="width:75%"></i></span><span>75 %</span></div>
-            <p>Du er godt i gang med utviklingen din</p>
-          </article>
-          <article class="stat-card search-item" data-search="øvelser hjemmelekser fullført">
-            <div class="stat-top"><span>ØVELSER FULLFØRT</span><span class="stat-icon">♪</span></div>
-            <div class="stat-value">08<span class="stat-unit">/ 12</span></div>
-            <div class="stat-foot"><span class="mini-progress progress-sage"><i style="width:66%"></i></span><span>66 %</span></div>
-            <p>Små steg gir stor utvikling</p>
-          </article>
-          <article class="stat-card search-item" data-search="materiell noter dokumenter">
-            <div class="stat-top"><span>TILGJENGELIG MATERIELL</span><span class="stat-icon">▤</span></div>
-            <div class="stat-value">06</div>
-            <div class="stat-foot stat-foot-text"><span>Materialer fra Alona</span><span class="stat-arrow">↗</span></div>
-            <p>Noter, lydfiler og øvelser samlet</p>
-          </article>
-          <article class="stat-card stat-card-soft search-item" data-search="ukentlig øving aktivitet">
-            <div class="stat-top"><span>ØVING DENNE UKEN</span><span class="stat-icon">✳</span></div>
-            <div class="stat-value">03<span class="stat-unit"> t</span></div>
-            <div class="stat-foot stat-foot-text"><span>+ 25 min siden sist uke</span><span class="stat-arrow">↗</span></div>
-            <p>En god rytme å bygge videre på</p>
-          </article>
+        <section class="student-overview-grid" aria-label="Personlig oversikt">
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>UNDERVISNING</span><span class="stat-icon">◷</span></div><strong>—</strong><p>Timer vises når undervisningen er registrert.</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>ØVELSER</span><span class="stat-icon">♪</span></div><strong>—</strong><p>Din øvingshistorikk vises her etter hvert.</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>MATERIELL</span><span class="stat-icon">▤</span></div><strong>—</strong><p>Materialer deles av læreren din.</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>AKTIVITET</span><span class="stat-icon">✳</span></div><strong>—</strong><p>Din personlige aktivitet vises her.</p></article>
         </section>
 
 
@@ -258,8 +207,8 @@
 
         <section class="bottom-grid">
           <article class="panel message-panel" id="messages">
-            <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Siste melding</h2></div><span class="message-unread" id="studentMessageUnreadLabel">00 NYE</span></div>
-            <div class="message-preview"><div class="teacher-avatar"><img src="../assets/alona-about.webp" alt=""></div><div class="message-copy"><strong>Alona Krysan</strong><span>Husk å varme opp stemmen før neste time. Vi sees snart!</span><small>Eksempelmelding · 10:24</small></div><span class="message-indicator"></span></div>
+            <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Siste melding</h2></div><span class="message-unread" id="studentMessageUnreadLabel">0 NYE</span></div>
+            <div class="student-empty-state student-message-empty"><span class="student-empty-icon" aria-hidden="true">✉</span><strong>Ingen meldinger ennå</strong><p>Når læreren din sender deg en melding, finner du den her.</p></div>
             <a class="message-open-link" href="./student-messages.html">Åpne meldinger <span>↗</span></a>
             <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
           </article>
@@ -356,12 +305,10 @@
       });
     })();
   </script>
-<script>(()=>{const K='melodyVoiceMessagesDemoV1',id='studentMessageNavCount';function update(){let d;try{d=JSON.parse(localStorage.getItem(K)||'{}')}catch{}const t=d?.threads?.find(x=>x.studentId==='emma-larsen');const n=t?t.messages.filter(m=>m.from==='teacher'&&!m.readByStudent).length:0;const el=document.getElementById(id);if(el)el.textContent=String(n).padStart(2,'0');const preview=document.getElementById('studentMessageUnreadLabel');if(preview)preview.textContent=String(n).padStart(2,'0')+' NYE'}update();window.addEventListener('storage',e=>{if(e.key===K)update()})})();</script>
+<script>(()=>{const preview=document.getElementById('studentMessageUnreadLabel');if(preview)preview.textContent='0 NYE'})();</script>
 <script>
 (() => {
-  const STUDENT_NAME='Emma Larsen';
-  const STORAGE_KEY='melodyVoiceTeacherCalendarEvents';
-  const seed=[{id:'student-demo-emma-1',name:STUDENT_NAME,subject:'voice',date:'2026-12-07',time:'09:00',minutes:60,place:'Online',topic:'Vokalteknikk',level:'Nybegynner',kind:'online',status:'planned'}];
+  const STORAGE_KEY=null;
   const grid=document.getElementById('studentCalendarGrid');
   if(!grid)return;
   const heading=document.getElementById('studentCalendarHeading');
@@ -375,14 +322,7 @@
   const tr=value=>window.classroomTranslateText?window.classroomTranslateText(value):value;
   const monthLabel=d=>{const v=new Intl.DateTimeFormat(locale(),{month:'long',year:'numeric'}).format(d);return v.charAt(0).toLocaleUpperCase(locale())+v.slice(1)};
   const dayNames=()=>Array.from({length:7},(_,i)=>new Intl.DateTimeFormat(locale(),{weekday:'short'}).format(new Date(2024,0,1+i)));
-  function readEvents(){
-    try{
-      const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
-      if(!Array.isArray(saved))return seed.slice();
-      return saved.filter(e=>e&&e.name===STUDENT_NAME&&/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)&&e.time&&Number(e.minutes)>0);
-    }catch{return seed.slice()}
-  }
-  let events=readEvents();
+  let events=[];
   let cursor=new Date(),selected=iso(new Date()),view='month';
   const lessonsFor=date=>events.filter(e=>e.date===date).sort((a,b)=>a.time.localeCompare(b.time));
   const endTime=e=>{const [h,m]=e.time.split(':').map(Number),v=h*60+m+(Number(e.minutes)||45);return pad(Math.floor(v/60))+':'+pad(v%60)};
@@ -439,8 +379,6 @@
   });
   dialog.addEventListener('click',event=>{if(event.target.closest('[data-close-student-lesson]'))closeDetail()});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!dialog.hidden)closeDetail()});
-  window.addEventListener('storage',event=>{if(event.key===STORAGE_KEY){events=readEvents();render()}});
-  window.addEventListener('melody:teacher-calendar-updated',()=>{events=readEvents();render()});
   render();
 })();
 </script>
@@ -448,7 +386,7 @@
 <script>
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
-  <script type="module" src="./assets/js/student-dashboard-auth.js?v=20261208-1"></script>
+  <script type="module" src="./assets/js/student-dashboard-auth.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
 </body>
 </html>
