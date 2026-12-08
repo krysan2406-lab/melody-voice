@@ -366,7 +366,7 @@ async function savePackage(event) {
     const message = String(error?.message || "");
     const friendly = message.includes("PACKAGE_TOTAL_BELOW_USED_AND_RESERVED_BALANCE")
       ? "Antall timer kan ikke være lavere enn allerede gjennomførte og planlagte timer."
-      : message.includes("23P01") || message.includes("exclusion constraint")
+      : error?.code === "23P01" || message.includes("exclusion constraint")
         ? "Den nye varigheten overlapper med en annen time. Flytt eller juster timene først."
         : message.includes("PACKAGE_HAS_LESSONS_OWNED_BY_ANOTHER_TEACHER")
           ? "Noen planlagte timer tilhører en annen lærer og kan ikke endres her."
