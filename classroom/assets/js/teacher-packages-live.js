@@ -164,6 +164,8 @@ function openModal(studentId = "") {
   $("packageEditNote").hidden = true;
   $("packagePaidInput").closest(".package-paid-toggle").hidden = false;
   $("packageStudentInput").disabled = false;
+  $("packageDateInput").disabled = false;
+  $("packageDateInput").required = true;
   $("savePackageButton").textContent = "Lagre pakke ↗";
   $("packagePaidInput").checked = true;
   $("packageTotalInput").value = "4";  $("packageDateInput").value = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Oslo" });
@@ -192,7 +194,9 @@ function editPackage(packageId) {
   $("packagePriceInput").value = pkg.price_amount ?? "";
   $("packageDateInput").value = pkg.purchased_at
     ? new Date(pkg.purchased_at).toLocaleDateString("en-CA", { timeZone: "Europe/Oslo" })
-    : new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Oslo" });
+    : "";
+  $("packageDateInput").disabled = pkg.payment_status !== "paid";
+  $("packageDateInput").required = pkg.payment_status === "paid";
   $("savePackageButton").textContent = "Lagre endringer ↗";
   $("packageSubjectInput").focus();
 }
@@ -321,14 +325,14 @@ async function savePackage(event) {
     showFeedback("Kontroller fag, varighet og antall timer (1–100).", true);
     return;
   }
-  if (!purchaseDate || (price !== null && (!Number.isFinite(price) || price < 0))) {
+  if ((!purchaseDate && !state.editingPackageId) || (price !== null && (!Number.isFinite(price) || price < 0))) {
     showFeedback("Kontroller kjøpsdato og avtalt pris.", true);
     return;
   }
 
   setBusy(true);
   try {
-    const purchasedAt = new Date(`${purchaseDate}T12:00:00Z`).toISOString();
+    const purchasedAt = purchaseDate ? new Date(`${purchaseDate}T12:00:00Z`).toISOString() : null;
     if (state.editingPackageId) {
       const { error } = await supabase.rpc("update_teacher_lesson_package", {
         p_package_id: state.editingPackageId,
