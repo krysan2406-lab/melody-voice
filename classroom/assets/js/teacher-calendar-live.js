@@ -1,0 +1,1021 @@
+import { supabase } from "./core/supabase-client.js";
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[char]);
+
+const state = {
+  session: null,
+  studio: null,
+  studioId: null,
+  timezone: "Europe/Oslo",
+  students: [],
+  packages: [],
+  packageBalances: new Map(),
+  lessons: [],
+  history: [],
+  view: "month",
+  cursor: new Date(),
+  selectedDate: "",
+  selectedStudentId: "",
+  editingLessonId: null,
+  busy: false,
+  draggedLessonId: null
+};
+
+const calendarLocale = () => ({
+  uk: "uk-UA", ru: "ru-RU", no: "nb-NO"
+}[document.documentElement.lang] || "nb-NO");
+
+function localParts(dateValue) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: state.timezone,
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+  }).formatToParts(dateValue instanceof Date ? dateValue : new Date(dateValue));
+  return Object.fromEntries(parts.map((part) => [part.type, part.value]));
+}
+
+function localDateKey(dateValue) {
+  const p = localParts(dateValue);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+function localTimeValue(dateValue) {
+  const p = localParts(dateValue);
+  return `${p.hour}:${p.minute}`;
+}
+
+function localDateTimeToUtc(dateValue, timeValue) {
+  const [year, month, day] = dateValue.split("-").map(Number);
+  const [hour, minute] = timeValue.split(":").map(Number);
+  if (![year, month, day, hour, minute].every(Number.isFinite)) {
+    throw new Error("Velg en gyldig dato og starttid.");
+  }
+  const target = Date.UTC(year, month - 1, day, hour, minute);
+  let guess = target;
+  for (let i = 0; i < 5; i += 1) {
+    const p = localParts(new Date(guess));
+    const observed = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute));
+    const delta = target - observed;
+    if (delta === 0) break;
+    guess += delta;
+  }
+  const candidates = [guess - 3600000, guess, guess + 3600000].filter((candidate) => {
+    const p = localParts(new Date(candidate));
+    return Number(p.year) === year && Number(p.month) === month &&
+      Number(p.day) === day && Number(p.hour) === hour && Number(p.minute) === minute;
+  }).sort((a, b) => a - b);
+  if (!candidates.length) {
+    throw new Error("Dette klokkeslettet finnes ikke på grunn av overgang til/fra sommertid. Velg et annet tidspunkt.");
+  }
+  return new Date(candidates[0]).toISOString();
+}
+
+function formatDate(dateKey, options = { day: "numeric", month: "short" }) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return new Intl.DateTimeFormat(calendarLocale(), { ...options, timeZone: "UTC" })
+    .format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+function formatDateTime(value, options = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) {
+  return new Intl.DateTimeFormat(calendarLocale(), { ...options, timeZone: state.timezone })
+    .format(new Date(value));
+}
+
+function addDays(dateKey, count) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + count));
+  return date.toISOString().slice(0, 10);
+}
+
+function monthLabel(date) {
+  const label = new Intl.DateTimeFormat(calendarLocale(), {
+    month: "long", year: "numeric", timeZone: state.timezone
+  }).format(date);
+  return label.charAt(0).toLocaleUpperCase(calendarLocale()) + label.slice(1);
+}
+
+function weekStart(date) {
+  const d = new Date(date);
+  const offset = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - offset);
+  d.setHours(12, 0, 0, 0);
+  return d;
+}
+
+function studentFor(id) {
+  return state.students.find((student) => student.id === id);
+}
+
+function packageFor(id) {
+  return state.packages.find((item) => item.id === id);
+}
+
+function balanceFor(id) {
+  return state.packageBalances.get(id) ?? 0;
+}
+
+function fullName(student) {
+  return student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
+}
+
+function subjectLabel(subject) {
+  return subject === "piano" ? "Piano" : "Vokal";
+}
+
+function statusLabel(status) {
+  return ({ scheduled: "Planlagt", completed: "Gjennomført", cancelled: "Avlyst" })[status] || status;
+}
+
+function setText(id, value) {
+  const node = $(id);
+  if (node) node.textContent = value;
+}
+
+function showFormError(message) {
+  const box = $("lessonFormError");
+  if (!box) return;
+  box.textContent = message;
+  box.hidden = false;
+}
+
+function clearFormError() {
+  const box = $("lessonFormError");
+  if (box) {
+    box.textContent = "";
+    box.hidden = true;
+  }
+}
+
+function errorMessage(error) {
+  if (error?.code === "23P01" || /lessons_(teacher|student)_no_overlap|exclusion constraint/i.test(error?.message || "")) {
+    return "Tidspunktet overlapper med en annen time for læreren eller eleven. Velg et annet klokkeslett.";
+  }
+  const code = String(error?.message || "");
+  if (code.includes("PACKAGE_BALANCE_EMPTY")) return "Denne pakken har ingen timer igjen. Opprett eller velg en ny betalt pakke.";
+  if (code.includes("PACKAGE_NOT_ACTIVE_OR_PAID")) return "Pakken er ikke aktiv eller betalingen er ikke registrert.";
+  if (code.includes("PACKAGE_SUBJECT_OR_DURATION_MISMATCH")) return "Fag eller varighet stemmer ikke med den valgte pakken.";
+  if (code.includes("STUDENT_NOT_ACTIVE_IN_STUDIO")) return "Eleven har ikke lenger et aktivt medlemskap i dette studioet.";
+  if (code.includes("ONLY_SCHEDULED_LESSONS_CAN_BE_EDITED")) return "Gjennomførte eller avlyste timer kan ikke endres.";
+  if (code.includes("LESSON_NOT_SCHEDULED")) return "Timen er ikke lenger planlagt og kan ikke fullføres på nytt.";
+  return error?.message || "Noe gikk galt. Prøv igjen.";
+}
+
+async function loadStudioContext() {
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session?.user) {
+    location.replace("./account.html");
+    return false;
+  }
+  state.session = session;
+
+  const { data: staff, error: staffError } = await supabase
+    .from("studio_members")
+    .select("id, studio_id, role, status")
+    .eq("user_id", session.user.id)
+    .eq("status", "active")
+    .in("role", ["owner", "teacher"]);
+  if (staffError) throw staffError;
+  if (!staff?.length) {
+    location.replace("./account.html");
+    return false;
+  }
+  state.studioId = staff[0].studio_id;
+
+  const { data: studio, error: studioError } = await supabase
+    .from("studios")
+    .select("id, name, timezone")
+    .eq("id", state.studioId)
+    .maybeSingle();
+  if (studioError) throw studioError;
+  if (!studio) throw new Error("Studioet ble ikke funnet.");
+  state.studio = studio;
+  state.timezone = studio.timezone || "Europe/Oslo";
+
+  const { data: members, error: membersError } = await supabase
+    .from("studio_members")
+    .select("id")
+    .eq("studio_id", state.studioId)
+    .eq("role", "student")
+    .eq("status", "active");
+  if (membersError) throw membersError;
+
+  const memberIds = (members || []).map((member) => member.id);
+  if (memberIds.length) {
+    const { data: students, error: studentError } = await supabase
+      .from("student_profiles")
+      .select("id, studio_member_id, preferred_name, email")
+      .eq("studio_id", state.studioId)
+      .in("studio_member_id", memberIds)
+      .order("preferred_name", { ascending: true });
+    if (studentError) throw studentError;
+    state.students = students || [];
+  } else {
+    state.students = [];
+  }
+
+  await loadCalendarData();
+  setText("teacherActiveNavCount", String(state.students.length).padStart(2, "0"));
+  const badge = document.querySelector(".preview-pill");
+  if (badge) badge.innerHTML = "<i></i> LIVE-STUDIO";
+  const sidebarFooter = document.querySelector(".sidebar-footer span:last-child");
+  if (sidebarFooter) sidebarFooter.innerHTML = "TEACHER <b>·</b> LIVE";
+  const footer = document.querySelector(".main-footer span:last-child");
+  if (footer) footer.innerHTML = "TEACHER STUDIO <b>·</b> LIVE";
+  return true;
+}
+
+async function loadCalendarData() {
+  const [packageResult, lessonResult, historyResult] = await Promise.all([
+    supabase.from("lesson_packages")
+      .select("id, studio_id, student_profile_id, subject, duration_minutes, total_lessons, payment_status, status, price_amount, currency, purchased_at, created_at")
+      .eq("studio_id", state.studioId)
+      .order("created_at", { ascending: false })
+      .limit(300),
+    supabase.from("lessons")
+      .select("id, studio_id, student_profile_id, teacher_user_id, package_id, subject, starts_at, duration_minutes, delivery_mode, topic, status, cancelled_at, completed_at, created_at")
+      .eq("studio_id", state.studioId)
+      .order("starts_at", { ascending: true })
+      .limit(1000),
+    supabase.from("lesson_history")
+      .select("id, lesson_id, student_profile_id, actor_user_id, event_type, previous_values, new_values, created_at")
+      .eq("studio_id", state.studioId)
+      .order("created_at", { ascending: false })
+      .limit(120)
+  ]);
+  if (packageResult.error) throw packageResult.error;
+  if (lessonResult.error) throw lessonResult.error;
+  if (historyResult.error) throw historyResult.error;
+  state.packages = packageResult.data || [];
+  state.lessons = lessonResult.data || [];
+  state.history = historyResult.data || [];
+
+  const packageIds = state.packages.map((item) => item.id);
+  state.packageBalances = new Map();
+  if (packageIds.length) {
+    const { data: entries, error } = await supabase
+      .from("lesson_package_ledger")
+      .select("package_id, entry_type, quantity")
+      .eq("studio_id", state.studioId)
+      .in("package_id", packageIds);
+    if (error) throw error;
+    for (const entry of entries || []) {
+      const current = state.packageBalances.get(entry.package_id) || 0;
+      state.packageBalances.set(entry.package_id, current +
+        (entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity)));
+    }
+  }
+  for (const pkg of state.packages) {
+    const balance = Number(pkg.total_lessons) + balanceFor(pkg.id);
+    state.packageBalances.set(pkg.id, balance);
+  }
+}
+
+function lessonsFor(dateKey) {
+  return state.lessons
+    .filter((lesson) => {
+      if (localDateKey(lesson.starts_at) !== dateKey) return false;
+      return !state.selectedStudentId || lesson.student_profile_id === state.selectedStudentId;
+    })
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+}
+
+function packageSummary(lesson) {
+  const pkg = packageFor(lesson.package_id);
+  if (!pkg) return "Uten pakke";
+  return `${balanceFor(pkg.id)} av ${pkg.total_lessons} timer igjen`;
+}
+
+function eventCard(lesson, compact = false) {
+  const student = studentFor(lesson.student_profile_id);
+  const name = fullName(student);
+  const time = localTimeValue(lesson.starts_at);
+  const endDate = new Date(new Date(lesson.starts_at).getTime() + lesson.duration_minutes * 60000);
+  const endTime = localTimeValue(endDate);
+  const statusClass = lesson.status === "cancelled" ? "is-cancelled" : lesson.status === "completed" ? "is-completed" : "";
+  const canDrag = lesson.status === "scheduled" && !compact;
+  const packageText = packageSummary(lesson);
+  return `<button type="button"
+    class="calendar-event ${lesson.subject === "piano" ? "subject-piano" : "subject-voice"} ${statusClass}"
+    data-event-id="${escapeHtml(lesson.id)}"
+    ${canDrag ? 'draggable="true" title="Dra til en annen dato for å flytte timen"' : ""}>
+    <strong>${escapeHtml(name)}</strong>
+    <span>${escapeHtml(time)}–${escapeHtml(endTime)}</span>
+    <small>${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${escapeHtml(lesson.delivery_mode === "online" ? "Online" : lesson.delivery_mode)}</small>
+    ${compact ? "" : `<em>${escapeHtml(statusLabel(lesson.status))} · ${escapeHtml(packageText)}</em>`}
+  </button>`;
+}
+
+const weekdayNames = () => Array.from({ length: 7 }, (_, i) =>
+  new Intl.DateTimeFormat(calendarLocale(), { weekday: "short", timeZone: state.timezone }).format(
+    new Date(Date.UTC(2024, 0, 1 + i, 12))
+  )
+);
+
+function renderMonth() {
+  const first = new Date(state.cursor.getFullYear(), state.cursor.getMonth(), 1, 12);
+  const offset = (first.getDay() + 6) % 7;
+  const start = new Date(first);
+  start.setDate(first.getDate() - offset);
+  let html = weekdayNames().map((day) => `<div class="calendar-day-name">${escapeHtml(day)}</div>`).join("");
+  for (let index = 0; index < 42; index += 1) {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const key = localDateKey(date);
+    const entries = lessonsFor(key);
+    html += `<button type="button" class="calendar-day ${date.getMonth() !== state.cursor.getMonth() ? "is-muted" : ""} ${key === state.selectedDate ? "is-selected" : ""}"
+      data-date="${key}">
+      <span class="calendar-day-number">${date.getDate()}</span>
+      <span class="calendar-day-events">${entries.slice(0, 3).map((lesson) =>
+        `<span class="calendar-mini-event ${lesson.subject === "piano" ? "subject-piano" : "subject-voice"} ${lesson.status === "cancelled" ? "is-cancelled" : ""}">${escapeHtml(localTimeValue(lesson.starts_at))} · ${subjectLabel(lesson.subject)} · ${escapeHtml(fullName(studentFor(lesson.student_profile_id)))}</span>`
+      ).join("")}${entries.length > 3 ? `<small>+${entries.length - 3}</small>` : ""}</span>
+    </button>`;
+  }
+  const grid = $("teacherCalendarGrid");
+  grid.className = "calendar-grid month-view";
+  grid.innerHTML = html;
+}
+
+function renderWeek() {
+  const first = weekStart(state.cursor);
+  let html = weekdayNames().map((day, index) => {
+    const date = new Date(first);
+    date.setDate(first.getDate() + index);
+    const key = localDateKey(date);
+    const entries = lessonsFor(key);
+    return `<section class="calendar-week-day" data-date="${key}">
+      <div class="calendar-week-heading"><span>${escapeHtml(day)}</span><strong>${date.getDate()}</strong></div>
+      <div class="calendar-week-events">${entries.length ? entries.map((lesson) => eventCard(lesson)).join("") : '<p class="calendar-week-empty">—</p>'}</div>
+    </section>`;
+  }).join("");
+  const grid = $("teacherCalendarGrid");
+  grid.className = "calendar-grid week-view";
+  grid.innerHTML = html;
+}
+
+function renderDay() {
+  const entries = lessonsFor(state.selectedDate);
+  const heading = new Intl.DateTimeFormat(calendarLocale(), {
+    weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
+  }).format(new Date(`${state.selectedDate}T12:00:00Z`));
+  const grid = $("teacherCalendarGrid");
+  grid.className = "calendar-grid day-view";
+  grid.innerHTML = `<div class="calendar-day-focus" data-date="${state.selectedDate}">
+    <p class="eyebrow">${escapeHtml(heading)}</p>
+    ${entries.length ? entries.map((lesson) => `<div class="calendar-day-detail">${eventCard(lesson)}<p>${escapeHtml(lesson.topic || "Undervisningstime")}</p></div>`).join("") : '<p class="calendar-empty">Ingen timer denne dagen.</p>'}
+  </div>`;
+}
+
+function renderUpcoming() {
+  const now = Date.now();
+  const planned = state.lessons
+    .filter((lesson) => lesson.status === "scheduled" && new Date(lesson.starts_at).getTime() >= now)
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  setText("upcomingCount", String(planned.length).padStart(2, "0"));
+  const host = $("upcomingList");
+  host.innerHTML = planned.length ? planned.slice(0, 40).map((lesson) => {
+    const student = studentFor(lesson.student_profile_id);
+    const pkg = packageFor(lesson.package_id);
+    const remaining = pkg ? balanceFor(pkg.id) : null;
+    return `<article class="upcoming-row">
+      <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span></div>
+      <div class="upcoming-info"><strong>${escapeHtml(fullName(student))}</strong><span>${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · Online</span><small>${escapeHtml(lesson.topic || "Undervisningstime")}</small></div>
+      <div class="upcoming-package-balance">${pkg ? `<strong>${remaining} igjen</strong><small>av ${pkg.total_lessons} i pakken</small>` : "<small>Uten pakke</small>"}</div>
+      <div class="upcoming-action-group">
+        <button type="button" data-edit-lesson="${lesson.id}">Rediger</button>
+        <button type="button" data-complete-lesson="${lesson.id}">Gjennomført</button>
+        <button type="button" data-cancel-lesson="${lesson.id}">Avlys</button>
+      </div>
+    </article>`;
+  }).join("") : '<p class="calendar-empty">Ingen kommende timer registrert.</p>';
+}
+
+function renderHistory() {
+  const host = $("lessonHistoryList");
+  if (!host) return;
+  const rows = state.history
+    .filter((entry) => ["rescheduled", "completed", "cancelled"].includes(entry.event_type))
+    .slice(0, 30);
+  host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">HISTORIKK</p><h2>Tidligere endringer og timer</h2></div></div>` +
+    (rows.length ? rows.map((entry) => {
+      const student = studentFor(entry.student_profile_id);
+      const values = entry.new_values || entry.previous_values || {};
+      const at = values.starts_at || entry.created_at;
+      const date = formatDateTime(at, { day: "numeric", month: "short", year: "numeric" });
+      const time = values.starts_at ? localTimeValue(values.starts_at) : "";
+      const eventText = ({ rescheduled: "Time flyttet", completed: "Time gjennomført", cancelled: "Time avlyst" })[entry.event_type];
+      return `<article class="lesson-history-row"><span class="lesson-history-mark">${entry.event_type === "completed" ? "✓" : entry.event_type === "cancelled" ? "×" : "↗"}</span>
+        <span><strong>${escapeHtml(eventText)}</strong><small>${escapeHtml(fullName(student))} · ${escapeHtml(date)} ${escapeHtml(time)}</small></span>
+      </article>`;
+    }).join("") : '<p class="calendar-empty">Historikken vises her etter at timer er opprettet, flyttet, fullført eller avlyst.</p>');
+}
+
+function render() {
+  setText("calendarHeading", monthLabel(state.cursor));
+  if (state.view === "month") renderMonth();
+  else if (state.view === "week") renderWeek();
+  else renderDay();
+
+  document.querySelectorAll("[data-view]").forEach((button) => {
+    const active = button.dataset.view === state.view;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  const filter = $("calendarStudentFilter");
+  filter.hidden = !state.selectedStudentId;
+  if (state.selectedStudentId) {
+    const student = studentFor(state.selectedStudentId);
+    setText("calendarStudentFilterText", `Kalender for ${fullName(student)}`);
+  }
+  renderUpcoming();
+  renderHistory();
+  window.classroomRefreshTranslations?.();
+}
+
+function matchingPackages(studentId, subject, duration, exceptPackageId = null) {
+  return state.packages.filter((pkg) =>
+    pkg.student_profile_id === studentId &&
+    pkg.subject === subject &&
+    Number(pkg.duration_minutes) === Number(duration) &&
+    pkg.status === "active" &&
+    pkg.payment_status === "paid" &&
+    balanceFor(pkg.id) > 0 &&
+    (exceptPackageId === null || pkg.id === exceptPackageId)
+  );
+}
+
+function refreshPackageOptions() {
+  const studentId = $("lessonStudent").value;
+  const subject = $("lessonSubject").value;
+  const duration = Number($("lessonDuration").value);
+  const select = $("lessonPackage");
+  const current = select.value;
+  const list = matchingPackages(studentId, subject, duration);
+  select.innerHTML = '<option value="">Ingen pakke · prøvetime / uten pakke</option>' +
+    list.map((pkg) => `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons} timer · ${balanceFor(pkg.id)} igjen · ${pkg.payment_status === "paid" ? "Betalt" : "Ubetalt"}</option>`).join("");
+  if (list.some((pkg) => pkg.id === current)) select.value = current;
+  const hint = $("lessonPackageHint");
+  if (hint) hint.textContent = list.length
+    ? "Velg pakken som skal knyttes til timen. Ett klipp registreres først når timen markeres som gjennomført."
+    : "Ingen aktiv, betalt pakke med denne fagkombinasjonen og varigheten. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
+}
+
+function renderStudentOptions() {
+  const host = $("studentPickerOptions");
+  const selectedId = $("lessonStudent").value;
+  host.innerHTML = state.students.length ? state.students.map((student) => {
+    const name = fullName(student);
+    return `<button type="button" class="student-option" role="option" data-student-id="${escapeHtml(student.id)}">
+      <span class="student-avatar">${escapeHtml(name.slice(0,1).toUpperCase())}</span>
+      <span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(student.email || "")}</small></span>
+      <i>${student.id === selectedId ? "✓" : ""}</i>
+    </button>`;
+  }).join("") : '<p class="student-picker-empty">Ingen aktive elever. Inviter en elev først.</p>';
+  if (selectedId) {
+    const student = studentFor(selectedId);
+    setText("selectedStudentName", fullName(student));
+    setText("selectedStudentMeta", student?.email || "Aktiv elev");
+    setText("selectedStudentAvatar", fullName(student).slice(0,1).toUpperCase());
+  } else {
+    setText("selectedStudentName", "Velg elev");
+    setText("selectedStudentMeta", "Velg hvem timen er for");
+    setText("selectedStudentAvatar", "♫");
+  }
+}
+
+function updateDurationButtons() {
+  const duration = String($("lessonDuration").value);
+  document.querySelectorAll("[data-duration]").forEach((button) => {
+    const selected = button.dataset.duration === duration;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function renderDatePicker() {
+  const current = $("lessonDate").value || state.selectedDate;
+  const base = current ? new Date(`${current}T12:00:00Z`) : new Date();
+  const year = state.dateCursor.getUTCFullYear();
+  const month = state.dateCursor.getUTCMonth();
+  $("datePickerMonth").textContent = monthLabel(new Date(Date.UTC(year, month, 1, 12)));
+  const weekdays = weekdayNames();
+  $("datePickerWeekdays").innerHTML = weekdays.map((name) => `<span>${escapeHtml(name)}</span>`).join("");
+  const first = new Date(Date.UTC(year, month, 1, 12));
+  const offset = (first.getUTCDay() + 6) % 7;
+  const start = new Date(Date.UTC(year, month, 1 - offset, 12));
+  let cells = "";
+  for (let i = 0; i < 42; i += 1) {
+    const date = new Date(start);
+    date.setUTCDate(start.getUTCDate() + i);
+    const key = date.toISOString().slice(0,10);
+    const outside = date.getUTCMonth() !== month;
+    cells += `<button type="button" class="date-picker-day ${outside ? "is-outside" : ""} ${key === current ? "is-selected" : ""} ${key === localDateKey(new Date()) ? "is-today" : ""}" data-picker-date="${key}">${date.getUTCDate()}</button>`;
+  }
+  $("datePickerGrid").innerHTML = cells;
+}
+
+function updateDatePickerValue() {
+  const date = $("lessonDate").value;
+  setText("datePickerValue", date ? formatDate(date, { day: "numeric", month: "long", year: "numeric" }) : "Velg dato");
+  $("datePickerTrigger").classList.toggle("has-value", Boolean(date));
+}
+
+function renderTimeOptions() {
+  const host = $("timePickerOptions");
+  const selected = $("lessonTime").value || "10:00";
+  let options = "";
+  for (let minute = 7 * 60; minute <= 21 * 60; minute += 15) {
+    const time = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+    options += `<button type="button" class="time-picker-option ${time === selected ? "is-selected" : ""}" data-time="${time}">${time}<i>✓</i></button>`;
+  }
+  host.innerHTML = options;
+  setText("timePickerValue", selected);
+}
+
+function closeFloatingPickers() {
+  $("studentPickerOptions").hidden = true;
+  $("studentPickerTrigger").setAttribute("aria-expanded", "false");
+  $("datePickerPopover").hidden = true;
+  $("datePickerTrigger").setAttribute("aria-expanded", "false");
+  $("timePickerOptions").hidden = true;
+  $("timePickerTrigger").setAttribute("aria-expanded", "false");
+}
+
+function openLessonModal(lesson = null, dateKey = state.selectedDate) {
+  clearFormError();
+  state.editingLessonId = lesson?.id || null;
+  $("addLessonForm").reset();
+  $("lessonId").value = lesson?.id || "";
+  $("lessonModalTitle").textContent = lesson ? "Rediger online-time" : "Legg til online-time";
+  $("saveLessonButton").textContent = lesson ? "Lagre endringer" : "Lagre time";
+
+  $("lessonStudent").value = lesson?.student_profile_id || "";
+  $("lessonSubject").value = lesson?.subject || "voice";
+  $("lessonDuration").value = String(lesson?.duration_minutes || 45);
+  $("lessonTopic").value = lesson?.topic || "";
+  $("lessonDate").value = lesson ? localDateKey(lesson.starts_at) : (dateKey || localDateKey(new Date()));
+  $("lessonTime").value = lesson ? localTimeValue(lesson.starts_at) : "10:00";
+
+  renderStudentOptions();
+  updateDurationButtons();
+  refreshPackageOptions();
+  if (lesson?.package_id) $("lessonPackage").value = lesson.package_id;
+  updateDatePickerValue();
+  renderTimeOptions();
+  const [year, month] = $("lessonDate").value.split("-").map(Number);
+  state.dateCursor = new Date(Date.UTC(year, month - 1, 1, 12));
+  renderDatePicker();
+  closeFloatingPickers();
+  $("lessonModal").hidden = false;
+  document.body.classList.add("modal-open");
+}
+
+function closeLessonModal() {
+  $("lessonModal").hidden = true;
+  document.body.classList.remove("modal-open");
+  closeFloatingPickers();
+}
+
+function checkClientConflict(studentId, startsAt, duration, excludedId = null) {
+  const start = new Date(startsAt).getTime();
+  const end = start + duration * 60000;
+  return state.lessons.find((lesson) => {
+    if (lesson.id === excludedId || lesson.status !== "scheduled") return false;
+    if (lesson.teacher_user_id !== state.session.user.id && lesson.student_profile_id !== studentId) return false;
+    const otherStart = new Date(lesson.starts_at).getTime();
+    const otherEnd = otherStart + Number(lesson.duration_minutes) * 60000;
+    return start < otherEnd && otherStart < end;
+  });
+}
+
+async function saveLesson(event) {
+  event.preventDefault();
+  if (state.busy) return;
+  clearFormError();
+
+  const studentId = $("lessonStudent").value;
+  const subject = $("lessonSubject").value;
+  const duration = Number($("lessonDuration").value);
+  const date = $("lessonDate").value;
+  const time = $("lessonTime").value;
+  const packageId = $("lessonPackage").value || null;
+
+  if (!studentId || !date || !time || ![30,45,60].includes(duration)) {
+    showFormError("Velg elev, dato, starttid og varighet.");
+    return;
+  }
+
+  let startsAt;
+  try {
+    startsAt = localDateTimeToUtc(date, time);
+  } catch (error) {
+    showFormError(error.message);
+    return;
+  }
+
+  const conflict = checkClientConflict(studentId, startsAt, duration, state.editingLessonId);
+  if (conflict) {
+    showFormError("Tidspunktet overlapper med en annen time for læreren eller eleven.");
+    return;
+  }
+
+  const payload = {
+    studio_id: state.studioId,
+    student_profile_id: studentId,
+    teacher_user_id: state.session.user.id,
+    package_id: packageId,
+    subject,
+    starts_at: startsAt,
+    duration_minutes: duration,
+    delivery_mode: "online",
+    topic: $("lessonTopic").value.trim(),
+    created_by: state.session.user.id
+  };
+
+  state.busy = true;
+  $("saveLessonButton").disabled = true;
+  try {
+    let result;
+    if (state.editingLessonId) {
+      const { created_by, ...updatePayload } = payload;
+      result = await supabase.from("lessons")
+        .update(updatePayload)
+        .eq("id", state.editingLessonId)
+        .eq("studio_id", state.studioId)
+        .select("id")
+        .single();
+    } else {
+      result = await supabase.from("lessons")
+        .insert(payload)
+        .select("id")
+        .single();
+    }
+    if (result.error) throw result.error;
+    closeLessonModal();
+    state.selectedDate = date;
+    state.cursor = new Date(`${date}T12:00:00Z`);
+    await loadCalendarData();
+    render();
+  } catch (error) {
+    showFormError(errorMessage(error));
+  } finally {
+    state.busy = false;
+    $("saveLessonButton").disabled = false;
+  }
+}
+
+async function updateLessonDate(lesson, dateKey) {
+  if (!lesson || lesson.status !== "scheduled") return;
+  const time = localTimeValue(lesson.starts_at);
+  let startsAt;
+  try {
+    startsAt = localDateTimeToUtc(dateKey, time);
+  } catch (error) {
+    alert(error.message);
+    return;
+  }
+  const conflict = checkClientConflict(lesson.student_profile_id, startsAt, lesson.duration_minutes, lesson.id);
+  if (conflict) {
+    alert("Tidspunktet overlapper med en annen time for læreren eller eleven.");
+    return;
+  }
+  const { error } = await supabase.from("lessons")
+    .update({ starts_at: startsAt })
+    .eq("id", lesson.id)
+    .eq("studio_id", state.studioId);
+  if (error) {
+    alert(errorMessage(error));
+    return;
+  }
+  state.selectedDate = dateKey;
+  state.cursor = new Date(`${dateKey}T12:00:00Z`);
+  await loadCalendarData();
+  render();
+}
+
+async function cancelLesson(lesson) {
+  if (!lesson || lesson.status !== "scheduled") return;
+  const student = fullName(studentFor(lesson.student_profile_id));
+  if (!window.confirm(`Avlyse timen med ${student}?
+Ingen pakke-time trekkes fra når timen avlyses.`)) return;
+  const { error } = await supabase.from("lessons")
+    .update({ status: "cancelled", cancellation_reason: "Cancelled by teacher" })
+    .eq("id", lesson.id)
+    .eq("studio_id", state.studioId);
+  if (error) {
+    alert(errorMessage(error));
+    return;
+  }
+  await loadCalendarData();
+  render();
+}
+
+async function completeLesson(lesson) {
+  if (!lesson || lesson.status !== "scheduled") return;
+  const pkg = packageFor(lesson.package_id);
+  const remaining = pkg ? balanceFor(pkg.id) : 0;
+  const confirmation = pkg
+    ? `Marker timen som gjennomført? Ett av ${pkg.total_lessons} pakketimer trekkes fra. ${remaining} timer er tilgjengelig før registreringen.`
+    : "Marker timen som gjennomført? Ingen pakke er knyttet til timen, så ingen saldo trekkes fra.";
+  if (!window.confirm(confirmation)) return;
+
+  const { data, error } = await supabase.rpc("complete_teacher_lesson", { p_lesson_id: lesson.id });
+  if (error) {
+    alert(errorMessage(error));
+    return;
+  }
+  await loadCalendarData();
+  render();
+  if (data?.package_debited && data.remaining_lessons === 1) {
+    alert("Timen er registrert. Pakken har nå én time igjen.");
+  } else if (data?.package_debited && data.remaining_lessons === 0) {
+    alert("Timen er registrert. Pakken er fullført.");
+  }
+}
+
+function bindDateAndTimePickers() {
+  $("datePickerTrigger").addEventListener("click", () => {
+    const popover = $("datePickerPopover");
+    closeFloatingPickers();
+    const open = popover.hidden;
+    popover.hidden = !open;
+    $("datePickerTrigger").setAttribute("aria-expanded", String(open));
+  });
+  $("datePickerPrev").addEventListener("click", () => {
+    state.dateCursor = new Date(Date.UTC(state.dateCursor.getUTCFullYear(), state.dateCursor.getUTCMonth() - 1, 1, 12));
+    renderDatePicker();
+  });
+  $("datePickerNext").addEventListener("click", () => {
+    state.dateCursor = new Date(Date.UTC(state.dateCursor.getUTCFullYear(), state.dateCursor.getUTCMonth() + 1, 1, 12));
+    renderDatePicker();
+  });
+  $("datePickerToday").addEventListener("click", () => {
+    $("lessonDate").value = localDateKey(new Date());
+    updateDatePickerValue();
+    const [year, month] = $("lessonDate").value.split("-").map(Number);
+    state.dateCursor = new Date(Date.UTC(year, month - 1, 1, 12));
+    renderDatePicker();
+    $("datePickerPopover").hidden = true;
+    $("datePickerTrigger").setAttribute("aria-expanded", "false");
+  });
+  $("datePickerClear").addEventListener("click", () => {
+    $("lessonDate").value = "";
+    updateDatePickerValue();
+  });
+  $("datePickerGrid").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-picker-date]");
+    if (!button) return;
+    $("lessonDate").value = button.dataset.pickerDate;
+    updateDatePickerValue();
+    $("datePickerPopover").hidden = true;
+    $("datePickerTrigger").setAttribute("aria-expanded", "false");
+    refreshPackageOptions();
+  });
+  $("timePickerTrigger").addEventListener("click", () => {
+    const menu = $("timePickerOptions");
+    closeFloatingPickers();
+    const open = menu.hidden;
+    menu.hidden = !open;
+    $("timePickerTrigger").setAttribute("aria-expanded", String(open));
+  });
+  $("timePickerOptions").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-time]");
+    if (!button) return;
+    $("lessonTime").value = button.dataset.time;
+    setText("timePickerValue", button.dataset.time);
+    $("timePickerOptions").querySelectorAll("[data-time]").forEach((node) =>
+      node.classList.toggle("is-selected", node === button));
+    $("timePickerOptions").hidden = true;
+    $("timePickerTrigger").setAttribute("aria-expanded", "false");
+  });
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest("#datePickerWrap")) {
+      $("datePickerPopover").hidden = true;
+      $("datePickerTrigger").setAttribute("aria-expanded", "false");
+    }
+    if (!event.target.closest("#timePickerWrap")) {
+      $("timePickerOptions").hidden = true;
+      $("timePickerTrigger").setAttribute("aria-expanded", "false");
+    }
+    if (!event.target.closest("#studentPicker")) {
+      $("studentPickerOptions").hidden = true;
+      $("studentPickerTrigger").setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+function bindForm() {
+  $("addLessonForm").addEventListener("submit", saveLesson);
+  $("openLessonModal").addEventListener("click", () => openLessonModal());
+  $("closeLessonModal").addEventListener("click", closeLessonModal);
+  $("cancelLessonModal").addEventListener("click", closeLessonModal);
+  $("lessonModal").querySelectorAll("[data-close-lesson-modal]").forEach((node) => node.addEventListener("click", closeLessonModal));
+
+  $("studentPickerTrigger").addEventListener("click", () => {
+    const menu = $("studentPickerOptions");
+    const open = menu.hidden;
+    closeFloatingPickers();
+    menu.hidden = !open;
+    $("studentPickerTrigger").setAttribute("aria-expanded", String(open));
+  });
+  $("studentPickerOptions").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-student-id]");
+    if (!button) return;
+    $("lessonStudent").value = button.dataset.studentId;
+    renderStudentOptions();
+    $("studentPickerOptions").hidden = true;
+    $("studentPickerTrigger").setAttribute("aria-expanded", "false");
+    refreshPackageOptions();
+  });
+
+  $("lessonSubject").addEventListener("change", refreshPackageOptions);
+  $("lessonDuration").addEventListener("change", refreshPackageOptions);
+  document.querySelectorAll("[data-duration]").forEach((button) => button.addEventListener("click", () => {
+    $("lessonDuration").value = button.dataset.duration;
+    updateDurationButtons();
+    refreshPackageOptions();
+  }));
+  bindDateAndTimePickers();
+}
+
+function bindCalendarControls() {
+  $("calendarPrev").addEventListener("click", () => {
+    if (state.view === "month") {
+      state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth() - 1, 1, 12);
+    } else {
+      const days = state.view === "week" ? 7 : 1;
+      state.cursor.setDate(state.cursor.getDate() - days);
+    }
+    state.selectedDate = localDateKey(state.cursor);
+    render();
+  });
+  $("calendarNext").addEventListener("click", () => {
+    if (state.view === "month") {
+      state.cursor = new Date(state.cursor.getFullYear(), state.cursor.getMonth() + 1, 1, 12);
+    } else {
+      const days = state.view === "week" ? 7 : 1;
+      state.cursor.setDate(state.cursor.getDate() + days);
+    }
+    state.selectedDate = localDateKey(state.cursor);
+    render();
+  });
+  $("calendarToday").addEventListener("click", () => {
+    state.cursor = new Date();
+    state.selectedDate = localDateKey(new Date());
+    render();
+  });
+  document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
+    state.view = button.dataset.view;
+    render();
+  }));
+  $("clearCalendarStudentFilter")?.addEventListener("click", () => {
+    state.selectedStudentId = "";
+    const url = new URL(location.href);
+    url.searchParams.delete("student");
+    url.searchParams.delete("date");
+    history.replaceState({}, "", url);
+    render();
+  });
+  const sidebar = $("teacherSidebar");
+  const menu = $("teacherMobileMenu");
+  menu?.addEventListener("click", () => {
+    const open = sidebar.classList.toggle("is-open");
+    menu.setAttribute("aria-expanded", String(open));
+  });
+  document.querySelectorAll("[data-teacher-nav]").forEach((link) => link.addEventListener("click", () => {
+    sidebar.classList.remove("is-open");
+    menu?.setAttribute("aria-expanded", "false");
+  }));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeLessonModal();
+      closeFloatingPickers();
+      sidebar?.classList.remove("is-open");
+      menu?.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+function bindCalendarInteractions() {
+  const grid = $("teacherCalendarGrid");
+  grid.addEventListener("click", (event) => {
+    const day = event.target.closest("[data-date]");
+    if (day && !event.target.closest("[data-event-id]")) {
+      state.selectedDate = day.dataset.date;
+      state.cursor = new Date(`${state.selectedDate}T12:00:00Z`);
+      state.view = "day";
+      render();
+      return;
+    }
+    const eventButton = event.target.closest("[data-event-id]");
+    if (eventButton) {
+      const lesson = state.lessons.find((item) => item.id === eventButton.dataset.eventId);
+      if (lesson?.status === "scheduled") openLessonModal(lesson);
+    }
+  });
+
+  grid.addEventListener("dragstart", (event) => {
+    const target = event.target.closest("[data-event-id][draggable='true']");
+    if (!target) return;
+    const lesson = state.lessons.find((item) => item.id === target.dataset.eventId);
+    if (!lesson || lesson.status !== "scheduled") { event.preventDefault(); return; }
+    state.draggedLessonId = lesson.id;
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", lesson.id);
+    target.classList.add("is-dragging");
+  });
+  grid.addEventListener("dragover", (event) => {
+    if (!state.draggedLessonId) return;
+    const target = event.target.closest("[data-date]");
+    if (!target) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    target.classList.add("is-drop-target");
+  });
+  grid.addEventListener("dragleave", (event) => {
+    const target = event.target.closest(".is-drop-target");
+    if (target && !target.contains(event.relatedTarget)) target.classList.remove("is-drop-target");
+  });
+  grid.addEventListener("drop", async (event) => {
+    if (!state.draggedLessonId) return;
+    const target = event.target.closest("[data-date]");
+    if (!target) return;
+    event.preventDefault();
+    const lesson = state.lessons.find((item) => item.id === state.draggedLessonId);
+    const newDate = target.dataset.date;
+    grid.querySelectorAll(".is-dragging,.is-drop-target").forEach((node) => node.classList.remove("is-dragging","is-drop-target"));
+    state.draggedLessonId = null;
+    if (lesson && newDate && newDate !== localDateKey(lesson.starts_at)) await updateLessonDate(lesson, newDate);
+  });
+  grid.addEventListener("dragend", () => {
+    state.draggedLessonId = null;
+    grid.querySelectorAll(".is-dragging,.is-drop-target").forEach((node) => node.classList.remove("is-dragging","is-drop-target"));
+  });
+
+  $("upcomingList").addEventListener("click", async (event) => {
+    const edit = event.target.closest("[data-edit-lesson]");
+    if (edit) {
+      const lesson = state.lessons.find((item) => item.id === edit.dataset.editLesson);
+      if (lesson) openLessonModal(lesson);
+      return;
+    }
+    const cancel = event.target.closest("[data-cancel-lesson]");
+    if (cancel) {
+      const lesson = state.lessons.find((item) => item.id === cancel.dataset.cancelLesson);
+      if (lesson) await cancelLesson(lesson);
+      return;
+    }
+    const complete = event.target.closest("[data-complete-lesson]");
+    if (complete) {
+      const lesson = state.lessons.find((item) => item.id === complete.dataset.completeLesson);
+      if (lesson) await completeLesson(lesson);
+    }
+  });
+}
+
+async function init() {
+  try {
+    const ready = await loadStudioContext();
+    if (!ready) return;
+    const today = localDateKey(new Date());
+    state.selectedDate = today;
+    state.cursor = new Date(`${today}T12:00:00Z`);
+    const query = new URLSearchParams(location.search);
+    const requestedDate = query.get("date");
+    const requestedStudent = query.get("student");
+    if (requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)) {
+      state.selectedDate = requestedDate;
+      state.cursor = new Date(`${requestedDate}T12:00:00Z`);
+      state.view = "day";
+    }
+    if (requestedStudent) {
+      const byId = state.students.find((student) => student.id === requestedStudent);
+      const byName = state.students.find((student) => fullName(student) === requestedStudent);
+      if (byId || byName) state.selectedStudentId = (byId || byName).id;
+    }
+    renderStudentOptions();
+    bindForm();
+    bindCalendarControls();
+    bindCalendarInteractions();
+    render();
+    document.body.dataset.teacherCalendarReady = "true";
+    window.addEventListener("focus", async () => {
+      try {
+        await loadCalendarData();
+        render();
+      } catch (error) {
+        console.error("Calendar refresh failed", error);
+      }
+    });
+  } catch (error) {
+    console.error("Teacher calendar initialization failed", { message: error?.message || "Unknown error" });
+    document.body.dataset.teacherCalendarReady = "error";
+    const grid = $("teacherCalendarGrid");
+    if (grid) grid.innerHTML = `<p class="calendar-empty">Kunne ikke laste kalenderen fra databasen: ${escapeHtml(error?.message || "Ukjent feil")}</p>`;
+  }
+}
+
+init();
