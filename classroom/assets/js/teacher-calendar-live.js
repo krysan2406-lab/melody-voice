@@ -161,6 +161,7 @@ function errorMessage(error) {
   if (code.includes("STUDENT_NOT_ACTIVE_IN_STUDIO")) return "Eleven har ikke lenger et aktivt medlemskap i dette studioet.";
   if (code.includes("ONLY_SCHEDULED_LESSONS_CAN_BE_EDITED")) return "Gjennomførte eller avlyste timer kan ikke endres.";
   if (code.includes("LESSON_NOT_SCHEDULED")) return "Timen er ikke lenger planlagt og kan ikke fullføres på nytt.";
+  if (code.includes("LESSON_NOT_STARTED_YET")) return "Timen kan først registreres som gjennomført fra det planlagte starttidspunktet.";
   return error?.message || "Noe gikk galt. Prøv igjen.";
 }
 
@@ -393,14 +394,16 @@ function renderUpcoming() {
     const pkg = packageFor(lesson.package_id);
     const balance = pkg ? balanceFor(pkg.id) : null;
     const reserved = pkg ? state.packageReservations.get(pkg.id) || 0 : 0;
-    const isPast = new Date(lesson.starts_at).getTime() < now;
+    const startsAt = new Date(lesson.starts_at).getTime();
+    const hasStarted = Number.isFinite(startsAt) && startsAt <= now;
+    const isPast = Number.isFinite(startsAt) && startsAt + Number(lesson.duration_minutes) * 60000 < now;
     return `<article class="upcoming-row ${isPast ? "is-overdue" : ""}">
       <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : ""}</div>
       <div class="upcoming-info"><strong>${escapeHtml(fullName(student))}</strong><span>${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · Online</span><small>${escapeHtml(lesson.topic || "Undervisningstime")}</small></div>
       <div class="upcoming-package-balance">${pkg ? `<strong>${balance} igjen</strong><small>av ${pkg.total_lessons} · ${reserved} planlagt</small>` : "<small>Uten pakke</small>"}</div>
       <div class="upcoming-action-group">
         <button type="button" data-edit-lesson="${lesson.id}">Rediger</button>
-        <button type="button" data-complete-lesson="${lesson.id}">Gjennomført</button>
+        <button type="button" data-complete-lesson="${lesson.id}" ${hasStarted ? "" : 'disabled title="Kan registreres fra planlagt starttid"'}>Gjennomført</button>
         <button type="button" data-cancel-lesson="${lesson.id}">Avlys</button>
       </div>
     </article>`;
@@ -754,6 +757,11 @@ Ingen pakke-time trekkes fra når timen avlyses.`)) return;
 
 async function completeLesson(lesson) {
   if (!lesson || lesson.status !== "scheduled") return;
+  const startsAt = new Date(lesson.starts_at).getTime();
+  if (!Number.isFinite(startsAt) || startsAt > Date.now()) {
+    alert("Timen kan først registreres som gjennomført fra det planlagte starttidspunktet.");
+    return;
+  }
   const pkg = packageFor(lesson.package_id);
   const remaining = pkg ? balanceFor(pkg.id) : 0;
   const confirmation = pkg
