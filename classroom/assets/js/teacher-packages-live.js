@@ -1,7 +1,7 @@
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { studioId: null, userId: null, students: [], packages: [], balances: new Map(), busy: false };
+const state = { studioId: null, userId: null, students: [], packages: [], balances: new Map(), reservations: new Map(), busy: false };
 
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -60,6 +60,7 @@ function packageCard(pkg, index) {
   const student = state.students.find((item) => item.id === pkg.student_profile_id);
   const name = nameOf(student);
   const left = remaining(pkg);
+  const planned = state.reservations.get(pkg.id) || 0;
   const used = Math.max(0, Number(pkg.total_lessons) - left);
   const percent = Math.min(100, Math.round((used / Math.max(1, Number(pkg.total_lessons))) * 100));
   const status = statusOf(pkg);
@@ -81,7 +82,7 @@ function packageCard(pkg, index) {
     </div>
     <div class="package-progress-copy"><span>PAKKEFREMGANG</span><strong>${used} <i>/</i> ${pkg.total_lessons}</strong></div>
     <div class="package-progress-track"><i style="width:${percent}%"></i></div>
-    <div class="package-balance"><span><strong>${left}</strong> ${left === 1 ? "time igjen" : "timer igjen"}</span><span>${esc(price)}</span></div>
+    <div class="package-balance"><span><strong>${left}</strong> ${left === 1 ? "time igjen" : "timer igjen"}${planned ? ` · ${planned} planlagt` : ""}</span><span>${esc(price)}</span></div>
     <div class="package-card-meta"><span>Kjøpt ${esc(purchasedDate)}</span><span>${pkg.payment_status === "paid" ? "Betalt" : "Ikke betalt"}</span></div>
     <div class="package-card-actions">
       ${canUse
@@ -227,6 +228,18 @@ async function loadData() {
   if (packageError) throw packageError;
   state.packages = packages || [];
 
+  state.reservations = new Map();
+  const { data: plannedLessons, error: plannedError } = await supabase
+    .from("lessons")
+    .select("package_id")
+    .eq("studio_id", state.studioId)
+    .eq("status", "scheduled")
+    .not("package_id", "is", null);
+  if (plannedError) throw plannedError;
+  for (const lesson of plannedLessons || []) {
+    state.reservations.set(lesson.package_id, (state.reservations.get(lesson.package_id) || 0) + 1);
+  }
+
   state.balances = new Map();
   const packageIds = state.packages.map((pkg) => pkg.id);
   if (packageIds.length) {
@@ -368,7 +381,7 @@ async function init() {
   } catch (error) {
     console.error("Teacher package data could not load", { message: error?.message || "Unknown error" });
     $("packagesGrid").innerHTML = '<p class="packages-error">Kunne ikke hente pakker fra Supabase. Oppdater siden eller prøv igjen.</p>';
-    document.body.dataset.packagesReady = "error";
+    document.body.dataset.packagesReady = "true";
   }
 }
 
