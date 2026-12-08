@@ -14,7 +14,14 @@
     { id: 'materials', title: 'Sist lagt til materiell', selector: '.teacher-materials-panel', size: 'medium' }
   ];
   let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) {}
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
+  } catch (_) {}
+  if (!Array.isArray(saved.order)) saved.order = [];
+  if (!Array.isArray(saved.hidden)) saved.hidden = [];
+  if (!saved.sizes || typeof saved.sizes !== 'object' || Array.isArray(saved.sizes)) saved.sizes = {};
+  const allowedSizes = new Set(['small', 'medium', 'large', 'full']);
   const nodes = new Map();
   const widgets = new Map();
   const statGrid = document.querySelector('.teacher-stat-grid');
@@ -40,7 +47,7 @@
     const widget = document.createElement('article');
     widget.className = 'teacher-dashboard-widget';
     widget.dataset.widgetId = def.id;
-    widget.dataset.size = (saved.sizes && saved.sizes[def.id]) || def.size;
+    widget.dataset.size = allowedSizes.has(saved.sizes[def.id]) ? saved.sizes[def.id] : def.size;
     const bar = document.createElement('div');
     bar.className = 'teacher-widget-toolbar';
     bar.innerHTML = '<span class="teacher-widget-drag" draggable="true" title="Dra for å flytte" aria-label="Flytt blokk">⠿</span><div class="teacher-widget-actions"><button type="button" class="teacher-widget-size" aria-label="Endre blokkstørrelse" title="Endre størrelse">⤢</button><button type="button" class="teacher-widget-hide" aria-label="Skjul blokk" title="Skjul blokk">−</button></div>';
