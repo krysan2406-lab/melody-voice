@@ -50,7 +50,7 @@ for (const file of htmlFiles) {
     if (reference.startsWith('#')) {
       const anchor = reference.slice(1);
       if (anchor && !markupIds.get(file).has(anchor)) {
-        errors.push(\`${path.relative(ROOT, file)}: missing in-page target: ${reference}\`);
+        errors.push(`${path.relative(ROOT, file)}: missing in-page target: ${reference}`);
       }
       continue;
     }
