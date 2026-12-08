@@ -799,3 +799,27 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
 @media(prefers-reduced-motion:reduce){.teacher-account-menu .sidebar-user,.teacher-account-dropdown,.teacher-account-dropdown>a,.teacher-theme-switch button{transition:none;animation:none}}
 
 @media(min-width:721px){.app-shell.sidebar-is-collapsed .teacher-account-menu .teacher-account-dropdown,html.teacher-sidebar-compact .app-shell .teacher-account-menu .teacher-account-dropdown{position:fixed;top:96px;left:86px}}
+
+
+/* Paint the saved expanded teacher sidebar before page scripts run (721–960px). */
+@media(min-width:721px) and (max-width:960px){
+ html.teacher-sidebar-expanded .app-shell{grid-template-columns:244px minmax(0,1fr)}
+ html.teacher-sidebar-expanded .app-shell .sidebar{width:244px;align-items:stretch;padding:27px 17px 18px}
+ html.teacher-sidebar-expanded .app-shell .sidebar-brand{justify-content:flex-start;width:auto;padding:0 10px 22px}
+ html.teacher-sidebar-expanded .app-shell .brand-mark img{width:47px;height:47px}
+ html.teacher-sidebar-expanded .app-shell .brand-caption,
+ html.teacher-sidebar-expanded .app-shell .sidebar-user-copy,
+ html.teacher-sidebar-expanded .app-shell .user-menu-mark,
+ html.teacher-sidebar-expanded .app-shell .nav-label,
+ html.teacher-sidebar-expanded .app-shell .nav-link span,
+ html.teacher-sidebar-expanded .app-shell .sidebar-footer{display:initial}
+ html.teacher-sidebar-expanded .app-shell .sidebar-brand .brand-caption{display:block}
+ html.teacher-sidebar-expanded .app-shell .sidebar-collapse-toggle{margin-left:auto}
+ html.teacher-sidebar-expanded .app-shell .sidebar-user{justify-content:flex-start;width:auto;margin:22px 4px 28px;padding:11px 10px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045)}
+ html.teacher-sidebar-expanded .app-shell .nav-link{justify-content:flex-start;width:auto;min-height:43px;padding:0 11px}
+ html.teacher-sidebar-expanded .app-shell .nav-count{position:static;width:18px;height:18px;margin-left:auto}
+ html.teacher-sidebar-expanded .app-shell .side-nav{align-items:stretch}
+ html.teacher-sidebar-expanded .app-shell .nav-label-spaced{display:block}
+ html.teacher-sidebar-expanded .app-shell .sidebar-bottom{display:block;width:auto}
+ html.teacher-sidebar-expanded .app-shell .sidebar-bottom>.nav-link{margin-bottom:18px}
+}
