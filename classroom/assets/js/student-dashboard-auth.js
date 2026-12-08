@@ -19,6 +19,22 @@ function setText(selector, value) {
   document.querySelectorAll(selector).forEach((node) => { node.textContent = value; });
 }
 
+function setAvatar(node, name, avatarPath) {
+  if (!node) return;
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "E";
+  node.textContent = initials;
+  node.removeAttribute("aria-label");
+  if (avatarPath && /^https:\/\//i.test(avatarPath)) {
+    const image = document.createElement("img");
+    image.src = avatarPath;
+    image.alt = "";
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("error", () => { image.remove(); node.textContent = initials; }, { once: true });
+    node.replaceChildren(image);
+  }
+}
+
 async function loadStudentIdentity() {
   const { data: { session }, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
@@ -53,12 +69,11 @@ async function loadStudentIdentity() {
   if (studioError) throw studioError;
 
   const name = student?.preferred_name?.trim() || profile?.display_name?.trim() || user.email?.split("@")[0] || "Elev";
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "E";
+  const email = student?.email?.trim() || user.email || "";
+  const studioName = studio?.name?.trim() || "Din læringsstudio";
 
-  setText(".sidebar-user-copy strong", name);
-  setText(".top-profile-copy strong", name);
-  setText(".dropdown-user strong", name);
-  document.querySelectorAll(".avatar").forEach((node) => { node.textContent = initials; });
+  setText(".sidebar-user-copy strong, .top-profile-copy strong, .dropdown-user strong", name);
+  document.querySelectorAll(".avatar").forEach((node) => setAvatar(node, name, profile?.avatar_path));
 
   const welcome = $(".welcome-row h1");
   if (welcome) {
@@ -69,22 +84,21 @@ async function loadStudentIdentity() {
   }
 
   const sidebarRole = $(".sidebar-user-copy span");
-  if (sidebarRole) sidebarRole.textContent = "Elevprofil";
+  if (sidebarRole) sidebarRole.textContent = `Elev · ${studioName}`;
   const topRole = $(".top-profile-copy span");
   if (topRole) topRole.textContent = "Elev";
   const dropdownLabel = $(".dropdown-user small");
-  if (dropdownLabel) dropdownLabel.textContent = user.email || "Elevkonto";
+  if (dropdownLabel) dropdownLabel.textContent = email || "Elevkonto";
+  const studioLabel = $(".student-studio-name");
+  if (studioLabel) studioLabel.textContent = studioName;
 
-  const demoPill = $(".preview-pill");
-  if (demoPill) {
-    demoPill.textContent = "ELEV KONTO";
-    demoPill.classList.add("is-live-account");
-  }
+  const emailLabel = document.querySelector("[data-student-email]");
+  if (emailLabel) emailLabel.textContent = email;
 
   document.body.dataset.studentAuth = "authenticated";
   document.body.dataset.studentAuthReady = "true";
-  document.body.dataset.studentStudio = studio?.name || "";
-  document.body.dataset.studentEmail = student?.email || user.email || "";
+  document.body.dataset.studentStudio = studioName;
+  document.body.dataset.studentEmail = email;
 }
 
 loadStudentIdentity().catch((error) => {
