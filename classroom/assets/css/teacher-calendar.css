@@ -562,3 +562,6 @@
  .calendar-day.is-drop-target,.calendar-event.is-dragging,.calendar-mini-event.is-dragging{transform:none}
  .upcoming-action-group button{transition:none}
 }
+
+.upcoming-row.is-overdue{border-left:3px solid #b78a65;background:rgba(246,238,226,.35)}
+.upcoming-overdue-label{display:block;margin-top:3px;color:#a16f49;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
