@@ -147,28 +147,28 @@
           </a>
           <a class="stat-card teacher-search-item teacher-stat-card-link" href="./teacher-calendar.html" data-search="undervisning timer uke kalender" aria-label="Åpne kalenderen">
             <div class="stat-top"><span>TIMER DENNE UKEN</span><span class="stat-icon">◷</span></div>
-            <div class="stat-value">—</div>
-            <div class="stat-foot stat-foot-text"><span>Kalenderdata er ikke registrert ennå</span></div>
-            <p>Planlagte timer vises her når kalenderen kobles til.</p>
+            <div class="stat-value" id="teacherWeekLessonCount">—</div>
+            <div class="stat-foot stat-foot-text"><span id="teacherWeekLessonMeta">Henter kalenderdata …</span></div>
+            <p id="teacherWeekLessonHint">Planlagte og gjennomførte timer denne uken.</p>
           </a>
           <a class="stat-card teacher-search-item teacher-stat-card-link" href="./teacher-packages.html" data-search="pakker aktive saldo fire timer" aria-label="Åpne undervisningspakker">
             <div class="stat-top"><span>AKTIVE PAKKER</span><span class="stat-icon">▤</span></div>
-            <div class="stat-value">—</div>
-            <div class="stat-foot stat-foot-text"><span>Ingen pakkedata tilgjengelig ennå</span></div>
-            <p>Pakker vises når de registreres i studioet.</p>
+            <div class="stat-value" id="teacherActivePackageCount">—</div>
+            <div class="stat-foot stat-foot-text"><span id="teacherActivePackageMeta">Henter pakkedata …</span></div>
+            <p>Betalte pakker med timer igjen.</p>
           </a>
           <article class="stat-card stat-card-soft teacher-search-item teacher-renewal-card">
             <div class="stat-top"><span>PAKKER NÆRMER SEG SLUTTEN</span><span class="stat-icon">↗</span></div>
-            <div class="stat-value">—</div>
-            <div class="stat-foot stat-foot-text"><span>Ingen pakkedata tilgjengelig ennå</span></div>
-            <p>Oppfølging blir synlig når pakker registreres.</p>
+            <div class="stat-value" id="teacherPackagesEndingCount">—</div>
+            <div class="stat-foot stat-foot-text"><span id="teacherPackagesEndingMeta">Henter pakkedata …</span></div>
+            <p>Pakker med én undervisningstime igjen.</p>
           </article>
         </section>
 
         <section class="teacher-main-grid">
           <article class="panel teacher-schedule-panel teacher-search-item" id="calendar" data-search="timeplan kalender dagens undervisning elev">
             <div class="panel-heading">
-              <div><p class="eyebrow">MANDAG · 7. DESEMBER</p><h2>Dagens undervisning</h2></div>
+              <div><p class="eyebrow" id="teacherTodayLabel">DAGENS UNDERVISNING</p><h2>Dagens undervisning</h2></div>
               <a href="./teacher-calendar.html" class="teacher-view-link">UKEOVERSIKT ↗</a>
             </div>
             <div class="teacher-live-empty" id="teacherTodayLessons">
@@ -215,10 +215,10 @@
         <section class="teacher-lower-grid">
           <article class="panel teacher-packages-panel teacher-search-item" id="packages" data-search="undervisningspakker vokal piano sangundervisning pianoundervisning">
             <div class="panel-heading compact-heading"><div><p class="eyebrow">PAKKER OG TIMER</p><h2>Pakkeoversikt</h2></div><a class="teacher-view-link" href="./teacher-packages.html">ÅPNE PAKKEOVERSIKT ↗</a></div>
-            <div class="teacher-live-empty teacher-live-empty-compact">
+            <div class="teacher-live-empty teacher-live-empty-compact" id="teacherLivePackageSummary">
               <span class="teacher-live-empty-mark">▤</span>
-              <strong>Ingen undervisningspakker registrert</strong>
-              <p>Pakker og gjenstående timer vises her når pakkemodulen er koblet til studioets database.</p>
+              <strong>Laster pakker fra studioet …</strong>
+              <p>Oversikten viser registrerte pakker og tilgjengelig saldo.</p>
             </div>
           </article>
 
