@@ -962,3 +962,88 @@ body.modal-open{overflow:hidden}
     max-width:none;
   }
 }
+
+
+/* Final desktop workspace layout: all overview sections use the same full width */
+@media(min-width:901px){
+  .teacher-app-shell .main-area>.teacher-content{
+    display:flex;
+    width:100%;
+    max-width:1900px;
+    flex-direction:column;
+    align-items:stretch;
+    box-sizing:border-box;
+  }
+  .teacher-app-shell .teacher-content>.teacher-dashboard-tools,
+  .teacher-app-shell .teacher-content>.teacher-dashboard-stats-canvas,
+  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout,
+  .teacher-app-shell .teacher-content>.teacher-dashboard-canvas{
+    width:100%;
+    max-width:none;
+    min-width:0;
+    flex:0 0 auto;
+    align-self:stretch;
+    box-sizing:border-box;
+  }
+  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout{
+    display:grid;
+    grid-column:1/-1;
+    grid-template-columns:minmax(0,2fr) minmax(340px,.92fr);
+    align-items:stretch;
+    justify-self:stretch;
+    margin-inline:0;
+  }
+  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-calendar-column,
+  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
+    width:100%;
+    min-width:0;
+    max-width:none;
+  }
+}
+@media(min-width:901px) and (max-width:1240px){
+  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout{
+    grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr);
+    column-gap:13px;
+  }
+}
+
+/* Keep calendar period, sync status and segmented control from overlapping */
+.teacher-calendar-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.teacher-calendar-period{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:9px;
+  min-width:0;
+  flex:1 1 310px;
+}
+.teacher-calendar-period h3{
+  min-width:max-content;
+  white-space:nowrap;
+  overflow:visible;
+  text-overflow:clip;
+}
+.teacher-calendar-toolbar-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:12px;
+  flex:0 0 auto;
+  min-width:0;
+}
+.teacher-calendar-sync{
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+@media(max-width:720px){
+  .teacher-calendar-toolbar{align-items:flex-start}
+  .teacher-calendar-period{flex:1 1 100%;width:100%}
+  .teacher-calendar-period h3{min-width:0;white-space:nowrap}
+  .teacher-calendar-toolbar-actions{width:100%;justify-content:space-between}
+}
