@@ -38,15 +38,12 @@
   const overviewSide = document.getElementById('teacherDashboardOverviewSide');
   const planCard = document.querySelector('.teacher-plan-card');
   const inboxCard = document.querySelector('.teacher-inbox-preview');
-  const fixedInbox = document.createElement('aside');
-  fixedInbox.className = 'teacher-inbox-fixed';
-  fixedInbox.setAttribute('aria-label', 'Meldinger fra elever');
-  const fixedPlan = document.createElement('aside');
-  fixedPlan.className = 'teacher-plan-fixed';
-  fixedPlan.setAttribute('aria-label', 'Teacher plan');
-  if (inboxCard) fixedInbox.append(inboxCard);
-  if (planCard) fixedInbox.append(fixedPlan), fixedPlan.append(planCard);
-  if (overviewSide && (inboxCard || planCard)) overviewSide.append(fixedInbox);
+  // These two persistent cards are direct grid children so they share the
+  // exact height of the calendar column without inheriting old widget wrappers.
+  if (overviewSide) {
+    if (inboxCard) overviewSide.append(inboxCard);
+    if (planCard) overviewSide.append(planCard);
+  }
 
   definitions.forEach(def => {
     const statIndex = ['students-count', 'weekly-hours', 'active-packages', 'renewal-packages'].indexOf(def.id);
@@ -76,9 +73,12 @@
       const widget = nodes.get(id);
       if (!saved.hidden || !saved.hidden.includes(id)) containerFor(id).append(widget);
     });
-    if ((inboxCard || planCard) && !fixedInbox.isConnected) {
-      if (overviewSide) overviewSide.append(fixedInbox);
-      else canvas.append(fixedInbox);
+    if (!overviewSide && (inboxCard || planCard)) {
+      const fallback = document.createElement('div');
+      fallback.className = 'teacher-dashboard-overview-side';
+      if (inboxCard) fallback.append(inboxCard);
+      if (planCard) fallback.append(planCard);
+      canvas.before(fallback);
     }
   }
 
