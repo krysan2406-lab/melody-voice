@@ -521,3 +521,122 @@ body{font-size:15px;line-height:1.75}
   .privacy-page .privacy-main p,.privacy-page .privacy-main li{font-size:11px}
   .privacy-page .privacy-footer{flex-direction:column}
 }
+
+
+/* Scroll reveals and entrance choreography — matched to Melody Voice main site */
+.js .reveal{
+  opacity:0;
+  transform:translateY(30px);
+  transition:opacity .85s ease,transform .85s cubic-bezier(.2,.65,.25,1);
+  will-change:opacity,transform;
+}
+.js .reveal.is-visible{opacity:1;transform:translateY(0)}
+.js .reveal-delay-1{transition-delay:.12s}
+.js .reveal-delay-2{transition-delay:.24s}
+.js .reveal-delay-3{transition-delay:.36s}
+.js .reveal-delay-4{transition-delay:.48s}
+
+/* Hero: keep the frame still while its typography and portrait arrive in sequence. */
+.js .marketing-hero-copy.reveal{
+  opacity:1;transform:none;transition:none;will-change:auto;
+}
+.js .marketing-hero-copy.reveal > h1,
+.js .marketing-hero-copy.reveal > .marketing-hero-lead{
+  opacity:0;transform:translateY(18px);
+  transition:opacity .8s ease,transform .9s cubic-bezier(.2,.65,.25,1);
+  will-change:opacity,transform;
+}
+.js .marketing-hero-copy.reveal > .marketing-hero-actions,
+.js .marketing-hero-copy.reveal > .hero-assurance{
+  opacity:0;transform:translateY(15px);
+  transition:opacity .8s ease,transform .9s cubic-bezier(.2,.65,.25,1);
+  will-change:opacity,transform;
+}
+.js .marketing-hero-copy.reveal.is-visible > h1,
+.js .marketing-hero-copy.reveal.is-visible > .marketing-hero-lead,
+.js .marketing-hero-copy.reveal.is-visible > .marketing-hero-actions,
+.js .marketing-hero-copy.reveal.is-visible > .hero-assurance{
+  opacity:1;transform:translateY(0);
+}
+.js .marketing-hero-copy.reveal.is-visible > h1{transition-delay:.04s}
+.js .marketing-hero-copy.reveal.is-visible > .marketing-hero-lead{transition-delay:.18s}
+.js .marketing-hero-copy.reveal.is-visible > .marketing-hero-actions{transition-delay:.36s}
+.js .marketing-hero-copy.reveal.is-visible > .hero-assurance{transition-delay:.5s}
+.js .marketing-hero-actions > a{transition:transform .28s ease,background-color .28s ease,border-color .28s ease,box-shadow .28s ease}
+.js .marketing-hero-copy.reveal.is-visible .marketing-hero-actions > a:first-child{animation:classroom-cta-arrive .72s cubic-bezier(.2,.7,.2,1) .38s both}
+.js .marketing-hero-copy.reveal.is-visible .marketing-hero-actions > a:last-child{animation:classroom-cta-arrive .72s cubic-bezier(.2,.7,.2,1) .5s both}
+@keyframes classroom-cta-arrive{
+  from{opacity:0;transform:translateY(14px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Main-site portrait treatment: a gentle image settle and delayed caption. */
+.js .marketing-hero-visual.reveal{
+  opacity:1;transform:none;transition:none;will-change:auto;
+}
+.js .marketing-visual-photo img{
+  opacity:0;transform:translateY(22px) scale(1.045);
+  transition:opacity .95s ease .1s,transform 1.35s cubic-bezier(.2,.65,.25,1) .1s;
+  will-change:opacity,transform;
+}
+.js .marketing-hero-visual.reveal.is-visible .marketing-visual-photo img{
+  opacity:1;transform:translateY(0) scale(1);
+}
+.js .marketing-photo-caption{
+  opacity:0;transform:translateY(18px);
+  transition:opacity .8s ease .62s,transform .9s cubic-bezier(.2,.65,.25,1) .62s;
+}
+.js .marketing-hero-visual.reveal.is-visible .marketing-photo-caption{opacity:1;transform:translateY(0)}
+.js .marketing-visual-topline{
+  opacity:0;transform:translateY(8px);
+  transition:opacity .7s ease .12s,transform .75s cubic-bezier(.2,.65,.25,1) .12s;
+}
+.js .marketing-hero-visual.reveal.is-visible .marketing-visual-topline{opacity:1;transform:translateY(0)}
+.js .marketing-visual-student{
+  opacity:0;transform:translateY(12px);
+  transition:opacity .75s ease .42s,transform .85s cubic-bezier(.2,.65,.25,1) .42s;
+}
+.js .marketing-hero-visual.reveal.is-visible .marketing-visual-student{opacity:1;transform:translateY(0)}
+.js .marketing-visual-footer{
+  opacity:0;transition:opacity .7s ease .58s;
+}
+.js .marketing-hero-visual.reveal.is-visible .marketing-visual-footer{opacity:1}
+
+/* Delicate, tactile motion on cards — no large jumps or distracting effects. */
+.audience-card,.step-card,.difference-card{
+  transition:transform .42s cubic-bezier(.2,.65,.25,1),box-shadow .42s ease,border-color .35s ease;
+}
+@media(hover:hover) and (pointer:fine){
+  .audience-card:hover,.step-card:hover,.difference-card:hover{
+    transform:translateY(-3px);
+    border-color:#cbb89c;
+    box-shadow:0 15px 32px rgba(41,39,34,.065);
+  }
+}
+.student-mark-small{animation:classroom-monogram-float 4.8s ease-in-out infinite}
+@keyframes classroom-monogram-float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .js .reveal,
+  .js .marketing-hero-copy.reveal > h1,
+  .js .marketing-hero-copy.reveal > .marketing-hero-lead,
+  .js .marketing-hero-copy.reveal > .marketing-hero-actions,
+  .js .marketing-hero-copy.reveal > .hero-assurance,
+  .js .marketing-hero-visual.reveal,
+  .js .marketing-visual-photo img,
+  .js .marketing-photo-caption,
+  .js .marketing-visual-topline,
+  .js .marketing-visual-student,
+  .js .marketing-visual-footer,
+  .audience-card,.step-card,.difference-card,
+  .student-mark-small{
+    animation:none!important;
+    opacity:1!important;
+    transform:none!important;
+    transition:none!important;
+    will-change:auto!important;
+  }
+}
