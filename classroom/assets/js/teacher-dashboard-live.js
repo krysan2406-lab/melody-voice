@@ -298,8 +298,6 @@ async function loadTeacherDashboard() {
     if (pill) pill.innerHTML = "<i></i> LIVE-STUDIO";
     const sidebarFooter = document.querySelector(".sidebar-footer span:last-child");
     if (sidebarFooter) sidebarFooter.innerHTML = "TEACHER <b>·</b> LIVE";
-    setText("teacherMessageNavCount", "—");
-    setText("teacherInboxUnreadCount", "—");
     setText("teacherMaterialCount", "—");
 
     document.body.dataset.teacherLiveReady = "true";
