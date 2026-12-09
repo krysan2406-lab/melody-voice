@@ -50,9 +50,18 @@ form.addEventListener("submit", async (event) => {
     });
     if (error) throw error;
     if (!data.user?.email_confirmed_at) {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
       throw new Error("Bekreft e-postadressen din før du logger inn.");
     }
+
+    // Confirm the new student's session is the one persisted in this browser
+    // before redirecting away from the login form.
+    const { data: verifiedSession, error: verifyError } = await supabase.auth.getSession();
+    if (verifyError) throw verifyError;
+    if (!verifiedSession.session?.user || verifiedSession.session.user.id !== data.user.id) {
+      throw new Error("Elevkontoen kunne ikke aktiveres i denne nettleseren. Prøv å logge inn på nytt.");
+    }
+
     await routeByStudentMembership(data.user);
   } catch (error) {
     showStatus(error.message || "Kunne ikke logge inn. Kontroller e-postadresse og passord.");
