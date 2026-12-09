@@ -14,10 +14,10 @@
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261208-1">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261209-3">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261209-4">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
-  <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-3" defer></script>
+  <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-4" defer></script>
   <style>
     body:not([data-teacher-live-ready="true"]) .teacher-content { visibility: hidden; }
   </style>
@@ -131,6 +131,8 @@
           <div><span class="eyebrow">DITT ARBEIDSOMRÅDE</span><p>Tilpass oversikten ved å flytte, endre størrelse på eller skjule blokker.</p></div>
           <button class="teacher-primary-button" type="button" id="addDashboardWidget">＋ Legg til blokk</button>
         </div>
+
+        <div class="teacher-dashboard-stats-canvas" id="teacherDashboardStatsCanvas" aria-label="Nøkkeltall for undervisningen"></div>
 
         <section class="teacher-dashboard-overview-layout" aria-label="Kalender og kommunikasjon">
           <div class="teacher-dashboard-calendar-column">
