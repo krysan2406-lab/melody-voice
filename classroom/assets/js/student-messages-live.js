@@ -6,9 +6,6 @@ const state = {
   userId: null,
   studioId: null,
   studentId: null,
-  studentName: "Elev",
-  studentEmail: "",
-  studioName: "Melody Voice",
   messages: [],
   channel: null,
   loading: false,
@@ -128,9 +125,6 @@ async function loadContext() {
   state.userId = context.userId;
   state.studioId = context.studioId;
   state.studentId = context.studentId;
-  state.studentName = context.name;
-  state.studentEmail = context.email;
-  state.studioName = context.studioName;
   return true;
 }
 
