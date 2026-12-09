@@ -141,6 +141,21 @@
           </div>
         </section>
 
+        <section class="student-notifications-panel" id="studentLessonNotifications" aria-live="polite" hidden>
+          <header class="student-notifications-heading">
+            <div>
+              <p class="eyebrow">TIMEPLAN · OPPDATERINGER</p>
+              <h2>Endringer i undervisningen</h2>
+              <p>Her ser du når læreren avlyser eller flytter en time.</p>
+            </div>
+            <div class="student-notifications-actions">
+              <span class="student-notifications-count" id="studentLessonNotificationCount">00</span>
+              <button type="button" id="studentNotificationsMarkAllRead" hidden>Marker alle som lest</button>
+            </div>
+          </header>
+          <div class="student-notifications-list" id="studentLessonNotificationList"></div>
+        </section>
+
         <section class="dashboard-grid">
           <article class="panel calendar-panel student-calendar-panel search-item" id="calendar" data-search="kalender ukeplan time sangtime timeplan">
             <div class="student-calendar-heading">
