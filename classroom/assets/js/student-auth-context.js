@@ -31,8 +31,17 @@ export function applyStudentIdentity(context) {
 
   const { name, email, studioName, avatarPath } = context;
   document.querySelectorAll(
-    ".sidebar-user-copy strong, .top-profile-copy strong, .dropdown-user strong"
+    ".sidebar-user-copy strong, .top-profile-copy strong, .dropdown-user strong, .account-profile-copy strong, #studentAccountDisplayName"
   ).forEach((node) => { node.textContent = name; });
+
+  const accountEmail = $(".account-profile-copy span");
+  if (accountEmail) accountEmail.textContent = email || "E-postadresse ikke tilgjengelig";
+  const accountEmailValue = $("#studentAccountEmail");
+  if (accountEmailValue) accountEmailValue.textContent = email || "Ikke tilgjengelig";
+  const accountType = $("#studentAccountType");
+  if (accountType) accountType.textContent = "Elevkonto";
+  const accountStatus = $("#studentAccountStatus");
+  if (accountStatus) accountStatus.textContent = "AKTIV KONTO";
 
   document.querySelectorAll(".avatar").forEach((node) => {
     setAvatar(node, name, avatarPath);
@@ -69,6 +78,17 @@ export function applyStudentIdentity(context) {
   document.body.dataset.studentEmail = email;
   document.body.dataset.studentUserId = context.userId;
   document.body.dataset.studentProfileId = context.studentId;
+  document.body.dataset.studentName = name;
+  document.dispatchEvent(new CustomEvent("student:context-ready", {
+    detail: {
+      userId: context.userId,
+      studentId: context.studentId,
+      studioId: context.studioId,
+      name,
+      email,
+      studioName
+    }
+  }));
 }
 
 function showStudentPageError(error) {
