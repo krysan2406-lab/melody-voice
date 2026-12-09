@@ -71,3 +71,38 @@
 .student-live-package small{color:#827c73;font-size:9px;line-height:1.5}
 :root[data-theme="dark"] .student-live-package{border-color:var(--line);background:#302b24}
 :root[data-theme="dark"] .student-live-package-top,:root[data-theme="dark"] .student-live-package small{color:var(--muted)}
+
+
+/* Student notifications for lesson cancellations and schedule changes */
+.student-notifications-panel{margin:0 0 18px;padding:18px 20px;border:1px solid var(--line);border-left:3px solid var(--bronze);border-radius:6px;background:var(--white);box-shadow:0 7px 22px rgba(44,39,32,.035);animation:student-rise .38s cubic-bezier(.2,.72,.25,1) both}
+.student-notifications-panel[hidden]{display:none}
+.student-notifications-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:13px}
+.student-notifications-heading h2{margin:3px 0 3px;color:var(--ink);font:500 clamp(22px,2.4vw,29px)/1.08 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
+.student-notifications-heading>div:first-child>p:last-child{margin:0;color:var(--muted);font-size:9px;line-height:1.6}
+.student-notifications-actions{display:flex;align-items:center;gap:10px}
+.student-notifications-count{display:grid;place-items:center;min-width:31px;height:31px;padding:0 7px;border:1px solid var(--line);border-radius:50%;color:var(--bronze-dark);font:500 13px 'Cormorant Garamond',serif}
+.student-notifications-actions button,.student-notification-read{padding:8px 11px;border:1px solid var(--line);border-radius:3px;color:var(--bronze-dark);background:transparent;font:600 8px Manrope,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.student-notifications-actions button:hover,.student-notification-read:hover{border-color:var(--bronze);background:var(--paper)}
+.student-notifications-list{display:grid;gap:8px}
+.student-notification-card{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:start;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--paper) 45%,var(--white));transition:border-color .2s,background .2s}
+.student-notification-card.is-unread{border-left:2px solid var(--bronze);background:color-mix(in srgb,var(--sand) 19%,var(--white))}
+.student-notification-card.is-cancelled .student-notification-icon{color:#a66c5a;background:#f3e9e4}
+.student-notification-card.is-rescheduled .student-notification-icon{color:#8b724d;background:#f2eadb}
+.student-notification-icon{display:grid;place-items:center;width:31px;height:31px;border:1px solid var(--line);border-radius:50%;font:500 19px 'Cormorant Garamond',serif}
+.student-notification-content{min-width:0}
+.student-notification-content h3{margin:0 0 3px;color:var(--ink);font:600 10px Manrope,sans-serif}
+.student-notification-content>p{margin:0 0 9px;color:var(--muted);font-size:9px;line-height:1.6}
+.student-notification-detail{display:flex;flex-wrap:wrap;gap:7px 22px}
+.student-notification-detail>div{display:grid;gap:3px}
+.student-notification-detail span{color:var(--soft-muted);font-size:7px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.student-notification-detail strong{color:var(--ink);font-size:9px;font-weight:600}
+.student-notification-meta{margin-top:9px;color:var(--soft-muted);font-size:7px}
+.student-notification-read{align-self:center;white-space:nowrap}
+.student-notification-read-state{align-self:center;color:var(--soft-muted);font-size:8px}
+:root[data-theme="dark"] .student-notifications-panel{background:var(--white);border-color:var(--line);border-left-color:var(--bronze)}
+:root[data-theme="dark"] .student-notification-card{background:#302b24;border-color:var(--line)}
+:root[data-theme="dark"] .student-notification-card.is-unread{background:#383127;border-left-color:var(--bronze)}
+:root[data-theme="dark"] .student-notification-icon{background:#403729;border-color:var(--line)}
+:root[data-theme="dark"] .student-notification-card.is-cancelled .student-notification-icon{background:#40312d;color:#d7a08d}
+:root[data-theme="dark"] .student-notification-card.is-rescheduled .student-notification-icon{background:#403729;color:#d4b486}
+@media(max-width:650px){.student-notifications-panel{padding:14px 12px}.student-notifications-heading{align-items:flex-start}.student-notifications-actions{gap:6px}.student-notifications-actions button{padding:7px;font-size:7px}.student-notification-card{grid-template-columns:27px minmax(0,1fr);gap:9px;padding:11px}.student-notification-icon{width:27px;height:27px}.student-notification-read,.student-notification-read-state{grid-column:2;justify-self:start;margin-top:2px}}
