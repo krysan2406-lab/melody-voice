@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261208-1">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261209-2">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261209-3">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-3" defer></script>
@@ -127,11 +127,6 @@
           <div class="teacher-date-card"><span>DITT STUDIO</span><strong id="teacherStudioName">Melody Voice</strong><i id="teacherWeekLabel">Din undervisningsuke</i></div>
         </section>
 
-        <div class="teacher-dashboard-tools">
-          <div><span class="eyebrow">DITT ARBEIDSOMRÅDE</span><p>Tilpass oversikten ved å flytte, endre størrelse på eller skjule blokker.</p></div>
-          <button class="teacher-primary-button" type="button" id="addDashboardWidget">＋ Legg til blokk</button>
-        </div>
-
         <section class="teacher-dashboard-overview-layout" aria-label="Kalender og kommunikasjon">
           <div class="teacher-dashboard-calendar-column">
             <section class="teacher-calendar-overview teacher-search-item" id="teacherCalendarOverview" data-search="kalender måned uke undervisning timer">
@@ -150,9 +145,12 @@
               <button class="teacher-calendar-nav" id="teacherCalendarNext" type="button" aria-label="Neste periode">›</button>
               <button class="teacher-calendar-today" id="teacherCalendarToday" type="button">I dag</button>
             </div>
-            <div class="teacher-calendar-view-switch" role="group" aria-label="Kalendervisning">
-              <button type="button" data-calendar-view="month" class="is-active" aria-pressed="true">Måned</button>
-              <button type="button" data-calendar-view="week" aria-pressed="false">Uke</button>
+            <div class="teacher-calendar-toolbar-actions">
+              <span class="teacher-calendar-sync is-connecting" id="teacherCalendarSyncState" role="status" aria-live="polite"><i></i><span>Henter fra Supabase …</span></span>
+              <div class="teacher-calendar-view-switch" role="group" aria-label="Kalendervisning">
+                <button type="button" data-calendar-view="month" class="is-active" aria-pressed="true">Måned</button>
+                <button type="button" data-calendar-view="week" aria-pressed="false">Uke</button>
+              </div>
             </div>
           </div>
           <div class="teacher-calendar-weekdays" aria-hidden="true">
@@ -172,7 +170,14 @@
           </div>
           <aside class="teacher-dashboard-overview-side" id="teacherDashboardOverviewSide" aria-label="Kommunikasjon og abonnement"></aside>
         </section>
-        
+
+
+
+        <div class="teacher-dashboard-tools">
+          <div><span class="eyebrow">DITT ARBEIDSOMRÅDE</span><p>Tilpass oversikten ved å flytte, endre størrelse på eller skjule blokker.</p></div>
+          <button class="teacher-primary-button" type="button" id="addDashboardWidget">＋ Legg til blokk</button>
+        </div>
+
         <div class="teacher-dashboard-canvas" id="teacherDashboardCanvas" aria-label="Tilpassbar læreroversikt">
         <section class="stat-grid teacher-stat-grid" aria-label="Lærerens oversikt">
           <a class="stat-card stat-card-feature teacher-search-item teacher-stat-card-link" href="./teacher-students.html" data-search="aktive elever studentliste" aria-label="Åpne elevlisten">
@@ -302,7 +307,7 @@
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/teacher-dashboard-live.js?v=20261209-4"></script>
+  <script type="module" src="./assets/js/teacher-dashboard-live.js?v=20261209-5"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-message-count.js?v=20261209-2"></script>
 </body>
