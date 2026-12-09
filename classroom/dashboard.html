@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
-  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261208-2">
+  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261209-1">
   <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-1">
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-3">
   <style>
@@ -133,6 +133,18 @@
       </header>
 
       <div class="content-wrap">
+        <section class="student-notifications-panel" id="studentNotificationsPanel" aria-label="Oppdateringer fra læreren" hidden>
+          <div class="student-notifications-title">
+            <div>
+              <p class="eyebrow">OPPDATERINGER</p>
+              <h2>Endringer i timeplanen</h2>
+              <p>Her får du beskjed når læreren avlyser eller flytter en undervisningstime.</p>
+            </div>
+            <span class="student-notification-total" id="studentNotificationCount">00</span>
+          </div>
+          <div class="student-notification-list" id="studentNotificationList" aria-live="polite"></div>
+        </section>
+
         <section class="welcome-row" id="overview">
           <div>
             <p class="eyebrow">DIN PERSONLIGE LÆRINGSOVERSIKT</p>
@@ -310,8 +322,9 @@
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-3"></script>
-  <script type="module" src="./assets/js/student-calendar-live.js?v=20261209-4"></script>
+  <script type="module" src="./assets/js/student-calendar-live.js?v=20261209-5"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261209-4"></script>
+  <script type="module" src="./assets/js/student-dashboard-notifications.js?v=20261209-1"></script>
 </body>
 </html>
