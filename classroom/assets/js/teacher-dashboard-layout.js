@@ -29,6 +29,7 @@
   const mainGrid = document.querySelector('.teacher-main-grid');
   const rightColumn = document.querySelector('.teacher-right-column');
   const lowerGrid = document.querySelector('.teacher-lower-grid');
+  const overviewSide = document.getElementById('teacherDashboardOverviewSide');
   const planCard = document.querySelector('.teacher-plan-card');
   const inboxCard = document.querySelector('.teacher-inbox-preview');
   const fixedInbox = document.createElement('aside');
@@ -39,6 +40,7 @@
   fixedPlan.setAttribute('aria-label', 'Teacher plan');
   if (inboxCard) fixedInbox.append(inboxCard);
   if (planCard) fixedInbox.append(fixedPlan), fixedPlan.append(planCard);
+  if (overviewSide && (inboxCard || planCard)) overviewSide.append(fixedInbox);
 
   definitions.forEach(def => {
     const statIndex = ['students-count', 'weekly-hours', 'active-packages', 'renewal-packages'].indexOf(def.id);
@@ -67,12 +69,11 @@
     initialOrder.forEach(id => {
       const widget = nodes.get(id);
       if (!saved.hidden || !saved.hidden.includes(id)) canvas.append(widget);
-      if (id === 'today-lessons') {
-        if (inboxCard || planCard) canvas.append(fixedInbox);
-      }
     });
-    if (inboxCard && !fixedInbox.isConnected) canvas.append(fixedInbox);
-    if ((inboxCard || planCard) && !fixedInbox.isConnected) canvas.append(fixedInbox);
+    if ((inboxCard || planCard) && !fixedInbox.isConnected) {
+      if (overviewSide) overviewSide.append(fixedInbox);
+      else canvas.append(fixedInbox);
+    }
   }
 
   function persist() {
