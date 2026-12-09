@@ -424,15 +424,81 @@ async function loadTeacherDashboard() {
       calendarState.month = range.today.slice(0,7);
       await refreshCalendarLessons();
     });
-    document.querySelectorAll("[data-calendar-view]").forEach(button => button.addEventListener("click", async () => {
-      calendarState.view = button.dataset.calendarView;
+    const calendarViewSwitch = document.querySelector(".teacher-calendar-view-switch");
+
+    async function switchCalendarView(button) {
+      const nextView = button.dataset.calendarView;
+      if (!nextView || nextView === calendarState.view) return;
+
+      const nextState = { ...calendarState, view: nextView };
+      const nextRange = calendarVisibleRange(nextState);
+      const nextRangeKey = `${nextRange.start}|${nextRange.end}`;
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const content = $("teacherCalendarContent") || $("teacherCalendarDays");
+      let nextLessons = lessons;
+
+      // Fetch the target range before changing the visible calendar, avoiding an empty flash.
+      if (nextRangeKey !== loadedCalendarRange) {
+        try {
+          nextLessons = await fetchLessonsBetween(
+            staff.studio_id,
+            nextRange.start,
+            nextRange.end,
+            timezone
+          );
+        } catch (error) {
+          console.error("Could not load selected calendar view", {
+            message: error?.message || "Unknown error",
+            code: error?.code || null
+          });
+          setCalendarSyncState("error", "Kunne ikke laste visningen");
+          return;
+        }
+      }
+
+      const previousHeight = content?.getBoundingClientRect().height || 0;
+      if (content && !reducedMotion && typeof content.animate === "function") {
+        content.style.height = `${previousHeight}px`;
+        content.style.overflow = "hidden";
+      }
+
+      calendarState.view = nextView;
+      lessons = nextLessons;
+      loadedCalendarRange = nextRangeKey;
       document.querySelectorAll("[data-calendar-view]").forEach(item => {
         const active = item === button;
         item.classList.toggle("is-active", active);
         item.setAttribute("aria-pressed", String(active));
       });
-      await refreshCalendarLessons();
-    }));
+      calendarViewSwitch?.classList.toggle("is-week", nextView === "week");
+
+      renderCalendar();
+
+      if (content && !reducedMotion && typeof content.animate === "function") {
+        const nextHeight = content.scrollHeight;
+        const heightAnimation = content.animate(
+          [{ height: `${previousHeight}px` }, { height: `${nextHeight}px` }],
+          { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" }
+        );
+        const fadeAnimation = content.animate(
+          [
+            { opacity: .68, transform: "translateY(5px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ],
+          { duration: 300, easing: "cubic-bezier(.22,1,.36,1)" }
+        );
+        await Promise.all([
+          heightAnimation.finished.catch(() => {}),
+          fadeAnimation.finished.catch(() => {})
+        ]);
+        content.style.height = "";
+        content.style.overflow = "";
+      }
+    }
+
+    document.querySelectorAll("[data-calendar-view]").forEach(button => {
+      button.addEventListener("click", () => switchCalendarView(button));
+    });
     $("teacherCalendarDays")?.addEventListener("click", async event => {
       const button = event.target.closest("[data-calendar-date]");
       if (!button) return;
