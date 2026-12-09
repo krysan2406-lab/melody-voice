@@ -1562,6 +1562,25 @@
     "Elever får tilgang gjennom en personlig invitasjon.": "Ученики получают доступ по личному приглашению."
   });
 
+  Object.assign(dictionaries.uk, {
+    "Velg hvordan du vil fortsette. Elever bruker invitasjonen fra læreren, mens lærere åpner sitt eget studio.": "Оберіть, як продовжити. Учні використовують запрошення від викладача, а викладачі відкривають власну студію.",
+    "Logg inn med kontoen du opprettet via invitasjonen fra læreren.": "Увійдіть за допомогою облікового запису, створеного після запрошення викладача.",
+    "Logg inn eller opprett ditt lærerstudio med Google eller e-post.": "Увійдіть або створіть студію викладача за допомогою Google чи електронної пошти.",
+    "Elever får tilgang gjennom en personlig invitasjon. Google-innlogging og registrering er kun tilgjengelig for lærerkontoer.": "Учні отримують доступ через особисте запрошення. Вхід і реєстрація через Google доступні лише викладачам.",
+    "Lærerkonto | Melody Voice Classroom": "Обліковий запис викладача | Melody Voice Classroom",
+    " etter en bekreftelseslenke. Når du har bekreftet e-posten, kan du fortsette og opprette studioet ditt.": " на наявність посилання для підтвердження. Після підтвердження пошти ви зможете продовжити та створити студію.",
+    "Det finnes allerede en konto med denne e-postadressen. Velg «Jeg har allerede konto» og logg inn.": "Обліковий запис із цією адресою електронної пошти вже існує. Оберіть «У мене вже є обліковий запис» і увійдіть."
+  });
+  Object.assign(dictionaries.ru, {
+    "Velg hvordan du vil fortsette. Elever bruker invitasjonen fra læreren, mens lærere åpner sitt eget studio.": "Выберите, как продолжить. Ученики используют приглашение преподавателя, а преподаватели открывают собственную студию.",
+    "Logg inn med kontoen du opprettet via invitasjonen fra læreren.": "Войдите с аккаунтом, созданным после приглашения преподавателя.",
+    "Logg inn eller opprett ditt lærerstudio med Google eller e-post.": "Войдите или создайте студию преподавателя с помощью Google или электронной почты.",
+    "Elever får tilgang gjennom en personlig invitasjon. Google-innlogging og registrering er kun tilgjengelig for lærerkontoer.": "Ученики получают доступ по личному приглашению. Вход и регистрация через Google доступны только преподавателям.",
+    "Lærerkonto | Melody Voice Classroom": "Аккаунт преподавателя | Melody Voice Classroom",
+    " etter en bekreftelseslenke. Når du har bekreftet e-posten, kan du fortsette og opprette studioet ditt.": " на наличие ссылки для подтверждения. После подтверждения почты вы сможете продолжить и создать студию.",
+    "Det finnes allerede en konto med denne e-postadressen. Velg «Jeg har allerede konto» og logg inn.": "Аккаунт с этим адресом электронной почты уже существует. Выберите «У меня уже есть аккаунт» и войдите."
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
