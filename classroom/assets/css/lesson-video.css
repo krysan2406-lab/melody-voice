@@ -84,3 +84,52 @@
   .lesson-logout-link{padding:8px 10px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.lesson-welcome{animation:none}}
+
+
+/* Custom Melody Voice pre-join experience */
+.lesson-prejoin{
+  position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(22px,4vw,52px);overflow:auto;color:#eee7dc;
+  background:radial-gradient(ellipse at 12% 0%,rgba(177,146,105,.2),transparent 42%),
+    linear-gradient(135deg,#292722 0%,#211f1b 100%)
+}
+.lesson-prejoin[hidden]{display:none!important}
+.prejoin-copy{max-width:680px;margin:0 auto 26px;width:100%;text-align:center}
+.prejoin-copy .eyebrow{color:#b89a72}
+.prejoin-copy h2{margin:8px 0;font:400 clamp(30px,3.2vw,44px)/1 'Cormorant Garamond',Georgia,serif;color:#f7f1e8}
+.prejoin-copy h2 em{color:#b89a72;font-weight:400}
+.prejoin-description{margin:9px 0 0;color:#c2b8aa;font-size:12px;line-height:1.7}
+.prejoin-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(250px,.85fr);gap:clamp(18px,3vw,34px);width:100%;max-width:900px;margin:0 auto;align-items:center}
+.prejoin-preview-wrap{min-width:0}
+.prejoin-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;border:1px solid rgba(194,166,127,.3);border-radius:8px;background:radial-gradient(ellipse at 50% 45%,#4b4134,#171614 70%)}
+.prejoin-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.prejoin-preview-empty{display:flex;flex-direction:column;align-items:center;gap:12px;color:#c8bdad;font-size:10px;letter-spacing:.08em}
+.prejoin-avatar{display:grid;place-items:center;width:76px;height:76px;border:1px solid rgba(194,166,127,.5);border-radius:50%;color:#c5a77d;font:400 38px 'Cormorant Garamond',Georgia,serif}
+.prejoin-preview-label{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.12);border-radius:3px;background:rgba(20,19,17,.72);color:#e7ddce;font-size:8px;letter-spacing:.12em}
+.prejoin-preview-label i{width:6px;height:6px;border-radius:50%;background:#b89a72}
+.prejoin-device-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.prejoin-device-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px;border:1px solid rgba(194,166,127,.28);border-radius:4px;background:rgba(255,255,255,.035);color:#e9e0d3;font:600 9px Manrope,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.prejoin-device-button:hover,.prejoin-device-button[aria-pressed=true]{border-color:#b89a72;background:rgba(184,154,114,.16)}
+.prejoin-control-icon{color:#c5a77d;font-size:17px}
+.prejoin-settings{display:flex;flex-direction:column;gap:13px;min-width:0}
+.prejoin-field{display:flex;flex-direction:column;gap:7px;color:#bda98e;font-size:8px;font-weight:700;letter-spacing:.14em}
+.prejoin-field input,.prejoin-field select{width:100%;min-height:42px;padding:0 12px;border:1px solid rgba(194,166,127,.3);border-radius:4px;outline:none;background:#171614;color:#f2ece3;font:500 11px Manrope,sans-serif;letter-spacing:normal}
+.prejoin-field input:focus,.prejoin-field select:focus{border-color:#c5a77d;box-shadow:0 0 0 2px rgba(197,167,125,.12)}
+.prejoin-hint{min-height:30px;margin:0;color:#bfb4a5;font-size:9px;line-height:1.6}
+.prejoin-join-button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:49px;padding:0 16px;border:1px solid #b99a72;border-radius:4px;background:#b99a72;color:#211f1b;font:700 10px Manrope,sans-serif;letter-spacing:.04em;cursor:pointer;transition:transform .2s,background .2s}
+.prejoin-join-button:hover:not(:disabled){transform:translateY(-1px);background:#c8aa82}
+.prejoin-join-button:disabled{opacity:.45;cursor:not-allowed}
+.prejoin-secure-note{display:flex;align-items:center;gap:8px;margin:0;color:#b9afa2;font-size:9px;line-height:1.5}
+.prejoin-secure-note span{color:#c5a77d}
+@media(max-width:700px){
+  .lesson-prejoin{padding:20px 15px;justify-content:flex-start}
+  .prejoin-copy{margin:0 auto 17px}
+  .prejoin-copy h2{font-size:34px}
+  .prejoin-description{font-size:10px}
+  .prejoin-grid{grid-template-columns:1fr;gap:15px;max-width:460px}
+  .prejoin-preview{aspect-ratio:16/8}
+  .prejoin-settings{gap:10px}
+  .prejoin-field input,.prejoin-field select{min-height:39px}
+  .prejoin-join-button{min-height:45px}
+}
+@media(prefers-reduced-motion:reduce){.prejoin-device-button,.prejoin-join-button{transition:none}}
