@@ -1,0 +1,25 @@
+.student-auth-error-panel{
+  position:fixed;inset:0;z-index:12000;display:grid;place-content:center;
+  padding:24px;background:rgba(248,246,241,.98);color:#302b24;
+}
+.student-auth-error-panel>*{box-sizing:border-box}
+.student-auth-error-panel .student-auth-error-eyebrow{
+  margin:0 0 12px;color:#a88962;font:600 9px/1.5 Manrope,sans-serif;letter-spacing:.2em
+}
+.student-auth-error-panel h1{
+  margin:0 0 10px;font:500 clamp(28px,5vw,38px)/1.1 "Cormorant Garamond",Georgia,serif
+}
+.student-auth-error-panel>p:not(.student-auth-error-eyebrow){
+  max-width:440px;margin:0;color:#82796d;font:400 12px/1.7 Manrope,sans-serif
+}
+.student-auth-error-actions{display:flex;align-items:center;gap:16px;margin-top:22px}
+.student-auth-error-actions button{
+  padding:11px 16px;border:1px solid #a88962;border-radius:3px;background:#a88962;
+  color:#fff;font:600 10px Manrope,sans-serif;cursor:pointer
+}
+.student-auth-error-actions a{color:#806849;font:600 10px Manrope,sans-serif;text-decoration:none}
+.student-auth-error-actions a:hover{text-decoration:underline}
+@media(prefers-color-scheme:dark){
+  .student-auth-error-panel{background:rgba(36,33,29,.98);color:#f3eee6}
+  .student-auth-error-panel>p:not(.student-auth-error-eyebrow){color:#b8ad9e}
+}
