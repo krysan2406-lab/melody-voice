@@ -72,11 +72,32 @@ function pkcs1ToPkcs8(pem: string): string {
 }
 
 async function importJaasPrivateKey(pemValue: string) {
-  const pem = pemValue.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").trim();
-  if (pem.includes("-----BEGIN RSA PRIVATE KEY-----")) {
-    return await importPKCS8(pkcs1ToPkcs8(pem), "RS256");
+  const normalized = pemValue
+    .replace(/\\r\\n/g, "\n")
+    .replace(/\\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .trim();
+
+  // PKCS#1 RSA PEM: convert the DER payload to PKCS#8 for jose.
+  if (normalized.includes("-----BEGIN RSA PRIVATE KEY-----")) {
+    return await importPKCS8(pkcs1ToPkcs8(normalized), "RS256");
   }
-  if (pem.includes("-----BEGIN PRIVATE KEY-----")) return await importPKCS8(pem, "RS256");
+
+  // Standard PKCS#8 PEM.
+  if (normalized.includes("-----BEGIN PRIVATE KEY-----")) {
+    return await importPKCS8(normalized, "RS256");
+  }
+
+  // Some editors/secret managers may have stored only the Base64 body
+  // without the PEM BEGIN/END lines. The MII... prefix is typical of
+  // a DER-encoded PKCS#8 PrivateKeyInfo structure.
+  const base64 = normalized.replace(/\s/g, "");
+  if (/^MII[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
+    const lines = base64.match(/.{1,64}/g)?.join("\n") ?? "";
+    const wrappedPem = `-----BEGIN PRIVATE KEY-----\n${lines}\n-----END PRIVATE KEY-----`;
+    return await importPKCS8(wrappedPem, "RS256");
+  }
+
   throw new Error("Unsupported JaaS private key format");
 }
 
