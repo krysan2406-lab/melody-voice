@@ -136,7 +136,7 @@ async function loadStudentContext() {
   const { data: { session }, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
   if (!session?.user) {
-    location.replace("./login.html");
+    location.replace("./student-login.html");
     return false;
   }
 
@@ -170,6 +170,8 @@ async function loadStudentContext() {
 
   state.student = profile;
   state.studioId = membership.studio_id;
+  document.body.dataset.studentAuth = "authenticated";
+  document.body.dataset.studentAuthReady = "true";
   state.studioName = studio?.name?.trim() || "Melody Voice";
   state.timezone = studio?.timezone || "Europe/Oslo";
   setStudentIdentity(profile, session.user, state.studioName);
