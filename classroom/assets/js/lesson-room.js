@@ -68,7 +68,7 @@ async function refreshDevices() {
 function stopPreview() {
   previewStream?.getTracks().forEach((track) => track.stop());
   previewStream = null;
-  if (previewVideo) previewVideo.srcObject = null;
+  if (previewVideo) { previewVideo.srcObject = null; previewVideo.hidden = true; }
 }
 async function updatePreview() {
   stopPreview();
@@ -90,7 +90,7 @@ async function updatePreview() {
       video: cameraEnabled ? (cameraSelect.value ? { deviceId: { exact: cameraSelect.value } } : true) : false
     };
     previewStream = await navigator.mediaDevices.getUserMedia(constraints);
-    if (previewVideo) previewVideo.srcObject = previewStream;
+    if (previewVideo) { previewVideo.srcObject = previewStream; previewVideo.hidden = !cameraEnabled; }
     if (previewEmpty) previewEmpty.hidden = cameraEnabled;
     hint.textContent = "Enhetene er klare. Forhåndsvisningen vises bare for deg.";
     await refreshDevices();
