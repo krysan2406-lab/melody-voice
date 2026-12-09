@@ -46,3 +46,8 @@
 .student-upload-fields select:focus{border-color:var(--bronze)}
 #studentUploadFeedback[data-state="error"]{color:#a45f52}
 #studentUploadFeedback[data-state="success"]{color:var(--bronze-dark)}
+
+/* Three compact fields for student uploads: subject, title and teacher note. */
+.student-upload-fields{grid-template-columns:minmax(100px,.65fr) minmax(150px,.9fr) minmax(220px,1.45fr)}
+@media(max-width:800px){.student-upload-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.student-upload-fields{grid-template-columns:1fr}}
