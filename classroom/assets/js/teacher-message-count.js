@@ -14,6 +14,74 @@ function renderCount(value) {
   });
 }
 
+async function renderDashboardPreview() {
+  const host = document.getElementById("teacherUnreadMessages");
+  if (!host) return;
+
+  const { data: unread, error } = await supabase
+    .from("classroom_messages")
+    .select("id, student_profile_id, body, created_at")
+    .eq("studio_id", studioId)
+    .neq("sender_user_id", currentUserId)
+    .is("read_at", null)
+    .order("created_at", { ascending: false })
+    .limit(3);
+  if (error) throw error;
+
+  host.replaceChildren();
+  if (!unread?.length) {
+    const empty = document.createElement("div");
+    empty.className = "teacher-live-empty teacher-live-empty-compact";
+    const mark = document.createElement("span");
+    mark.className = "teacher-live-empty-mark";
+    mark.textContent = "✉";
+    const title = document.createElement("strong");
+    title.textContent = "Ingen uleste meldinger";
+    const copy = document.createElement("p");
+    copy.textContent = "Nye meldinger fra elevene dine vises her.";
+    empty.append(mark, title, copy);
+    host.append(empty);
+    return;
+  }
+
+  const studentIds = [...new Set(unread.map((message) => message.student_profile_id))];
+  const { data: profiles, error: profileError } = await supabase
+    .from("student_profiles")
+    .select("id, preferred_name, email")
+    .eq("studio_id", studioId)
+    .in("id", studentIds);
+  if (profileError) throw profileError;
+  const profileMap = new Map((profiles || []).map((profile) => [profile.id, profile]));
+
+  for (const message of unread) {
+    const student = profileMap.get(message.student_profile_id);
+    const name = student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
+    const row = document.createElement("a");
+    row.className = "teacher-inbox-row";
+    row.href = "./teacher-messages.html?student=" + encodeURIComponent(message.student_profile_id);
+
+    const avatar = document.createElement("span");
+    avatar.className = "message-avatar";
+    avatar.textContent = name.slice(0, 1).toLocaleUpperCase("no");
+
+    const copy = document.createElement("span");
+    copy.className = "teacher-inbox-copy";
+    const title = document.createElement("strong");
+    title.textContent = name;
+    const body = document.createElement("small");
+    body.textContent = message.body;
+    copy.append(title, body);
+
+    const time = document.createElement("time");
+    time.textContent = new Intl.DateTimeFormat("nb-NO", {
+      hour: "2-digit", minute: "2-digit"
+    }).format(new Date(message.created_at));
+
+    row.append(avatar, copy, time);
+    host.append(row);
+  }
+}
+
 async function refreshCount() {
   if (!studioId || !currentUserId) return;
   if (loading) {
@@ -32,6 +100,9 @@ async function refreshCount() {
         .is("read_at", null);
       if (error) throw error;
       renderCount(count || 0);
+      const dashboardCount = document.getElementById("teacherInboxUnreadCount");
+      if (dashboardCount) dashboardCount.textContent = String(count || 0);
+      await renderDashboardPreview();
     } while (pending);
   } catch (error) {
     console.error("Could not refresh teacher unread message count", {
