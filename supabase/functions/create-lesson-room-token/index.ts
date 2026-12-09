@@ -57,7 +57,7 @@ function concatBytes(...parts: Uint8Array[]): Uint8Array {
 
 function pkcs1ToPkcs8(pem: string): string {
   const base64 = pem.replace("-----BEGIN RSA PRIVATE KEY-----", "")
-    .replace("-----END RSA PRIVATE KEY-----", "").replace(/\\s/g, "");
+    .replace("-----END RSA PRIVATE KEY-----", "").replace(/\s/g, "");
   const pkcs1 = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
   const version = new Uint8Array([0x02, 0x01, 0x00]);
   const rsaAlgorithm = new Uint8Array([
