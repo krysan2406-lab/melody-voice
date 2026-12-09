@@ -1,0 +1,215 @@
+import { supabase } from "./core/supabase-client.js";
+
+let contextPromise = null;
+let errorPanel = null;
+
+const $ = (selector, root = document) => root.querySelector(selector);
+
+function setAvatar(node, name, avatarPath) {
+  if (!node) return;
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2)
+    .map((part) => part[0]).join("").toLocaleUpperCase() || "E";
+  node.replaceChildren(document.createTextNode(initials));
+  node.setAttribute("aria-label", name);
+
+  if (!avatarPath || !/^https:\/\//i.test(avatarPath)) return;
+
+  const image = document.createElement("img");
+  image.src = avatarPath;
+  image.alt = "";
+  image.loading = "lazy";
+  image.referrerPolicy = "no-referrer";
+  image.addEventListener("error", () => {
+    image.remove();
+    node.textContent = initials;
+  }, { once: true });
+  node.replaceChildren(image);
+}
+
+export function applyStudentIdentity(context) {
+  if (!context || !document.body) return;
+
+  const { name, email, studioName, avatarPath } = context;
+  document.querySelectorAll(
+    ".sidebar-user-copy strong, .top-profile-copy strong, .dropdown-user strong"
+  ).forEach((node) => { node.textContent = name; });
+
+  document.querySelectorAll(".avatar").forEach((node) => {
+    setAvatar(node, name, avatarPath);
+  });
+
+  const sidebarRole = $(".sidebar-user-copy span");
+  if (sidebarRole) sidebarRole.textContent = "Elev · " + studioName;
+
+  const topRole = $(".top-profile-copy span");
+  if (topRole) topRole.textContent = "Elev";
+
+  const dropdownEmail = $(".dropdown-user small");
+  if (dropdownEmail) dropdownEmail.textContent = email || "Elevkonto";
+
+  document.querySelectorAll(".student-studio-name").forEach((node) => {
+    node.textContent = studioName;
+  });
+
+  document.querySelectorAll("[data-student-email]").forEach((node) => {
+    node.textContent = email;
+  });
+
+  const welcome = $(".welcome-row h1");
+  if (welcome) {
+    welcome.replaceChildren(document.createTextNode("Hei, " + name + " "));
+    const heart = document.createElement("em");
+    heart.textContent = "♡";
+    welcome.append(heart);
+  }
+
+  document.body.dataset.studentAuth = "authenticated";
+  document.body.dataset.studentAuthReady = "true";
+  document.body.dataset.studentStudio = studioName;
+  document.body.dataset.studentEmail = email;
+  document.body.dataset.studentUserId = context.userId;
+  document.body.dataset.studentProfileId = context.studentId;
+}
+
+function showStudentPageError(error) {
+  if (errorPanel?.isConnected) return;
+
+  const panel = document.createElement("section");
+  panel.className = "student-auth-error-panel";
+  panel.setAttribute("role", "alert");
+
+  const eyebrow = document.createElement("p");
+  eyebrow.className = "student-auth-error-eyebrow";
+  eyebrow.textContent = "MELODY VOICE · CLASSROOM";
+
+  const title = document.createElement("h1");
+  title.textContent = "Kunne ikke åpne elevkontoen.";
+
+  const copy = document.createElement("p");
+  copy.textContent = error?.message ||
+    "Vi kunne ikke hente elevprofilen. Kontroller tilkoblingen og prøv igjen.";
+
+  const actions = document.createElement("div");
+  actions.className = "student-auth-error-actions";
+
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.textContent = "Prøv igjen";
+  retry.addEventListener("click", () => window.location.reload());
+
+  const login = document.createElement("a");
+  login.href = "./student-login.html";
+  login.textContent = "Til elevinnlogging";
+
+  actions.append(retry, login);
+  panel.append(eyebrow, title, copy, actions);
+  document.body.append(panel);
+  document.body.dataset.studentAuthError = "true";
+  errorPanel = panel;
+}
+
+async function loadStudentContext() {
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+
+  if (!session?.user) {
+    window.location.replace("./student-login.html");
+    return null;
+  }
+
+  const user = session.user;
+  const { data: membership, error: membershipError } = await supabase
+    .from("studio_members")
+    .select("id, studio_id, role, status")
+    .eq("user_id", user.id)
+    .eq("role", "student")
+    .eq("status", "active")
+    .limit(1)
+    .maybeSingle();
+
+  if (membershipError) throw membershipError;
+  if (!membership) {
+    const error = new Error(
+      "Denne kontoen har ikke et aktivt elevmedlemskap. Logg inn med riktig elevkonto eller kontakt læreren din."
+    );
+    error.code = "STUDENT_MEMBERSHIP_NOT_FOUND";
+    throw error;
+  }
+
+  const [
+    { data: profile, error: profileError },
+    { data: student, error: studentError },
+    { data: studio, error: studioError }
+  ] = await Promise.all([
+    supabase.from("profiles")
+      .select("display_name, avatar_path, locale")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    supabase.from("student_profiles")
+      .select("id, studio_id, studio_member_id, preferred_name, email")
+      .eq("studio_member_id", membership.id)
+      .eq("studio_id", membership.studio_id)
+      .maybeSingle(),
+    supabase.from("studios")
+      .select("id, name, timezone")
+      .eq("id", membership.studio_id)
+      .maybeSingle()
+  ]);
+
+  if (profileError) throw profileError;
+  if (studentError) throw studentError;
+  if (studioError) throw studioError;
+  if (!student) {
+    const error = new Error("Elevprofilen er ikke koblet til denne kontoen.");
+    error.code = "STUDENT_PROFILE_NOT_FOUND";
+    throw error;
+  }
+
+  const context = {
+    user,
+    userId: user.id,
+    membership,
+    student,
+    studentId: student.id,
+    studio,
+    studioId: membership.studio_id,
+    name: student.preferred_name?.trim() ||
+      profile?.display_name?.trim() ||
+      user.email?.split("@")[0] || "Elev",
+    email: student.email?.trim() || user.email || "",
+    studioName: studio?.name?.trim() || "Melody Voice",
+    timezone: studio?.timezone || "Europe/Oslo",
+    locale: profile?.locale || "no",
+    avatarPath: profile?.avatar_path || null
+  };
+
+  applyStudentIdentity(context);
+  return context;
+}
+
+export function getStudentContext() {
+  if (!contextPromise) {
+    contextPromise = loadStudentContext().catch((error) => {
+      if (error?.code !== "STUDENT_MEMBERSHIP_NOT_FOUND" &&
+          error?.code !== "STUDENT_PROFILE_NOT_FOUND") {
+        console.error("Student page authentication failed", {
+          message: error?.message || "Unknown error",
+          code: error?.code || null
+        });
+      }
+      showStudentPageError(error);
+      throw error;
+    });
+  }
+  return contextPromise;
+}
+
+export async function initializeStudentPage() {
+  if (!document.body) return null;
+  document.body.dataset.studentPageProtected = "true";
+  try {
+    return await getStudentContext();
+  } catch {
+    return null;
+  }
+}
