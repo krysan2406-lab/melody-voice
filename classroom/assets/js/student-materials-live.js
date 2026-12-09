@@ -1,10 +1,10 @@
-import { supabase } from "./core/supabase-client.js?v=20261209-2";
+import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 import {
   createMaterialId, makeMaterialStoragePath, inspectMaterialFile,
   uploadMaterialFile, downloadMaterialFile, formatMaterialSize,
   materialTypeLabel, materialIcon, explainMaterialError
-} from "./classroom-materials-common.js?v=20261209-2";
+} from "./classroom-materials-common.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { context: null, materials: [], channel: null, loading: false };
