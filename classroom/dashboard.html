@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
-  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261209-1">
+  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261209-2">
   <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-1">
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-3">
   <style>
@@ -196,6 +196,13 @@
               <div id="studentPackageContent" aria-live="polite"><div class="student-empty-state"><span class="student-empty-icon" aria-hidden="true">✳</span><strong>Laster undervisningspakken</strong><p>Henter oppdatert informasjon fra læreren din.</p></div></div>
             </article>
 
+            <article class="panel message-panel student-message-dashboard-panel search-item" id="messages" data-search="meldinger kommunikasjon lærer">
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Meldinger fra læreren</h2></div><span class="message-unread" id="studentMessageUnreadLabel">0 NYE</span></div>
+              <div class="student-message-preview-list" id="studentMessagePreviewList" aria-live="polite"><div class="student-empty-state student-message-empty"><span class="student-empty-icon" aria-hidden="true">✉</span><strong>Ingen nye meldinger</strong><p>Her vises navnet på læreren når du mottar en melding.</p></div></div>
+              <a class="message-open-link" href="./student-messages.html">Åpne meldinger <span>↗</span></a>
+              <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
+            </article>
+
             <article class="panel tasks-panel student-empty-panel search-item" id="practice" data-search="oppgaver hjemmelekser øvelser">
               <div class="panel-heading compact-heading"><div><p class="eyebrow">HUSK Å ØVE</p><h2>Oppgaver</h2></div></div>
               <div class="student-empty-state student-empty-state-compact">
@@ -217,13 +224,7 @@
 
 
 
-        <section class="bottom-grid">
-          <article class="panel message-panel" id="messages">
-            <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Meldinger fra læreren</h2></div><span class="message-unread" id="studentMessageUnreadLabel">0 NYE</span></div>
-            <div class="student-message-preview-list" id="studentMessagePreviewList" aria-live="polite"><div class="student-empty-state student-message-empty"><span class="student-empty-icon" aria-hidden="true">✉</span><strong>Ingen nye meldinger</strong><p>Her vises navnet på læreren når du mottar en melding.</p></div></div>
-            <a class="message-open-link" href="./student-messages.html">Åpne meldinger <span>↗</span></a>
-            <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
-          </article>
+        <section class="bottom-grid student-bottom-note">
           <article class="panel encouragement-panel">
             <span class="encouragement-mark">“</span>
             <p class="eyebrow">EN LITEN PÅMINNELSE</p>
