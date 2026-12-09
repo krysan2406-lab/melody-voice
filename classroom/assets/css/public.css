@@ -1010,3 +1010,120 @@ body{font-size:15px;line-height:1.75}
     opacity:1!important;transform:none!important;transition:none!important;
   }
 }
+
+
+/* Teacher account onboarding: private studio registration */
+.teacher-account-page{background:radial-gradient(ellipse at 24% 42%,rgba(166,138,102,.075),transparent 34%),radial-gradient(ellipse at 78% 8%,rgba(213,199,179,.18),transparent 38%),var(--cream)}
+.teacher-account-shell{width:min(1420px,calc(100% - 76px))}
+.teacher-account-page .login-header{min-height:84px}
+.teacher-account-page .login-header-actions{display:flex;align-items:center;gap:25px}
+.teacher-account-page .login-header .brand-mark img{width:64px;height:64px}
+.teacher-account-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(470px,590px);align-items:center;gap:clamp(48px,7vw,105px);flex:1;padding:clamp(48px,7vh,78px) clamp(12px,4vw,64px)}
+.teacher-account-intro{position:relative;display:flex;min-height:470px;flex-direction:column;justify-content:center;isolation:isolate}
+.teacher-account-intro>.eyebrow{display:flex;align-items:center;gap:9px}
+.teacher-account-intro>.eyebrow::before{width:6px;height:6px;border-radius:50%;background:var(--bronze);box-shadow:0 0 0 4px rgba(166,138,102,.12);content:""}
+.teacher-account-intro h1{max-width:670px;margin:21px 0 15px;font:400 clamp(62px,7vw,94px)/.88 'Cormorant Garamond',Georgia,serif;letter-spacing:-.05em}
+.teacher-account-intro h1 em{display:block;margin-left:.06em;color:var(--bronze);font-weight:400}
+.teacher-account-lead{max-width:440px;margin:0;color:var(--muted);font-size:12px;line-height:1.9}
+.teacher-account-benefits{display:grid;gap:11px;margin-top:27px}
+.teacher-account-benefits span{display:flex;align-items:center;gap:9px;color:#82796e;font-size:9px;font-weight:600;letter-spacing:.025em}
+.teacher-account-benefits i{color:var(--bronze);font-style:normal;font-size:13px}
+.teacher-account-decoration{position:absolute;z-index:-1;right:0;bottom:3px;display:grid;place-items:center;width:285px;height:285px;pointer-events:none}
+.teacher-account-orbit{position:absolute;width:258px;height:258px;border:1px solid rgba(166,138,102,.17);border-radius:50%;animation:teacher-account-orbit 9s ease-in-out infinite}
+.teacher-account-orbit.orbit-two{width:190px;height:190px;animation-delay:-4.5s}
+.teacher-account-monogram{display:grid;place-items:center;width:93px;height:93px;border:1px solid rgba(166,138,102,.43);border-radius:50%;color:#b49972;background:rgba(251,249,245,.65);font:italic 51px 'Cormorant Garamond',Georgia,serif;animation:teacher-account-float 5s ease-in-out infinite}
+@keyframes teacher-account-orbit{0%,100%{transform:scale(.965);opacity:.45}50%{transform:scale(1.035);opacity:.9}}
+@keyframes teacher-account-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.teacher-account-card{position:relative;overflow:hidden;padding:clamp(30px,3.5vw,43px);border:1px solid rgba(207,193,173,.74);border-radius:7px;background:rgba(255,253,250,.94);box-shadow:0 24px 68px rgba(41,39,34,.07);backdrop-filter:blur(10px)}
+.teacher-account-card::before{position:absolute;top:0;left:32px;right:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(166,138,102,.65),transparent);content:""}
+.teacher-account-card-top,.studio-setup-heading{display:flex;align-items:center;justify-content:space-between;gap:15px}
+.teacher-account-card-top .eyebrow,.studio-setup-heading .eyebrow{font-size:8px}
+.teacher-account-step,.studio-setup-number{color:#b2a591;font-size:7px;font-weight:700;letter-spacing:.12em}
+.teacher-account-card h2{margin:9px 0 6px;font:500 clamp(36px,3.3vw,44px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
+.teacher-account-card .account-intro-copy{margin:0 0 20px;color:var(--muted);font-size:10px;line-height:1.75}
+.teacher-google-button{min-height:53px;margin:0;border-radius:4px}
+.teacher-google-caption{margin:8px 0 0;color:#948a7d;font-size:8px;line-height:1.65}
+.teacher-account-divider{margin:22px 0 13px}
+.teacher-account-divider small{color:#a39787;font-size:7px;font-weight:700;letter-spacing:.17em;white-space:nowrap}
+.teacher-account-divider span{background:#eae3d9}
+.teacher-account-card .account-field{display:grid;gap:6px;margin:12px 0}
+.teacher-account-card .account-field label{margin:0;color:#62594d;font-size:8px;font-weight:700;letter-spacing:.1em}
+.teacher-account-card .account-field input{width:100%;height:45px;padding:0 13px;border:1px solid #e3dbd0;border-radius:3px;outline:0;color:var(--ink);background:#fffdfa;font:500 10px Manrope,sans-serif;transition:border-color .25s,box-shadow .25s}
+.teacher-account-card .account-field input:focus{border-color:#b99b73;box-shadow:0 0 0 3px rgba(166,138,102,.11)}
+.teacher-account-card .account-field input::placeholder{color:#b6ac9e}
+.teacher-account-card .account-signup-extra[hidden],.teacher-account-card .account-setup[hidden],.teacher-account-card .account-status[hidden]{display:none}
+.teacher-account-card .account-submit{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:47px;margin-top:8px;padding:12px 18px;border:1px solid var(--ink);border-radius:3px;color:#fffaf2;background:var(--ink);font:700 9px Manrope,sans-serif;letter-spacing:.09em;cursor:pointer;transition:transform .28s,background .28s,border-color .28s,box-shadow .28s}
+.teacher-account-card .account-submit:hover{transform:translateY(-2px);border-color:#806849;background:#806849;box-shadow:0 9px 22px rgba(41,39,34,.1)}
+.teacher-account-card .account-submit:disabled,.teacher-google-button:disabled{opacity:.6;cursor:wait;transform:none}
+.teacher-account-card .account-switch{display:flex;align-items:center;justify-content:center;gap:17px;margin-top:16px}
+.teacher-account-card .account-mode-button{padding:5px 0;border:0;border-bottom:1px solid transparent;color:#8c8276;background:none;font:600 8px Manrope,sans-serif;cursor:pointer;transition:color .2s,border-color .2s}
+.teacher-account-card .account-mode-button:hover,.teacher-account-card .account-mode-button.is-active{border-color:#b99b73;color:#725c3f}
+.teacher-account-card .account-setup{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.teacher-account-card .account-setup h3{margin:7px 0 5px;font:500 29px/1.05 'Cormorant Garamond',Georgia,serif}
+.teacher-account-card .account-setup>p{margin:0;color:var(--muted);font-size:9px;line-height:1.7}
+.teacher-account-card .account-setup form{margin-top:12px}
+.teacher-account-card .account-status{margin-top:15px;padding:11px 13px;border:1px solid #dfd0bb;border-radius:3px;color:#725c3f;background:#f7f1e8;font-size:9px;line-height:1.7;overflow-wrap:anywhere}
+.teacher-account-card .account-switch-session-button{margin-top:10px}
+.teacher-account-footnote{margin:16px 0 0;padding-top:13px;border-top:1px solid #eee8df;color:#9a9083;font-size:7px;line-height:1.75}
+.teacher-account-footnote a{color:#806849;text-decoration:underline;text-underline-offset:3px}
+.teacher-account-footer{align-items:center}
+.js .teacher-account-intro.reveal{opacity:1;transform:none;transition:none}
+.js .teacher-account-intro.reveal>.eyebrow,.js .teacher-account-intro.reveal>h1,.js .teacher-account-intro.reveal>.teacher-account-lead,.js .teacher-account-intro.reveal>.teacher-account-benefits{opacity:0;transform:translateY(17px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.65,.25,1)}
+.js .teacher-account-intro.reveal.is-visible>.eyebrow{opacity:1;transform:none;transition-delay:.02s}
+.js .teacher-account-intro.reveal.is-visible>h1{opacity:1;transform:none;transition-delay:.13s}
+.js .teacher-account-intro.reveal.is-visible>.teacher-account-lead{opacity:1;transform:none;transition-delay:.25s}
+.js .teacher-account-intro.reveal.is-visible>.teacher-account-benefits{opacity:1;transform:none;transition-delay:.38s}
+.js .teacher-account-card.reveal{transition:opacity .9s ease .12s,transform 1s cubic-bezier(.2,.65,.25,1) .12s}
+@media(max-width:1050px){
+  .teacher-account-shell{width:min(100% - 48px,850px)}
+  .teacher-account-main{grid-template-columns:minmax(0,1fr) minmax(390px,500px);gap:34px;padding-left:8px;padding-right:8px}
+  .teacher-account-intro h1{font-size:clamp(58px,7vw,75px)}
+  .teacher-account-decoration{right:-25px;width:220px;height:220px}
+  .teacher-account-orbit{width:205px;height:205px}
+  .teacher-account-orbit.orbit-two{width:154px;height:154px}
+  .teacher-account-monogram{width:75px;height:75px;font-size:42px}
+}
+@media(max-width:850px){
+  .teacher-account-shell{width:min(100% - 40px,680px)}
+  .teacher-account-main{grid-template-columns:minmax(0,1fr);gap:26px;padding:38px 0 45px}
+  .teacher-account-intro{min-height:300px}
+  .teacher-account-intro h1{font-size:clamp(58px,10vw,78px)}
+  .teacher-account-decoration{right:0;bottom:-12px;width:210px;height:210px;opacity:.62}
+  .teacher-account-orbit{width:196px;height:196px}
+  .teacher-account-orbit.orbit-two{width:145px;height:145px}
+  .teacher-account-monogram{width:73px;height:73px;font-size:41px}
+  .teacher-account-card{width:min(100%,620px);justify-self:center}
+}
+@media(max-width:600px){
+  .teacher-account-shell{width:calc(100% - 32px)}
+  .teacher-account-page .login-header{min-height:72px}
+  .teacher-account-page .login-header-actions{gap:11px}
+  .teacher-account-page .back-link{font-size:7px;letter-spacing:.03em}
+  .teacher-account-main{gap:18px;padding:29px 0 34px}
+  .teacher-account-intro{min-height:238px}
+  .teacher-account-intro h1{max-width:330px;margin:15px 0 10px;font-size:clamp(51px,12.5vw,68px)}
+  .teacher-account-lead{max-width:330px;font-size:10px}
+  .teacher-account-benefits{gap:7px;margin-top:15px}
+  .teacher-account-benefits span{font-size:8px}
+  .teacher-account-decoration{right:-14px;bottom:-7px;width:135px;height:135px;opacity:.4}
+  .teacher-account-orbit{width:126px;height:126px}
+  .teacher-account-orbit.orbit-two{width:93px;height:93px}
+  .teacher-account-monogram{width:53px;height:53px;font-size:30px}
+  .teacher-account-card{padding:24px 19px 20px}
+  .teacher-account-card h2{font-size:36px}
+  .teacher-google-button{min-height:51px}
+  .teacher-account-card .account-field input{height:43px}
+  .teacher-account-card .account-switch{gap:13px}
+  .teacher-account-card .account-mode-button{font-size:7px}
+  .teacher-account-footer{align-items:flex-start}
+}
+@media(max-width:370px){
+  .teacher-account-page .login-header-actions{gap:7px}
+  .teacher-account-page .back-link{font-size:6px}
+  .teacher-account-card-top{align-items:flex-start}
+  .teacher-account-step{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .teacher-account-orbit,.teacher-account-monogram{animation:none!important;transition:none!important}
+  .js .teacher-account-intro.reveal>.eyebrow,.js .teacher-account-intro.reveal>h1,.js .teacher-account-intro.reveal>.teacher-account-lead,.js .teacher-account-intro.reveal>.teacher-account-benefits{opacity:1!important;transform:none!important;transition:none!important}
+}
