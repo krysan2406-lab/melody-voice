@@ -8,7 +8,6 @@
     { id: 'weekly-hours', title: 'Timer denne uken', selector: '.teacher-stat-grid .stat-card:nth-child(2)', size: 'small' },
     { id: 'active-packages', title: 'Aktive pakker', selector: '.teacher-stat-grid .stat-card:nth-child(3)', size: 'small' },
     { id: 'renewal-packages', title: 'Pakker nærmer seg slutten', selector: '.teacher-stat-grid .stat-card:nth-child(4)', size: 'small' },
-    { id: 'today-lessons', title: 'Dagens undervisning', selector: '.teacher-schedule-panel', size: 'large' },
     { id: 'students', title: 'Elever', selector: '.teacher-students-panel', size: 'full' },
     { id: 'packages', title: 'Pakkeoversikt', selector: '.teacher-packages-panel', size: 'medium' },
     { id: 'materials', title: 'Sist lagt til materiell', selector: '.teacher-materials-panel', size: 'medium' }
