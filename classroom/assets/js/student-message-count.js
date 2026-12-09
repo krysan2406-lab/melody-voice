@@ -1,4 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
+import { getStudentContext } from "./student-auth-context.js";
 
 const nodes = () => document.querySelectorAll("#studentMessageNavCount");
 let userId = null;
@@ -82,31 +83,12 @@ async function refreshCount() {
 }
 
 async function init() {
-  const { data: { session }, error: authError } = await supabase.auth.getSession();
-  if (authError) throw authError;
-  if (!session?.user) return;
-  userId = session.user.id;
+  const context = await getStudentContext();
+  if (!context) return;
 
-  const { data: membership, error: membershipError } = await supabase
-    .from("studio_members")
-    .select("id, studio_id")
-    .eq("user_id", userId)
-    .eq("role", "student")
-    .eq("status", "active")
-    .maybeSingle();
-  if (membershipError) throw membershipError;
-  if (!membership) return;
-  studioId = membership.studio_id;
-
-  const { data: profile, error: profileError } = await supabase
-    .from("student_profiles")
-    .select("id")
-    .eq("studio_member_id", membership.id)
-    .eq("studio_id", studioId)
-    .maybeSingle();
-  if (profileError) throw profileError;
-  if (!profile) return;
-  studentProfileId = profile.id;
+  userId = context.userId;
+  studioId = context.studioId;
+  studentProfileId = context.studentId;
 
   await refreshCount();
   channel = supabase
@@ -128,7 +110,6 @@ async function init() {
     if (document.visibilityState === "visible") refreshCount();
   });
 }
-
 init().catch((error) => {
   console.error("Student unread message count initialization failed", {
     message: error?.message || "Unknown error",
