@@ -11,7 +11,7 @@ function showAccessError(message) {
     <p class="eyebrow">MELODY VOICE · CLASSROOM</p>
     <h1 style="font-family:var(--font-display, Georgia, serif)">Elevtilgang</h1>
     <p>${message}</p>
-    <a class="text-link" href="./account.html">Gå til kontosiden ↗</a>
+    <a class="text-link" href="./student-login.html">Logg inn som elev ↗</a>
   </section>`;
 }
 
@@ -57,6 +57,11 @@ async function loadStudentIdentity() {
     showAccessError("Denne kontoen har ikke et aktivt elevmedlemskap. Logg inn med riktig elevkonto eller kontakt læreren din.");
     return;
   }
+
+  // Reveal the classroom once the active student membership is confirmed.
+  // Optional profile details must not keep the whole dashboard hidden.
+  document.body.dataset.studentAuth = "authenticated";
+  document.body.dataset.studentAuthReady = "true";
 
   const [{ data: profile, error: profileError }, { data: student, error: studentError }, { data: studio, error: studioError }] = await Promise.all([
     supabase.from("profiles").select("display_name, avatar_path, locale").eq("user_id", user.id).maybeSingle(),
