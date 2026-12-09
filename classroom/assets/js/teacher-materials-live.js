@@ -369,17 +369,6 @@ async function submitMaterial(event) {
     button.disabled = false;
   }
 }
-ublishError;
-      }
-    }
-    await loadMaterials();
-    closeModal();
-  } catch (error) {
-    setFeedback(explainMaterialError(error), true);
-  } finally {
-    button.disabled = false;
-  }
-}
 async function initialize() {
   try {
     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
