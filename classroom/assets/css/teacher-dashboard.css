@@ -735,3 +735,37 @@ body.modal-open{overflow:hidden}
  .teacher-calendar-toolbar-actions{width:100%;justify-content:space-between;flex-wrap:wrap}
  .teacher-calendar-sync{font-size:7px}
 }
+
+
+/* Key statistics belong to DITT ARBEIDSOMRÅDE and sit above the calendar */
+.teacher-dashboard-stats-canvas{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-flow:row dense;
+  align-items:stretch;
+  gap:14px;
+  width:100%;
+  margin:0 0 17px;
+}
+.teacher-dashboard-stats-canvas .teacher-dashboard-widget{grid-column:span 1}
+.teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="medium"]{grid-column:span 2}
+.teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="large"]{grid-column:span 3}
+.teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="full"]{grid-column:1/-1}
+@media(max-width:1100px){
+  .teacher-dashboard-stats-canvas{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="large"]{grid-column:span 2}
+}
+@media(max-width:720px){
+  .teacher-dashboard-stats-canvas{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="small"],
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="medium"],
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="large"],
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="full"]{grid-column:span 1}
+}
+@media(max-width:420px){
+  .teacher-dashboard-stats-canvas{grid-template-columns:minmax(0,1fr)}
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="small"],
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="medium"],
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="large"],
+  .teacher-dashboard-stats-canvas .teacher-dashboard-widget[data-size="full"]{grid-column:1/-1}
+}
