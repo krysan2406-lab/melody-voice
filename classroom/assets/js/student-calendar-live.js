@@ -125,10 +125,25 @@ function setStudentIdentity(profile, user, studioName) {
 }
 
 function showCalendarError(message) {
-  if (grid) {
-    grid.className = "student-calendar-grid day-view";
-    grid.innerHTML = `<div class="student-calendar-empty"><span>✳</span><strong>Kunne ikke laste kalenderen</strong><small>${escapeHtml(message)}</small></div>`;
-  }
+  document.body.dataset.studentCalendarError = "true";
+  if (!grid) return;
+
+  grid.className = "student-calendar-grid day-view";
+  const panel = document.createElement("div");
+  panel.className = "student-calendar-empty student-calendar-error";
+  const mark = document.createElement("span");
+  mark.textContent = "✳";
+  const title = document.createElement("strong");
+  title.textContent = "Kunne ikke laste kalenderen";
+  const copy = document.createElement("small");
+  copy.textContent = message || "Oppdater siden og prøv igjen.";
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.className = "student-calendar-retry";
+  retry.textContent = "Last inn på nytt";
+  retry.addEventListener("click", () => window.location.reload(), { once: true });
+  panel.append(mark, title, copy, retry);
+  grid.replaceChildren(panel);
   if (count) count.textContent = "—";
 }
 
@@ -476,6 +491,7 @@ async function init() {
     if (!ready) return;
     bindControls();
     await refreshStudentData();
+    document.body.dataset.studentCalendarReady = "true";
     subscribeStudentUpdates();
 
     window.addEventListener("focus", () => {
