@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/public.css?v=20261209-2">
+  <link rel="stylesheet" href="./assets/css/public.css?v=20261209-3">
   <link rel="stylesheet" href="./assets/css/language.css">
   <script src="./assets/js/language.js?v=20261209-3" defer></script>
   <script src="./assets/js/public-animations.js?v=20261209-2" defer></script>
@@ -49,38 +49,25 @@
           <span class="login-card-index" aria-hidden="true">MELODY VOICE / 01</span>
         </div>
         <h2>Velkommen inn.</h2>
-        <p class="login-card-copy">Logg inn som elev med din personlige konto, eller åpne lærerstudioet ditt.</p>
-        <button class="google-login-button" type="button" id="googleLoginButton" aria-describedby="googleLoginNotice">
-          <svg class="google-login-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.06 13.22l7.98 6.19C12.93 13.72 18.01 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.26 5.47-4.73 7.16l7.63 5.91c4.46-4.12 7.18-10.2 7.18-17.54Z"/><path fill="#FBBC05" d="M11.04 28.59A14.4 14.4 0 0 1 10.27 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.57 10.78l8.47-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.91l-7.63-5.91c-2.12 1.43-4.84 2.27-8.27 2.27-5.99 0-11.07-4.22-12.96-9.91l-8.47 6.19C6.03 42.62 14.35 48 24 48Z"/></svg>
-          <span>Fortsett med Google</span>
-          <span class="google-login-arrow" aria-hidden="true">↗</span>
-        </button>
-        <p class="google-login-notice" id="googleLoginNotice" role="status" aria-live="polite">Google-innlogging blir aktivert når sikker kontotilkobling er konfigurert.</p>
+        <p class="login-card-copy">Velg hvordan du vil fortsette. Elever bruker invitasjonen fra læreren, mens lærere åpner sitt eget studio.</p>
         <div class="login-divider demo-divider"><span></span><small>VELG HVORDAN DU VIL FORTSETTE</small><span></span></div>
         <div class="demo-role-grid">
           <a class="demo-role-card reveal reveal-delay-1" href="./student-login.html">
             <span class="demo-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8"></path></svg></span>
-            <span class="demo-role-copy"><strong>Jeg er elev</strong><small>Se dine timer, pakker og læringsmateriell.</small></span>
+            <span class="demo-role-copy"><strong>Jeg er elev</strong><small>Logg inn med kontoen du opprettet via invitasjonen fra læreren.</small></span>
             <span class="demo-role-arrow">↗</span>
           </a>
           <a class="demo-role-card teacher-role-card reveal reveal-delay-2" href="./account.html">
             <span class="demo-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 17V7l7-4 7 4v10M9 20v-7h6v7M8 9h.01M16 9h.01"></path></svg></span>
-            <span class="demo-role-copy"><strong>Jeg er lærer</strong><small>Logg inn eller opprett din personlige lærerkonto.</small></span>
+            <span class="demo-role-copy"><strong>Jeg er lærer</strong><small>Logg inn eller opprett ditt lærerstudio med Google eller e-post.</small></span>
             <span class="demo-role-arrow">↗</span>
           </a>
         </div>
-        <p class="demo-access-footnote">Elevinngangen bruker din personlige konto og aktive invitasjon. Lærerinngangen åpner ditt eget studio.</p>
+        <p class="demo-access-footnote">Elever får tilgang gjennom en personlig invitasjon. Google-innlogging og registrering er kun tilgjengelig for lærerkontoer.</p>
         
       </section>
     </main>
     <footer class="login-footer reveal"><span>MELODY VOICE CLASSROOM</span><span>ET TRYGT ROM FOR UTVIKLING</span></footer>
   </div>
-  <script>
-    document.getElementById('googleLoginButton')?.addEventListener('click', function () {
-      const notice = document.getElementById('googleLoginNotice');
-      notice?.classList.add('is-visible');
-      notice?.focus?.();
-    });
-  </script>
 </body>
 </html>
