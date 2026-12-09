@@ -402,7 +402,7 @@ async function initialize() {
     const note = document.querySelector(".materials-demo-note");
     if (note) {
       const copy = note.querySelector("p");
-      if (copy) copy.innerHTML = "<strong>Synkronisert læringsbibliotek.</strong> Alle filer lagres sikkert i studioet og deles direkte med valgte elever. Endringer oppdateres i begge kontoene.";
+      if (copy) copy.innerHTML = "<strong>Personlig materiell per elev.</strong> Hvert dokument knyttes til én valgt elev. Her vises både filer læreren har delt, og filer eleven har sendt inn fra sin konto.";
       const status = note.querySelector("b");
       if (status) status.textContent = "LIVE";
     }
