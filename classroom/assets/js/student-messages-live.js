@@ -6,10 +6,12 @@ const state = {
   studioId: null,
   studentId: null,
   studentName: "Elev",
+  studentEmail: "",
   studioName: "Melody Voice",
   messages: [],
   channel: null,
   loading: false,
+  pendingRefresh: false,
   sending: false
 };
 
@@ -56,7 +58,7 @@ function renderIdentity() {
   const studio = document.querySelector(".student-studio-name");
   if (studio) studio.textContent = state.studioName;
   const email = document.querySelector(".dropdown-user small");
-  if (email) email.textContent = "";
+  if (email) email.textContent = state.studentEmail || "Elevkonto";
 }
 
 function renderConversation() {
@@ -106,20 +108,24 @@ async function markTeacherMessagesRead() {
 }
 
 async function loadMessages({ markRead = true } = {}) {
-  if (state.loading || !state.studentId) return;
+  if (!state.studentId) return;
+  if (state.loading) { state.pendingRefresh = true; return; }
   state.loading = true;
   try {
-    const { data, error } = await supabase
-      .from("classroom_messages")
-      .select("id, studio_id, student_profile_id, sender_user_id, body, created_at, read_at")
-      .eq("studio_id", state.studioId)
-      .eq("student_profile_id", state.studentId)
-      .order("created_at", { ascending: true })
-      .limit(1000);
-    if (error) throw error;
-    state.messages = data || [];
-    renderConversation();
-    if (markRead) await markTeacherMessagesRead();
+    do {
+      state.pendingRefresh = false;
+      const { data, error } = await supabase
+        .from("classroom_messages")
+        .select("id, studio_id, student_profile_id, sender_user_id, body, created_at, read_at")
+        .eq("studio_id", state.studioId)
+        .eq("student_profile_id", state.studentId)
+        .order("created_at", { ascending: true })
+        .limit(1000);
+      if (error) throw error;
+      state.messages = data || [];
+      renderConversation();
+      if (markRead) await markTeacherMessagesRead();
+    } while (state.pendingRefresh);
   } finally {
     state.loading = false;
   }
@@ -161,6 +167,7 @@ async function loadContext() {
   if (!profile) throw new Error("Elevprofilen er ikke koblet til kontoen.");
   state.studentId = profile.id;
   state.studentName = profile.preferred_name?.trim() || session.user.email?.split("@")[0] || "Elev";
+  state.studentEmail = profile.email?.trim() || session.user.email || "";
   state.studioName = studio?.name?.trim() || "Melody Voice";
   renderIdentity();
   return true;
