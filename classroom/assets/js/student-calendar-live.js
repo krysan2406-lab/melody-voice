@@ -576,6 +576,14 @@ function openLessonDetail(id) {
   detailHost.innerHTML = rows.map(([label, value]) =>
     `<div class="student-lesson-detail-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong></div>`
   ).join("");
+  const joinRoom = $("#studentJoinLesson");
+  if (joinRoom) {
+    const canJoin = lesson.status === "scheduled" && lesson.delivery_mode === "online";
+    joinRoom.hidden = !canJoin;
+    joinRoom.href = canJoin ? `./lesson.html?lesson_id=${encodeURIComponent(lesson.id)}` : "./lesson.html";
+    const language = (document.documentElement.lang || "no").slice(0, 2);
+    joinRoom.textContent = ({ no: "Gå til undervisningsrommet ↗", uk: "Перейти до відеокімнати ↗", ru: "Перейти в видеокомнату ↗" })[language] || "Gå til undervisningsrommet ↗";
+  }
   detailDialog.hidden = false;
   document.body.classList.add("student-lesson-open");
   detailDialog.querySelector(".student-lesson-close")?.focus();
