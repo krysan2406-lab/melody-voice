@@ -174,20 +174,6 @@ allStudents.addEventListener('change',()=>picker.hidden=allStudents.checked);
 ['materialSearch','subjectFilter','statusFilter'].forEach(id=>$(id).addEventListener(id==='materialSearch'?'input':'change',render));
 studentSearch.addEventListener('input',()=>{if(selectedStudentId){selectedStudentId='';profile.hidden=true;$('studentMaterialsTitle').textContent='Velg en elev først';$('materialSearch').disabled=true;$('subjectFilter').disabled=true;$('statusFilter').disabled=true;render();}renderStudentSearch();});
 searchResults.addEventListener('click',event=>{const button=event.target.closest('[data-select-student]');if(button)selectStudent(button.dataset.selectStudent);});
-function notifyStudentsAboutMaterial(item){
- if(!item.published||(!item.url&&!item.fileId))return;
- const key='melodyVoiceMessagesDemoV1';
- try{
-  const data=JSON.parse(localStorage.getItem(key)||'{}');
-  if(!Array.isArray(data.threads))data.threads=[];
-  if(!Array.isArray(data.notices))data.notices=[];
-  const roster=students();
-  const recipients=item.assignedTo==='all'?roster:roster.filter(student=>item.studentIds.includes(student.id));
-  recipients.forEach(student=>data.notices.unshift({id:'notice-'+Date.now()+'-'+student.id,studentId:student.id,title:'Nytt undervisningsmateriell',body:'Læreren har delt: '+item.title,createdAt:new Date().toISOString(),type:'material',readByTeacher:true,readByStudent:false}));
-  localStorage.setItem(key,JSON.stringify(data));
-  window.dispatchEvent(new Event('melody:messages-updated'));
- }catch(error){console.warn('Could not create material notifications',error)}
-}
 form.addEventListener('submit',async event=>{
  event.preventDefault();const data=new FormData(form),url=String(data.get('url')||'').trim(),ids=data.getAll('studentIds');
  if(selectedFile&&selectedFile.size>MAX_FILE_SIZE){$('materialFeedback').textContent='Filen er for stor. Maksimal filstørrelse er 40 MB.';return}
@@ -197,7 +183,7 @@ form.addEventListener('submit',async event=>{
  let fileId=null;
  try{if(selectedFile)fileId=await saveFileBlob(selectedFile)}catch(error){$('materialFeedback').textContent='Kunne ikke lagre filen i nettleseren. Prøv en mindre fil.';return}
  const item={id:'mat-'+Date.now(),teacherId:TEACHER,title:String(data.get('title')).trim(),description:String(data.get('description')||'').trim(),subject:String(data.get('subject')),type:String(data.get('type')),category:String(data.get('category')||'').trim(),url,fileId,fileName:selectedFile?.name||'',fileSize:selectedFile?.size||0,fileType:selectedFile?.type||'',assignedTo:allStudents.checked?'all':'selected',studentIds:allStudents.checked?[]:ids,published:data.get('published')==='on',createdAt:new Date().toISOString()};
- materials.unshift(item);save();notifyStudentsAboutMaterial(item);render();closeModal();
+ materials.unshift(item);save();render();closeModal();
 });
 $('teacherMobileMenu').addEventListener('click',()=>{const open=$('teacherSidebar').classList.toggle('is-open');$('teacherMobileMenu').setAttribute('aria-expanded',String(open))});
 document.querySelectorAll('[data-teacher-nav]').forEach(a=>a.addEventListener('click',()=>{$('teacherSidebar').classList.remove('is-open');$('teacherMobileMenu').setAttribute('aria-expanded','false')}));
