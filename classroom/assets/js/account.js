@@ -185,7 +185,7 @@ $("accountForm").addEventListener("submit", async (event) => {
       }
 
       if (!data.session) {
-        status("Registreringen er mottatt. Sjekk innboksen og søppelposten til " + email + " etter en bekreftelseslenke. Når du har bekreftet e-posten, kan du fortsette og opprette studioet ditt.");
+        status("Registreringen er mottatt. Sjekk e-posten din etter en bekreftelseslenke. Etter bekreftelse kan du fortsette og opprette studioet ditt.");
         return;
       }
     } else {
