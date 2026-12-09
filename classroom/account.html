@@ -1,34 +1,122 @@
 <!doctype html>
 <html lang="no">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Lærerkonto | Melody Voice Classroom</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/css/public.css?v=20261207-1">
-<style>
-.account-main{width:min(560px,calc(100% - 32px));margin:7vh auto 48px}.account-card{background:#fff;border:1px solid rgba(45,39,30,.1);border-radius:22px;padding:clamp(24px,5vw,44px);box-shadow:0 22px 70px rgba(40,32,20,.08)}.account-card h1{font:500 clamp(36px,6vw,52px)/1.05 'Cormorant Garamond',serif;margin:8px 0 12px}.account-card p{color:#777;line-height:1.65}.account-field{display:grid;gap:7px;margin:18px 0}.account-field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#716b61}.account-field input{width:100%;border:1px solid #ded9d0;border-radius:10px;padding:14px;font:inherit;background:#fff;color:#24211d}.account-submit{width:100%;border:0;border-radius:999px;padding:15px 20px;background:#292722;color:#fff;font:600 13px Manrope;cursor:pointer;margin-top:12px}.account-switch{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.account-switch button,.account-back{border:0;background:none;color:#74644c;text-decoration:underline;cursor:pointer;font:500 13px Manrope;padding:4px 0}.account-status{margin-top:18px;padding:13px 15px;border-radius:10px;background:#f4f1eb;color:#4e493f;font-size:13px;line-height:1.6}.account-status[hidden],.account-setup[hidden],.account-signup-extra[hidden]{display:none}.account-mark{font-size:10px;letter-spacing:.2em;color:#93836a}.account-setup{border-top:1px solid #e9e4dc;margin-top:24px;padding-top:22px}
-</style></head>
-<body class="login-page">
-<main class="account-main"><a class="account-back" href="./login.html">← Tilbake til Classroom</a>
-<section class="account-card">
-<div class="account-mark">MELODY VOICE · TEACHER STUDIO</div>
-<h1 id="accountTitle">Opprett lærerkonto.</h1>
-<p id="accountIntro">Logg inn eller opprett en konto for å sette opp ditt eget lærerstudio.</p>
-<form id="accountForm">
-<div class="account-field"><label for="accountEmail">E-postadresse</label><input id="accountEmail" type="email" autocomplete="email" required maxlength="320"></div>
-<div class="account-field"><label for="accountPassword">Passord</label><input id="accountPassword" type="password" autocomplete="new-password" minlength="8" required></div>
-<div class="account-signup-extra" id="accountSignupExtra" hidden>
-<div class="account-field"><label for="accountName">Navn</label><input id="accountName" type="text" autocomplete="name" maxlength="120"></div>
-</div>
-<button class="account-submit" id="accountSubmit" type="submit">Opprett konto</button>
-</form>
-<div class="account-switch"><button type="button" id="showSignup">Opprett ny konto</button><button type="button" id="showLogin">Jeg har allerede konto</button></div>
-<section class="account-setup" id="studioSetup" hidden>
-<h2 style="font:500 30px 'Cormorant Garamond',serif;margin:0 0 8px">Opprett lærerstudio</h2>
-<p>Studioet blir ditt private arbeidsområde. Elevene inviteres inn med sin egen konto.</p>
-<form id="studioForm"><div class="account-field"><label for="studioName">Navn på studio</label><input id="studioName" required maxlength="160" placeholder="Melody Voice Studio"></div><button class="account-submit" type="submit">Opprett studio</button></form>
-</section>
-<div class="account-status" id="accountStatus" role="status" aria-live="polite" hidden></div>
-</section></main>
-<script type="module" src="./assets/js/account.js"></script></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbf9f5">
+  <title>Lærerkonto | Melody Voice Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/public.css?v=20261209-3">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <script src="./assets/js/language.js?v=20261209-4" defer></script>
+  <script src="./assets/js/public-animations.js?v=20261209-2" defer></script>
+  <script type="module" src="./assets/js/account.js?v=20261209-3"></script>
+</head>
+<body class="login-page teacher-account-page">
+  <a class="skip-link" href="#teacher-account-main">Hopp til hovedinnhold</a>
+  <div class="login-shell teacher-account-shell">
+    <header class="login-header">
+      <a href="./index.html" class="brand-mark" aria-label="Tilbake til Melody Voice Classroom">
+        <img src="../assets/images/melody-voice-logo.svg" alt="Melody Voice" width="64" height="64">
+      </a>
+      <div class="login-header-actions">
+        <div class="languages">
+          <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
+          <div class="language-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
+            <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
+            <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
+          </div>
+        </div>
+        <a class="back-link" href="./login.html">← Tilbake til Classroom</a>
+      </div>
+    </header>
+
+    <main class="teacher-account-main" id="teacher-account-main">
+      <section class="teacher-account-intro reveal">
+        <p class="eyebrow">MELODY VOICE · TEACHER STUDIO</p>
+        <h1>Et studio for <em>din undervisning.</em></h1>
+        <p class="teacher-account-lead">Opprett ditt eget digitale arbeidsområde for elever, timer, materiell og kommunikasjon. Start med Google eller e-post.</p>
+        <div class="teacher-account-benefits">
+          <span><i aria-hidden="true">✳</i> Din egen lærerprofil</span>
+          <span><i aria-hidden="true">✳</i> Elever via personlig invitasjon</span>
+          <span><i aria-hidden="true">✳</i> Kalender og undervisningsrom</span>
+        </div>
+        <div class="teacher-account-decoration" aria-hidden="true">
+          <span class="teacher-account-orbit orbit-one"></span>
+          <span class="teacher-account-orbit orbit-two"></span>
+          <span class="teacher-account-monogram">M</span>
+        </div>
+      </section>
+
+      <section class="account-card teacher-account-card reveal reveal-delay-2">
+        <div class="teacher-account-card-top">
+          <p class="eyebrow">LÆRER · PERSONLIG KONTO</p>
+          <span class="teacher-account-step">01 / 02</span>
+        </div>
+        <h2 id="accountTitle">Opprett lærerkonto.</h2>
+        <p class="account-intro-copy" id="accountIntro">Opprett en personlig konto og sett opp ditt eget lærerstudio.</p>
+
+        <button class="google-login-button teacher-google-button" type="button" id="teacherGoogleButton">
+          <svg class="google-login-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.06 13.22l7.98 6.19C12.93 13.72 18.01 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.26 5.47-4.73 7.16l7.63 5.91c4.46-4.12 7.18-10.2 7.18-17.54Z"/><path fill="#FBBC05" d="M11.04 28.59A14.4 14.4 0 0 1 10.27 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.57 10.78l8.47-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.91l-7.63-5.91c-2.12 1.43-4.84 2.27-8.27 2.27-5.99 0-11.07-4.22-12.96-9.91l-8.47 6.19C6.03 42.62 14.35 48 24 48Z"/></svg>
+          <span>Fortsett med Google</span>
+          <span class="google-login-arrow" aria-hidden="true">↗</span>
+        </button>
+        <p class="teacher-google-caption">Google-innlogging er kun for lærere. Elever kommer inn via invitasjon fra læreren.</p>
+
+        <div class="login-divider teacher-account-divider"><span></span><small>ELLER BRUK E-POST</small><span></span></div>
+
+        <form id="accountForm" novalidate>
+          <div class="account-field">
+            <label for="accountEmail">E-postadresse</label>
+            <input id="accountEmail" type="email" autocomplete="email" required maxlength="320" placeholder="navn@eksempel.no">
+          </div>
+          <div class="account-field">
+            <label for="accountPassword">Passord</label>
+            <input id="accountPassword" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="account-signup-extra" id="accountSignupExtra">
+            <div class="account-field">
+              <label for="accountName">Ditt navn</label>
+              <input id="accountName" type="text" autocomplete="name" maxlength="120" placeholder="Navn">
+            </div>
+          </div>
+          <button class="account-submit" id="accountSubmit" type="submit">Opprett konto</button>
+        </form>
+
+        <div class="account-switch">
+          <button type="button" id="showSignup" class="account-mode-button is-active" aria-pressed="true">Opprett ny konto</button>
+          <button type="button" id="showLogin" class="account-mode-button" aria-pressed="false">Jeg har allerede konto</button>
+        </div>
+
+        <section class="account-setup" id="studioSetup" hidden>
+          <div class="studio-setup-heading">
+            <span class="eyebrow">NESTE STEG</span>
+            <span class="studio-setup-number">02 / 02</span>
+          </div>
+          <h3>Opprett lærerstudio.</h3>
+          <p>Studioet blir ditt private arbeidsområde. Elevene inviteres inn med sin egen konto.</p>
+          <form id="studioForm">
+            <div class="account-field">
+              <label for="studioName">Navn på studio</label>
+              <input id="studioName" required maxlength="160" placeholder="Melody Voice Studio">
+            </div>
+            <button class="account-submit" type="submit">Opprett studio <span aria-hidden="true">↗</span></button>
+          </form>
+        </section>
+
+        <div class="account-status" id="accountStatus" role="status" aria-live="polite" hidden></div>
+        <p class="teacher-account-footnote">Ved å opprette en konto godtar du at nødvendig kontoinformasjon brukes for å levere Classroom. <a href="./privacy.html">Les om personvern.</a></p>
+      </section>
+    </main>
+
+    <footer class="login-footer teacher-account-footer">
+      <span>MELODY VOICE CLASSROOM</span>
+      <span>ET TRYGT ROM FOR UTVIKLING</span>
+    </footer>
+  </div>
+</body>
+</html>
