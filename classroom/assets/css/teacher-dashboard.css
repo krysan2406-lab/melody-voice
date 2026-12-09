@@ -715,3 +715,23 @@ body.modal-open{overflow:hidden}
   .teacher-dashboard-overview-side .teacher-inbox-fixed{grid-template-columns:minmax(0,1fr)}
   .teacher-dashboard-calendar-column .teacher-calendar-day{min-height:38px}
 }
+
+
+/* Calendar data freshness indicator */
+.teacher-calendar-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.teacher-calendar-sync{
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  color:#8b816f;font-size:8px;font-weight:700;letter-spacing:.09em;text-transform:uppercase
+}
+.teacher-calendar-sync i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#b89a72}
+.teacher-calendar-sync.is-live{color:#7e8d78}
+.teacher-calendar-sync.is-live i{background:#8ea18a;box-shadow:0 0 0 3px rgba(142,161,138,.13)}
+.teacher-calendar-sync.is-offline{color:#9a765f}
+.teacher-calendar-sync.is-offline i{background:#b98562}
+.teacher-calendar-sync.is-error{color:#a65f52}
+.teacher-calendar-sync.is-error i{background:#b9685b}
+.teacher-dashboard-overview-layout{margin-top:4px}
+@media(max-width:720px){
+ .teacher-calendar-toolbar-actions{width:100%;justify-content:space-between;flex-wrap:wrap}
+ .teacher-calendar-sync{font-size:7px}
+}
