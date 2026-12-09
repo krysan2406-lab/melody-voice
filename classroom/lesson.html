@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/classroom.css?v=20261206-3">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-4">
+  <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-5">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -68,7 +68,7 @@
                 <div class="prejoin-grid">
                   <div class="prejoin-preview-wrap">
                     <div class="prejoin-preview" id="prejoin-preview">
-                      <video id="prejoin-video" autoplay muted playsinline></video>
+                      <video id="prejoin-video" autoplay muted playsinline hidden></video>
                       <div class="prejoin-preview-empty" id="prejoin-preview-empty">
                         <span class="prejoin-avatar">M</span>
                         <span>Kameraforhåndsvisning</span>
@@ -77,10 +77,10 @@
                     </div>
                     <div class="prejoin-device-actions">
                       <button type="button" class="prejoin-device-button" id="prejoin-camera-toggle" aria-pressed="false">
-                        <span class="prejoin-control-icon" aria-hidden="true">◉</span><span id="prejoin-camera-label">Slå på kamera</span>
+                        <svg class="prejoin-control-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3"></path></svg><span id="prejoin-camera-label">Slå på kamera</span>
                       </button>
                       <button type="button" class="prejoin-device-button" id="prejoin-mic-toggle" aria-pressed="false">
-                        <span class="prejoin-control-icon" aria-hidden="true">⌁</span><span id="prejoin-mic-label">Slå på mikrofon</span>
+                        <svg class="prejoin-control-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path></svg><span id="prejoin-mic-label">Slå på mikrofon</span>
                       </button>
                     </div>
                   </div>
