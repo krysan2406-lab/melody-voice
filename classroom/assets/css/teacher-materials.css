@@ -198,3 +198,7 @@
 .student-inbox-empty{padding:24px 12px;border:1px dashed var(--line);color:var(--muted);font-size:10px;text-align:center}
 .student-inbox-empty[hidden]{display:none}
 @media(max-width:700px){.student-inbox-item{align-items:flex-start;flex-wrap:wrap}.student-inbox-actions{width:100%;justify-content:flex-start;padding-left:55px}}
+
+.material-file-meta{display:block;margin-top:8px;color:var(--muted);font-size:8px;line-height:1.5;overflow-wrap:anywhere}
+.material-form-feedback[data-state="error"]{color:#a45f52}
+.material-form-feedback[data-state="success"]{color:var(--bronze-dark)}
