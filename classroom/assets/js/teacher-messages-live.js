@@ -9,6 +9,7 @@ const state = {
   selectedStudentId: null,
   channel: null,
   loading: false,
+  pendingRefresh: false,
   sending: false
 };
 
@@ -185,20 +186,24 @@ async function markSelectedMessagesRead() {
 }
 
 async function loadMessages({ markRead = true } = {}) {
-  if (state.loading || !state.studioId) return;
+  if (!state.studioId) return;
+  if (state.loading) { state.pendingRefresh = true; return; }
   state.loading = true;
   try {
-    const { data, error } = await supabase
-      .from("classroom_messages")
-      .select("id, studio_id, student_profile_id, sender_user_id, body, created_at, read_at")
-      .eq("studio_id", state.studioId)
-      .order("created_at", { ascending: true })
-      .limit(2000);
-    if (error) throw error;
-    state.messages = data || [];
-    renderThreads();
-    renderConversation();
-    if (markRead) await markSelectedMessagesRead();
+    do {
+      state.pendingRefresh = false;
+      const { data, error } = await supabase
+        .from("classroom_messages")
+        .select("id, studio_id, student_profile_id, sender_user_id, body, created_at, read_at")
+        .eq("studio_id", state.studioId)
+        .order("created_at", { ascending: true })
+        .limit(2000);
+      if (error) throw error;
+      state.messages = data || [];
+      renderThreads();
+      renderConversation();
+      if (markRead) await markSelectedMessagesRead();
+    } while (state.pendingRefresh);
   } finally {
     state.loading = false;
   }
