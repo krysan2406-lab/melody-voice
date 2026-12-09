@@ -85,7 +85,8 @@ export function inspectMaterialFile(file) {
   return {
     extension,
     resourceType: details[0],
-    mimeType: file.type || details[1] || "application/octet-stream"
+    // Use the extension map as the canonical MIME type so browser-specific values do not conflict with the private bucket allowlist.
+    mimeType: details[1] || file.type || "application/octet-stream"
   };
 }
 
