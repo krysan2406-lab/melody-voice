@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/classroom.css?v=20261206-3">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-3">
+  <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-4">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -59,6 +59,49 @@
           <section class="video-stage" aria-label="Videorom">
             <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><span class="stage-caption">LIVE VIDEO</span></div>
             <div class="jitsi-container" id="jitsi-container" aria-label="Sikker videoforbindelse">
+              <section class="lesson-prejoin" id="lesson-prejoin" hidden aria-labelledby="prejoin-title">
+                <div class="prejoin-copy">
+                  <p class="eyebrow">MELODY VOICE · KLAR TIL UNDERVISNING</p>
+                  <h2 id="prejoin-title">Gjør deg klar til <em>timen.</em></h2>
+                  <p class="prejoin-description">Kontroller navn, kamera og mikrofon før du går inn i undervisningsrommet.</p>
+                </div>
+                <div class="prejoin-grid">
+                  <div class="prejoin-preview-wrap">
+                    <div class="prejoin-preview" id="prejoin-preview">
+                      <video id="prejoin-video" autoplay muted playsinline></video>
+                      <div class="prejoin-preview-empty" id="prejoin-preview-empty">
+                        <span class="prejoin-avatar">M</span>
+                        <span>Kameraforhåndsvisning</span>
+                      </div>
+                      <span class="prejoin-preview-label"><i></i> LOKAL FORHÅNDSVISNING</span>
+                    </div>
+                    <div class="prejoin-device-actions">
+                      <button type="button" class="prejoin-device-button" id="prejoin-camera-toggle" aria-pressed="false">
+                        <span class="prejoin-control-icon" aria-hidden="true">◉</span><span id="prejoin-camera-label">Slå på kamera</span>
+                      </button>
+                      <button type="button" class="prejoin-device-button" id="prejoin-mic-toggle" aria-pressed="false">
+                        <span class="prejoin-control-icon" aria-hidden="true">⌁</span><span id="prejoin-mic-label">Slå på mikrofon</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="prejoin-settings">
+                    <label class="prejoin-field" for="prejoin-name">DITT NAVN
+                      <input id="prejoin-name" type="text" maxlength="80" autocomplete="name" spellcheck="false">
+                    </label>
+                    <label class="prejoin-field" for="prejoin-camera">KAMERA
+                      <select id="prejoin-camera"><option value="">Standard kamera</option></select>
+                    </label>
+                    <label class="prejoin-field" for="prejoin-microphone">MIKROFON
+                      <select id="prejoin-microphone"><option value="">Standard mikrofon</option></select>
+                    </label>
+                    <p class="prejoin-hint" id="prejoin-hint" role="status" aria-live="polite">Kamera og mikrofon er avslått til du velger å slå dem på.</p>
+                    <button type="button" class="prejoin-join-button" id="prejoin-join" disabled>
+                      <span>Gå inn i undervisningsrommet</span><span aria-hidden="true">↗</span>
+                    </button>
+                    <p class="prejoin-secure-note"><span>✳</span> Privat og sikkert rom for eleven og læreren.</p>
+                  </div>
+                </div>
+              </section>
               <div class="lesson-room-placeholder" id="lesson-room-placeholder">
                 <span class="lesson-room-spinner" aria-hidden="true"></span>
                 <strong>Forbereder undervisningsrommet</strong>
@@ -90,6 +133,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-room.js?v=20261209-3"></script>
+  <script type="module" src="./assets/js/lesson-room.js?v=20261209-4"></script>
 </body>
 </html>
