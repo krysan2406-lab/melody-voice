@@ -1487,6 +1487,18 @@
   "PERSONVERN · OSLO": "КОНФИДЕНЦИАЛЬНОСТЬ · ОСЛО"
 });
 
+  Object.assign(dictionaries.uk, {
+    "PERSONAL INNGANG": "ОСОБИСТИЙ ВХІД",
+    "PERSONLIG INNGANG": "ОСОБИСТИЙ ВХІД",
+    "ET PERSONLIG LÆRINGSROM": "ОСОБИСТИЙ НАВЧАЛЬНИЙ ПРОСТІР",
+    "TIMEPLAN · MELDINGER · MATERIELL": "РОЗКЛАД · ПОВІДОМЛЕННЯ · МАТЕРІАЛИ"
+  });
+  Object.assign(dictionaries.ru, {
+    "PERSONLIG INNGANG": "ЛИЧНЫЙ ВХОД",
+    "ET PERSONLIG LÆRINGSROM": "ЛИЧНОЕ УЧЕБНОЕ ПРОСТРАНСТВО",
+    "TIMEPLAN · MELDINGER · MATERIELL": "РАСПИСАНИЕ · СООБЩЕНИЯ · МАТЕРИАЛЫ"
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
