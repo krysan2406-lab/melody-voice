@@ -1,4 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
+import { getStudentContext } from "./student-auth-context.js";
 
 const $ = (selector) => document.querySelector(selector);
 const grid = $("#studentCalendarGrid");
@@ -148,48 +149,14 @@ function showCalendarError(message) {
 }
 
 async function loadStudentContext() {
-  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError) throw sessionError;
-  if (!session?.user) {
-    location.replace("./student-login.html");
-    return false;
-  }
+  const context = await getStudentContext();
+  if (!context) return false;
 
-  const { data: membership, error: membershipError } = await supabase
-    .from("studio_members")
-    .select("id, studio_id")
-    .eq("user_id", session.user.id)
-    .eq("role", "student")
-    .eq("status", "active")
-    .maybeSingle();
-  if (membershipError) throw membershipError;
-  if (!membership) throw new Error("Elevkontoen har ikke et aktivt medlemskap.");
-
-  const [
-    { data: profile, error: profileError },
-    { data: studio, error: studioError }
-  ] = await Promise.all([
-    supabase.from("student_profiles")
-      .select("id, studio_id, studio_member_id, preferred_name, email")
-      .eq("studio_member_id", membership.id)
-      .eq("studio_id", membership.studio_id)
-      .maybeSingle(),
-    supabase.from("studios")
-      .select("name, timezone")
-      .eq("id", membership.studio_id)
-      .maybeSingle()
-  ]);
-  if (profileError) throw profileError;
-  if (studioError) throw studioError;
-  if (!profile) throw new Error("Elevprofilen er ikke koblet til denne kontoen.");
-
-  state.student = profile;
-  state.studioId = membership.studio_id;
-  document.body.dataset.studentAuth = "authenticated";
-  document.body.dataset.studentAuthReady = "true";
-  state.studioName = studio?.name?.trim() || "Melody Voice";
-  state.timezone = studio?.timezone || "Europe/Oslo";
-  setStudentIdentity(profile, session.user, state.studioName);
+  state.student = context.student;
+  state.studioId = context.studioId;
+  state.studioName = context.studioName;
+  state.timezone = context.timezone;
+  setStudentIdentity(context.student, context.user, context.studioName);
   return true;
 }
 
