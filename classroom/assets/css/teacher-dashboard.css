@@ -1047,3 +1047,67 @@ body.modal-open{overflow:hidden}
   .teacher-calendar-period h3{min-width:0;white-space:nowrap}
   .teacher-calendar-toolbar-actions{width:100%;justify-content:space-between}
 }
+
+
+/* Structural fix: a single full-width dashboard column.
+   Statistics and the calendar row now share exactly the same parent width. */
+@media(min-width:901px){
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-flow:row;
+    justify-items:stretch!important;
+    align-items:start!important;
+    width:100%!important;
+    max-width:1900px!important;
+    margin-inline:0!important;
+    box-sizing:border-box!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-welcome,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-tools,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas{
+    display:revert;
+    grid-column:1/-1!important;
+    justify-self:stretch!important;
+    align-self:stretch!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-inline:0;
+    box-sizing:border-box!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:14px;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
+    display:grid!important;
+    grid-template-columns:minmax(0,2fr) minmax(340px,.92fr)!important;
+    column-gap:16px!important;
+    row-gap:16px!important;
+    align-items:stretch!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-calendar-column,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    justify-self:stretch!important;
+  }
+}
+@media(min-width:901px) and (max-width:1240px){
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
+    grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr)!important;
+    column-gap:13px!important;
+  }
+}
+@media(max-width:900px){
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content{
+    display:block;
+    width:100%;
+    max-width:none;
+  }
+}
