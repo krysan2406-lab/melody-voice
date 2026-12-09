@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.8";
-import { importPKCS1, importPKCS8, SignJWT } from "npm:jose@5.9.6";
+import { importPKCS8, SignJWT } from "npm:jose@5.9.6";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -32,14 +32,54 @@ function getSupabaseKeys() {
   return { publishable, secret };
 }
 
+function encodeDerLength(length: number): Uint8Array {
+  if (length < 0x80) return new Uint8Array([length]);
+  const bytes: number[] = [];
+  for (let value = length; value > 0; value = Math.floor(value / 256)) bytes.unshift(value & 0xff);
+  return new Uint8Array([0x80 | bytes.length, ...bytes]);
+}
+
+function der(tag: number, value: Uint8Array): Uint8Array {
+  const length = encodeDerLength(value.length);
+  const result = new Uint8Array(1 + length.length + value.length);
+  result[0] = tag;
+  result.set(length, 1);
+  result.set(value, 1 + length.length);
+  return result;
+}
+
+function concatBytes(...parts: Uint8Array[]): Uint8Array {
+  const result = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    result.set(part, offset);
+    offset += part.length;
+  }
+  return result;
+}
+
+function pkcs1ToPkcs8(pem: string): string {
+  const base64 = pem.replace("-----BEGIN RSA PRIVATE KEY-----", "")
+    .replace("-----END RSA PRIVATE KEY-----", "").replace(/\\s/g, "");
+  const pkcs1 = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  const version = new Uint8Array([0x02, 0x01, 0x00]);
+  const rsaAlgorithm = new Uint8Array([
+    0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00,
+  ]);
+  const body = concatBytes(version, rsaAlgorithm, der(0x04, pkcs1));
+  const encoded = der(0x30, body);
+  let binary = "";
+  for (const byte of encoded) binary += String.fromCharCode(byte);
+  const lines = btoa(binary).match(/.{1,64}/g)?.join("\n") ?? "";
+  return `-----BEGIN PRIVATE KEY-----\n${lines}\n-----END PRIVATE KEY-----`;
+}
+
 async function importJaasPrivateKey(pemValue: string) {
   const pem = pemValue.replace(/\\r\\n/g, "\n").replace(/\\n/g, "\n").trim();
   if (pem.includes("-----BEGIN RSA PRIVATE KEY-----")) {
-    return await importPKCS1(pem, "RS256");
+    return await importPKCS8(pkcs1ToPkcs8(pem), "RS256");
   }
-  if (pem.includes("-----BEGIN PRIVATE KEY-----")) {
-    return await importPKCS8(pem, "RS256");
-  }
+  if (pem.includes("-----BEGIN PRIVATE KEY-----")) return await importPKCS8(pem, "RS256");
   throw new Error("Unsupported JaaS private key format");
 }
 
