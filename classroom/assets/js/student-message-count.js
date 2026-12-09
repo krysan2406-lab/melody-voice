@@ -15,6 +15,27 @@ function renderCount(value) {
   });
 }
 
+function updateDashboardPreview(message) {
+  const title = document.getElementById("studentLatestMessageTitle");
+  const copy = document.getElementById("studentLatestMessageText");
+  if (!title || !copy) return;
+
+  if (!message) {
+    title.textContent = "Ingen meldinger ennå";
+    copy.textContent = "Når læreren din sender deg en melding, finner du den her.";
+    return;
+  }
+
+  title.textContent = message.sender_user_id === userId
+    ? "Du sendte den siste meldingen"
+    : "Du har fått en melding fra læreren";
+  const stamp = new Intl.DateTimeFormat("nb-NO", {
+    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+  }).format(new Date(message.created_at));
+  const excerpt = String(message.body || "").trim();
+  copy.textContent = (excerpt.length > 100 ? excerpt.slice(0, 97) + "…" : excerpt) + " · " + stamp;
+}
+
 async function refreshCount() {
   if (!userId || !studioId || !studentProfileId) return;
   if (loading) {
@@ -34,6 +55,21 @@ async function refreshCount() {
         .is("read_at", null);
       if (error) throw error;
       renderCount(count || 0);
+      const unreadLabel = document.getElementById("studentMessageUnreadLabel");
+      if (unreadLabel) unreadLabel.textContent = String(count || 0).padStart(2, "0") + " NYE";
+
+      if (document.getElementById("studentLatestMessageTitle")) {
+        const { data: latest, error: latestError } = await supabase
+          .from("classroom_messages")
+          .select("sender_user_id, body, created_at")
+          .eq("studio_id", studioId)
+          .eq("student_profile_id", studentProfileId)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (latestError) throw latestError;
+        updateDashboardPreview(latest || null);
+      }
     } while (pending);
   } catch (error) {
     console.error("Could not refresh student unread message count", {
