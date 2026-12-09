@@ -6,6 +6,7 @@ const placeholder = document.getElementById("lesson-room-placeholder");
 const statusNode = document.getElementById("lesson-room-status");
 const badge = document.getElementById("lesson-room-badge");
 const sessionDetail = document.getElementById("lesson-session-detail");
+const homeLink = document.getElementById("lessonHomeLink");
 const prejoin = document.getElementById("lesson-prejoin");
 const previewVideo = document.getElementById("prejoin-video");
 const previewEmpty = document.getElementById("prejoin-preview-empty");
@@ -41,6 +42,13 @@ function showRoomError(message) {
   if (placeholder) placeholder.hidden = false;
   if (prejoin) prejoin.hidden = true;
 }
+homeLink?.addEventListener("click", (event) => {
+  if (homeLink.dataset.roleReady !== "true") {
+    event.preventDefault();
+    setStatus("Kontrollerer kontoen din før vi åpner oversikten …");
+  }
+});
+
 function loadJitsiScript(appId) {
   return new Promise((resolve, reject) => {
     if (window.JitsiMeetExternalAPI) return resolve();
@@ -186,6 +194,21 @@ async function startLessonRoom() {
       } catch { /* Keep the safe fallback message. */ }
     }
     throw new Error(message);
+  }
+  const homeRoute = data.role === "teacher"
+    ? "./teacher-dashboard.html"
+    : data.role === "student"
+      ? "./dashboard.html"
+      : null;
+  if (!homeRoute) throw new Error("Fant ingen gyldig oversikt for denne kontorollen.");
+  if (homeLink) {
+    homeLink.href = homeRoute;
+    homeLink.dataset.roleReady = "true";
+    homeLink.setAttribute(
+      "aria-label",
+      data.role === "teacher" ? "Til læreroversikten" : "Til elevoversikten"
+    );
+    homeLink.title = data.role === "teacher" ? "Til læreroversikten" : "Til elevoversikten";
   }
   roomData = data;
   if (sessionDetail) {
