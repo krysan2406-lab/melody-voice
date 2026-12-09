@@ -1,7 +1,8 @@
 (() => {
   'use strict';
   const canvas = document.getElementById('teacherDashboardCanvas');
-  if (!canvas) return;
+  const statsCanvas = document.getElementById('teacherDashboardStatsCanvas');
+  if (!canvas || !statsCanvas) return;
   const STORAGE_KEY = 'melodyVoiceTeacherDashboardLayoutV1';
   const definitions = [
     { id: 'students-count', title: 'Aktive elever', selector: '.teacher-stat-grid .stat-card:nth-child(1)', size: 'small' },
@@ -23,6 +24,12 @@
   const allowedSizes = new Set(['small', 'medium', 'large', 'full']);
   const nodes = new Map();
   const widgets = new Map();
+  const statWidgetIds = new Set(['students-count', 'weekly-hours', 'active-packages', 'renewal-packages']);
+  const containerFor = id => statWidgetIds.has(id) ? statsCanvas : canvas;
+  const orderedWidgets = () => [
+    ...statsCanvas.querySelectorAll(':scope > .teacher-dashboard-widget'),
+    ...canvas.querySelectorAll(':scope > .teacher-dashboard-widget')
+  ];
   const statGrid = document.querySelector('.teacher-stat-grid');
   const statCards = statGrid ? [...statGrid.querySelectorAll(':scope > .stat-card')] : [];
   const mainGrid = document.querySelector('.teacher-main-grid');
@@ -67,7 +74,7 @@
     definitions.forEach(def => { if (nodes.has(def.id) && !initialOrder.includes(def.id)) initialOrder.push(def.id); });
     initialOrder.forEach(id => {
       const widget = nodes.get(id);
-      if (!saved.hidden || !saved.hidden.includes(id)) canvas.append(widget);
+      if (!saved.hidden || !saved.hidden.includes(id)) containerFor(id).append(widget);
     });
     if ((inboxCard || planCard) && !fixedInbox.isConnected) {
       if (overviewSide) overviewSide.append(fixedInbox);
@@ -76,10 +83,10 @@
   }
 
   function persist() {
-    const order = [...canvas.querySelectorAll(':scope > .teacher-dashboard-widget')].map(el => el.dataset.widgetId);
+    const order = orderedWidgets().map(el => el.dataset.widgetId);
     const sizes = {};
     nodes.forEach((el, id) => { sizes[id] = el.dataset.size; });
-    const hidden = [...nodes.keys()].filter(id => !canvas.contains(nodes.get(id)));
+    const hidden = [...nodes.keys()].filter(id => !containerFor(id).contains(nodes.get(id)));
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ order, sizes, hidden })); } catch (_) {}
   }
   function sizeLabel(size) { return ({ small: 'Liten', medium: 'Mellom', large: 'Stor', full: 'Full bredde' })[size] || 'Mellom'; }
@@ -108,11 +115,14 @@
     });
     handle.addEventListener('dragend', () => {
       widget.classList.remove('is-dragging');
-      canvas.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+      [statsCanvas, canvas].forEach(container => {
+        container.querySelectorAll('.drop-target').forEach(el => el.classList.remove('drop-target'));
+      });
       persist();
     });
     widget.addEventListener('dragover', event => {
-      if (!canvas.querySelector('.is-dragging') || widget.classList.contains('is-dragging')) return;
+      const container = containerFor(widget.dataset.widgetId);
+      if (!container.querySelector('.is-dragging') || widget.classList.contains('is-dragging')) return;
       event.preventDefault();
       widget.classList.add('drop-target');
     });
@@ -121,21 +131,22 @@
     });
     widget.addEventListener('drop', event => {
       event.preventDefault();
-      const source = canvas.querySelector('.is-dragging');
+      const container = containerFor(widget.dataset.widgetId);
+      const source = container.querySelector('.is-dragging');
       widget.classList.remove('drop-target');
       if (!source || source === widget) return;
       const sourceNext = source.nextElementSibling;
       const targetNext = widget.nextElementSibling;
       const sourceBeforeTarget = !!(sourceNext === widget);
       if (sourceBeforeTarget) {
-        canvas.insertBefore(widget, source);
+        container.insertBefore(widget, source);
       } else if (targetNext === source) {
-        canvas.insertBefore(source, widget);
+        container.insertBefore(source, widget);
       } else {
         const sourceMarker = document.createComment('source-position');
-        canvas.insertBefore(sourceMarker, source);
-        canvas.insertBefore(source, widget);
-        canvas.insertBefore(widget, sourceMarker);
+        container.insertBefore(sourceMarker, source);
+        container.insertBefore(source, widget);
+        container.insertBefore(widget, sourceMarker);
         sourceMarker.remove();
       }
       persist();
@@ -156,7 +167,7 @@
     const heading = document.createElement('strong');
     heading.textContent = 'Tilgjengelige blokker';
     addMenu.append(heading);
-    const hiddenIds = [...nodes.keys()].filter(id => !canvas.contains(nodes.get(id)));
+    const hiddenIds = [...nodes.keys()].filter(id => !containerFor(id).contains(nodes.get(id)));
     if (!hiddenIds.length) {
       const note = document.createElement('p');
       note.textContent = 'Alle tilgjengelige blokker er allerede lagt til.';
@@ -166,7 +177,7 @@
       button.type = 'button';
       button.textContent = '+ ' + widgets.get(id).title;
       button.addEventListener('click', () => {
-        canvas.append(nodes.get(id));
+        containerFor(id).append(nodes.get(id));
         addMenu.hidden = true;
         persist();
         renderAddMenu();
