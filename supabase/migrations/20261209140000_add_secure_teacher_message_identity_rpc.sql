@@ -39,6 +39,7 @@ begin
       on message.studio_id = staff.studio_id
      and message.student_profile_id = p_student_profile_id
      and message.sender_user_id = staff.user_id
+     and message.sender_user_id <> auth.uid()
     where staff.studio_id = v_studio_id
       and staff.user_id = p_sender_user_id
       and staff.role in ('owner', 'teacher')
