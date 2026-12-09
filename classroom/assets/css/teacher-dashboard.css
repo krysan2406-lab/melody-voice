@@ -616,3 +616,102 @@ body.modal-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
  .teacher-calendar-day,.teacher-calendar-nav,.teacher-calendar-today,.teacher-calendar-lesson{transition:none}
 }
+
+
+/* Dashboard composition: calendar on the left, messages and plan stacked on the right */
+.teacher-dashboard-overview-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.62fr) minmax(285px,.72fr);
+  align-items:start;
+  gap:15px;
+  width:100%;
+  margin:0 0 16px;
+}
+.teacher-dashboard-calendar-column{min-width:0}
+.teacher-dashboard-calendar-column .teacher-calendar-overview{
+  width:100%;
+  min-width:0;
+  height:100%;
+  margin:0;
+  padding:19px 19px 16px;
+}
+.teacher-dashboard-calendar-column .teacher-calendar-overview-head{
+  align-items:flex-start;
+  gap:10px;
+  margin-bottom:12px;
+}
+.teacher-dashboard-calendar-column .teacher-calendar-overview-head h2{font-size:26px}
+.teacher-dashboard-calendar-column .teacher-calendar-subtitle{font-size:9px}
+.teacher-dashboard-calendar-column .teacher-calendar-toolbar{gap:8px;margin-bottom:9px}
+.teacher-dashboard-calendar-column .teacher-calendar-period{gap:6px}
+.teacher-dashboard-calendar-column .teacher-calendar-period h3{min-width:0;font-size:18px}
+.teacher-dashboard-calendar-column .teacher-calendar-nav{width:29px;min-height:29px}
+.teacher-dashboard-calendar-column .teacher-calendar-today{min-height:29px;padding:0 9px}
+.teacher-dashboard-calendar-column .teacher-calendar-view-switch button{min-height:25px;padding:0 10px}
+.teacher-dashboard-calendar-column .teacher-calendar-days,
+.teacher-dashboard-calendar-column .teacher-calendar-weekdays{gap:4px}
+.teacher-dashboard-calendar-column .teacher-calendar-day{min-height:42px}
+.teacher-dashboard-calendar-column .teacher-calendar-selection{margin-top:11px;padding-top:10px}
+.teacher-dashboard-calendar-column .teacher-calendar-selection-heading h3{font-size:18px}
+.teacher-dashboard-calendar-column .teacher-calendar-lesson{padding:8px 9px}
+.teacher-dashboard-calendar-column .teacher-calendar-lesson-duration{font-size:7px}
+.teacher-dashboard-overview-side{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:13px;
+  min-width:0;
+}
+.teacher-dashboard-overview-side .teacher-inbox-fixed{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:13px;
+  min-width:0;
+  width:100%;
+}
+.teacher-dashboard-overview-side .teacher-inbox-fixed>.teacher-inbox-preview{
+  width:100%;
+  min-width:0;
+  margin:0;
+  padding:15px 15px 13px;
+  border:1px solid #e5dccf;
+  border-radius:6px;
+  background:#fffdfa;
+}
+.teacher-dashboard-overview-side .teacher-inbox-preview .panel-heading h2{font-size:21px}
+.teacher-dashboard-overview-side .teacher-inbox-preview .teacher-inbox-list{min-height:26px}
+.teacher-dashboard-overview-side .teacher-inbox-preview .teacher-inline-link{display:inline-flex;margin-top:7px}
+.teacher-dashboard-overview-side .teacher-plan-fixed{
+  grid-column:auto;
+  width:100%;
+  min-width:0;
+  margin:0;
+  align-self:start;
+}
+.teacher-dashboard-overview-side .teacher-plan-fixed>.teacher-plan-card{
+  width:100%;
+  min-height:0;
+  margin:0;
+  padding:15px;
+}
+.teacher-dashboard-overview-side .teacher-plan-fixed .teacher-plan-card h3{font-size:22px}
+.teacher-dashboard-overview-side .teacher-plan-fixed .teacher-plan-card>p{font-size:8px;line-height:1.55}
+.teacher-dashboard-overview-side .teacher-plan-fixed .teacher-plan-features{gap:5px 8px;margin:9px 0 7px;font-size:7px}
+.teacher-dashboard-overview-side .teacher-plan-fixed .teacher-plan-manage-link{min-height:30px}
+@media(max-width:1120px){
+  .teacher-dashboard-overview-layout{grid-template-columns:minmax(0,1.35fr) minmax(255px,.8fr);gap:12px}
+  .teacher-dashboard-calendar-column .teacher-calendar-overview{padding:16px 14px}
+  .teacher-dashboard-calendar-column .teacher-calendar-day{min-height:38px}
+}
+@media(max-width:900px){
+  .teacher-dashboard-overview-layout{grid-template-columns:minmax(0,1fr)}
+  .teacher-dashboard-overview-side{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .teacher-dashboard-overview-side .teacher-inbox-fixed{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  .teacher-dashboard-calendar-column .teacher-calendar-overview{padding:15px 12px}
+  .teacher-dashboard-overview-side{grid-template-columns:minmax(0,1fr)}
+  .teacher-dashboard-overview-side .teacher-inbox-fixed{grid-template-columns:minmax(0,1fr)}
+  .teacher-dashboard-calendar-column .teacher-calendar-day{min-height:38px}
+}
