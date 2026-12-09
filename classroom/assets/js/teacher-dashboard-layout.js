@@ -26,6 +26,15 @@
   const widgets = new Map();
   const statWidgetIds = new Set(['students-count', 'weekly-hours', 'active-packages', 'renewal-packages']);
   const containerFor = id => statWidgetIds.has(id) ? statsCanvas : canvas;
+  const placeWidget = (id, widget) => {
+    const target = containerFor(id);
+    if (statWidgetIds.has(id)) {
+      const overviewRow = target.querySelector(':scope > .teacher-dashboard-overview-layout');
+      target.insertBefore(widget, overviewRow || null);
+    } else {
+      target.append(widget);
+    }
+  };
   const orderedWidgets = () => [
     ...statsCanvas.querySelectorAll(':scope > .teacher-dashboard-widget'),
     ...canvas.querySelectorAll(':scope > .teacher-dashboard-widget')
@@ -71,7 +80,7 @@
     definitions.forEach(def => { if (nodes.has(def.id) && !initialOrder.includes(def.id)) initialOrder.push(def.id); });
     initialOrder.forEach(id => {
       const widget = nodes.get(id);
-      if (!saved.hidden || !saved.hidden.includes(id)) containerFor(id).append(widget);
+      if (!saved.hidden || !saved.hidden.includes(id)) placeWidget(id, widget);
     });
     if (!overviewSide && (inboxCard || planCard)) {
       const fallback = document.createElement('div');
@@ -177,7 +186,7 @@
       button.type = 'button';
       button.textContent = '+ ' + widgets.get(id).title;
       button.addEventListener('click', () => {
-        containerFor(id).append(nodes.get(id));
+        placeWidget(id, nodes.get(id));
         addMenu.hidden = true;
         persist();
         renderAddMenu();
