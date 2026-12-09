@@ -976,7 +976,6 @@ body.modal-open{overflow:hidden}
   }
   .teacher-app-shell .teacher-content>.teacher-dashboard-tools,
   .teacher-app-shell .teacher-content>.teacher-dashboard-stats-canvas,
-  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout,
   .teacher-app-shell .teacher-content>.teacher-dashboard-canvas{
     width:100%;
     max-width:none;
@@ -985,16 +984,19 @@ body.modal-open{overflow:hidden}
     align-self:stretch;
     box-sizing:border-box;
   }
-  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout{
-    display:grid;
-    grid-column:1/-1;
+  .teacher-app-shell .teacher-content>.teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout{
+    display:grid!important;
+    grid-column:1/-1!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
     grid-template-columns:minmax(0,2fr) minmax(340px,.92fr);
     align-items:stretch;
     justify-self:stretch;
     margin-inline:0;
   }
-  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-calendar-column,
-  .teacher-app-shell .teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
+  .teacher-app-shell .teacher-content>.teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout>.teacher-dashboard-calendar-column,
+  .teacher-app-shell .teacher-content>.teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
     width:100%;
     min-width:0;
     max-width:none;
@@ -1109,5 +1111,31 @@ body.modal-open{overflow:hidden}
     display:block;
     width:100%;
     max-width:none;
+  }
+}
+
+
+/* Calendar, messages and plan are the final full-width row of DITT ARBEIDSOMRÅDE */
+.teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout{
+  display:grid;
+  grid-column:1/-1;
+  justify-self:stretch;
+  align-self:stretch;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin:0 0 16px;
+  box-sizing:border-box;
+}
+.teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout>.teacher-dashboard-calendar-column,
+.teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
+  width:100%;
+  max-width:none;
+  min-width:0;
+  box-sizing:border-box;
+}
+@media(max-width:1100px){
+  .teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout{
+    grid-template-columns:minmax(0,1fr);
   }
 }
