@@ -196,48 +196,6 @@ function renderStudentRows(students) {
   }).join("");
 }
 
-function renderTodayLessons(lessons, students, todayKey, timezone) {
-  const host = $("teacherTodayLessons");
-  if (!host) return;
-  const current = lessons
-    .filter((lesson) => getLocalDateKey(new Date(lesson.starts_at), timezone) === todayKey
-      && lesson.status !== "cancelled")
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-
-  if (!current.length) {
-    host.className = "teacher-live-empty";
-    host.innerHTML = `<span class="teacher-live-empty-mark">◷</span>
-      <strong>Ingen undervisning registrert i dag</strong>
-      <p>Når du legger inn timer i kalenderen, vises dagens avtaler her.</p>`;
-    return;
-  }
-
-  host.className = "teacher-timeline teacher-live-timeline";
-  host.innerHTML = current.map((lesson) => {
-    const student = students.find((item) => item.id === lesson.student_profile_id);
-    const name = nameOf(student);
-    const startTime = formatLocalDateTime(lesson.starts_at, timezone);
-    const endTime = formatLocalDateTime(
-      new Date(new Date(lesson.starts_at).getTime() + Number(lesson.duration_minutes) * 60000),
-      timezone
-    );
-    const status = lesson.status === "completed" ? "GJENNOMFØRT" :
-      new Date(lesson.starts_at).getTime() < Date.now() ? "FORFALT" : "PLANLAGT";
-    const subjectClass = lesson.subject === "piano" ? "lesson-lilac" : "lesson-sand";
-    const date = getLocalDateKey(new Date(lesson.starts_at), timezone);
-    const href = `./teacher-calendar.html?student=${encodeURIComponent(student?.id || lesson.student_profile_id)}&date=${encodeURIComponent(date)}`;
-    return `<div class="teacher-time-row">
-      <time>${escapeHtml(startTime)}</time><span class="timeline-line"></span>
-      <a class="teacher-lesson-card ${subjectClass} teacher-lesson-card-link" href="${href}">
-        <span class="lesson-time-label">${lesson.duration_minutes} MIN · ONLINE · ${status}</span>
-        <strong>${escapeHtml(name)}</strong>
-        <small>${lesson.subject === "piano" ? "Piano" : "Vokal"} · ${escapeHtml(lesson.topic || "Undervisningstime")}</small>
-        <span class="lesson-card-action">${escapeHtml(startTime)}–${escapeHtml(endTime)} <b>↗</b></span>
-      </a>
-    </div>`;
-  }).join("");
-}
-
 function renderPackageSummary(packages, balances) {
   const host = $("teacherLivePackageSummary");
   if (!host) return;
@@ -269,11 +227,6 @@ function showLoadError(message) {
   setText("teacherStudentCount", "—");
   setText("teacherActiveNavCount", "—");
   setText("teacherStudentTableCount", "Elevlisten kunne ikke lastes");
-  const today = $("teacherTodayLessons");
-  if (today) {
-    today.className = "teacher-live-empty";
-    today.innerHTML = `<span class="teacher-live-empty-mark">!</span><strong>Kunne ikke laste oversikten</strong><p>${escapeHtml(message)}</p>`;
-  }
 }
 
 async function loadTeacherDashboard() {
@@ -311,7 +264,6 @@ async function loadTeacherDashboard() {
     setText("teacherWeekLabel", `${formatLocalDate(range.monday, timezone, { day: "2-digit", month: "short" })} – ${formatLocalDate(range.sunday, timezone, { day: "2-digit", month: "short" })} · Din undervisningsuke`);
     const todayLabel = formatLocalDate(range.today, timezone, { weekday: "long", day: "numeric", month: "long" });
     setText("teacherWelcomeDate", todayLabel.toLocaleUpperCase("nb-NO") + " · LÆREROVERSIKT");
-    setText("teacherTodayLabel", todayLabel.toLocaleUpperCase("nb-NO"));
 
     const { data: studentMemberships, error: studentMembershipError } = await supabase
       .from("studio_members")
@@ -447,7 +399,6 @@ async function loadTeacherDashboard() {
       ? "Elever bør følges opp før neste time."
       : "Ingen betalte pakker med én time igjen.");
     renderPackageSummary(packages, balances);
-    renderTodayLessons(lessons, students, range.today, timezone);
 
     const pill = document.querySelector(".preview-pill");
     if (pill) pill.innerHTML = "<i></i> LIVE-STUDIO";
