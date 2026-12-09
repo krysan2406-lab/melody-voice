@@ -433,7 +433,7 @@ async function loadTeacherDashboard() {
 
     const activePackages = packages.filter((pkg) => pkg.status === "active" && pkg.payment_status === "paid" && (balances.get(pkg.id) || 0) > 0);
     const endingPackages = activePackages.filter((pkg) => balances.get(pkg.id) === 1);
-    const weekLessons = lessons.filter((lesson) => lesson.status !== "cancelled");
+    // weekLessons was loaded separately for the weekly summary; keep month lessons for the calendar.
     const plannedCount = weekLessons.filter((lesson) => lesson.status === "scheduled").length;
     const completedCount = weekLessons.filter((lesson) => lesson.status === "completed").length;
 
