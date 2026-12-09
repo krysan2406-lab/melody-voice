@@ -1,4 +1,4 @@
-import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./core/supabase-client.js";
+import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./core/supabase-client.js?v=20261209-2";
 
 export const MATERIAL_BUCKET = "classroom-materials";
 export const MAX_MATERIAL_BYTES = 50 * 1024 * 1024;
