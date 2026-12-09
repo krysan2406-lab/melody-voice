@@ -3,144 +3,296 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep the preview out of search results until Classroom is approved for public launch. -->
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf9f5">
-  <meta name="description" content="Melody Voice Classroom — et personlig digitalt rom for vokal- og pianoundervisning, øvelser og læringsmateriell.">
-  <title>Melody Voice Classroom | Et rom for å finne tonen</title>
+  <meta name="description" content="Melody Voice Classroom samler timeplan, videoundervisning, meldinger og personlige læringsressurser for lærere og elever innen vokal og piano.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Melody Voice Classroom">
+  <meta property="og:title" content="Melody Voice Classroom | Et digitalt rom for undervisning">
+  <meta property="og:description" content="Et personlig digitalt rom for lærere og elever innen vokal- og pianoundervisning.">
+  <title>Melody Voice Classroom | Digitalt læringsrom for vokal og piano</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/public.css?v=20261206-3">
-  <link rel="stylesheet" href="./assets/css/language.css">
-  <script src="./assets/js/language.js?v=20261208-1" defer></script>
+  <link rel="stylesheet" href="./assets/css/public.css?v=20261209-1">
+  <link rel="stylesheet" href="./assets/css/language.css?v=20261209-1">
+  <script src="./assets/js/language.js?v=20261209-2" defer></script>
 </head>
 <body class="landing-page">
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
   <div class="public-shell">
-    <header class="public-header">
+    <header class="public-header marketing-header">
       <a class="brand-mark" href="./index.html" aria-label="Melody Voice Classroom">
-        <img src="../assets/images/melody-voice-logo.svg" alt="" width="64" height="64">
+        <img src="../assets/images/melody-voice-logo.svg" alt="Melody Voice" width="64" height="64">
       </a>
-      <div class="header-center">VOKAL- OG PIANOUNDERVISNING <span>·</span> OSLO</div>
+      <nav class="public-nav" aria-label="Hovedmeny">
+        <a href="#for-laereren">For læreren</a>
+        <a href="#for-eleven">For eleven</a>
+        <a href="#how-it-works">Slik fungerer det</a>
+        <a href="#privacy">Personvern</a>
+      </nav>
       <div class="header-actions">
-        <span class="preview-status"><i></i> PRIVAT FORHÅNDSVISNING</span>
         <div class="languages">
-  <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
-  <div class="language-menu" role="menu" hidden>
-    <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
-    <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
-    <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
-  </div>
-</div>
-        <a class="login-button" href="./login.html">LOGG INN <span>↗</span></a>
+          <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
+          <div class="language-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
+            <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
+            <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
+          </div>
+        </div>
+        <a class="login-button" href="./login.html">Logg inn <span aria-hidden="true">↗</span></a>
       </div>
     </header>
 
     <main id="main-content">
-      <section class="public-hero">
-        <p class="eyebrow">MELODY VOICE · ONLINE STUDIO</p>
-        <h1>Et rom for å <em>finne tonen.</em></h1>
-        <p>Et rolig, personlig rom for vokal- og pianoundervisning — der musikken og din utvikling får plass.</p>
-      </section>
-
-      <section class="landing-grid" aria-label="Om Melody Voice Classroom">
-        <div class="landing-main">
-          <div class="section-title-row">
-            <div><p class="eyebrow">DITT PERSONLIGE UNDERVISNINGSROM</p><h2>Velkommen til Classroom</h2></div>
-            <span class="demo-label">DIGITALT LÆRINGSROM</span>
+      <section class="marketing-hero" aria-labelledby="hero-title">
+        <div class="marketing-hero-copy">
+          <p class="eyebrow">MELODY VOICE CLASSROOM · DIGITALT LÆRINGSROM</p>
+          <h1 id="hero-title">Undervisningen samlet. <em>Utviklingen i sentrum.</em></h1>
+          <p class="marketing-hero-lead">Et personlig digitalt rom for vokal- og pianoundervisning. Her møtes lærer og elev rundt timeplan, videoundervisning, meldinger og læringsmateriell — før, under og mellom timene.</p>
+          <div class="marketing-hero-actions">
+            <a class="primary-cta" href="#how-it-works">Slik fungerer det <span aria-hidden="true">↗</span></a>
+            <a class="secondary-cta" href="./login.html">Gå til innlogging <span aria-hidden="true">↗</span></a>
           </div>
-
-          <section class="preview-stage" aria-label="Forhåndsvisning av undervisningsrommet">
-            <div class="stage-topline">
-              <span class="stage-label"><i></i> MELODY VOICE CLASSROOM</span>
-              <span class="stage-caption">ET TRYGT ROM FOR UTVIKLING</span>
-            </div>
-            <div class="stage-participants">
-              <figure class="stage-person teacher-person">
-                <img src="../assets/alona-about.webp" alt="Alona Krysan, vokal- og pianopedagog">
-                <span class="person-tag">VOKAL- OG PIANOPEDAGOG</span>
-                <figcaption><strong>Alona Krysan</strong><small>Din musikkpedagog</small></figcaption>
-              </figure>
-              <figure class="stage-person student-person">
-                <div class="student-art" aria-hidden="true"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><span class="student-mark">M</span></div>
-                <span class="person-tag">DITT PERSONLIGE ROM</span>
-                <figcaption><strong>Din plass</strong><small>Undervisning · øvelser · utvikling</small></figcaption>
-              </figure>
-            </div>
-            <div class="stage-footer"><span><i></i> Personlig undervisning, samlet på ett sted</span><span class="stage-foot-mark">MELODY VOICE</span></div>
-          </section>
-
-          <div class="landing-note"><span>✳</span><p><strong>Mer enn en videosamtale.</strong> Classroom samler timeplan, læringsmateriell, øvelser og undervisning i ett oversiktlig rom.</p></div>
+          <div class="hero-assurance">
+            <span><i aria-hidden="true"></i> For lærere og elever</span>
+            <span><i aria-hidden="true"></i> Vokal · piano · online</span>
+          </div>
         </div>
 
-        <aside class="landing-aside">
-          <section class="features-card">
-            <p class="eyebrow">ALT PÅ ETT STED</p>
-            <h2>Verktøy for utvikling.</h2>
-            <p class="features-intro">De viktigste delene av vokal- og pianoundervisningen — samlet i ditt eget digitale rom.</p>
-            <div class="feature-list">
-              <div class="feature-item">
-                <span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 9h18M8 13h3m-3 4h7"></path></svg></span>
-                <span><strong>Kalender og timer</strong><small>Hold oversikt over undervisningen</small></span>
-              </div>
-              <div class="feature-item">
-                <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"></path><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8m-8 4h7"></path></svg></span>
-                <span><strong>Materiell og noter</strong><small>Få tilgang til dine læringsressurser</small></span>
-              </div>
-              <div class="feature-item">
-                <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg></span>
-                <span><strong>Øvelser og oppgaver</strong><small>Jobb videre mellom undervisningstimene</small></span>
-              </div>
-              <div class="feature-item">
-                <span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg></span>
-                <span><strong>Digitalt undervisningsrom</strong><small>Møt læreren din på nett</small></span>
-              </div>
+        <div class="marketing-hero-visual" aria-label="Melody Voice Classroom med lærer og elev">
+          <div class="marketing-visual-topline">
+            <span><i aria-hidden="true"></i> MELODY VOICE CLASSROOM</span>
+            <span>ET SAMLET LÆRINGSROM</span>
+          </div>
+          <div class="marketing-visual-photo">
+            <img src="../assets/alona-about.webp" alt="Alona Krysan, vokal- og pianopedagog">
+            <div class="marketing-photo-caption">
+              <span class="photo-caption-kicker">PERSONLIG UNDERVISNING</span>
+              <strong>Musikken får <em>plass.</em></strong>
+              <small>Et digitalt supplement til møtet mellom lærer og elev.</small>
             </div>
-            <a class="aside-login-link" href="./login.html">Gå til din elevkonto <span>↗</span></a>
-          </section>
-
-          <section class="aside-mantra">
-            <span class="mantra-symbol">M</span>
-            <div><p class="eyebrow">MELODY VOICE CLASSROOM</p><h3>Din stemme. Ditt rom.</h3><p>Et digitalt supplement til den personlige undervisningen.</p></div>
-          </section>
-        </aside>
+          </div>
+          <div class="marketing-visual-student">
+            <span class="student-mark-small" aria-hidden="true">M</span>
+            <span><small>DITT PERSONLIGE ROM</small><strong>Timer · meldinger · materiell</strong></span>
+            <span class="visual-online"><i aria-hidden="true"></i> CLASSROOM</span>
+          </div>
+          <div class="marketing-visual-footer"><span>MELODY VOICE</span><span>OSLO · ONLINE STUDIO</span></div>
+        </div>
       </section>
 
-      <section class="benefits-section" id="benefits">
-        <div class="benefits-heading">
-          <div><p class="eyebrow">ET PERSONLIG ROM FOR LÆRING</p><h2>Mer trygghet. Mer <em>utvikling.</em></h2></div>
-          <p>Classroom er laget for å gi deg en rolig og oversiktlig ramme rundt vokal- og pianoundervisningen — både under timen og mellom øktene.</p>
+      <section class="audience-section" aria-labelledby="audience-title">
+        <div class="public-section-heading">
+          <p class="eyebrow">ET ROM FOR BEGGE SIDER AV UNDERVISNINGEN</p>
+          <h2 id="audience-title">Én plattform. <em>To perspektiver.</em></h2>
+          <p>Lærer og elev får hver sin personlige inngang — med verktøyene og informasjonen som hører til deres rolle.</p>
         </div>
-        <div class="benefits-grid">
-          <article class="benefit-card">
-            <span class="benefit-number">01</span>
-            <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z"></path><path d="M8.5 12.5h2l1.2-2.5 1.6 4 1.1-1.5h1.1"></path></svg></span>
-            <h3>Et trygt sted å øve</h3>
-            <p>Prøv, utforsk stemmen og lær i ditt eget tempo. Her skal det være rom for å stille spørsmål, gjøre feil og bli tryggere — med læreren din som støtte.</p>
-          </article>
-          <article class="benefit-card">
-            <span class="benefit-number">02</span>
-            <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20a7 7 0 0 1 14 0M18 5.5a3 3 0 0 1 0 5.8M20 15a5 5 0 0 1 2 4"></path></svg></span>
-            <h3>Personlig oppfølging</h3>
-            <p>Alona følger arbeidet ditt og deler øvelser og læringsmateriell som støtter det dere jobber med i sangtimene.</p>
-          </article>
-          <article class="benefit-card">
-            <span class="benefit-number">03</span>
-            <span class="benefit-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v13a1 1 0 0 1-1.5.9L12 16l-7.5 3.9A1 1 0 0 1 3 19V6a2 2 0 0 1 2-2Z"></path><path d="M8 8h8m-8 4h6"></path></svg></span>
-            <h3>Alt samlet på ett sted</h3>
-            <p>Finn timeplan, noter, øvelser og beskjeder i ditt eget Classroom-rom — og ha oversikt over hva du kan jobbe videre med mellom timene.</p>
-          </article>
-        </div>
-        <p class="benefits-footnote">Classroom utvikles trinnvis. Funksjonene blir tilgjengelige etter hvert som plattformen ferdigstilles.</p>
-      </section>ion>
 
-      <section class="login-cta">
-        <div><p class="eyebrow">KLAR FOR NESTE TIME?</p><h2>Alt du trenger — <em>på ett sted.</em></h2><p>Logg inn for å finne timeplanen, øvelsene og materialene dine.</p></div>
-        <a class="primary-cta" href="./login.html">Logg inn til Classroom <span>↗</span></a>
+        <div class="audience-grid">
+          <article class="audience-card teacher-audience" id="for-laereren">
+            <div class="audience-card-top">
+              <span class="audience-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 20h18M5 17V7l7-4 7 4v10M9 20v-7h6v7M8 9h.01M16 9h.01"></path></svg>
+              </span>
+              <span class="audience-tag">TEACHER STUDIO</span>
+            </div>
+            <p class="eyebrow">FOR LÆREREN</p>
+            <h3>Mer oversikt. <em>Mindre administrasjon.</em></h3>
+            <p class="audience-copy">Samle elever, undervisningsplan, pakker og oppfølging i ett arbeidsområde — slik at du kan bruke mer tid på selve undervisningen.</p>
+            <ul class="check-list">
+              <li>Planlegg og følg opp undervisningstimer</li>
+              <li>Hold oversikt over elever og undervisningspakker</li>
+              <li>Del materiell med riktig elev</li>
+              <li>Kommuniser gjennom private samtaler</li>
+              <li>Åpne videorommet fra den planlagte timen</li>
+            </ul>
+            <a class="text-link" href="./account.html">Åpne lærerinngangen <span aria-hidden="true">↗</span></a>
+          </article>
+
+          <article class="audience-card student-audience" id="for-eleven">
+            <div class="audience-card-top">
+              <span class="audience-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8"></path></svg>
+              </span>
+              <span class="audience-tag">MY CLASSROOM</span>
+            </div>
+            <p class="eyebrow">FOR ELEVEN</p>
+            <h3>Ditt eget rom for <em>å lære videre.</em></h3>
+            <p class="audience-copy">Finn det du trenger til undervisningen, se hva som kommer og hold kontakten med læreren din — også mellom timene.</p>
+            <ul class="check-list">
+              <li>Se dine planlagte timer og undervisningspakker</li>
+              <li>Bli med i ditt digitale undervisningsrom</li>
+              <li>Åpne noter, øvelser og materiell fra læreren</li>
+              <li>Send og motta private meldinger</li>
+              <li>Last opp egne filer til ditt læringsrom</li>
+            </ul>
+            <a class="text-link" href="./student-login.html">Åpne elevinngangen <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+      </section>
+
+      <section class="how-section" id="how-it-works" aria-labelledby="how-title">
+        <div class="public-section-heading how-heading">
+          <p class="eyebrow">EN ENKEL START</p>
+          <h2 id="how-title">Slik fungerer <em>Classroom.</em></h2>
+          <p>Et tydelig løp fra invitasjon til undervisning — uten at lærer og elev må lete etter informasjon på flere steder.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">01</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M16 11h6"></path></svg>
+            </span>
+            <h3>Læreren inviterer</h3>
+            <p>Læreren oppretter sitt studio og sender eleven en personlig invitasjon til Classroom.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">02</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+            </span>
+            <h3>Eleven får tilgang</h3>
+            <p>Eleven oppretter eller åpner sin personlige konto gjennom invitasjonen og finner sitt eget læringsrom.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 9h18M8 13h3m-3 4h7"></path></svg>
+            </span>
+            <h3>Undervisningen samles</h3>
+            <p>Timeplan, videorom, meldinger og læringsmateriell følger undervisningen i én sammenhengende arbeidsflyt.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="platform-section" aria-labelledby="platform-title">
+        <div class="platform-heading">
+          <div>
+            <p class="eyebrow">ALT PÅ ETT STED</p>
+            <h2 id="platform-title">Verktøy som støtter <em>utviklingen.</em></h2>
+          </div>
+          <p>Classroom er bygget rundt det som skjer både i undervisningstimen og i arbeidet mellom møtene.</p>
+        </div>
+        <div class="platform-grid">
+          <article class="platform-card">
+            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 9h18M8 13h3m-3 4h7"></path></svg></span>
+            <p class="eyebrow">PLANLEGGING</p>
+            <h3>Kalender og timer</h3>
+            <p>Se undervisningen i kalenderen og hold oversikt over kommende timer og pakker.</p>
+            <span class="feature-status available"><i aria-hidden="true"></i> Tilgjengelig</span>
+          </article>
+          <article class="platform-card">
+            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m10 9 5 3-5 3z"></path></svg></span>
+            <p class="eyebrow">UNDERVISNING</p>
+            <h3>Digitalt videorom</h3>
+            <p>Gå inn i det private undervisningsrommet fra den planlagte timen.</p>
+            <span class="feature-status available"><i aria-hidden="true"></i> Tilgjengelig</span>
+          </article>
+          <article class="platform-card">
+            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-2 2v-6.5A8.5 8.5 0 1 1 21 11.5Z"></path><path d="M8 10h8M8 14h5"></path></svg></span>
+            <p class="eyebrow">KOMMUNIKASJON</p>
+            <h3>Private meldinger</h3>
+            <p>Hold kontakten i samtaler som er knyttet til lærer- og elevkontoene.</p>
+            <span class="feature-status available"><i aria-hidden="true"></i> Tilgjengelig</span>
+          </article>
+          <article class="platform-card">
+            <span class="platform-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"></path><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20M8 7h8m-8 4h7"></path></svg></span>
+            <p class="eyebrow">LÆRINGSRESSURSER</p>
+            <h3>Personlig materiell</h3>
+            <p>Del noter, lyd, video og andre filer med den eleven materialet er ment for.</p>
+            <span class="feature-status available"><i aria-hidden="true"></i> Tilgjengelig</span>
+          </article>
+        </div>
+        <div class="roadmap-note">
+          <span class="roadmap-symbol" aria-hidden="true">✳</span>
+          <div><p class="eyebrow">UNDER UTVIKLING</p><strong>Interaktivt piano og felles tavle</strong><p>Vi arbeider videre med flere musikkfaglige verktøy som kan brukes sammen i undervisningen.</p></div>
+          <span class="roadmap-label">KOMMER SENERE</span>
+        </div>
+      </section>
+
+      <section class="difference-section" aria-labelledby="difference-title">
+        <div class="public-section-heading">
+          <p class="eyebrow">HVA GJØR CLASSROOM ANNERLEDES?</p>
+          <h2 id="difference-title">Mer enn et videomøte. <em>En hel arbeidsflyt.</em></h2>
+        </div>
+        <div class="difference-grid">
+          <article class="difference-card">
+            <span class="difference-index">01 / FAGLIG FOKUS</span>
+            <h3>Bygget rundt musikkundervisning</h3>
+            <p>Kalender, undervisningsrom og læringsmateriell er samlet med vokal- og pianoundervisningen som utgangspunkt.</p>
+          </article>
+          <article class="difference-card">
+            <span class="difference-index">02 / SAMMENHENG</span>
+            <h3>Før, under og mellom timene</h3>
+            <p>Planlegging, videoundervisning, meldinger og filer er deler av samme elev- og læreropplevelse.</p>
+          </article>
+          <article class="difference-card">
+            <span class="difference-index">03 / PERSONLIG</span>
+            <h3>Ett rom for hver relasjon</h3>
+            <p>Eleven bruker sin egen konto og finner undervisningen, samtalene og materialet som hører til sitt studio.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="privacy-section" id="privacy" aria-labelledby="privacy-title">
+        <div class="privacy-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 5 3.2 8.1 7.5 9.5 4.3-1.4 7.5-4.5 7.5-9.5V6L12 3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        </div>
+        <div class="privacy-copy">
+          <p class="eyebrow">PERSONVERN OG TILLIT</p>
+          <h2 id="privacy-title">Dine opplysninger. <em>Med omtanke.</em></h2>
+          <p>Classroom bruker personlige kontoer og rollebasert tilgang. Læringsmateriell knyttes til riktig elev, og tilgang til et undervisningsrom kontrolleres mot den aktuelle timen og kontoen.</p>
+          <a class="text-link" href="./privacy.html">Les om personvern i Classroom <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="faq-section" aria-labelledby="faq-title">
+        <div class="public-section-heading faq-heading">
+          <p class="eyebrow">DETTE LURER MANGE PÅ</p>
+          <h2 id="faq-title">Før du logger <em>inn.</em></h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Trenger jeg en egen konto?</summary>
+            <p>Ja. Lærer og elev har hver sin personlige konto. Elever får tilgang gjennom en invitasjon fra læreren sin.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Kan jeg bruke Classroom på mobil eller nettbrett?</summary>
+            <p>Classroom åpnes i nettleseren og utformes for både større og mindre skjermer. Kamera og mikrofon må tillates i nettleseren når du skal delta i en videoundervisning.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Er alle verktøyene ferdige?</summary>
+            <p>Kalender, videorom, meldinger og deling av læringsmateriell er tilgjengelige. Interaktivt piano og felles tavle er fortsatt under utvikling.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Er Classroom en erstatning for undervisningen?</summary>
+            <p>Nei. Classroom er et digitalt supplement som samler planlegging, kommunikasjon og ressurser rundt møtet mellom lærer og elev.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="final-cta">
+        <div>
+          <p class="eyebrow">MELODY VOICE CLASSROOM</p>
+          <h2>Et tydeligere rom for <em>utvikling.</em></h2>
+          <p>Logg inn for å fortsette som lærer eller elev.</p>
+        </div>
+        <a class="primary-cta" href="./login.html">Gå til Classroom <span aria-hidden="true">↗</span></a>
       </section>
     </main>
 
-    <footer class="public-footer"><span>MELODY VOICE</span><span>ET PERSONLIG ROM FOR UTVIKLING <b>·</b> OSLO</span></footer>
+    <footer class="public-footer marketing-footer">
+      <div class="footer-brand"><span>MELODY VOICE</span><small>ET PERSONLIG ROM FOR UTVIKLING · OSLO</small></div>
+      <nav aria-label="Bunnmeny">
+        <a href="#how-it-works">Slik fungerer det</a>
+        <a href="./privacy.html">Personvern</a>
+        <a href="mailto:melodyvoice.no@mail.com">Kontakt</a>
+        <a href="./login.html">Logg inn ↗</a>
+      </nav>
+      <span class="footer-copyright">© MELODY VOICE CLASSROOM</span>
+    </footer>
   </div>
 </body>
 </html>
