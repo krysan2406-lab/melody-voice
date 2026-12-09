@@ -1,4 +1,4 @@
-import { supabase } from "./core/supabase-client.js";
+import { supabase } from "./core/supabase-client.js?v=20261209-2";
 import {
   createMaterialId, makeMaterialStoragePath, inspectMaterialFile,
   uploadMaterialFile, downloadMaterialFile, removeMaterialFile,
@@ -19,7 +19,7 @@ const TYPE_MAP = {
   pdf: "document", audio: "audio", video: "video", sheet: "sheet_music",
   link: "link", exercise: "exercise", midi: "midi"
 };
-const ACCEPT = ".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.aiff,.aif,.opus,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp,.heic,.musicxml,.xml,.mxl,.mscz,.sib,.mid,.midi,.zip,.7z";
+const ACCEPT = ".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.aiff,.aif,.opus,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp,.heic,.svg,.musicxml,.xml,.mxl,.mscz,.mscx,.sib,.mus,.musx,.ly,.abc,.gp,.gp3,.gp4,.gp5,.gp6,.gp7,.gp8,.mid,.midi,.zip,.rar,.7z";
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
