@@ -133,3 +133,50 @@
   .prejoin-join-button{min-height:45px}
 }
 @media(prefers-reduced-motion:reduce){.prejoin-device-button,.prejoin-join-button{transition:none}}
+
+
+/* Refined pre-join: ivory editorial surface inside the charcoal studio */
+.lesson-prejoin{
+  padding:clamp(22px,3.2vw,42px);
+  color:#292722;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(166,138,102,.13),transparent 38%),
+    linear-gradient(145deg,#fbf9f5 0%,#f1ece3 100%);
+}
+.prejoin-copy{max-width:760px;margin:0 auto 25px}
+.prejoin-copy .eyebrow{color:#9b7b53}
+.prejoin-copy h2{margin:9px 0 5px;color:#292722;font-size:clamp(32px,3vw,43px);letter-spacing:-.035em}
+.prejoin-copy h2 em{color:#a68a66}
+.prejoin-description{margin:8px 0 0;color:#746e65;font-size:11px}
+.prejoin-grid{max-width:940px;grid-template-columns:minmax(0,1.12fr) minmax(270px,.88fr);gap:clamp(22px,3.4vw,42px)}
+.prejoin-preview{aspect-ratio:16/9;border:1px solid #c9b99f;border-radius:3px;background:
+  radial-gradient(circle at 50% 44%,rgba(166,138,102,.23),transparent 28%),
+  linear-gradient(145deg,#38332d,#1f1d19 75%);box-shadow:0 12px 28px rgba(41,39,34,.12)}
+.prejoin-preview video{display:block}
+.prejoin-preview video[hidden]{display:none!important}
+.prejoin-preview-empty{gap:10px;color:#d8cbbb;font-size:9px;letter-spacing:.13em;text-transform:uppercase}
+.prejoin-avatar{width:82px;height:82px;border:1px solid rgba(197,167,125,.65);color:#d5b88d;background:rgba(197,167,125,.06);font-size:40px;box-shadow:0 0 0 10px rgba(197,167,125,.035),0 0 42px rgba(197,167,125,.08)}
+.prejoin-preview-label{left:13px;bottom:13px;border:1px solid rgba(220,203,177,.22);border-radius:2px;background:rgba(25,23,20,.72);font-size:7px}
+.prejoin-device-actions{gap:8px;margin-top:9px}
+.prejoin-device-button{min-height:43px;border:1px solid #d4c8b7;border-radius:2px;background:#fbf9f5;color:#51483d;font-size:9px}
+.prejoin-device-button:hover,.prejoin-device-button[aria-pressed=true]{border-color:#a68a66;background:#eee6da;color:#292722}
+.prejoin-control-icon{width:16px;height:16px;fill:none;stroke:#a68a66;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.prejoin-settings{gap:12px}
+.prejoin-field{gap:6px;color:#8d7658;font-size:8px;letter-spacing:.16em}
+.prejoin-field input,.prejoin-field select{min-height:43px;padding:0 13px;border:1px solid #d8cfc2;border-radius:2px;background:rgba(255,253,250,.9);color:#292722;font-size:11px;box-shadow:0 2px 8px rgba(41,39,34,.025)}
+.prejoin-field input:focus,.prejoin-field select:focus{border-color:#a68a66;box-shadow:0 0 0 3px rgba(166,138,102,.12)}
+.prejoin-hint{min-height:28px;color:#746e65;font-size:9px}
+.prejoin-join-button{min-height:48px;padding:0 17px;border:1px solid #292722;border-radius:2px;background:#292722;color:#fbf9f5;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.prejoin-join-button:hover:not(:disabled){border-color:#a68a66;background:#40382e;color:#fffaf2}
+.prejoin-join-button:disabled{background:#82796d;border-color:#82796d;color:#fff;opacity:.48}
+.prejoin-secure-note{color:#746e65;font-size:8px}
+.prejoin-secure-note span{color:#a68a66}
+@media(max-width:700px){
+ .lesson-prejoin{padding:19px 14px}
+ .prejoin-copy{margin-bottom:17px}
+ .prejoin-copy h2{font-size:33px}
+ .prejoin-grid{gap:14px}
+ .prejoin-preview{aspect-ratio:16/8}
+ .prejoin-device-button{min-height:40px;font-size:8px}
+ .prejoin-settings{gap:9px}
+}
