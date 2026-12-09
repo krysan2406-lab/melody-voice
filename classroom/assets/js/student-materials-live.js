@@ -60,8 +60,12 @@ function render() {
       <span class="student-submission-icon">${materialIcon(item.resource_type, item.subject)}</span>
       <span><strong>${esc(item.title)}</strong><small>${dateLabel(item.created_at)} · ${esc(item.file_name || "Fil")} · ${formatMaterialSize(item.file_size_bytes)}</small></span>
       <b>${item.reviewed_at ? "SETT PÅ" : "SENDT"}</b>
+      <button type="button" class="student-submission-open" data-student-own-download="${item.id}">Åpne fil</button>
     </div>`).join("") : '<p class="student-submission-empty">Du har ikke sendt inn noe materiell ennå.</p>';
   $("studentOwnSubmissions").hidden = false;
+  submissions.querySelectorAll("[data-student-own-download]").forEach((button) =>
+    button.addEventListener("click", () => download(button.dataset.studentOwnDownload))
+  );
 
   feed.querySelectorAll("[data-student-material-download]").forEach((button) =>
     button.addEventListener("click", () => download(button.dataset.studentMaterialDownload))
