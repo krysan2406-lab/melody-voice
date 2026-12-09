@@ -1,7 +1,6 @@
 import { supabase } from "./core/supabase-client.js?v=20261209-2";
 
 const nodes = () => document.querySelectorAll("#teacherMessageNavCount");
-let channel = null;
 let currentUserId = null;
 let studioId = null;
 let loading = false;
@@ -14,37 +13,55 @@ function renderCount(value) {
   });
 }
 
+function renderEmpty(host) {
+  host.replaceChildren();
+  const empty = document.createElement("div");
+  empty.className = "teacher-live-empty teacher-live-empty-compact";
+  const mark = document.createElement("span");
+  mark.className = "teacher-live-empty-mark";
+  mark.textContent = "✉";
+  const title = document.createElement("strong");
+  title.textContent = "Ingen uleste meldinger";
+  const copy = document.createElement("p");
+  copy.textContent = "Når en elev skriver, vises navnet her.";
+  empty.append(mark, title, copy);
+  host.append(empty);
+}
+
 async function renderDashboardPreview() {
   const host = document.getElementById("teacherUnreadMessages");
-  if (!host) return;
+  if (!host || !studioId || !currentUserId) return;
 
+  // Metadata only: the dashboard deliberately never requests message bodies.
   const { data: unread, error } = await supabase
     .from("classroom_messages")
-    .select("id, student_profile_id, body, created_at")
+    .select("id, student_profile_id, created_at, read_at")
     .eq("studio_id", studioId)
     .neq("sender_user_id", currentUserId)
     .is("read_at", null)
     .order("created_at", { ascending: false })
-    .limit(3);
+    .limit(100);
   if (error) throw error;
 
+  const grouped = new Map();
+  for (const message of unread || []) {
+    const current = grouped.get(message.student_profile_id);
+    if (current) current.unread += 1;
+    else grouped.set(message.student_profile_id, {
+      studentId: message.student_profile_id,
+      createdAt: message.created_at,
+      unread: 1
+    });
+  }
+
   host.replaceChildren();
-  if (!unread?.length) {
-    const empty = document.createElement("div");
-    empty.className = "teacher-live-empty teacher-live-empty-compact";
-    const mark = document.createElement("span");
-    mark.className = "teacher-live-empty-mark";
-    mark.textContent = "✉";
-    const title = document.createElement("strong");
-    title.textContent = "Ingen uleste meldinger";
-    const copy = document.createElement("p");
-    copy.textContent = "Nye meldinger fra elevene dine vises her.";
-    empty.append(mark, title, copy);
-    host.append(empty);
+  const rows = [...grouped.values()].slice(0, 4);
+  if (!rows.length) {
+    renderEmpty(host);
     return;
   }
 
-  const studentIds = [...new Set(unread.map((message) => message.student_profile_id))];
+  const studentIds = rows.map((row) => row.studentId);
   const { data: profiles, error: profileError } = await supabase
     .from("student_profiles")
     .select("id, preferred_name, email")
@@ -53,31 +70,38 @@ async function renderDashboardPreview() {
   if (profileError) throw profileError;
   const profileMap = new Map((profiles || []).map((profile) => [profile.id, profile]));
 
-  for (const message of unread) {
-    const student = profileMap.get(message.student_profile_id);
+  for (const item of rows) {
+    const student = profileMap.get(item.studentId);
     const name = student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
     const row = document.createElement("a");
     row.className = "teacher-inbox-row";
-    row.href = "./teacher-messages.html?student=" + encodeURIComponent(message.student_profile_id);
+    row.href = "./teacher-messages.html?student=" + encodeURIComponent(item.studentId);
+    row.setAttribute("aria-label", "Åpne samtalen med " + name);
 
     const avatar = document.createElement("span");
     avatar.className = "message-avatar";
-    avatar.textContent = name.slice(0, 1).toLocaleUpperCase("no");
+    avatar.textContent = name.trim().split(/\s+/).filter(Boolean).slice(0, 2)
+      .map((part) => part[0]).join("").toLocaleUpperCase("no");
 
     const copy = document.createElement("span");
     copy.className = "teacher-inbox-copy";
     const title = document.createElement("strong");
     title.textContent = name;
-    const body = document.createElement("small");
-    body.textContent = message.body;
-    copy.append(title, body);
+    const meta = document.createElement("small");
+    meta.textContent = item.unread === 1 ? "Ny melding" : item.unread + " uleste meldinger";
+    copy.append(title, meta);
 
     const time = document.createElement("time");
+    time.dateTime = item.createdAt;
     time.textContent = new Intl.DateTimeFormat("nb-NO", {
       hour: "2-digit", minute: "2-digit"
-    }).format(new Date(message.created_at));
+    }).format(new Date(item.createdAt));
 
-    row.append(avatar, copy, time);
+    const marker = document.createElement("i");
+    marker.className = "teacher-inbox-unread-dot";
+    marker.setAttribute("aria-hidden", "true");
+
+    row.append(avatar, copy, time, marker);
     host.append(row);
   }
 }
@@ -109,6 +133,8 @@ async function refreshCount() {
       message: error?.message || "Unknown error",
       code: error?.code || null
     });
+    const host = document.getElementById("teacherUnreadMessages");
+    if (host) renderEmpty(host);
   } finally {
     loading = false;
   }
@@ -131,7 +157,7 @@ async function init() {
   studioId = data[0].studio_id;
 
   await refreshCount();
-  channel = supabase
+  supabase
     .channel("teacher-unread-message-count:" + studioId)
     .on("postgres_changes", {
       event: "*",
