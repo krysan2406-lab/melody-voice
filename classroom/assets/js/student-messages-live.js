@@ -1,4 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
+import { getStudentContext } from "./student-auth-context.js";
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -49,17 +50,6 @@ function updateBadges() {
   }
 }
 
-function renderIdentity() {
-  const initial = state.studentName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "E";
-  document.querySelectorAll(".sidebar-user-copy strong, .top-profile-copy strong, .dropdown-user strong")
-    .forEach((node) => { node.textContent = state.studentName; });
-  document.querySelectorAll(".sidebar-user-copy span").forEach((node) => { node.textContent = "Elev · " + state.studioName; });
-  document.querySelectorAll(".avatar").forEach((node) => { node.textContent = initial; });
-  const studio = document.querySelector(".student-studio-name");
-  if (studio) studio.textContent = state.studioName;
-  const email = document.querySelector(".dropdown-user small");
-  if (email) email.textContent = state.studentEmail || "Elevkonto";
-}
 
 function renderConversation() {
   const feed = $("studentMessageFeed");
@@ -132,44 +122,15 @@ async function loadMessages({ markRead = true } = {}) {
 }
 
 async function loadContext() {
-  const { data: { session }, error: authError } = await supabase.auth.getSession();
-  if (authError) throw authError;
-  if (!session?.user) {
-    location.replace("./login.html");
-    return false;
-  }
-  state.userId = session.user.id;
+  const context = await getStudentContext();
+  if (!context) return false;
 
-  const { data: membership, error: membershipError } = await supabase
-    .from("studio_members")
-    .select("id, studio_id")
-    .eq("user_id", state.userId)
-    .eq("role", "student")
-    .eq("status", "active")
-    .maybeSingle();
-  if (membershipError) throw membershipError;
-  if (!membership) {
-    location.replace("./login.html");
-    return false;
-  }
-  state.studioId = membership.studio_id;
-
-  const [{ data: profile, error: profileError }, { data: studio, error: studioError }] = await Promise.all([
-    supabase.from("student_profiles")
-      .select("id, preferred_name, email, studio_id")
-      .eq("studio_member_id", membership.id)
-      .eq("studio_id", membership.studio_id)
-      .maybeSingle(),
-    supabase.from("studios").select("name").eq("id", membership.studio_id).maybeSingle()
-  ]);
-  if (profileError) throw profileError;
-  if (studioError) throw studioError;
-  if (!profile) throw new Error("Elevprofilen er ikke koblet til kontoen.");
-  state.studentId = profile.id;
-  state.studentName = profile.preferred_name?.trim() || session.user.email?.split("@")[0] || "Elev";
-  state.studentEmail = profile.email?.trim() || session.user.email || "";
-  state.studioName = studio?.name?.trim() || "Melody Voice";
-  renderIdentity();
+  state.userId = context.userId;
+  state.studioId = context.studioId;
+  state.studentId = context.studentId;
+  state.studentName = context.name;
+  state.studentEmail = context.email;
+  state.studioName = context.studioName;
   return true;
 }
 
