@@ -134,7 +134,7 @@
         <div class="demo-notice">
           <span class="notice-icon">✳</span>
           <p><strong>Ditt personlige læringsbibliotek.</strong> Her finner du materiell læreren din har delt med deg. Du kan også sende inn egne filer til læreren.</p>
-          <span class="notice-tag">DEMO</span>
+          <span class="notice-tag">LIVE</span>
         </div>
         <section class="materials-section" id="materials">
           <div class="section-heading"><div><p class="eyebrow">RESSURSER FRA LÆREREN</p><h2>Mitt materiell.</h2></div><span class="student-library-count" id="studentMaterialCount">00 RESSURSER</span></div>
@@ -143,8 +143,8 @@
           <div class="student-upload-panel">
             <div class="student-upload-copy"><p class="eyebrow">DEL MED LÆREREN DIN</p><h3>Last opp eget materiell.</h3><p>Send inn noter, lydopptak, videoer eller øvingsfiler som Alona kan se før neste time.</p></div>
             <form id="studentMaterialUploadForm" class="student-upload-form">
-              <label class="student-upload-drop" for="studentMaterialFile"><span class="student-upload-symbol">↑</span><strong id="studentUploadFileName">Velg en fil eller dra den hit</strong><small>PDF, dokumenter, lyd, video og bilder · maks 40 MB</small><input id="studentMaterialFile" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.mov,.png,.jpg,.jpeg,.webp,.mid,.midi" required></label>
-              <div class="student-upload-fields"><label>Tittel<input name="title" maxlength="90" placeholder="For eksempel: Øvingsopptak uke 2" required></label><label>Kommentar til læreren<textarea name="comment" rows="2" maxlength="300" placeholder="Hva ønsker du at læreren skal se på?"></textarea></label></div>
+              <label class="student-upload-drop" for="studentMaterialFile"><span class="student-upload-symbol">↑</span><strong id="studentUploadFileName">Velg en fil eller dra den hit</strong><small>PDF, Office, noter, MIDI, lyd, video, bilder og ZIP · maks 50 MB</small><input id="studentMaterialFile" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.mov,.png,.jpg,.jpeg,.webp,.mid,.midi" required></label>
+              <div class="student-upload-fields"><label>Fag<select name="subject" id="studentMaterialSubject"><option value="voice">Vokal</option><option value="piano">Piano</option></select></label><label>Tittel<input name="title" maxlength="90" placeholder="For eksempel: Øvingsopptak uke 2" required></label><label>Kommentar til læreren<textarea name="comment" rows="2" maxlength="300" placeholder="Hva ønsker du at læreren skal se på?"></textarea></label></div>
               <div class="student-upload-footer"><span id="studentUploadFeedback" role="status" aria-live="polite">Filen deles bare med læreren din.</span><button type="submit" class="student-upload-submit">Send til læreren ↗</button></div>
             </form>
           </div>
@@ -156,99 +156,9 @@
     </main>
   </div>
 
-  <script>
+  <script type="module" src="./assets/js/student-materials-live.js?v=20261209-1"></script>
+<script>
     (() => {
-      const MATERIALS_KEY='melodyVoiceMaterialsDemoV1';
-      let CURRENT_STUDENT_ID=document.body.dataset.studentProfileId||'';
-      let CURRENT_STUDENT_NAME=document.body.dataset.studentName||'Elev';
-      const materialFeed=document.getElementById('studentMaterialFeed');
-      const materialEmpty=document.getElementById('studentMaterialEmpty');
-      function safeText(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
-      function renderSharedMaterials(){
-        let resources=[];
-        if(!CURRENT_STUDENT_ID){materialFeed?.replaceChildren();if(materialFeed)materialFeed.hidden=true;if(materialEmpty)materialEmpty.hidden=false;const count=document.getElementById('studentMaterialCount');if(count)count.textContent='00 RESSURSER';return;}
-        try{
-          const saved=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');
-          resources=Array.isArray(saved)?saved.filter(item=>item.teacherId==='alona-demo'&&item.published&&(item.fileId||item.url)&&(item.assignedTo==='all'||(Array.isArray(item.studentIds)&&item.studentIds.includes(CURRENT_STUDENT_ID)))):[];
-        }catch{resources=[]}
-        if(!materialFeed)return;
-        materialFeed.innerHTML=resources.map(item=>{
-          const subject=item.subject==='piano'?'Piano':'Vokal';
-          const kind=({pdf:'PDF / dokument',audio:'Lyd / opptak',video:'Video',sheet:'Noter',link:'Lenke',exercise:'Øvelse',midi:'MIDI'})[item.type]||'Ressurs';
-          const icon=item.subject==='piano'?'♬':'♫';
-          const title=safeText(item.title),description=safeText(item.description||'');
-          const body='<span class="student-shared-icon '+(item.subject==='piano'?'piano':'voice')+'">'+icon+'</span><span class="student-shared-copy"><small>'+subject+' · '+kind+'</small><strong>'+title+'</strong><span>'+description+'</span></span><span class="student-shared-open">'+(item.fileId?'Last ned ↓':'Åpne ↗')+'</span>';
-          return item.fileId
-            ?'<button type="button" class="student-shared-material student-shared-material-button" data-student-material-download="'+safeText(item.fileId)+'">'+body+'</button>'
-            :'<a class="student-shared-material" href="'+safeText(item.url)+'" target="_blank" rel="noopener noreferrer">'+body+'</a>';
-        }).join('');
-        materialFeed.hidden=resources.length===0;
-        materialEmpty.hidden=resources.length>0;
-        const count=document.getElementById('studentMaterialCount');
-        if(count)count.textContent=String(resources.length).padStart(2,'0')+' RESSURSER';
-      }
-      async function downloadSharedMaterial(fileId){
-        let db;
-        try{
-          db=await new Promise((resolve,reject)=>{
-            const request=indexedDB.open('melodyVoiceMaterialFilesDemoV1',1);
-            request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('files'))request.result.createObjectStore('files',{keyPath:'id'})};
-            request.onsuccess=()=>resolve(request.result);
-            request.onerror=()=>reject(request.error);
-          });
-          const record=await new Promise((resolve,reject)=>{
-            const request=db.transaction('files','readonly').objectStore('files').get(fileId);
-            request.onsuccess=()=>resolve(request.result);
-            request.onerror=()=>reject(request.error);
-          });
-          if(!record?.blob)throw new Error('file_missing');
-          const objectUrl=URL.createObjectURL(record.blob),link=document.createElement('a');
-          link.href=objectUrl;link.download=record.name||'Melody-Voice-material';document.body.appendChild(link);link.click();link.remove();
-          window.setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
-        }catch(error){
-          alert('Filen finnes ikke lenger i denne nettleseren. Be læreren om å dele den på nytt.');
-        }finally{db?.close()}
-      }
-      materialFeed?.addEventListener('click',event=>{
-        const button=event.target.closest('[data-student-material-download]');
-        if(button)downloadSharedMaterial(button.dataset.studentMaterialDownload);
-      });
-      renderSharedMaterials();
-      const MATERIAL_DB='melodyVoiceMaterialFilesDemoV1',MATERIAL_STORE='files';
-      const uploadForm=document.getElementById('studentMaterialUploadForm'),uploadInput=document.getElementById('studentMaterialFile');
-      function openStudentFileDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(MATERIAL_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(MATERIAL_STORE))req.result.createObjectStore(MATERIAL_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-      async function saveStudentFile(file){const db=await openStudentFileDb();return new Promise((resolve,reject)=>{const id='student-file-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),tx=db.transaction(MATERIAL_STORE,'readwrite');tx.objectStore(MATERIAL_STORE).put({id,name:file.name,type:file.type||'application/octet-stream',size:file.size,blob:file,createdAt:new Date().toISOString()});tx.oncomplete=()=>{db.close();resolve(id)};tx.onerror=()=>{db.close();reject(tx.error)}})}
-      function readStudentSubmissions(){if(!CURRENT_STUDENT_ID)return[];try{const all=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');return Array.isArray(all)?all.filter(m=>m.source==='student_upload'&&m.studentId===CURRENT_STUDENT_ID):[]}catch{return []}}
-      function renderStudentSubmissions(){const host=document.getElementById('studentSubmissionList');if(!host)return;const list=readStudentSubmissions().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));host.innerHTML=list.length?list.map(m=>'<div class="student-submission-row"><span class="student-submission-icon">↗</span><span><strong>'+String(m.title||m.fileName||'Fil').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong><small>'+new Date(m.createdAt).toLocaleDateString(({uk:'uk-UA',ru:'ru-RU',no:'nb-NO'}[document.documentElement.lang]||'nb-NO'))+' · '+String(m.fileName||'Fil').replace(/[&<>"]/g,'')+'</small></span><b>'+ (m.status==='reviewed'?'SETT PÅ':'SENDT')+'</b></div>').join(''):'<p class="student-submission-empty">Du har ikke sendt inn noe materiell ennå.</p>'}
-      uploadInput?.addEventListener('change',()=>{const f=uploadInput.files?.[0];document.getElementById('studentUploadFileName').textContent=f?f.name:'Velg en fil eller dra den hit'});
-      const uploadDrop=document.querySelector('.student-upload-drop');
-      uploadDrop?.addEventListener('dragover',event=>{event.preventDefault();uploadDrop.classList.add('is-dragging')});
-      uploadDrop?.addEventListener('dragleave',()=>uploadDrop.classList.remove('is-dragging'));
-      uploadDrop?.addEventListener('drop',event=>{event.preventDefault();uploadDrop.classList.remove('is-dragging');if(event.dataTransfer?.files?.length){uploadInput.files=event.dataTransfer.files;uploadInput.dispatchEvent(new Event('change',{bubbles:true}))}});
-      uploadForm?.addEventListener('submit',async event=>{event.preventDefault();const file=uploadInput.files?.[0],feedback=document.getElementById('studentUploadFeedback'),button=uploadForm.querySelector('button[type="submit"]');if(!file)return;if(file.size>40*1024*1024){feedback.textContent='Filen er større enn 40 MB. Velg en mindre fil.';return}button.disabled=true;feedback.textContent='Laster opp filen …';try{const fileId=await saveStudentFile(file),all=JSON.parse(localStorage.getItem(MATERIALS_KEY)||'[]');const item={id:'student-submission-'+Date.now(),source:'student_upload',studentId:CURRENT_STUDENT_ID,studentName:CURRENT_STUDENT_NAME,teacherId:'alona-demo',title:uploadForm.elements.title.value.trim(),description:uploadForm.elements.comment.value.trim(),fileId,fileName:file.name,fileSize:file.size,fileType:file.type||'application/octet-stream',type:(file.name.split('.').pop()||'file').toLowerCase(),subject:'voice',status:'submitted',published:false,createdAt:new Date().toISOString()};all.push(item);localStorage.setItem(MATERIALS_KEY,JSON.stringify(all));window.dispatchEvent(new CustomEvent('melody:materials-updated'));uploadForm.reset();document.getElementById('studentUploadFileName').textContent='Velg en fil eller dra den hit';feedback.textContent='Materiellet er sendt til læreren din.';renderStudentSubmissions()}catch(error){feedback.textContent='Kunne ikke sende filen. Prøv igjen.'}finally{button.disabled=false}});
-      renderStudentSubmissions();
-      document.addEventListener('student:context-ready',event=>{
-        CURRENT_STUDENT_ID=event.detail?.studentId||CURRENT_STUDENT_ID;
-        CURRENT_STUDENT_NAME=event.detail?.name||CURRENT_STUDENT_NAME;
-        renderSharedMaterials();
-        renderStudentSubmissions();
-      });
-      
-      function renderTeacherSocialLinks(){
-        const container=document.getElementById('studentTeacherSocial');
-        if(!container)return;
-        let settings={};
-        try{settings=JSON.parse(localStorage.getItem('melodyVoiceTeacherSettingsDemoV1')||'{}')}catch{}
-        const safeUrl=value=>{try{const url=new URL(String(value||''));return ['https:','http:'].includes(url.protocol)?url.href:''}catch{return ''}};
-        const links=[['instagram','Instagram','◎'],['facebook','Facebook','f']].map(([key,label,icon])=>({label,icon,url:safeUrl(settings[key])})).filter(item=>item.url);
-        container.innerHTML=links.map(item=>'<a href="'+item.url.replace(/&/g,'&amp;').replace(/\"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">'+item.icon+'</span>'+item.label+' <b aria-hidden="true">↗</b></a>').join('');
-        container.hidden=links.length===0;
-      }
-      renderTeacherSocialLinks();
-      window.addEventListener('storage',event=>{if(event.key==='melodyVoiceTeacherSettingsDemoV1')renderTeacherSocialLinks()});
-
-      window.addEventListener('storage',event=>{if(event.key===MATERIALS_KEY){renderSharedMaterials();renderStudentSubmissions()}});
-      window.addEventListener('melody:materials-updated',renderSharedMaterials);
       const menuButton = document.getElementById('mobileMenu');
       const sidebar = document.getElementById('sidebar');
       const search = document.getElementById('dashboardSearch');
@@ -312,12 +222,14 @@
         }
       });
     })();
-  </script>
+  
+</script>
 <script>
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261209-4"></script>
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-3"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
+  <script type="module" src="./assets/js/student-materials-live.js?v=20261209-1"></script>
 </body>
 </html>
