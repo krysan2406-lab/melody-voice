@@ -205,7 +205,7 @@
         <section class="bottom-grid">
           <article class="panel message-panel" id="messages">
             <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Siste melding</h2></div><span class="message-unread" id="studentMessageUnreadLabel">0 NYE</span></div>
-            <div class="student-empty-state student-message-empty"><span class="student-empty-icon" aria-hidden="true">✉</span><strong>Ingen meldinger ennå</strong><p>Når læreren din sender deg en melding, finner du den her.</p></div>
+            <div class="student-empty-state student-message-empty"><span class="student-empty-icon" aria-hidden="true">✉</span><strong id="studentLatestMessageTitle">Ingen meldinger ennå</strong><p id="studentLatestMessageText">Når læreren din sender deg en melding, finner du den her.</p></div>
             <a class="message-open-link" href="./student-messages.html">Åpne meldinger <span>↗</span></a>
             <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
           </article>
@@ -302,7 +302,6 @@
       });
     })();
   </script>
-<script>(()=>{const preview=document.getElementById('studentMessageUnreadLabel');if(preview)preview.textContent='0 NYE'})();</script>
 
 <script>
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
