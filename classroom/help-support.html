@@ -60,7 +60,20 @@
     <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
   </div>
 </div>
-          <a class="settings-back-link" href="./dashboard.html">Til oversikt <span>↗</span></a>
+          <div class="profile-menu-wrap">
+            <button class="top-profile" id="profileMenuButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profileDropdown">
+              <span class="avatar">E</span>
+              <span class="top-profile-copy"><strong>Elev</strong><span>Elev</span></span>
+              <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown" role="menu" hidden>
+              <div class="dropdown-user"><span class="avatar">E</span><span><strong>Elev</strong><small>e-post</small></span></div>
+              <a href="./settings.html#account" role="menuitem"><span class="dropdown-icon">◉</span> Kontoinnstillinger</a>
+              <a href="./settings.html#appearance" role="menuitem"><span class="dropdown-icon">◐</span> Personlige innstillinger</a>
+              <div class="dropdown-divider"></div>
+              <a href="./index.html" role="menuitem" data-classroom-logout><span class="dropdown-icon">↪</span> Logg ut</a>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -113,6 +126,25 @@
         if(event.key==='Escape'){
           sidebar.classList.remove('is-open');
           menuButton?.setAttribute('aria-expanded','false');
+        }
+      });
+      const profileButton=document.getElementById('profileMenuButton');
+      const profileDropdown=document.getElementById('profileDropdown');
+      profileButton?.addEventListener('click',()=>{
+        const isOpen=profileDropdown?.hidden;
+        if(profileDropdown) profileDropdown.hidden=!isOpen;
+        profileButton.setAttribute('aria-expanded',String(Boolean(isOpen)));
+      });
+      document.addEventListener('click',event=>{
+        if(!event.target.closest('.profile-menu-wrap')){
+          if(profileDropdown) profileDropdown.hidden=true;
+          profileButton?.setAttribute('aria-expanded','false');
+        }
+      });
+      document.addEventListener('keydown',event=>{
+        if(event.key==='Escape'){
+          if(profileDropdown) profileDropdown.hidden=true;
+          profileButton?.setAttribute('aria-expanded','false');
         }
       });
       document.querySelectorAll('.settings-anchor-nav a').forEach(link=>{
