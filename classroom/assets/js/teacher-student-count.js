@@ -1,4 +1,4 @@
-import { supabase } from "./core/supabase-client.js";
+import { supabase } from "./core/supabase-client.js?v=20261209-2";
 
 const countNodes = () => document.querySelectorAll("#teacherActiveNavCount");
 
