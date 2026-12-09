@@ -107,23 +107,6 @@ function normalizeLessons(rows) {
   })).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 }
 
-function setStudentIdentity(profile, user, studioName) {
-  const name = profile.preferred_name?.trim() || user.email?.split("@")[0] || "Elev";
-  const email = profile.email?.trim() || user.email || "";
-
-  document.querySelectorAll(".sidebar-user-copy strong, .top-profile-copy strong, .dropdown-user strong")
-    .forEach((node) => { node.textContent = name; });
-
-  const sidebarRole = $(".sidebar-user-copy span");
-  if (sidebarRole) sidebarRole.textContent = `Elev · ${studioName}`;
-  const topRole = $(".top-profile-copy span");
-  if (topRole) topRole.textContent = "Elev";
-  const studioLabel = $(".student-studio-name");
-  if (studioLabel) studioLabel.textContent = studioName;
-
-  const emailLabel = $("[data-student-email]");
-  if (emailLabel) emailLabel.textContent = email;
-}
 
 function showCalendarError(message) {
   document.body.dataset.studentCalendarError = "true";
@@ -156,7 +139,6 @@ async function loadStudentContext() {
   state.studioId = context.studioId;
   state.studioName = context.studioName;
   state.timezone = context.timezone;
-  setStudentIdentity(context.student, context.user, context.studioName);
   return true;
 }
 
