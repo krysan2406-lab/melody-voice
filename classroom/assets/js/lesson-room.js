@@ -5,6 +5,7 @@ const container = document.getElementById("jitsi-container");
 const placeholder = document.getElementById("lesson-room-placeholder");
 const statusNode = document.getElementById("lesson-room-status");
 const badge = document.getElementById("lesson-room-badge");
+const sessionDetail = document.getElementById("lesson-session-detail");
 let meetingApi = null;
 let disposed = false;
 
@@ -59,6 +60,11 @@ async function startLessonRoom() {
     }
     throw new Error(message);
   }
+  if (sessionDetail) {
+    const subject = data.subject ? String(data.subject) : "Privat undervisning";
+    const duration = Number(data.duration_minutes);
+    sessionDetail.textContent = duration > 0 ? `${subject} · ${duration} MIN` : subject;
+  }
   setStatus("Tilgang godkjent. Starter videorommet …");
   await loadJitsiScript(data.app_id);
   if (disposed || !container) return;
@@ -74,7 +80,11 @@ async function startLessonRoom() {
     configOverwrite: {
       prejoinConfig: { enabled: true },
       startWithAudioMuted: true,
-      startWithVideoMuted: true
+      startWithVideoMuted: true,
+      toolbarButtons: [
+        "microphone", "camera", "desktop", "chat", "raisehand",
+        "participants-pane", "tileview", "settings", "hangup"
+      ]
     }
   });
   if (placeholder) placeholder.hidden = true;
