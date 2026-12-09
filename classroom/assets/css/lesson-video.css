@@ -12,3 +12,5 @@
 .student-join-lesson:hover{background:#5b4b39;transform:translateY(-1px)}
 #teacherJoinLesson[hidden],#studentJoinLesson[hidden]{display:none!important}
 @media(max-width:720px){.jitsi-container{height:70vh;min-height:460px}.jitsi-container iframe,.lesson-room-placeholder{min-height:460px}.lesson-room-placeholder strong{font-size:23px}}
+
+.lesson-room-placeholder[hidden]{display:none!important}
