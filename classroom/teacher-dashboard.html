@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261209-2">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
-  <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-2" defer></script>
+  <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-3" defer></script>
   <style>
     body:not([data-teacher-live-ready="true"]) .teacher-content { visibility: hidden; }
   </style>
@@ -201,21 +201,7 @@
           </article>
         </section>
 
-        <section class="teacher-main-grid">
-          <article class="panel teacher-schedule-panel teacher-search-item" id="calendar" data-search="timeplan kalender dagens undervisning elev">
-            <div class="panel-heading">
-              <div><p class="eyebrow" id="teacherTodayLabel">DAGENS UNDERVISNING</p><h2>Dagens undervisning</h2></div>
-              <a href="./teacher-calendar.html" class="teacher-view-link">UKEOVERSIKT ↗</a>
-            </div>
-            <div class="teacher-live-empty" id="teacherTodayLessons">
-              <span class="teacher-live-empty-mark">◷</span>
-              <strong>Ingen undervisning registrert ennå</strong>
-              <p>Når du legger inn timer i kalenderen, vises dagens avtaler her.</p>
-            </div>
-            <div class="schedule-footer"><span><i></i> Kalenderen viser registrerte undervisningstimer.</span><a href="./teacher-calendar.html">Åpne kalender ↗</a></div>
-          </article>
-
-          <div class="teacher-right-column">
+        <div class="teacher-right-column">
             <article class="panel teacher-attention-panel teacher-inbox-preview teacher-search-item" data-search="meldinger elev innboks kommunikasjon uleste">
               <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Meldinger fra elever</h2></div><span class="teacher-attention-count" id="teacherInboxUnreadCount">0</span></div>
               <div class="teacher-inbox-list" id="teacherUnreadMessages"><div class="teacher-live-empty teacher-live-empty-compact"><span class="teacher-live-empty-mark">✉</span><strong>Ingen meldinger ennå</strong><p>Når en elev sender en melding, vises navnet her.</p></div></div>
@@ -232,7 +218,7 @@
               <a class="teacher-plan-manage-link" href="./teacher-subscription.html">Administrer / oppgrader plan <span>↗</span></a>
             </article>
           </div>
-        </section>
+
 
         <section class="panel teacher-students-panel teacher-search-item" id="students" data-search="elever elevliste aktive sangtimer vokal piano">
           <div class="panel-heading teacher-students-heading">
@@ -316,7 +302,7 @@
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/teacher-dashboard-live.js?v=20261209-3"></script>
+  <script type="module" src="./assets/js/teacher-dashboard-live.js?v=20261209-4"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-message-count.js?v=20261209-2"></script>
 </body>
