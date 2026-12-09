@@ -529,3 +529,17 @@ body.modal-open{overflow:hidden}
 .teacher-live-package-breakdown .teacher-panel-note{margin:10px 0 0}
 .teacher-live-package-breakdown .package-breakdown-row{padding:12px 0}
 .teacher-live-package-breakdown .package-breakdown-row small{display:block;margin-top:3px}
+
+
+/* Dashboard inbox preview: student identity and unread state only */
+.teacher-inbox-row{gap:10px;padding:11px 2px}
+.teacher-inbox-row .message-avatar{
+  display:grid;place-items:center;border:1px solid rgba(166,138,102,.34);
+  border-radius:50%;color:#806849;background:#f1e9dc;font:500 12px 'Cormorant Garamond',Georgia,serif
+}
+.teacher-inbox-copy strong{font-size:9px}
+.teacher-inbox-copy small{font-size:7px;letter-spacing:.04em}
+.teacher-inbox-row time{font-size:7px}
+.teacher-inbox-unread-dot{width:6px;height:6px;border-radius:50%;background:#a68a66;box-shadow:0 0 0 3px rgba(166,138,102,.12)}
+.teacher-inbox-row:hover{padding-left:5px;border-radius:3px}
+:root[data-theme="dark"] .teacher-inbox-row .message-avatar{color:#dec5a0;background:#42382b;border-color:rgba(197,167,125,.35)}
