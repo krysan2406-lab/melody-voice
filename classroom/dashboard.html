@@ -20,13 +20,48 @@
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-3">
   <style>
     body.student-dashboard:not([data-student-auth-ready="true"]) .student-app-shell { visibility: hidden; }
+    .student-auth-boot {
+      position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+      padding: 24px; background: #f8f6f1; color: #302b24;
+    }
+    .student-auth-boot[hidden] { display: none; }
+    .student-auth-boot-card {
+      width: min(420px, 100%); padding: 34px 30px; border: 1px solid #e8dfd1;
+      border-radius: 5px; background: #fffdfa; text-align: center;
+      box-shadow: 0 18px 55px rgba(53,43,31,.06);
+    }
+    .student-auth-boot-mark { color: #a88962; font-size: 9px; letter-spacing: .2em; }
+    .student-auth-boot-spinner {
+      width: 28px; height: 28px; margin: 22px auto 14px; border: 2px solid #e8dfd1;
+      border-top-color: #a88962; border-radius: 50%; animation: student-auth-spin .8s linear infinite;
+    }
+    .student-auth-boot-card h1 { margin: 0 0 8px; font: 500 29px/1.1 'Cormorant Garamond', Georgia, serif; }
+    .student-auth-boot-card p { margin: 0; color: #918779; font: 400 11px/1.7 Manrope, sans-serif; }
+    .student-auth-boot-card button {
+      display: none; margin-top: 20px; padding: 11px 18px; border: 1px solid #a88962;
+      border-radius: 3px; color: #fff; background: #a88962;
+      font: 600 10px Manrope, sans-serif; cursor: pointer;
+    }
+    .student-auth-boot.is-error .student-auth-boot-spinner { display: none; }
+    .student-auth-boot.is-error button { display: inline-flex; }
     body.student-dashboard[data-student-access-denied="true"] .sidebar,
     body.student-dashboard[data-student-access-denied="true"] .topbar { display: none; }
     body.student-dashboard[data-student-access-denied="true"] .main-area { margin-left: 0; width: 100%; }
+    @keyframes student-auth-spin { to { transform: rotate(360deg); } }
+    @media(prefers-reduced-motion:reduce) { .student-auth-boot-spinner { animation: none; } }
   </style>
 </head>
 <body class="student-dashboard">
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+  <section class="student-auth-boot" id="studentAuthBoot" aria-live="polite">
+    <div class="student-auth-boot-card">
+      <div class="student-auth-boot-mark">MELODY VOICE · CLASSROOM</div>
+      <div class="student-auth-boot-spinner" aria-hidden="true"></div>
+      <h1 id="studentAuthBootTitle">Åpner elevkontoen din.</h1>
+      <p id="studentAuthBootCopy">Vi kobler til læringsrommet og henter timeplanen din.</p>
+      <button type="button" id="studentAuthRetry">Last inn siden på nytt</button>
+    </div>
+  </section>
   <div class="app-shell student-app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
@@ -306,6 +341,21 @@
 <script>
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
+  <script>
+    (() => {
+      const retry = document.getElementById("studentAuthRetry");
+      retry?.addEventListener("click", () => window.location.reload());
+      window.setTimeout(() => {
+        if (document.body.dataset.studentAuthReady === "true") return;
+        const panel = document.getElementById("studentAuthBoot");
+        panel?.classList.add("is-error");
+        const title = document.getElementById("studentAuthBootTitle");
+        const copy = document.getElementById("studentAuthBootCopy");
+        if (title) title.textContent = "Kunne ikke åpne elevkontoen.";
+        if (copy) copy.textContent = "Tilkoblingen tok for lang tid. Last inn siden på nytt. Hvis problemet fortsetter, logg ut og inn igjen.";
+      }, 12000);
+    })();
+  </script>
   <script type="module" src="./assets/js/student-dashboard-auth.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/student-calendar-live.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
