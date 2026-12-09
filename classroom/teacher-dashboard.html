@@ -14,10 +14,10 @@
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261208-1">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261209-1">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261209-2">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
-  <script src="./assets/js/teacher-dashboard-layout.js?v=20261208-1" defer></script>
+  <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-2" defer></script>
   <style>
     body:not([data-teacher-live-ready="true"]) .teacher-content { visibility: hidden; }
   </style>
@@ -132,7 +132,9 @@
           <button class="teacher-primary-button" type="button" id="addDashboardWidget">＋ Legg til blokk</button>
         </div>
 
-        <section class="teacher-calendar-overview teacher-search-item" id="teacherCalendarOverview" data-search="kalender måned uke undervisning timer">
+        <section class="teacher-dashboard-overview-layout" aria-label="Kalender og kommunikasjon">
+          <div class="teacher-dashboard-calendar-column">
+            <section class="teacher-calendar-overview teacher-search-item" id="teacherCalendarOverview" data-search="kalender måned uke undervisning timer">
           <div class="teacher-calendar-overview-head">
             <div>
               <p class="eyebrow">PLANLEGGING · OVERSIKT</p>
@@ -167,6 +169,10 @@
             </div>
           </div>
         </section>
+          </div>
+          <aside class="teacher-dashboard-overview-side" id="teacherDashboardOverviewSide" aria-label="Kommunikasjon og abonnement"></aside>
+        </section>
+        
         <div class="teacher-dashboard-canvas" id="teacherDashboardCanvas" aria-label="Tilpassbar læreroversikt">
         <section class="stat-grid teacher-stat-grid" aria-label="Lærerens oversikt">
           <a class="stat-card stat-card-feature teacher-search-item teacher-stat-card-link" href="./teacher-students.html" data-search="aktive elever studentliste" aria-label="Åpne elevlisten">
