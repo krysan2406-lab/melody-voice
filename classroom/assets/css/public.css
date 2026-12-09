@@ -651,3 +651,362 @@ body{font-size:15px;line-height:1.75}
     box-shadow:0 15px 32px rgba(41,39,34,.065);
   }
 }
+
+
+/* Premium login composition — aligned with the Melody Voice main identity */
+.login-page{
+  min-height:100svh;
+  background:
+    radial-gradient(ellipse at 24% 40%,rgba(166,138,102,.085),transparent 33%),
+    radial-gradient(ellipse at 83% 15%,rgba(213,199,179,.2),transparent 36%),
+    var(--cream);
+}
+.login-page .login-shell{
+  width:min(1480px,calc(100% - 80px));
+  max-width:1480px;
+  min-height:100svh;
+}
+.login-page .login-header{
+  min-height:88px;
+}
+.login-page .login-header .brand-mark img{
+  width:68px;height:68px;
+  transition:transform .45s cubic-bezier(.2,.65,.25,1),opacity .3s ease;
+}
+.login-page .login-header .brand-mark:hover img{transform:rotate(-4deg) scale(1.025)}
+.login-page .login-header-actions{display:flex;align-items:center;gap:28px}
+.login-page .back-link{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 0;
+  font-size:9px;
+  letter-spacing:.12em;
+  transition:color .25s ease,transform .25s ease;
+}
+.login-page .back-link:hover{color:var(--bronze);transform:translateX(3px)}
+.login-page .login-main{
+  grid-template-columns:minmax(0,1fr) minmax(460px,590px);
+  align-items:center;
+  gap:clamp(50px,7vw,118px);
+  padding:clamp(48px,7vh,82px) clamp(12px,4.5vw,70px);
+}
+.login-page .login-intro{
+  display:flex;
+  min-height:460px;
+  flex-direction:column;
+  justify-content:center;
+  padding:8px 0 0;
+  isolation:isolate;
+}
+.login-page .login-intro::before{
+  position:absolute;
+  z-index:-2;
+  right:2%;
+  bottom:2%;
+  width:370px;height:370px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(215,202,183,.24),rgba(215,202,183,0) 69%);
+  content:"";
+  pointer-events:none;
+}
+.login-page .login-intro>.eyebrow{
+  display:flex;align-items:center;gap:10px;
+  font-size:9px;letter-spacing:.2em;
+}
+.login-page .login-intro>.eyebrow::before{
+  display:block;width:6px;height:6px;border-radius:50%;
+  background:var(--bronze);box-shadow:0 0 0 4px rgba(166,138,102,.12);
+  content:"";
+}
+.login-page .login-intro h1{
+  display:flex;flex-direction:column;align-items:flex-start;
+  max-width:650px;
+  margin:22px 0 16px;
+  font:400 clamp(70px,7.8vw,112px)/.82 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:-.055em;
+}
+.login-page .login-intro h1 span{display:block}
+.login-page .login-intro h1 em{
+  display:block;margin-left:.045em;
+  color:var(--bronze);font-weight:400;
+}
+.login-page .login-intro>p:not(.eyebrow){
+  max-width:440px;
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.9;
+}
+.login-page .login-intro-meta{
+  display:flex;flex-direction:column;align-items:flex-start;gap:9px;
+  margin-top:27px;
+}
+.login-page .login-intro-meta-label{
+  color:#8c7c67;font-size:8px;font-weight:700;letter-spacing:.17em;
+}
+.login-page .login-intro-meta-rule{
+  width:54px;height:1px;background:var(--bronze);opacity:.65;
+}
+.login-page .login-intro-meta-items{
+  color:#a19789;font-size:8px;font-weight:600;letter-spacing:.12em;
+}
+.login-page .login-decoration{
+  z-index:-1;
+  right:0;bottom:-20px;
+  width:320px;height:320px;
+  opacity:.9;
+  pointer-events:none;
+}
+.login-page .deco-ring{
+  width:288px;height:288px;
+  border-color:rgba(166,138,102,.15);
+  animation:login-orbit 10s ease-in-out infinite;
+}
+.login-page .ring-two{
+  width:218px;height:218px;
+  animation-duration:8s;animation-delay:-4s;
+}
+.login-page .deco-letter{
+  width:104px;height:104px;
+  border-color:rgba(166,138,102,.42);
+  color:#b49972;
+  background:rgba(251,249,245,.62);
+  box-shadow:0 12px 38px rgba(166,138,102,.06);
+  font-size:57px;
+  animation:login-monogram-float 5.2s ease-in-out infinite;
+}
+@keyframes login-orbit{
+  0%,100%{transform:scale(.965);opacity:.45}
+  50%{transform:scale(1.035);opacity:.9}
+}
+@keyframes login-monogram-float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+}
+.login-page .login-card{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(34px,4vw,48px) clamp(28px,3.3vw,44px) 31px;
+  border:1px solid rgba(207,193,173,.7);
+  border-radius:7px;
+  background:rgba(255,253,250,.92);
+  box-shadow:0 24px 70px rgba(41,39,34,.075),0 2px 8px rgba(41,39,34,.025);
+  backdrop-filter:blur(12px);
+  transition:transform .45s cubic-bezier(.2,.65,.25,1),box-shadow .45s ease,border-color .35s ease;
+}
+.login-page .login-card::before{
+  position:absolute;top:0;left:34px;right:34px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(166,138,102,.62),transparent);
+  content:"";
+}
+.login-page .login-card-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin-bottom:7px;
+}
+.login-page .login-card-heading .eyebrow{font-size:8px;letter-spacing:.19em}
+.login-page .login-card-index{
+  color:#b2a591;font-size:7px;font-weight:700;letter-spacing:.12em;white-space:nowrap;
+}
+.login-page .login-card h2{
+  margin:8px 0 5px;
+  font:500 clamp(37px,3.3vw,45px)/.98 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:-.025em;
+}
+.login-page .login-card-copy{
+  max-width:440px;
+  margin:0 0 25px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.75;
+}
+.login-page .google-login-button{
+  min-height:56px;
+  margin:0;
+  border-color:#e2d9cd;
+  border-radius:4px;
+  background:#fffefa;
+  font-size:11px;
+  letter-spacing:.015em;
+  transition:transform .32s cubic-bezier(.2,.65,.25,1),border-color .3s ease,box-shadow .3s ease,background .3s ease;
+}
+.login-page .google-login-button:hover{
+  transform:translateY(-2px);
+  border-color:#b99b73;
+  box-shadow:0 12px 24px rgba(41,39,34,.07);
+}
+.login-page .google-login-mark{width:19px;height:19px;flex-basis:19px}
+.login-page .google-login-arrow{right:18px;font-size:15px;transition:transform .3s ease}
+.login-page .google-login-button:hover .google-login-arrow{transform:translate(2px,-2px)}
+.login-page .google-login-notice{
+  margin-top:10px;padding:11px 13px;
+  border-radius:4px;font-size:9px;line-height:1.7;
+}
+.login-page .demo-divider{
+  gap:14px;margin:24px 0 13px;
+}
+.login-page .demo-divider small{
+  color:#a39787;font-size:7px;letter-spacing:.17em;white-space:nowrap;
+}
+.login-page .demo-divider span{background:#eae3d9}
+.login-page .demo-role-grid{gap:11px;margin-top:0}
+.login-page .demo-role-card{
+  grid-template-columns:44px minmax(0,1fr) 20px;
+  gap:13px;min-height:78px;padding:13px 15px;
+  border-color:#e7ded1;border-radius:4px;
+  background:linear-gradient(110deg,#f8f4ee,#f5f0e8);
+  transition:transform .38s cubic-bezier(.2,.65,.25,1),border-color .3s ease,background .3s ease,box-shadow .38s ease;
+}
+.login-page .demo-role-card:hover{
+  transform:translateY(-3px);
+  border-color:#c7ad89;
+  background:linear-gradient(110deg,#f6efe4,#f2eadd);
+  box-shadow:0 12px 25px rgba(41,39,34,.065);
+}
+.login-page .demo-role-icon{
+  width:42px;height:42px;
+  border-color:rgba(166,138,102,.35);
+  background:rgba(255,253,250,.86);
+  transition:transform .35s cubic-bezier(.2,.65,.25,1),border-color .3s ease,background .3s ease;
+}
+.login-page .demo-role-card:hover .demo-role-icon{transform:scale(1.045);border-color:rgba(166,138,102,.65)}
+.login-page .demo-role-icon svg{width:19px;height:19px}
+.login-page .demo-role-copy{gap:4px}
+.login-page .demo-role-copy strong{font-size:10px;letter-spacing:.01em}
+.login-page .demo-role-copy small{font-size:8px;line-height:1.6}
+.login-page .demo-role-arrow{font-size:16px;transition:transform .32s cubic-bezier(.2,.65,.25,1),color .25s ease}
+.login-page .demo-access-footnote{
+  margin:13px 0 0;padding-top:13px;
+  border-top:1px solid #eee8df;
+  color:#948a7d;font-size:8px;line-height:1.75;
+}
+.login-page .login-footer{
+  align-items:center;
+  padding:16px 0 20px;
+  font-size:7px;
+}
+
+/* First-screen choreography mirrors the staggered entrance on the main website. */
+.js .login-intro.reveal{
+  opacity:1;transform:none;transition:none;will-change:auto;
+}
+.js .login-intro.reveal>.eyebrow,
+.js .login-intro.reveal>h1,
+.js .login-intro.reveal>p:not(.eyebrow),
+.js .login-intro.reveal>.login-intro-meta{
+  opacity:0;transform:translateY(18px);
+  transition:opacity .8s ease,transform .9s cubic-bezier(.2,.65,.25,1);
+  will-change:opacity,transform;
+}
+.js .login-intro.reveal.is-visible>.eyebrow{opacity:1;transform:translateY(0);transition-delay:.02s}
+.js .login-intro.reveal.is-visible>h1{opacity:1;transform:translateY(0);transition-delay:.12s}
+.js .login-intro.reveal.is-visible>p:not(.eyebrow){opacity:1;transform:translateY(0);transition-delay:.25s}
+.js .login-intro.reveal.is-visible>.login-intro-meta{opacity:1;transform:translateY(0);transition-delay:.38s}
+
+.js .login-card.reveal{
+  transition:opacity .9s ease .12s,transform 1s cubic-bezier(.2,.65,.25,1) .12s;
+}
+.js .login-card.reveal>.login-card-heading,
+.js .login-card.reveal>h2,
+.js .login-card.reveal>.login-card-copy,
+.js .login-card.reveal>.google-login-button,
+.js .login-card.reveal>.login-divider,
+.js .login-card.reveal>.demo-access-footnote{
+  opacity:0;transform:translateY(12px);
+  transition:opacity .72s ease,transform .82s cubic-bezier(.2,.65,.25,1);
+}
+.js .login-card.reveal.is-visible>.login-card-heading{opacity:1;transform:translateY(0);transition-delay:.18s}
+.js .login-card.reveal.is-visible>h2{opacity:1;transform:translateY(0);transition-delay:.25s}
+.js .login-card.reveal.is-visible>.login-card-copy{opacity:1;transform:translateY(0);transition-delay:.32s}
+.js .login-card.reveal.is-visible>.google-login-button{opacity:1;transform:translateY(0);transition-delay:.4s}
+.js .login-card.reveal.is-visible>.login-divider{opacity:1;transform:translateY(0);transition-delay:.48s}
+.js .login-card.reveal.is-visible>.demo-access-footnote{opacity:1;transform:translateY(0);transition-delay:.72s}
+.js .login-card.reveal>.google-login-notice{transition:opacity .25s ease,transform .25s ease}
+.js .demo-role-card.reveal{transition:opacity .65s ease,transform .75s cubic-bezier(.2,.65,.25,1)}
+.js .demo-role-card.reveal.is-visible{opacity:1;transform:translateY(0)}
+.js .login-footer.reveal{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.65,.25,1)}
+
+.login-page .login-header .brand-mark:focus-visible,
+.login-page .back-link:focus-visible,
+.login-page .demo-role-card:focus-visible{
+  outline:2px solid var(--bronze);outline-offset:4px;
+}
+
+@media(min-width:1600px){
+  .login-page .login-shell{width:min(1540px,calc(100% - 96px))}
+  .login-page .login-main{grid-template-columns:minmax(0,1fr) minmax(500px,610px)}
+}
+@media(max-width:1100px){
+  .login-page .login-shell{width:min(100% - 48px,900px)}
+  .login-page .login-main{grid-template-columns:minmax(0,1fr) minmax(370px,500px);gap:40px;padding:52px 12px}
+  .login-page .login-intro h1{font-size:clamp(64px,7.4vw,84px)}
+  .login-page .login-decoration{right:-20px;width:250px;height:250px}
+  .login-page .deco-ring{width:230px;height:230px}
+  .login-page .ring-two{width:174px;height:174px}
+  .login-page .deco-letter{width:82px;height:82px;font-size:45px}
+}
+@media(max-width:900px){
+  .login-page .login-shell{width:min(100% - 42px,680px)}
+  .login-page .login-main{grid-template-columns:minmax(0,1fr);gap:32px;padding:42px 0 48px}
+  .login-page .login-intro{min-height:300px;padding:12px 0 0}
+  .login-page .login-intro h1{font-size:clamp(62px,10vw,82px)}
+  .login-page .login-decoration{right:0;bottom:-8px;width:235px;height:235px;opacity:.68}
+  .login-page .deco-ring{width:210px;height:210px}
+  .login-page .ring-two{width:156px;height:156px}
+  .login-page .deco-letter{width:78px;height:78px;font-size:43px}
+  .login-page .login-card{width:min(100%,620px);justify-self:center}
+}
+@media(max-width:650px){
+  .login-page .login-shell{width:calc(100% - 32px)}
+  .login-page .login-header{min-height:72px}
+  .login-page .login-header .brand-mark img{width:53px;height:53px}
+  .login-page .login-header-actions{gap:13px}
+  .login-page .back-link{font-size:8px;letter-spacing:.04em}
+  .login-page .login-main{gap:23px;padding:33px 0 36px}
+  .login-page .login-intro{min-height:245px;padding-top:8px}
+  .login-page .login-intro h1{font-size:clamp(55px,13vw,73px);margin:16px 0 11px}
+  .login-page .login-intro>p:not(.eyebrow){max-width:330px;font-size:11px;line-height:1.75}
+  .login-page .login-intro-meta{gap:7px;margin-top:17px}
+  .login-page .login-intro-meta-label,.login-page .login-intro-meta-items{font-size:7px}
+  .login-page .login-decoration{right:-8px;bottom:-17px;width:145px;height:145px;opacity:.45}
+  .login-page .deco-ring{width:136px;height:136px}
+  .login-page .ring-two{width:101px;height:101px}
+  .login-page .deco-letter{width:56px;height:56px;font-size:31px}
+  .login-page .login-card{padding:27px 21px 22px}
+  .login-page .login-card h2{font-size:37px}
+  .login-page .login-card-copy{font-size:10px;line-height:1.7;margin-bottom:19px}
+  .login-page .login-card-index{font-size:6px}
+  .login-page .google-login-button{min-height:52px}
+  .login-page .demo-divider{gap:9px;margin:21px 0 12px}
+  .login-page .demo-divider small{font-size:6px;letter-spacing:.12em}
+  .login-page .demo-role-card{min-height:72px;padding:11px}
+  .login-page .demo-role-copy small{font-size:7px}
+  .login-page .login-footer{align-items:flex-start;padding:14px 0 18px}
+}
+@media(max-width:380px){
+  .login-page .login-header-actions{gap:8px}
+  .login-page .back-link{font-size:7px}
+  .login-page .login-card-index{display:none}
+  .login-page .login-intro h1{font-size:53px}
+}
+@media(prefers-reduced-motion:reduce){
+  .login-page .login-decoration .deco-ring,
+  .login-page .deco-letter,
+  .login-page .login-card,
+  .login-page .google-login-button,
+  .login-page .demo-role-card,
+  .login-page .demo-role-icon,
+  .login-page .demo-role-arrow{
+    animation:none!important;transition:none!important;
+  }
+  .js .login-intro.reveal>.eyebrow,
+  .js .login-intro.reveal>h1,
+  .js .login-intro.reveal>p:not(.eyebrow),
+  .js .login-intro.reveal>.login-intro-meta,
+  .js .login-card.reveal>.login-card-heading,
+  .js .login-card.reveal>h2,
+  .js .login-card.reveal>.login-card-copy,
+  .js .login-card.reveal>.google-login-button,
+  .js .login-card.reveal>.login-divider,
+  .js .login-card.reveal>.demo-access-footnote{
+    opacity:1!important;transform:none!important;transition:none!important;
+  }
+}
