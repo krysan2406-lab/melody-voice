@@ -344,17 +344,27 @@ async function loadTeacherDashboard() {
     const currentMonth = range.today.slice(0,7);
     const calendarState = { view: "month", month: currentMonth, selected: range.today };
     const calendarHost = $("teacherCalendarOverview");
-    const [packageResult, monthLessons] = await Promise.all([
+    const weekQuery = supabase.from("lessons")
+      .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status")
+      .eq("studio_id", staff.studio_id)
+      .gte("starts_at", range.start)
+      .lt("starts_at", range.end)
+      .order("starts_at", { ascending: true })
+      .limit(500);
+    const [packageResult, monthLessons, weekResult] = await Promise.all([
       supabase.from("lesson_packages")
         .select("id, student_profile_id, subject, total_lessons, payment_status, status")
         .eq("studio_id", staff.studio_id)
         .order("created_at", { ascending: false })
         .limit(500),
-      fetchCalendarLessons(staff.studio_id, currentMonth)
+      fetchCalendarLessons(staff.studio_id, currentMonth),
+      weekQuery
     ]);
     if (packageResult.error) throw packageResult.error;
+    if (weekResult.error) throw weekResult.error;
     const packages = packageResult.data || [];
     let lessons = monthLessons;
+    const weekLessons = (weekResult.data || []).filter(lesson => lesson.status !== "cancelled");
     const renderCalendar = () => renderTeacherCalendar(calendarHost, lessons, students, timezone, calendarState);
     renderCalendar();
     $("teacherCalendarPrev")?.addEventListener("click", async () => {
@@ -380,12 +390,15 @@ async function loadTeacherDashboard() {
       });
       renderCalendar();
     }));
-    $("teacherCalendarDays")?.addEventListener("click",event=>{
+    $("teacherCalendarDays")?.addEventListener("click",async event=>{
       const button=event.target.closest("[data-calendar-date]");
       if(!button)return;
       calendarState.selected=button.dataset.calendarDate;
-      calendarState.month=calendarState.selected.slice(0,7);
-      renderCalendar();
+      const nextMonth=calendarState.selected.slice(0,7);
+      const monthChanged=calendarState.month!==nextMonth;
+      calendarState.month=nextMonth;
+      if(monthChanged) await refreshCalendarLessons();
+      else renderCalendar();
     });
     async function refreshCalendarLessons(){
       const days=$("teacherCalendarDays");
@@ -401,10 +414,7 @@ async function loadTeacherDashboard() {
         if(days) days.removeAttribute("aria-busy");
       }
     }
-    const weekLessons=lessons.filter(lesson=>{
-      const date=getLocalDateKey(new Date(lesson.starts_at),timezone);
-      return date>=range.today && date<=range.sunday && lesson.status!=="cancelled";
-    });
+
 
     const packageIds = packages.map((pkg) => pkg.id);
     const balances = new Map();
