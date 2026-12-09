@@ -27,8 +27,10 @@ function readKeySet(name: string): string | null {
 function getSupabaseKeys() {
   const publishable = readKeySet("SUPABASE_PUBLISHABLE_KEYS") ??
     Deno.env.get("SUPABASE_ANON_KEY");
-  const secret = readKeySet("SUPABASE_SECRET_KEYS") ??
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  // The Edge Function's legacy service-role JWT is required for admin DB reads.
+  // A modern sb_secret_* API key is not a service-role JWT and must not be used here.
+  const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
+    Deno.env.get("SERVICE_ROLE_KEY");
   return { publishable, secret };
 }
 
