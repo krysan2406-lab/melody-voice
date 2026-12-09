@@ -943,3 +943,22 @@ body.modal-open{overflow:hidden}
     min-height:0;
   }
 }
+
+
+/* Use the full available teacher workspace width, matching DITT ARBEIDSOMRÅDE */
+@media(min-width:961px){
+  .teacher-content{
+    width:min(1900px,100%);
+    max-width:1900px;
+    margin-inline:auto;
+    box-sizing:border-box;
+  }
+  .teacher-dashboard-overview-layout{
+    width:100%;
+    max-width:none;
+  }
+  .teacher-dashboard-stats-canvas{
+    width:100%;
+    max-width:none;
+  }
+}
