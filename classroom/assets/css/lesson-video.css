@@ -1,0 +1,14 @@
+/* Authenticated JaaS lesson room */
+.jitsi-container{position:relative;width:100%;height:min(72vh,760px);min-height:520px;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:#17191c}
+.jitsi-container iframe{display:block;width:100%!important;height:100%!important;min-height:520px;border:0;background:#17191c}
+.lesson-room-placeholder{display:flex;min-height:520px;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;color:#e9e0d3;text-align:center}
+.lesson-room-placeholder strong{font:500 26px/1.15 'Cormorant Garamond',Georgia,serif}
+.lesson-room-placeholder span:last-child{color:#b9afa2;font-size:11px}
+.lesson-room-spinner{width:30px;height:30px;border:2px solid rgba(214,190,157,.25);border-top-color:#c5a77d;border-radius:50%;animation:lesson-room-spin .85s linear infinite}
+@keyframes lesson-room-spin{to{transform:rotate(360deg)}}
+.lesson-room-placeholder.is-error{color:#f0d4c9}
+.lesson-room-placeholder.is-error .lesson-room-spinner{display:none}
+.student-join-lesson{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:16px 0 4px;padding:0 18px;border:1px solid rgba(166,138,102,.55);border-radius:4px;color:#fffaf2;background:#40382e;text-decoration:none;font:600 10px/1 Manrope,sans-serif;letter-spacing:.06em;transition:background .25s ease,transform .25s ease}
+.student-join-lesson:hover{background:#5b4b39;transform:translateY(-1px)}
+#teacherJoinLesson[hidden],#studentJoinLesson[hidden]{display:none!important}
+@media(max-width:720px){.jitsi-container{height:70vh;min-height:460px}.jitsi-container iframe,.lesson-room-placeholder{min-height:460px}.lesson-room-placeholder strong{font-size:23px}}
