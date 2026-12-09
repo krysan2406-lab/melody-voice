@@ -160,3 +160,102 @@
 .student-message-preview-list .student-message-empty{margin:0}
 @media(max-width:650px){.student-message-preview-row{grid-template-columns:34px minmax(0,1fr) auto 12px;gap:8px;padding:11px 9px}.student-message-preview-avatar{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){.student-message-preview-row,.student-message-preview-arrow{transition:none}}
+
+
+/* Student dashboard communication card — aligned with the teacher's right rail */
+.student-dashboard .right-column{
+  grid-template-rows:auto auto auto;
+  align-content:start;
+}
+.student-dashboard .student-message-dashboard-panel{
+  min-width:0;
+  padding:15px 16px;
+  border-radius:7px;
+}
+.student-dashboard .student-message-dashboard-panel .panel-heading{
+  align-items:center;
+  margin-bottom:7px;
+}
+.student-dashboard .student-message-dashboard-panel .panel-heading h2{
+  max-width:none;
+  font-size:24px;
+}
+.student-dashboard .student-message-dashboard-panel .message-unread{
+  display:grid;
+  place-items:center;
+  min-width:26px;
+  height:26px;
+  padding:0 6px;
+  border:1px solid #eadbc5;
+  border-radius:50%;
+  color:#9b805c;
+  background:#f7f1e7;
+  font:500 13px 'Cormorant Garamond',Georgia,serif;
+  letter-spacing:0;
+}
+.student-dashboard .student-message-preview-list{display:grid;min-width:0;gap:0}
+.student-dashboard .student-message-empty{
+  display:flex;
+  min-height:136px;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:9px;
+  margin:0;
+  padding:18px;
+  border:1px solid rgba(169,143,109,.2);
+  border-radius:8px;
+  background:linear-gradient(145deg,rgba(248,245,239,.92),rgba(255,255,255,.72));
+  text-align:left;
+}
+.student-dashboard .student-message-empty .student-empty-icon{
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border:1px solid rgba(169,143,109,.38);
+  border-radius:50%;
+  color:#a88b65;
+  font-size:17px;
+}
+.student-dashboard .student-message-empty strong{
+  color:var(--ink);
+  font:500 20px/1.15 'Cormorant Garamond',Georgia,serif;
+}
+.student-dashboard .student-message-empty p{
+  max-width:100%;
+  margin:0;
+  color:var(--muted);
+  font-size:9px;
+  line-height:1.65;
+}
+.student-dashboard .student-message-dashboard-panel .message-open-link{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:10px;
+  color:#8d704d;
+  font-size:8px;
+  font-weight:700;
+}
+.student-dashboard .student-message-dashboard-panel .message-open-link:hover{
+  color:#5e4930;
+}
+.student-dashboard .student-bottom-note{
+  grid-template-columns:minmax(0,1fr);
+}
+:root[data-theme="dark"] .student-dashboard .student-message-empty{
+  border-color:var(--line);
+  background:linear-gradient(145deg,#302b24,#29251f);
+}
+:root[data-theme="dark"] .student-dashboard .student-message-empty strong{
+  color:var(--ink);
+}
+@media(max-width:900px){
+  .student-dashboard .right-column{grid-template-rows:auto auto auto}
+}
+@media(max-width:650px){
+  .student-dashboard .right-column{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+  .student-dashboard .student-message-dashboard-panel{padding:14px}
+  .student-dashboard .student-message-empty{min-height:118px;padding:14px}
+}
