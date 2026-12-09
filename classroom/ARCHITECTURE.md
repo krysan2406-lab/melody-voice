@@ -120,6 +120,9 @@ Frontend route guards improve UX only. RLS must still reject direct API calls ev
 Replace browser-only IndexedDB file blobs with a private Supabase Storage bucket, for example `classroom-private`.
 
 - Store file metadata and assignment rules in Postgres; store file bytes in Storage.
+- In the teacher Materials workspace, the teacher first selects one active student. A newly uploaded teacher resource is assigned only to that selected student through `classroom_material_assignments`; the initial workflow must not publish teacher uploads to all students.
+- Student uploads set `uploader_role = 'student'` and `student_profile_id` to the authenticated student's profile. In the teacher Materials workspace, these submissions appear inside that student's selected dossier alongside teacher-uploaded resources, not in a studio-wide unassigned inbox.
+- In the student's Materials page, show published teacher resources assigned to that student and the student's own submitted files. Keep the two origins visually distinguishable; both are stored once in the private Storage bucket.
 - Use non-guessable object paths scoped by studio and resource, e.g. `{studio_id}/{material_id}/{random_id}/{safe_filename}`.
 - Configure Storage RLS so only the owning studio's authorized teacher and assigned student can upload/read/delete the relevant object.
 - Generate short-lived signed URLs only after authorization.
