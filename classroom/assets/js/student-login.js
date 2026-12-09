@@ -36,6 +36,14 @@ form.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   statusBox.hidden = true;
   try {
+    // Clear any previous local role session before switching to the student account.
+    const { data: existingSession, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (existingSession.session) {
+      const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+      if (signOutError) throw signOutError;
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({
       email: emailInput.value.trim().toLowerCase(),
       password: passwordInput.value
