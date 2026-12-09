@@ -235,25 +235,31 @@ async function deleteMaterial(id) {
   }
 }
 async function loadMaterials() {
-  if (state.loading) return;
+  if (state.loading) {
+    state.refreshPending = true;
+    return;
+  }
   state.loading = true;
   try {
-    const [materialsResult, assignmentResult] = await Promise.all([
-      supabase.from("classroom_materials")
-        .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, resource_type, file_name, mime_type, file_size_bytes, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
-        .eq("studio_id", state.studioId).order("created_at", { ascending: false }).limit(500),
-      supabase.from("classroom_material_assignments")
-        .select("studio_id, material_id, student_profile_id")
-        .eq("studio_id", state.studioId).limit(2000)
-    ]);
-    if (materialsResult.error) throw materialsResult.error;
-    if (assignmentResult.error) throw assignmentResult.error;
-    state.materials = materialsResult.data || [];
-    state.assignments = assignmentResult.data || [];
-    const selected = state.students.find((student) => student.id === state.selectedStudentId);
-    renderSelectedStudent(selected || null);
-    renderMaterials();
-    renderStudentInbox();
+    do {
+      state.refreshPending = false;
+      const [materialsResult, assignmentResult] = await Promise.all([
+        supabase.from("classroom_materials")
+          .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, resource_type, file_name, mime_type, file_size_bytes, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
+          .eq("studio_id", state.studioId).order("created_at", { ascending: false }).limit(500),
+        supabase.from("classroom_material_assignments")
+          .select("studio_id, material_id, student_profile_id")
+          .eq("studio_id", state.studioId).limit(2000)
+      ]);
+      if (materialsResult.error) throw materialsResult.error;
+      if (assignmentResult.error) throw assignmentResult.error;
+      state.materials = materialsResult.data || [];
+      state.assignments = assignmentResult.data || [];
+      const selected = state.students.find((student) => student.id === state.selectedStudentId);
+      renderSelectedStudent(selected || null);
+      renderMaterials();
+      renderStudentInbox();
+    } while (state.refreshPending);
   } catch (error) {
     setFeedback(explainMaterialError(error), true);
   } finally {
