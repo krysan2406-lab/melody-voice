@@ -640,3 +640,14 @@ body{font-size:15px;line-height:1.75}
     will-change:auto!important;
   }
 }
+
+/* Keep the tactile hover lift active after a reveal has completed. */
+@media(hover:hover) and (pointer:fine){
+  .js .audience-card.reveal.is-visible:hover,
+  .js .step-card.reveal.is-visible:hover,
+  .js .difference-card.reveal.is-visible:hover{
+    transform:translateY(-3px);
+    border-color:#cbb89c;
+    box-shadow:0 15px 32px rgba(41,39,34,.065);
+  }
+}
