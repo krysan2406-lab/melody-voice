@@ -39,7 +39,7 @@ async function loadStudentIdentity() {
   const { data: { session }, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
   if (!session?.user) {
-    location.replace("./login.html");
+    location.replace("./student-login.html");
     return;
   }
 
