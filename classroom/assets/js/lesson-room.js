@@ -6,8 +6,24 @@ const placeholder = document.getElementById("lesson-room-placeholder");
 const statusNode = document.getElementById("lesson-room-status");
 const badge = document.getElementById("lesson-room-badge");
 const sessionDetail = document.getElementById("lesson-session-detail");
+const prejoin = document.getElementById("lesson-prejoin");
+const previewVideo = document.getElementById("prejoin-video");
+const previewEmpty = document.getElementById("prejoin-preview-empty");
+const nameInput = document.getElementById("prejoin-name");
+const cameraSelect = document.getElementById("prejoin-camera");
+const microphoneSelect = document.getElementById("prejoin-microphone");
+const cameraToggle = document.getElementById("prejoin-camera-toggle");
+const micToggle = document.getElementById("prejoin-mic-toggle");
+const cameraLabel = document.getElementById("prejoin-camera-label");
+const micLabel = document.getElementById("prejoin-mic-label");
+const hint = document.getElementById("prejoin-hint");
+const joinButton = document.getElementById("prejoin-join");
 let meetingApi = null;
 let disposed = false;
+let roomData = null;
+let previewStream = null;
+let cameraEnabled = false;
+let microphoneEnabled = false;
 
 function setStatus(message, isError = false) {
   if (statusNode) statusNode.textContent = message;
@@ -23,6 +39,7 @@ function setStatus(message, isError = false) {
 function showRoomError(message) {
   setStatus(message, true);
   if (placeholder) placeholder.hidden = false;
+  if (prejoin) prejoin.hidden = true;
 }
 function loadJitsiScript(appId) {
   return new Promise((resolve, reject) => {
@@ -34,6 +51,116 @@ function loadJitsiScript(appId) {
     script.onerror = () => reject(new Error("Could not load the Jitsi meeting service"));
     document.head.append(script);
   });
+}
+async function refreshDevices() {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const fill = (select, kind, fallback) => {
+    const selected = select.value;
+    const items = devices.filter((device) => device.kind === kind);
+    select.replaceChildren(new Option(fallback, ""));
+    for (const device of items) select.add(new Option(device.label || `${fallback} ${select.length}`, device.deviceId));
+    if (items.some((device) => device.deviceId === selected)) select.value = selected;
+  };
+  fill(cameraSelect, "videoinput", "Standard kamera");
+  fill(microphoneSelect, "audioinput", "Standard mikrofon");
+}
+function stopPreview() {
+  previewStream?.getTracks().forEach((track) => track.stop());
+  previewStream = null;
+  if (previewVideo) previewVideo.srcObject = null;
+}
+async function updatePreview() {
+  stopPreview();
+  if (!cameraEnabled && !microphoneEnabled) {
+    if (previewEmpty) previewEmpty.hidden = false;
+    hint.textContent = "Kamera og mikrofon er avslått til du velger å slå dem på.";
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    hint.textContent = "Nettleseren støtter ikke kamera- og mikrofontilgang her.";
+    cameraEnabled = false;
+    microphoneEnabled = false;
+    syncToggleLabels();
+    return;
+  }
+  try {
+    const constraints = {
+      audio: microphoneEnabled ? (microphoneSelect.value ? { deviceId: { exact: microphoneSelect.value } } : true) : false,
+      video: cameraEnabled ? (cameraSelect.value ? { deviceId: { exact: cameraSelect.value } } : true) : false
+    };
+    previewStream = await navigator.mediaDevices.getUserMedia(constraints);
+    if (previewVideo) previewVideo.srcObject = previewStream;
+    if (previewEmpty) previewEmpty.hidden = cameraEnabled;
+    hint.textContent = "Enhetene er klare. Forhåndsvisningen vises bare for deg.";
+    await refreshDevices();
+  } catch (error) {
+    cameraEnabled = false;
+    microphoneEnabled = false;
+    stopPreview();
+    if (previewEmpty) previewEmpty.hidden = false;
+    hint.textContent = error?.name === "NotAllowedError"
+      ? "Nettleseren blokkerte tilgang. Tillat kamera og mikrofon i nettleserens innstillinger."
+      : "Kunne ikke åpne enhetene. Kontroller at kamera og mikrofon ikke brukes av en annen app.";
+    syncToggleLabels();
+  }
+}
+function syncToggleLabels() {
+  cameraToggle.setAttribute("aria-pressed", String(cameraEnabled));
+  micToggle.setAttribute("aria-pressed", String(microphoneEnabled));
+  cameraLabel.textContent = cameraEnabled ? "Slå av kamera" : "Slå på kamera";
+  micLabel.textContent = microphoneEnabled ? "Slå av mikrofon" : "Slå på mikrofon";
+}
+async function startPreview() {
+  await updatePreview();
+  await refreshDevices().catch(() => {});
+}
+async function joinMeeting() {
+  if (!roomData || !window.JitsiMeetExternalAPI || !container) return;
+  joinButton.disabled = true;
+  joinButton.querySelector("span").textContent = "Kobler til undervisningsrommet …";
+  setStatus("Kobler til undervisningsrommet …");
+  const displayName = nameInput.value.trim() || roomData.display_name || "Melody Voice";
+  const selectedCamera = cameraSelect.value;
+  const selectedMicrophone = microphoneSelect.value;
+  stopPreview();
+  if (prejoin) prejoin.hidden = true;
+  try {
+    const lang = ({ no: "no", uk: "uk", ru: "ru" }[document.documentElement.lang] || "en");
+    meetingApi = new window.JitsiMeetExternalAPI("8x8.vc", {
+      roomName: roomData.room_name,
+      jwt: roomData.jwt,
+      parentNode: container,
+      width: "100%",
+      height: "100%",
+      lang,
+      userInfo: { displayName },
+      configOverwrite: {
+        prejoinConfig: { enabled: false },
+        startWithAudioMuted: !microphoneEnabled,
+        startWithVideoMuted: !cameraEnabled,
+        toolbarButtons: [
+          "microphone", "camera", "desktop", "chat", "raisehand",
+          "participants-pane", "tileview", "settings", "hangup"
+        ]
+      }
+    });
+    meetingApi.addEventListener("videoConferenceJoined", async () => {
+      setStatus("Du er inne i undervisningsrommet.");
+      if (selectedCamera) {
+        try { await meetingApi.setVideoInputDevice(selectedCamera); } catch { /* Device selection is best effort. */ }
+      }
+      if (selectedMicrophone) {
+        try { await meetingApi.setAudioInputDevice(selectedMicrophone); } catch { /* Device selection is best effort. */ }
+      }
+    });
+    meetingApi.addEventListener("videoConferenceLeft", () => setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt."));
+    meetingApi.addEventListener("readyToClose", () => setStatus("Videorommet er lukket. Timen er fortsatt planlagt."));
+    meetingApi.addEventListener("errorOccurred", () => setStatus("Det oppstod en feil i videoforbindelsen. Prøv å laste inn siden på nytt.", true));
+    if (badge) badge.textContent = roomData.role === "teacher" ? "LÆRER · MODERATOR" : "ELEV · DELTAKER";
+  } catch (error) {
+    showRoomError(error?.message || "Kunne ikke koble til videorommet.");
+  }
 }
 async function startLessonRoom() {
   if (!lessonId) {
@@ -60,42 +187,41 @@ async function startLessonRoom() {
     }
     throw new Error(message);
   }
+  roomData = data;
   if (sessionDetail) {
     const subject = data.subject ? String(data.subject) : "Privat undervisning";
     const duration = Number(data.duration_minutes);
     sessionDetail.textContent = duration > 0 ? `${subject} · ${duration} MIN` : subject;
   }
-  setStatus("Tilgang godkjent. Starter videorommet …");
+  if (nameInput) nameInput.value = data.display_name || "";
+  setStatus("Tilgang godkjent. Gjør deg klar til timen.");
   await loadJitsiScript(data.app_id);
-  if (disposed || !container) return;
-  const lang = ({ no: "no", uk: "uk", ru: "ru" }[document.documentElement.lang] || "en");
-  meetingApi = new window.JitsiMeetExternalAPI("8x8.vc", {
-    roomName: data.room_name,
-    jwt: data.jwt,
-    parentNode: container,
-    width: "100%",
-    height: "100%",
-    lang,
-    userInfo: { displayName: data.display_name },
-    configOverwrite: {
-      prejoinConfig: { enabled: true },
-      startWithAudioMuted: true,
-      startWithVideoMuted: true,
-      toolbarButtons: [
-        "microphone", "camera", "desktop", "chat", "raisehand",
-        "participants-pane", "tileview", "settings", "hangup"
-      ]
-    }
-  });
+  if (disposed) return;
   if (placeholder) placeholder.hidden = true;
-  if (badge) badge.textContent = data.role === "teacher" ? "LÆRER · MODERATOR" : "ELEV · DELTAKER";
-  setStatus("Du er koblet til undervisningsrommet.");
-  meetingApi.addEventListener("videoConferenceJoined", () => setStatus("Du er inne i undervisningsrommet."));
-  meetingApi.addEventListener("videoConferenceLeft", () => setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt."));
-  meetingApi.addEventListener("readyToClose", () => setStatus("Videorommet er lukket. Timen er fortsatt planlagt."));
-  meetingApi.addEventListener("errorOccurred", () => setStatus("Det oppstod en feil i videoforbindelsen. Prøv å laste inn siden på nytt.", true));
+  if (prejoin) prejoin.hidden = false;
+  if (badge) badge.textContent = data.role === "teacher" ? "LÆRER · KLAR" : "ELEV · KLAR";
+  joinButton.disabled = false;
+  await refreshDevices().catch(() => {});
 }
-window.addEventListener("pagehide", () => { disposed = true; meetingApi?.dispose(); }, { once: true });
+cameraToggle?.addEventListener("click", async () => {
+  cameraEnabled = !cameraEnabled;
+  syncToggleLabels();
+  await startPreview();
+});
+micToggle?.addEventListener("click", async () => {
+  microphoneEnabled = !microphoneEnabled;
+  syncToggleLabels();
+  await startPreview();
+});
+cameraSelect?.addEventListener("change", () => { if (cameraEnabled) startPreview(); });
+microphoneSelect?.addEventListener("change", () => { if (microphoneEnabled) startPreview(); });
+joinButton?.addEventListener("click", joinMeeting);
+window.addEventListener("pagehide", () => {
+  disposed = true;
+  stopPreview();
+  meetingApi?.dispose();
+}, { once: true });
+
 startLessonRoom().catch((error) => {
   console.error("Lesson room initialization failed", { message: error?.message || "Unknown error" });
   showRoomError(error?.message || "Prøv igjen om litt.");
