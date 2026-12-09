@@ -24,14 +24,9 @@ function readKeySet(name: string): string | null {
   }
 }
 
-function getSupabaseKeys() {
-  const publishable = readKeySet("SUPABASE_PUBLISHABLE_KEYS") ??
+function getPublishableKey(): string | null {
+  return readKeySet("SUPABASE_PUBLISHABLE_KEYS") ??
     Deno.env.get("SUPABASE_ANON_KEY");
-  // The Edge Function's legacy service-role JWT is required for admin DB reads.
-  // A modern sb_secret_* API key is not a service-role JWT and must not be used here.
-  const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
-    Deno.env.get("SERVICE_ROLE_KEY");
-  return { publishable, secret };
 }
 
 function encodeDerLength(length: number): Uint8Array {
@@ -100,9 +95,9 @@ Deno.serve(async (req: Request) => {
   const jaasAppId = Deno.env.get("JAAS_APP_ID");
   const jaasKeyId = Deno.env.get("JAAS_API_KEY_ID");
   const jaasPrivateKey = Deno.env.get("JAAS_PRIVATE_KEY");
-  const { publishable, secret } = getSupabaseKeys();
+  const publishable = getPublishableKey();
 
-  if (!supabaseUrl || !publishable || !secret) {
+  if (!supabaseUrl || !publishable) {
     console.error("Supabase server configuration is incomplete");
     return json({ error: "Video service is not configured" }, 503);
   }
@@ -130,11 +125,9 @@ Deno.serve(async (req: Request) => {
     return json({ error: "A valid lesson ID is required" }, 400);
   }
 
-  const admin = createClient(supabaseUrl, secret, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-
-  const { data: lesson, error: lessonError } = await admin
+  // Read lesson and membership data using the caller's JWT. This deliberately
+  // relies on the existing authenticated RLS policies instead of bypassing them.
+  const { data: lesson, error: lessonError } = await caller
     .from("lessons")
     .select("id, studio_id, student_profile_id, teacher_user_id, subject, starts_at, duration_minutes, status")
     .eq("id", lessonId)
@@ -152,7 +145,7 @@ Deno.serve(async (req: Request) => {
   let displayName = user.email?.split("@")[0] || "Melody Voice participant";
 
   if (lesson.teacher_user_id === user.id) {
-    const { data: staff, error: staffError } = await admin
+    const { data: staff, error: staffError } = await caller
       .from("studio_members")
       .select("role, status")
       .eq("studio_id", lesson.studio_id)
@@ -169,7 +162,7 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!role) {
-    const { data: studentProfile, error: studentError } = await admin
+    const { data: studentProfile, error: studentError } = await caller
       .from("student_profiles")
       .select("id, studio_id, studio_member_id, preferred_name")
       .eq("id", lesson.student_profile_id)
@@ -182,7 +175,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (studentProfile) {
-      const { data: member, error: memberError } = await admin
+      const { data: member, error: memberError } = await caller
         .from("studio_members")
         .select("role, status, user_id")
         .eq("id", studentProfile.studio_member_id)
@@ -206,7 +199,7 @@ Deno.serve(async (req: Request) => {
   if (!role) return json({ error: "You do not have access to this lesson" }, 403);
 
   if (role === "teacher") {
-    const { data: profile, error: profileError } = await admin
+    const { data: profile, error: profileError } = await caller
       .from("profiles")
       .select("display_name")
       .eq("user_id", user.id)
