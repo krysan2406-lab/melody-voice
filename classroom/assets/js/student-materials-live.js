@@ -179,7 +179,7 @@ async function initialize() {
 const uploadForm = $("studentMaterialUploadForm");
 const uploadInput = $("studentMaterialFile");
 const uploadDrop = document.querySelector(".student-upload-drop");
-uploadInput.accept = ".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.aiff,.aif,.opus,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp,.heic,.musicxml,.xml,.mxl,.mscz,.sib,.mid,.midi,.zip,.7z";
+uploadInput.accept = ".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.aiff,.aif,.opus,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp,.heic,.svg,.musicxml,.xml,.mxl,.mscz,.mscx,.sib,.mus,.musx,.ly,.abc,.gp,.gp3,.gp4,.gp5,.gp6,.gp7,.gp8,.mid,.midi,.zip,.rar,.7z";
 uploadInput.addEventListener("change", () => {
   const file = uploadInput.files?.[0];
   $("studentUploadFileName").textContent = file ? file.name + " · " + formatMaterialSize(file.size) : "Velg en fil eller dra den hit";
