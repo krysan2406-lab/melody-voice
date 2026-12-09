@@ -1581,6 +1581,29 @@
     "Det finnes allerede en konto med denne e-postadressen. Velg «Jeg har allerede konto» og logg inn.": "Аккаунт с этим адресом электронной почты уже существует. Выберите «У меня уже есть аккаунт» и войдите."
   });
 
+  Object.assign(dictionaries.uk, {
+    "Registreringen er mottatt. Sjekk e-posten din etter en bekreftelseslenke. Etter bekreftelse kan du fortsette og opprette studioet ditt.": "Реєстрацію прийнято. Перевірте електронну пошту на наявність посилання для підтвердження. Після підтвердження ви зможете продовжити та створити студію.",
+    "Opprett lærerkonto.": "Створити обліковий запис викладача.",
+    "E-postadresse": "Електронна пошта",
+    "Passord": "Пароль",
+    "Logg inn": "Увійти",
+    "Opprett konto": "Створити обліковий запис",
+    "MELODY VOICE · TEACHER STUDIO": "MELODY VOICE · СТУДІЯ ВИКЛАДАЧА",
+    "Tilbake til Classroom": "Назад до Classroom",
+    "Hopp til hovedinnhold": "Перейти до основного вмісту"
+  });
+  Object.assign(dictionaries.ru, {
+    "Registreringen er mottatt. Sjekk e-posten din etter en bekreftelseslenke. Etter bekreftelse kan du fortsette og opprette studioet ditt.": "Регистрация принята. Проверьте почту на наличие ссылки для подтверждения. После подтверждения вы сможете продолжить и создать студию.",
+    "Opprett lærerkonto.": "Создать аккаунт преподавателя.",
+    "E-postadresse": "Электронная почта",
+    "Passord": "Пароль",
+    "Logg inn": "Войти",
+    "Opprett konto": "Создать аккаунт",
+    "MELODY VOICE · TEACHER STUDIO": "MELODY VOICE · СТУДИЯ ПРЕПОДАВАТЕЛЯ",
+    "Tilbake til Classroom": "Назад в Classroom",
+    "Hopp til hovedinnhold": "Перейти к основному содержимому"
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
