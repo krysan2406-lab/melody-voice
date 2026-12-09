@@ -180,3 +180,191 @@
  .prejoin-device-button{min-height:40px;font-size:8px}
  .prejoin-settings{gap:9px}
 }
+
+
+/* Melody Voice — calm editorial motion system */
+@keyframes mv-enter-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes mv-enter-soft {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.992); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes mv-light-drift {
+  0%, 100% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: .55; }
+  50% { transform: translate3d(2%, 2%, 0) scale(1.08); opacity: .9; }
+}
+@keyframes mv-orbit-breathe {
+  0%, 100% { transform: scale(.96); opacity: .52; }
+  50% { transform: scale(1.04); opacity: .88; }
+}
+@keyframes mv-status-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(166,138,102,0); opacity: .78; }
+  50% { box-shadow: 0 0 0 5px rgba(166,138,102,.13); opacity: 1; }
+}
+
+/* First impression: quiet stagger instead of every block appearing together. */
+.topbar { animation: mv-enter-up .72s cubic-bezier(.2,.7,.2,1) both; }
+.lesson-welcome { animation: mv-enter-up .82s cubic-bezier(.2,.7,.2,1) .08s both; }
+.lesson-welcome > div:first-child { animation: mv-enter-up .8s cubic-bezier(.2,.7,.2,1) .14s both; }
+.lesson-session-meta { animation: mv-enter-soft .8s cubic-bezier(.2,.7,.2,1) .3s both; }
+.lesson-layout { animation: none; }
+.lesson-heading { animation: mv-enter-up .72s cubic-bezier(.2,.7,.2,1) .24s both; }
+.video-stage { position: relative; isolation: isolate; animation: mv-enter-soft .9s cubic-bezier(.2,.7,.2,1) .32s both; }
+.video-stage::before {
+  position: absolute;
+  z-index: -1;
+  top: -38%;
+  left: 12%;
+  width: 78%;
+  height: 75%;
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(196,164,119,.13), transparent 68%);
+  filter: blur(24px);
+  animation: mv-light-drift 15s ease-in-out infinite;
+}
+.stage-topline { animation: mv-enter-up .65s ease .42s both; }
+.stage-bottom { animation: mv-enter-up .65s ease .58s both; }
+.room-note { animation: mv-enter-up .72s cubic-bezier(.2,.7,.2,1) .52s both; }
+.tools-card { animation: mv-enter-up .78s cubic-bezier(.2,.7,.2,1) .4s both; }
+.tool-item { animation: mv-enter-up .58s cubic-bezier(.2,.7,.2,1) both; }
+.tool-item:nth-child(1) { animation-delay: .48s; }
+.tool-item:nth-child(2) { animation-delay: .56s; }
+.tool-item:nth-child(3) { animation-delay: .64s; }
+.tool-item:nth-child(4) { animation-delay: .72s; }
+.next-card { animation: mv-enter-up .72s cubic-bezier(.2,.7,.2,1) .62s both; }
+.footer { animation: mv-enter-up .7s ease .72s both; }
+
+.session-live-mark i,
+.stage-mark,
+.status-dot {
+  animation: mv-status-breathe 3.4s ease-in-out infinite;
+}
+.stage-mark { animation-delay: .4s; }
+.status-dot { animation-delay: .8s; }
+
+/* Gentle hover responses: no movement inside the live video iframe. */
+.tools-card,
+.next-card,
+.room-note,
+.tool-item,
+.prejoin-device-button,
+.prejoin-join-button,
+.lesson-logout-link,
+.prejoin-field input,
+.prejoin-field select {
+  transition:
+    transform .32s cubic-bezier(.2,.7,.2,1),
+    box-shadow .32s ease,
+    border-color .28s ease,
+    background-color .28s ease,
+    color .28s ease;
+}
+.tool-item:hover .tool-icon {
+  transform: translate3d(0,-2px,0) rotate(-2deg);
+}
+.tool-item:hover {
+  transform: translateX(3px);
+}
+.prejoin-device-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(41,39,34,.07);
+}
+.prejoin-device-button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px rgba(166,138,102,.16);
+}
+.prejoin-join-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(41,39,34,.16);
+}
+.prejoin-join-button:active:not(:disabled) {
+  transform: translateY(0) scale(.99);
+  box-shadow: 0 3px 8px rgba(41,39,34,.1);
+}
+.lesson-logout-link:hover { transform: translateY(-1px); }
+.prejoin-field input:focus,
+.prejoin-field select:focus { transform: translateY(-1px); }
+.prejoin-avatar { animation: mv-orbit-breathe 6.5s ease-in-out infinite; }
+.prejoin-preview-label i { animation: mv-status-breathe 3.4s ease-in-out infinite; }
+
+/* The pre-join layer animates only when it becomes visible. */
+.lesson-prejoin:not([hidden]) {
+  animation: mv-enter-soft .7s cubic-bezier(.2,.7,.2,1) both;
+}
+.lesson-prejoin:not([hidden]) .prejoin-copy {
+  animation: mv-enter-up .72s cubic-bezier(.2,.7,.2,1) .08s both;
+}
+.lesson-prejoin:not([hidden]) .prejoin-preview-wrap {
+  animation: mv-enter-up .8s cubic-bezier(.2,.7,.2,1) .18s both;
+}
+.lesson-prejoin:not([hidden]) .prejoin-settings {
+  animation: mv-enter-up .8s cubic-bezier(.2,.7,.2,1) .28s both;
+}
+.lesson-prejoin:not([hidden]) .prejoin-secure-note {
+  animation: mv-enter-soft .7s ease .48s both;
+}
+.lesson-prejoin:not([hidden]) .prejoin-preview {
+  transition: border-color .35s ease, box-shadow .35s ease;
+}
+.lesson-prejoin:not([hidden]) .prejoin-preview:hover {
+  border-color: rgba(166,138,102,.65);
+  box-shadow: 0 16px 34px rgba(41,39,34,.13);
+}
+
+/* Keyboard focus remains clear while preserving the quiet visual language. */
+.prejoin-device-button:focus-visible,
+.prejoin-join-button:focus-visible,
+.lesson-logout-link:focus-visible,
+.prejoin-field input:focus-visible,
+.prejoin-field select:focus-visible {
+  outline: 2px solid #a68a66;
+  outline-offset: 3px;
+}
+
+@media(max-width:700px) {
+  .video-stage::before { filter: blur(18px); }
+  .tool-item:hover { transform: none; }
+  .lesson-prejoin:not([hidden]) .prejoin-settings { animation-delay: .16s; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .topbar,
+  .lesson-welcome,
+  .lesson-welcome > div:first-child,
+  .lesson-session-meta,
+  .lesson-heading,
+  .video-stage,
+  .stage-topline,
+  .stage-bottom,
+  .room-note,
+  .tools-card,
+  .tool-item,
+  .next-card,
+  .footer,
+  .lesson-prejoin:not([hidden]),
+  .lesson-prejoin:not([hidden]) .prejoin-copy,
+  .lesson-prejoin:not([hidden]) .prejoin-preview-wrap,
+  .lesson-prejoin:not([hidden]) .prejoin-settings,
+  .lesson-prejoin:not([hidden]) .prejoin-secure-note,
+  .prejoin-avatar,
+  .prejoin-preview-label i,
+  .session-live-mark i,
+  .stage-mark,
+  .status-dot {
+    animation: none !important;
+  }
+  .video-stage::before { animation: none !important; }
+  .tools-card,
+  .next-card,
+  .room-note,
+  .tool-item,
+  .prejoin-device-button,
+  .prejoin-join-button,
+  .lesson-logout-link,
+  .prejoin-field input,
+  .prejoin-field select {
+    transition: none !important;
+  }
+}
