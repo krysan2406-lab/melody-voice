@@ -226,6 +226,9 @@ $("studioForm").addEventListener("submit", async (event) => {
   }
 });
 
+// Initialize the default registration state before the user interacts.
+setMode("signup");
+
 // Supabase's PKCE client detects the OAuth callback in the URL. Once its
 // session is restored, route existing teachers or show the studio setup step.
 supabase.auth.getSession().then(({ data, error }) => {
