@@ -70,7 +70,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a7.8 7.8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a7.8 7.8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7.3 7.3 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a7.8 7.8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a7.8 7.8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7.3 7.3 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"></path></svg>
           <span>Innstillinger</span>
         </a>
-        <a class="nav-link" href="./index.html">
+        <a class="nav-link" href="./index.html" data-classroom-logout>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
           <span>Logg ut</span>
         </a>
@@ -89,7 +89,7 @@
             <input id="teacherSearch" type="search" placeholder="Søk etter elev eller time" aria-label="Søk etter elev eller time">
             <span class="search-shortcut">⌘ K</span>
           </label>
-          <span class="preview-pill"><i></i> DEMO-LÆRER</span>
+          <span class="preview-pill is-live-account"><i></i> LIVE-STUDIO</span>
           <div class="languages">
             <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
             <div class="language-menu" role="menu" hidden>
@@ -106,7 +106,7 @@
               <div class="teacher-profile-dropdown-head"><strong>Alona Krysan</strong><span>Lærerkonto</span></div>
               <a href="./teacher-settings.html"><span>⚙</span>Profil og innstillinger</a>
               <div class="teacher-profile-theme"><span>◐</span><span>Tema</span><div class="teacher-profile-theme-buttons"><button type="button" data-theme-choice="light" aria-label="Lyst tema" aria-pressed="true">☼</button><button type="button" data-theme-choice="dark" aria-label="Mørkt tema" aria-pressed="false">☾</button></div></div>
-              <a class="teacher-profile-logout" href="./index.html"><span>↗</span>Logg ut</a>
+              <a class="teacher-profile-logout" href="./index.html" data-classroom-logout><span>↗</span>Logg ut</a>
             </div>
           </div>
         </div>
@@ -114,67 +114,16 @@
 <div class="messages-page-content">
 <section class="messages-welcome"><div><p class="eyebrow">KOMMUNIKASJON</p><h1>Meldinger</h1><p>Hold kontakten med elevene dine på ett sted.</p></div><span class="messages-secure-note"><i></i> Privat lærerrom</span></section>
 <section class="messages-workspace"><aside class="messages-inbox"><div class="messages-inbox-head"><div><p class="eyebrow">INNBOKS</p><h2>Samtaler</h2></div><span class="messages-count" id="teacherUnreadCount">00</span></div><label class="messages-search"><span>⌕</span><input id="teacherMessageSearch" type="search" placeholder="Søk etter elev..."></label><div class="messages-thread-list" id="teacherThreadList"></div></aside>
-<section class="messages-chat" aria-label="Samtale"><div class="messages-chat-empty" id="teacherChatEmpty"><span class="messages-empty-icon">✉</span><h2>Velg en samtale</h2><p>Velg en elev fra listen for å lese og svare på meldinger.</p></div><div class="messages-chat-active" id="teacherChatActive" hidden><header class="messages-chat-header"><span class="messages-person-avatar" id="teacherChatAvatar">E</span><div><strong id="teacherChatName">Elev</strong><small id="teacherChatMeta">Elev · Vokal</small></div><span class="messages-online-label">Privat samtale</span></header><div class="messages-chat-feed" id="teacherChatFeed" aria-live="polite"></div><form class="messages-compose" id="teacherMessageForm"><textarea id="teacherMessageInput" rows="1" maxlength="2000" placeholder="Skriv en melding..." required></textarea><button type="submit"><span>Send</span><b>↗</b></button><small>Meldingen vises i elevens Classroom-konto.</small></form></div></section></section>
-<section class="messages-notice-panel"><div class="messages-notice-heading"><div><p class="eyebrow">AUTOMATISKE OPPDATERINGER</p><h2>Systemvarsler</h2><p>Informasjon om timer og læringsmateriell samles her.</p></div><span id="teacherNoticeCount">02</span></div><div id="teacherNoticeList" class="messages-notice-list"></div></section>
-<p class="messages-demo-footnote">Demonstrasjon: Meldinger lagres lokalt i denne nettleseren. Synkronisering mellom ulike kontoer og enheter aktiveres når sikker database kobles til.</p></div></main>
+<section class="messages-chat" aria-label="Samtale"><div class="messages-chat-empty" id="teacherChatEmpty"><span class="messages-empty-icon">✉</span><h2>Velg en samtale</h2><p>Velg en elev fra listen for å lese og svare på meldinger.</p></div><div class="messages-chat-active" id="teacherChatActive" hidden><header class="messages-chat-header"><span class="messages-person-avatar" id="teacherChatAvatar">E</span><div><strong id="teacherChatName">Elev</strong><small id="teacherChatMeta">Elev · Vokal</small></div><span class="messages-online-label" id="teacherMessageSyncStatus">Kobler til Supabase…</span></header><div class="messages-chat-feed" id="teacherChatFeed" aria-live="polite"></div><form class="messages-compose" id="teacherMessageForm"><textarea id="teacherMessageInput" rows="1" maxlength="2000" placeholder="Skriv en melding..." required></textarea><button type="submit"><span>Send</span><b>↗</b></button><small id="teacherMessageFeedback" role="status" aria-live="polite">Meldingen vises i elevens Classroom-konto.</small></form></div></section></section>
+<p class="messages-demo-footnote">Meldinger lagres sikkert og synkroniseres mellom lærer- og elevkontoen.</p></div></main>
   </div>
 
-  <div class="student-admin-modal" id="studentAdminModal" hidden>
-    <button class="student-admin-backdrop" type="button" data-close-student-modal aria-label="Lukk"></button>
-    <section class="student-admin-card" role="dialog" aria-modal="true" aria-labelledby="studentAdminTitle">
-      <button class="student-admin-close" id="closeStudentAdmin" type="button" aria-label="Lukk">×</button>
-      <p class="eyebrow">TEACHER STUDIO · ELEVADMINISTRASJON</p>
-      <h2 id="studentAdminTitle">Legg til en elev</h2>
-      <p class="student-modal-intro">Legg inn elevens kontaktinformasjon og avtalte undervisningslengde.</p>
-      <form id="studentAdminForm">
-        <label for="studentNameInput">Elevens navn</label><input id="studentNameInput" name="name" required maxlength="70" placeholder="Fornavn Etternavn">
-        <label for="studentEmailInput">E-postadresse</label><input id="studentEmailInput" name="email" type="email" required placeholder="elev@email.no">
-        <fieldset class="student-choice-field student-subject-field">
-          <legend>Undervisningsfag</legend>
-          <div class="student-choice-options student-subject-options" data-choice-for="studentSubjectInput">
-            <button type="button" class="student-choice-option is-selected" data-value="voice" aria-pressed="true"><strong>♫</strong><span>Vokal</span></button>
-            <button type="button" class="student-choice-option" data-value="piano" aria-pressed="false"><strong>♬</strong><span>Piano</span></button>
-          </div>
-          <select class="student-choice-native" id="studentSubjectInput" name="subject" aria-label="Undervisningsfag" tabindex="-1"><option value="voice" selected>Vokal</option><option value="piano">Piano</option></select>
-        </fieldset>
-        <div class="student-form-grid student-choice-grid">
-          <fieldset class="student-choice-field">
-            <legend>Varighet per time</legend>
-            <div class="student-choice-options" data-choice-for="studentDurationInput">
-              <button type="button" class="student-choice-option" data-value="30" aria-pressed="false"><strong>30</strong><span>min</span></button>
-              <button type="button" class="student-choice-option is-selected" data-value="45" aria-pressed="true"><strong>45</strong><span>min</span></button>
-              <button type="button" class="student-choice-option" data-value="60" aria-pressed="false"><strong>60</strong><span>min</span></button>
-            </div>
-            <select class="student-choice-native" id="studentDurationInput" name="duration" aria-label="Varighet per time" tabindex="-1"><option value="30">30 minutter</option><option value="45" selected>45 minutter</option><option value="60">60 minutter</option></select>
-          </fieldset>
-          <fieldset class="student-choice-field">
-            <legend>Antall timer i pakken</legend>
-            <div class="student-choice-options student-package-options" data-choice-for="studentPackageInput">
-              <button type="button" class="student-choice-option is-selected" data-value="4" aria-pressed="true"><strong>4</strong><span>timer</span></button>
-              <button type="button" class="student-choice-option" data-value="5" aria-pressed="false"><strong>5</strong><span>timer</span></button>
-              <button type="button" class="student-choice-option" data-value="8" aria-pressed="false"><strong>8</strong><span>timer</span></button>
-              <button type="button" class="student-choice-option" data-value="10" aria-pressed="false"><strong>10</strong><span>timer</span></button>
-            </div>
-            <select class="student-choice-native" id="studentPackageInput" name="total" aria-label="Antall timer i pakken" tabindex="-1"><option value="4" selected>4 timer</option><option value="5">5 timer</option><option value="8">8 timer</option><option value="10">10 timer</option></select>
-          </fieldset>
-        </div>
-        <p class="student-form-feedback" id="studentFormFeedback" role="status" aria-live="polite"></p>
-        <div class="student-modal-actions"><button class="student-secondary-button" type="button" data-close-student-modal>Avbryt</button><button class="teacher-primary-button" type="submit">Lagre elev</button></div>
-      </form>
-    </section>
-  </div>
-  <div class="student-delete-modal" id="studentDeleteModal" hidden>
-    <button class="student-admin-backdrop" type="button" data-cancel-delete aria-label="Lukk"></button>
-    <section class="student-delete-card" role="dialog" aria-modal="true" aria-labelledby="deleteStudentTitle">
-      <p class="eyebrow">BEKREFT FJERNING</p><h2 id="deleteStudentTitle">Fjerne elev?</h2><p id="deleteStudentCopy">Eleven fjernes fra denne demooversikten.</p>
-      <div class="student-modal-actions"><button class="student-secondary-button" type="button" data-cancel-delete>Avbryt</button><button class="student-danger-button" id="confirmDeleteStudent" type="button">Fjern elev</button></div>
-    </section>
-  </div>
 
-  <script>(()=>{const K='melodyVoiceMessagesDemoV1',STUDENTS='melodyVoiceTeacherStudentsDemoV1',$=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),stamp=v=>new Date(v).toLocaleString('no-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),seed=()=>({threads:[{studentId:'emma-larsen',name:'Emma Larsen',subject:'voice',messages:[{id:'e1',from:'student',text:'Hei Alona! Kan vi flytte neste time til torsdag?',createdAt:'2026-12-06T09:24:00',readByTeacher:false,readByStudent:true},{id:'e2',from:'teacher',text:'Hei Emma! Jeg skal se på kalenderen og komme tilbake til deg.',createdAt:'2026-12-06T09:40:00',readByTeacher:true,readByStudent:true}]},{studentId:'julia-berg',name:'Julia Berg',subject:'voice',messages:[{id:'j1',from:'teacher',text:'Husk å øve rolig på pustestøtten før neste time.',createdAt:'2026-12-05T15:10:00',readByTeacher:true,readByStudent:false}]},{studentId:'markus-dahl',name:'Markus Dahl',subject:'piano',messages:[{id:'m1',from:'student',text:'Jeg har fullført øvelsene du sendte. Takk!',createdAt:'2026-12-05T11:20:00',readByTeacher:false,readByStudent:true}]}],notices:[{id:'n1',studentId:'emma-larsen',title:'Nytt undervisningsmateriell',body:'Alona har delt en ny ressurs med deg.',createdAt:'2026-12-06T08:00:00',readByTeacher:true,readByStudent:false,type:'material'},{id:'n2',studentId:'julia-berg',title:'Undervisningstime oppdatert',body:'En time er flyttet i kalenderen.',createdAt:'2026-12-05T12:00:00',readByTeacher:false,readByStudent:true,type:'calendar'}]});let d;try{d=JSON.parse(localStorage.getItem(K))}catch{}if(!d||!Array.isArray(d.threads)||d.threads.length===0){d=seed();save()}function save(){localStorage.setItem(K,JSON.stringify(d));window.dispatchEvent(new Event('melody:messages-updated'))}function ownedStudents(){const fallback=[{id:'emma-larsen',name:'Emma Larsen',subject:'voice'},{id:'julia-berg',name:'Julia Berg',subject:'voice'},{id:'markus-dahl',name:'Markus Dahl',subject:'piano'}];try{const roster=JSON.parse(localStorage.getItem(STUDENTS));return Array.isArray(roster)?roster.filter(s=>s&&s.id):fallback}catch{return fallback}}const roster=ownedStudents(),ownedIds=new Set(roster.map(s=>s.id));d.threads=d.threads.filter(t=>ownedIds.has(t.studentId));roster.forEach(student=>{if(!d.threads.some(t=>t.studentId===student.id))d.threads.push({studentId:student.id,name:student.name||'Elev',subject:student.subject||'voice',messages:[]})});d.notices=d.notices.filter(n=>ownedIds.has(n.studentId));save();let selected='';function count(){return d.threads.reduce((n,t)=>n+t.messages.filter(m=>m.from==='student'&&!m.readByTeacher).length,0)}function list(){const q=$('teacherMessageSearch').value.toLowerCase();$('teacherThreadList').innerHTML=d.threads.filter(t=>t.name.toLowerCase().includes(q)).map(t=>{const m=t.messages.at(-1),n=t.messages.filter(x=>x.from==='student'&&!x.readByTeacher).length;return '<button class="messages-thread '+(selected===t.studentId?'is-selected':'')+'" data-thread="'+esc(t.studentId)+'"><span class="messages-person-avatar '+(t.subject==='piano'?'is-piano':'')+'">'+esc(t.name[0])+'</span><span class="messages-thread-copy"><strong>'+esc(t.name)+'</strong><small>'+esc(m?.text||'Ingen meldinger ennå')+'</small></span><span class="messages-thread-meta"><time>'+(m?stamp(m.createdAt):'')+'</time>'+(n?'<i>'+n+'</i>':'')+'</span></button>'}).join('')||'<p class="messages-empty-list">Ingen samtaler funnet.</p>';$('teacherUnreadCount').textContent=String(count()).padStart(2,'0');$('teacherMessageNavCount').textContent=String(count()).padStart(2,'0')}function chat(){const t=d.threads.find(x=>x.studentId===selected);$('teacherChatEmpty').hidden=!!t;$('teacherChatActive').hidden=!t;if(!t)return;$('teacherChatName').textContent=t.name;$('teacherChatAvatar').textContent=t.name[0];$('teacherChatMeta').textContent='Elev · '+(t.subject==='piano'?'Piano':'Vokal');$('teacherChatFeed').innerHTML=t.messages.map(m=>'<article class="message-bubble-wrap '+(m.from==='teacher'?'is-outgoing':'is-incoming')+'"><div class="message-bubble">'+esc(m.text)+'</div><time>'+stamp(m.createdAt)+'</time></article>').join('');$('teacherChatFeed').scrollTop=$('teacherChatFeed').scrollHeight;t.messages.forEach(m=>{if(m.from==='student')m.readByTeacher=true});save();list()}function notices(){$('teacherNoticeList').innerHTML=d.notices.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).map(n=>'<article class="messages-notice-row"><span class="messages-notice-icon">'+(n.type==='material'?'▤':'◷')+'</span><div><strong>'+esc(n.title)+'</strong><p>'+esc(n.body)+'</p><small>'+esc(n.studentId.replaceAll('-',' '))+' · '+stamp(n.createdAt)+'</small></div><i class="'+(n.readByTeacher?'is-read':'')+'"></i></article>').join('');$('teacherNoticeCount').textContent=String(d.notices.filter(n=>!n.readByTeacher).length).padStart(2,'0')}$('teacherThreadList').addEventListener('click',e=>{const b=e.target.closest('[data-thread]');if(b){selected=b.dataset.thread;list();chat()}});$('teacherMessageSearch').addEventListener('input',list);$('teacherMessageForm').addEventListener('submit',e=>{e.preventDefault();const v=$('teacherMessageInput').value.trim(),t=d.threads.find(x=>x.studentId===selected);if(!v||!t)return;t.messages.push({id:'m'+Date.now(),from:'teacher',text:v,createdAt:new Date().toISOString(),readByTeacher:true,readByStudent:false});$('teacherMessageInput').value='';save();chat()});window.addEventListener('storage',e=>{if(e.key===K){try{d=JSON.parse(e.newValue)||d}catch{}list();chat();notices()}});window.addEventListener('melody:messages-updated',notices);const side=$('teacherSidebar'),menu=$('teacherMobileMenu');menu?.addEventListener('click',()=>{const o=side.classList.toggle('is-open');menu.setAttribute('aria-expanded',String(o))});notices();const requestedStudent=new URLSearchParams(window.location.search).get('student');selected=d.threads.some(t=>t.studentId===requestedStudent)?requestedStudent:(d.threads[0]?.studentId||'');list();chat()})();</script>
 
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261208-2"></script>
+  <script type="module" src="./assets/js/teacher-messages-live.js?v=20261209-1"></script>
+  <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
 </body>
 </html>
