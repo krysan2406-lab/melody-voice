@@ -153,7 +153,7 @@ async function submitUpload(event) {
     }
     form.reset();
     $("studentUploadFileName").textContent = "Velg en fil eller dra den hit";
-    feedback("Filen er sendt til læreren din og vises nå i lærerens innboks.");
+    feedback("Filen er sendt til læreren din og vises i lærerens materielloversikt for din elevprofil.");
     await loadMaterials();
   } catch (error) {
     console.error("Student material upload failed", { message: error?.message || "Unknown error", code: error?.code || null });
