@@ -5,9 +5,9 @@
 <title>Min kalender | Melody Voice Classroom</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261206-4"><link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2"><link rel="stylesheet" href="./assets/css/language.css"><link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261208-2">
+<link rel="stylesheet" href="./assets/css/dashboard.css?v=20261209-1"><link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2"><link rel="stylesheet" href="./assets/css/language.css"><link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261209-1">
 <script src="./assets/js/language.js?v=20261208-1" defer></script><script src="./assets/js/preferences.js" defer></script>
-  <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261208-3">
+  <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261209-1">
 
 </head>
 <body class="student-dashboard student-calendar-page">
@@ -49,8 +49,45 @@
 <script>
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
-  <script type="module" src="./assets/js/student-dashboard-auth.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/student-calendar-live.js?v=20261208-2"></script>
+  <script>
+    (() => {
+      const grid = document.getElementById("studentCalendarGrid");
+      const showRecovery = (message) => {
+        if (!grid || document.body.dataset.studentCalendarReady === "true" ||
+            document.body.dataset.studentCalendarError === "true") return;
+        document.body.dataset.studentCalendarError = "true";
+        grid.className = "student-calendar-grid day-view";
+        const panel = document.createElement("div");
+        panel.className = "student-calendar-empty student-calendar-error";
+        const title = document.createElement("strong");
+        title.textContent = "Kalenderen kunne ikke startes";
+        const copy = document.createElement("small");
+        copy.textContent = message;
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.className = "student-calendar-retry";
+        retry.textContent = "Last inn på nytt";
+        retry.addEventListener("click", () => window.location.reload(), { once: true });
+        panel.append(title, copy, retry);
+        grid.replaceChildren(panel);
+      };
+
+      window.addEventListener("error", (event) => {
+        if (event.target instanceof HTMLScriptElement && event.target.type === "module") {
+          showRecovery("En nødvendig del av kalenderen kunne ikke lastes. Kontroller tilkoblingen og prøv igjen.");
+        }
+      }, true);
+
+      window.addEventListener("unhandledrejection", () => {
+        showRecovery("En feil oppstod under oppstarten. Last inn kalenderen på nytt.");
+      });
+
+      window.setTimeout(() => {
+        showRecovery("Kalenderen brukte for lang tid på å starte. Last inn siden på nytt.");
+      }, 15000);
+    })();
+  </script>
+  <script type="module" src="./assets/js/student-calendar-live.js?v=20261209-2"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261209-1"></script>
 </body></html>
