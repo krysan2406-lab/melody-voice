@@ -157,8 +157,8 @@ function renderTeacherCalendar(host, lessons, students, timezone, state) {
   }
 }
 
-async function fetchCalendarLessons(studioId, monthKey) {
-  const range=monthRange(`${monthKey.slice(0,7)}-01`);
+async function fetchCalendarLessons(studioId, monthKey, timezone) {
+  const range=monthRange(`${monthKey.slice(0,7)}-01`, timezone);
   const {data,error}=await supabase.from("lessons")
     .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status")
     .eq("studio_id",studioId)
@@ -357,7 +357,7 @@ async function loadTeacherDashboard() {
         .eq("studio_id", staff.studio_id)
         .order("created_at", { ascending: false })
         .limit(500),
-      fetchCalendarLessons(staff.studio_id, currentMonth),
+      fetchCalendarLessons(staff.studio_id, currentMonth, timezone),
       weekQuery
     ]);
     if (packageResult.error) throw packageResult.error;
@@ -404,7 +404,7 @@ async function loadTeacherDashboard() {
       const days=$("teacherCalendarDays");
       if(days) days.setAttribute("aria-busy","true");
       try{
-        lessons=await fetchCalendarLessons(staff.studio_id,calendarState.month+"-01");
+        lessons=await fetchCalendarLessons(staff.studio_id,calendarState.month+"-01",timezone);
         renderCalendar();
       }catch(error){
         console.error("Could not refresh teacher calendar overview",error);
