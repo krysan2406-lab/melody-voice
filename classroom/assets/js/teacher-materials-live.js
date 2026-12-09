@@ -65,21 +65,22 @@ function renderStudentSearch() {
     `${studentName(student)} ${student.email || ""}`.toLocaleLowerCase("no").includes(query)
   );
   const host = $("studentSearchResults");
-  if (!query) { host.innerHTML = ""; return; }
-  host.innerHTML = matches.length ? matches.map((student) => `
-    <button type="button" role="option" aria-selected="${student.id === state.selectedStudentId}" data-select-student="${student.id}">
-      <span class="student-result-avatar">${esc(studentName(student).charAt(0).toLocaleUpperCase("no"))}</span>
-      <span><strong>${esc(studentName(student))}</strong><small>${esc(student.email || "")}</small></span>
-      <i>Elev</i>
-    </button>`).join("") : "<p>Ingen elever funnet.</p>";
+  host.innerHTML = matches.length ? matches.map((student) => {
+    const selected = student.id === state.selectedStudentId;
+    return `
+      <button type="button" role="option" aria-selected="${selected}" data-select-student="${student.id}">
+        <span class="student-result-avatar">${esc(studentName(student).charAt(0).toLocaleUpperCase("no"))}</span>
+        <span><strong>${esc(studentName(student))}</strong><small>${esc(student.email || "")}</small></span>
+        <i>${selected ? "Valgt" : "Åpne elev"}</i>
+      </button>`;
+  }).join("") : '<p class="picker-empty">Ingen elever funnet.</p>';
 }
-function renderStudentPicker(selectedIds = []) {
+function renderStudentPicker(studentId = state.selectedStudentId) {
   const picker = $("materialStudentPicker");
-  picker.innerHTML = state.students.map((student) => `
-    <label class="material-check">
-      <input type="checkbox" name="studentIds" value="${student.id}" ${selectedIds.includes(student.id) ? "checked" : ""}>
-      <span>${esc(studentName(student))}<small> · ${esc(student.email || "")}</small></span>
-    </label>`).join("") || '<p class="picker-empty">Ingen aktive elevkontoer i studioet ennå.</p>';
+  const student = state.students.find((entry) => entry.id === studentId);
+  picker.innerHTML = student
+    ? `<div class="material-selected-recipient"><strong>${esc(studentName(student))}</strong><small>Dette materialet blir bare knyttet til denne eleven og vises i elevens bibliotek.</small></div>`
+    : '<p class="picker-empty">Velg en elev i listen før du legger til materiell.</p>';
 }
 function renderSelectedStudent(student) {
   const panel = $("selectedStudentProfile");
@@ -90,14 +91,16 @@ function renderSelectedStudent(student) {
   }
   panel.hidden = false;
   $("studentMaterialsTitle").textContent = "Materiell for " + studentName(student);
+  const assignedCount = state.materials.filter((item) => isVisibleInStudentDossier(item, student.id)).length;
   panel.innerHTML = `
     <div class="materials-profile-main">
       <span class="materials-profile-avatar">${esc(studentName(student).charAt(0).toLocaleUpperCase("no"))}</span>
-      <div><p class="eyebrow">ELEVPROFIL</p><h3>${esc(studentName(student))}</h3><p>${esc(student.email || "E-post ikke registrert")}</p></div>
+      <div><p class="eyebrow">ELEVENS MATERIALLIBRARY</p><h3>${esc(studentName(student))}</h3><p>${esc(student.email || "E-post ikke registrert")}</p></div>
     </div>
     <div class="materials-profile-stats">
-      <div><span>TILGANG</span><strong>Personlig</strong><small>Synkronisert med elevkonto</small></div>
-      <div><span>RESSURSER</span><strong>${state.materials.filter((item) => isAssignedTo(item, student.id)).length}</strong><small>Tilgjengelige filer og lenker</small></div>
+      <div><span>RESSURSER</span><strong>${assignedCount}</strong><small>Fra både elev og lærer</small></div>
+      <div><span>NYE INNSENDINGER</span><strong>${state.materials.filter((item) => item.uploader_role === "student" && item.student_profile_id === student.id && !item.reviewed_at).length}</strong><small>Venter på gjennomgang</small></div>
+      <div><span>FAGOMRÅDER</span><strong>Vokal / piano</strong><small>Filtreres i biblioteket</small></div>
     </div>
     <button class="materials-primary-btn" id="addMaterialForStudent" type="button"><span>＋</span> Legg til materiell</button>`;
   $("addMaterialForStudent").addEventListener("click", () => openModal(student.id));
@@ -105,45 +108,62 @@ function renderSelectedStudent(student) {
 function isAssignedTo(material, studentId) {
   return material.uploader_role === "teacher" && (
     material.share_with_all ||
-    state.assignments.some((assignment) => assignment.material_id === material.id && assignment.student_profile_id === studentId)
+    state.assignments.some((assignment) =>
+      assignment.material_id === material.id && assignment.student_profile_id === studentId
+    )
   );
+}
+function isVisibleInStudentDossier(material, studentId) {
+  if (material.uploader_role === "student") return material.student_profile_id === studentId;
+  return isAssignedTo(material, studentId);
 }
 function visibleTeacherMaterials() {
   const search = $("materialSearch").value.trim().toLocaleLowerCase("no");
   const subject = $("subjectFilter").value;
   const status = $("statusFilter").value;
+  if (!state.selectedStudentId) return [];
   return state.materials.filter((item) => {
-    if (item.uploader_role !== "teacher") return false;
-    if (state.selectedStudentId && !isAssignedTo(item, state.selectedStudentId)) return false;
-    if (!state.selectedStudentId) return false;
+    if (!isVisibleInStudentDossier(item, state.selectedStudentId)) return false;
     if (subject !== "all" && item.subject !== subject) return false;
-    if (status === "published" && !item.is_published) return false;
-    if (status === "draft" && item.is_published) return false;
-    return [item.title, item.description, item.category, item.subject, materialTypeLabel(item.resource_type)]
-      .join(" ").toLocaleLowerCase("no").includes(search);
-  });
+    if (status === "student" && item.uploader_role !== "student") return false;
+    if (status === "published" && (item.uploader_role !== "teacher" || !item.is_published)) return false;
+    if (status === "draft" && (item.uploader_role !== "teacher" || item.is_published)) return false;
+    return [
+      item.title, item.description, item.category, item.subject,
+      item.file_name, item.uploader_role, materialTypeLabel(item.resource_type)
+    ].join(" ").toLocaleLowerCase("no").includes(search);
+  }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 }
 function renderMaterials() {
   const grid = $("materialsGrid"), empty = $("materialsEmpty");
   const list = visibleTeacherMaterials();
   grid.innerHTML = list.map((item) => {
+    const fromStudent = item.uploader_role === "student";
     const subject = item.subject === "piano" ? "PIANO" : item.subject === "voice" ? "VOKAL" : "MUSIKK";
     const downloadButton = item.storage_path
-      ? `<button type="button" data-download-material="${item.id}">Åpne fil ↓</button>`
-      : `<a href="${esc(item.external_url)}" target="_blank" rel="noopener noreferrer">Åpne ressurs ↗</a>`;
+      ? `<button type="button" data-download-material="${item.id}">Last ned fil ↓</button>`
+      : item.external_url
+        ? `<a href="${esc(item.external_url)}" target="_blank" rel="noopener noreferrer">Åpne ressurs ↗</a>`
+        : '<span class="no-file">Ingen fil</span>';
+    const statusLabel = fromStudent
+      ? (item.reviewed_at ? "GJENNOMGÅTT" : "NY INNSENDING")
+      : (item.is_published ? "PUBLISERT" : "UTKAST");
+    const originLabel = fromStudent ? "LASTET OPP AV ELEVEN" : "LASTET OPP AV LÆRER";
+    const actions = fromStudent
+      ? `<button type="button" data-mark-reviewed="${item.id}">${item.reviewed_at ? "Marker som ny" : "Marker gjennomgått"}</button>
+         <button type="button" class="delete-material" data-delete-material="${item.id}" aria-label="Slett ${esc(item.title)}">Slett</button>`
+      : `<button type="button" data-toggle-material="${item.id}">${item.is_published ? "Avpubliser" : "Publiser"}</button>
+         <button type="button" class="delete-material" data-delete-material="${item.id}" aria-label="Slett ${esc(item.title)}">Slett</button>`;
     return `
-      <article class="material-library-card">
+      <article class="material-library-card ${fromStudent ? "is-student-submission" : "is-teacher-resource"}">
         <div class="material-card-art ${item.subject === "piano" ? "art-piano" : "art-voice"}">
           <span>${materialIcon(item.resource_type, item.subject)}</span><small>${subject}</small><i>${esc(item.category || materialTypeLabel(item.resource_type))}</i>
         </div>
         <div class="material-library-copy">
-          <div class="material-card-meta"><span>${esc(materialTypeLabel(item.resource_type))}</span><b class="${item.is_published ? "published" : "draft"}">${item.is_published ? "PUBLISERT" : "UTKAST"}</b></div>
-          <h3>${esc(item.title)}</h3><p>${esc(item.description || "Ingen beskrivelse lagt til.")}</p>
-          <div class="material-assignment">${item.share_with_all ? "Alle aktive elever" : state.assignments.filter((assignment) => assignment.material_id === item.id).map((assignment) => studentName(state.students.find((student) => student.id === assignment.student_profile_id))).join(", ") || "Ingen elever valgt"}</div>
-          <div class="material-card-actions">${downloadButton}
-            <button type="button" data-toggle-material="${item.id}">${item.is_published ? "Avpubliser" : "Publiser"}</button>
-            <button type="button" class="delete-material" data-delete-material="${item.id}" aria-label="Slett ${esc(item.title)}">Slett</button>
-          </div>
+          <div class="material-card-meta"><span>${esc(materialTypeLabel(item.resource_type))}</span><b class="${fromStudent ? (item.reviewed_at ? "published" : "draft") : (item.is_published ? "published" : "draft")}">${statusLabel}</b></div>
+          <h3>${esc(item.title)}</h3><p>${esc(item.description || item.file_name || "Ingen beskrivelse lagt til.")}</p>
+          <div class="material-assignment"><strong>${originLabel}</strong> · ${fromStudent ? "Elevens egen innsending" : "Delt kun med " + esc(studentName(state.students.find((student) => student.id === state.selectedStudentId)))}</div>
+          <div class="material-card-actions">${downloadButton}${actions}</div>
           <small class="material-file-meta">${item.file_name ? esc(item.file_name) + " · " + formatMaterialSize(item.file_size_bytes) : "Ekstern ressurs"}</small>
         </div>
       </article>`;
@@ -154,43 +174,17 @@ function renderMaterials() {
     empty.hidden = true;
   } else if (!list.length) {
     empty.querySelector("h3").textContent = "Ingen materiell ennå";
-    empty.querySelector("p").textContent = "Legg til en ressurs for denne eleven, eller del den med alle elevene dine.";
+    empty.querySelector("p").textContent = "Materialer som du deler med denne eleven, og filer eleven selv sender inn, vises samlet her.";
   }
   $("totalMaterials").textContent = String(state.materials.length).padStart(2, "0");
   $("publishedMaterials").textContent = String(state.materials.filter((item) => item.uploader_role === "teacher" && item.is_published).length).padStart(2, "0");
-  $("assignedMaterials").textContent = String(state.materials.filter((item) => item.uploader_role === "teacher" && (item.share_with_all || state.assignments.some((assignment) => assignment.material_id === item.id))).length).padStart(2, "0");
+  $("assignedMaterials").textContent = String(state.materials.filter((item) =>
+    item.uploader_role === "student" || state.assignments.some((assignment) => assignment.material_id === item.id)
+  ).length).padStart(2, "0");
   grid.querySelectorAll("[data-download-material]").forEach((button) => button.addEventListener("click", () => download(button.dataset.downloadMaterial)));
   grid.querySelectorAll("[data-toggle-material]").forEach((button) => button.addEventListener("click", () => togglePublished(button.dataset.toggleMaterial)));
+  grid.querySelectorAll("[data-mark-reviewed]").forEach((button) => button.addEventListener("click", () => markReviewed(button.dataset.markReviewed)));
   grid.querySelectorAll("[data-delete-material]").forEach((button) => button.addEventListener("click", () => deleteMaterial(button.dataset.deleteMaterial)));
-}
-function renderStudentInbox() {
-  const host = $("teacherStudentSubmissions"), empty = $("teacherStudentSubmissionsEmpty");
-  const submissions = state.materials.filter((item) => item.uploader_role === "student")
-    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-  $("studentSubmissionCount").textContent = String(submissions.length).padStart(2, "0") + " INNSENDINGER";
-  host.innerHTML = submissions.map((item) => {
-    const student = state.students.find((entry) => entry.id === item.student_profile_id);
-    const date = new Date(item.created_at).toLocaleDateString("nb-NO", { day: "numeric", month: "short", year: "numeric" });
-    return `
-      <article class="student-inbox-item">
-        <div class="student-inbox-file-icon">${materialIcon(item.resource_type, item.subject)}</div>
-        <div class="student-inbox-copy">
-          <small>${esc(studentName(student))} · ${date} · ${item.subject === "piano" ? "Piano" : "Vokal"}</small>
-          <strong>${esc(item.title)}</strong><span>${esc(item.description || "Ingen kommentar")}</span>
-          <em>${esc(item.file_name || "Fil")} · ${formatMaterialSize(item.file_size_bytes)}</em>
-        </div>
-        <div class="student-inbox-actions">
-          <b class="${item.reviewed_at ? "is-reviewed" : ""}">${item.reviewed_at ? "SETT PÅ" : "NY"}</b>
-          <button type="button" data-incoming-download="${item.id}">Last ned ↓</button>
-          <button type="button" data-mark-reviewed="${item.id}">${item.reviewed_at ? "Sett som ny" : "Marker sett på"}</button>
-        </div>
-      </article>`;
-  }).join("");
-  empty.hidden = submissions.length > 0;
-  host.hidden = submissions.length === 0;
-  $("studentSubmissionsInbox").hidden = submissions.length === 0;
-  host.querySelectorAll("[data-incoming-download]").forEach((button) => button.addEventListener("click", () => download(button.dataset.incomingDownload)));
-  host.querySelectorAll("[data-mark-reviewed]").forEach((button) => button.addEventListener("click", () => markReviewed(button.dataset.markReviewed)));
 }
 async function download(id) {
   const item = state.materials.find((entry) => entry.id === id);
@@ -258,7 +252,6 @@ async function loadMaterials() {
       const selected = state.students.find((student) => student.id === state.selectedStudentId);
       renderSelectedStudent(selected || null);
       renderMaterials();
-      renderStudentInbox();
     } while (state.refreshPending);
   } catch (error) {
     setFeedback(explainMaterialError(error), true);
@@ -267,16 +260,23 @@ async function loadMaterials() {
   }
 }
 function openModal(studentId = state.selectedStudentId) {
+  const student = state.students.find((entry) => entry.id === studentId);
+  if (!student) {
+    setFeedback("Velg en elev i listen før du legger til materiell.", true);
+    $("studentSearch").focus();
+    return;
+  }
+  state.selectedStudentId = student.id;
+  renderStudentSearch();
+  renderSelectedStudent(student);
   const form = $("materialForm");
   form.reset();
   state.selectedFile = null;
   fileDisplay(null);
   setFeedback("");
-  renderStudentPicker(studentId ? [studentId] : []);
-  setSubject(state.students.find((student) => student.id === studentId)?.subject === "piano" ? "piano" : "voice");
-  $("allStudents").checked = false;
-  $("materialStudentPicker").hidden = false;
-  $("materialModalTitle").textContent = "Legg til materiell";
+  renderStudentPicker(student.id);
+  setSubject(student.subject === "piano" ? "piano" : "voice");
+  $("materialModalTitle").textContent = "Legg til materiell for " + studentName(student);
   $("materialModal").hidden = false;
   document.body.classList.add("modal-open");
   form.elements.title.focus();
@@ -294,12 +294,12 @@ async function submitMaterial(event) {
   const form = $("materialForm");
   const data = new FormData(form);
   const url = String(data.get("url") || "").trim();
-  const selectedIds = data.getAll("studentIds").map(String);
-  const allStudents = $("allStudents").checked;
+  const studentId = state.selectedStudentId;
+  const student = state.students.find((entry) => entry.id === studentId);
   const file = state.selectedFile;
   let details = null;
 
-  if (!allStudents && !selectedIds.length) { setFeedback("Velg minst én elev, eller del med alle elevene.", true); return; }
+  if (!student) { setFeedback("Velg én elev før du lagrer materiell.", true); return; }
   if (url) {
     try { const parsed = new URL(url); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error(); }
     catch { setFeedback("Bruk en gyldig lenke som starter med https://", true); return; }
@@ -327,45 +327,49 @@ async function submitMaterial(event) {
     storage_path: storagePath,
     external_url: url || null,
     is_published: false,
-    share_with_all: allStudents
+    share_with_all: false
   };
 
   const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
-  setFeedback("Lagrer ressursen …");
+  setFeedback("Lagrer materiell for " + studentName(student) + " …");
+  let rowCreated = false;
   try {
     const { error: insertError } = await supabase.from("classroom_materials").insert(item);
     if (insertError) throw insertError;
+    rowCreated = true;
+
     if (file) {
       setFeedback("Laster opp filen … 0 %");
-      try {
-        await uploadMaterialFile(file, storagePath, (percent) => setFeedback("Laster opp filen … " + percent + " %"));
-      } catch (uploadError) {
-        await supabase.from("classroom_materials").delete().eq("id", materialId);
-        throw uploadError;
-      }
+      await uploadMaterialFile(file, storagePath, (percent) => setFeedback("Laster opp filen … " + percent + " %"));
     }
-    if (!allStudents) {
-      const rows = selectedIds.map((studentId) => ({
-        studio_id: state.studioId, material_id: materialId, student_profile_id: studentId
-      }));
-      const { error: assignmentError } = await supabase.from("classroom_material_assignments").insert(rows);
-      if (assignmentError) {
-        if (storagePath) await removeMaterialFile(storagePath).catch(() => {});
-        await supabase.from("classroom_materials").delete().eq("id", materialId);
-        throw assignmentError;
-      }
-    }
+
+    const { error: assignmentError } = await supabase.from("classroom_material_assignments").insert([{
+      studio_id: state.studioId, material_id: materialId, student_profile_id: studentId
+    }]);
+    if (assignmentError) throw assignmentError;
+
     const shouldPublish = data.get("published") === "on";
     if (shouldPublish) {
       const { error: publishError } = await supabase.from("classroom_materials")
         .update({ is_published: true, updated_at: new Date().toISOString() })
         .eq("id", materialId).eq("studio_id", state.studioId);
-      if (publishError) {
-        if (storagePath) await removeMaterialFile(storagePath).catch(() => {});
-        await supabase.from("classroom_material_assignments").delete().eq("material_id", materialId);
-        await supabase.from("classroom_materials").delete().eq("id", materialId);
-        throw publishError;
+      if (publishError) throw publishError;
+    }
+    await loadMaterials();
+    closeModal();
+  } catch (error) {
+    if (rowCreated) {
+      await supabase.from("classroom_material_assignments").delete().eq("material_id", materialId);
+      if (storagePath) await removeMaterialFile(storagePath).catch(() => {});
+      await supabase.from("classroom_materials").delete().eq("id", materialId);
+    }
+    setFeedback(explainMaterialError(error), true);
+  } finally {
+    button.disabled = false;
+  }
+}
+ublishError;
       }
     }
     await loadMaterials();
@@ -421,7 +425,7 @@ async function initialize() {
     if (navCount) navCount.textContent = String(state.students.length).padStart(2, "0");
 
     renderStudentSearch();
-    renderStudentPicker();
+    renderStudentSearch();
     await loadMaterials();
     const channel = supabase.channel("teacher-materials:" + state.studioId)
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.studioId }, loadMaterials)
@@ -446,28 +450,18 @@ $("emptyAddMaterial").addEventListener("click", () => openModal());
 $("closeMaterialModal").addEventListener("click", closeModal);
 $("cancelMaterialModal").addEventListener("click", closeModal);
 $("materialForm").addEventListener("submit", submitMaterial);
-$("allStudents").addEventListener("change", () => { $("materialStudentPicker").hidden = $("allStudents").checked; });
-$("studentSearch").addEventListener("input", () => {
-  if (state.selectedStudentId) {
-    state.selectedStudentId = "";
-    $("materialSearch").disabled = true;
-    $("subjectFilter").disabled = true;
-    $("statusFilter").disabled = true;
-    renderSelectedStudent(null);
-    renderMaterials();
-  }
-  renderStudentSearch();
-});
+$("studentSearch").addEventListener("input", renderStudentSearch);
 $("studentSearchResults").addEventListener("click", (event) => {
   const button = event.target.closest("[data-select-student]");
   if (!button) return;
   state.selectedStudentId = button.dataset.selectStudent;
-  $("studentSearch").value = studentName(state.students.find((student) => student.id === state.selectedStudentId));
-  $("studentSearchResults").innerHTML = "";
+  $("studentSearch").value = "";
   $("materialSearch").disabled = false;
   $("subjectFilter").disabled = false;
   $("statusFilter").disabled = false;
-  renderSelectedStudent(state.students.find((student) => student.id === state.selectedStudentId));
+  renderStudentSearch();
+  const selected = state.students.find((student) => student.id === state.selectedStudentId);
+  renderSelectedStudent(selected);
   renderMaterials();
 });
 ["materialSearch", "subjectFilter", "statusFilter"].forEach((id) =>
