@@ -157,17 +157,38 @@ function renderTeacherCalendar(host, lessons, students, timezone, state) {
   }
 }
 
-async function fetchCalendarLessons(studioId, monthKey, timezone) {
-  const range=monthRange(`${monthKey.slice(0,7)}-01`, timezone);
-  const {data,error}=await supabase.from("lessons")
-    .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status")
-    .eq("studio_id",studioId)
-    .gte("starts_at",range.start)
-    .lt("starts_at",range.end)
-    .order("starts_at",{ascending:true})
-    .limit(500);
-  if(error) throw error;
-  return data||[];
+function calendarVisibleRange(state) {
+  const firstOfMonth = `${state.month.slice(0,7)}-01`;
+  const [year, month] = firstOfMonth.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(year, month, 0, 12)).getUTCDate();
+  const firstWeekday = weekdayIndex(firstOfMonth);
+  const start = state.view === "week"
+    ? addDays(state.selected, -weekdayIndex(state.selected))
+    : addDays(firstOfMonth, -firstWeekday);
+  const count = state.view === "week" ? 7 : Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+  return { start, end: addDays(start, count) };
+}
+
+async function fetchLessonsBetween(studioId, startDate, endDateExclusive, timezone) {
+  const start = localDateTimeToUtc(startDate, "00:00", timezone);
+  const end = localDateTimeToUtc(endDateExclusive, "00:00", timezone);
+  const pageSize = 500;
+  const lessons = [];
+
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase.from("lessons")
+      .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status")
+      .eq("studio_id", studioId)
+      .gte("starts_at", start)
+      .lt("starts_at", end)
+      .order("starts_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    lessons.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+  }
+  return lessons;
 }
 
 
@@ -296,77 +317,169 @@ async function loadTeacherDashboard() {
     const currentMonth = range.today.slice(0,7);
     const calendarState = { view: "month", month: currentMonth, selected: range.today };
     const calendarHost = $("teacherCalendarOverview");
-    const weekQuery = supabase.from("lessons")
-      .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status")
-      .eq("studio_id", staff.studio_id)
-      .gte("starts_at", range.start)
-      .lt("starts_at", range.end)
-      .order("starts_at", { ascending: true })
-      .limit(500);
-    const [packageResult, monthLessons, weekResult] = await Promise.all([
+    const initialVisibleRange = calendarVisibleRange(calendarState);
+
+    const [packageResult, calendarResult, weekResult] = await Promise.all([
       supabase.from("lesson_packages")
         .select("id, student_profile_id, subject, total_lessons, payment_status, status")
         .eq("studio_id", staff.studio_id)
         .order("created_at", { ascending: false })
         .limit(500),
-      fetchCalendarLessons(staff.studio_id, currentMonth, timezone),
-      weekQuery
+      fetchLessonsBetween(staff.studio_id, initialVisibleRange.start, initialVisibleRange.end, timezone),
+      fetchLessonsBetween(staff.studio_id, range.monday, addDays(range.sunday, 1), timezone)
     ]);
     if (packageResult.error) throw packageResult.error;
-    if (weekResult.error) throw weekResult.error;
     const packages = packageResult.data || [];
-    let lessons = monthLessons;
-    const weekLessons = (weekResult.data || []).filter(lesson => lesson.status !== "cancelled");
+    let lessons = calendarResult;
+    let weekLessons = (weekResult || []).filter(lesson => lesson.status !== "cancelled");
+    let loadedCalendarRange = `${initialVisibleRange.start}|${initialVisibleRange.end}`;
+    let calendarRefreshSequence = 0;
+    let calendarRealtimeChannel = null;
+    let calendarRealtimeTimer = null;
+    let calendarFallbackTimer = null;
+
     const renderCalendar = () => renderTeacherCalendar(calendarHost, lessons, students, timezone, calendarState);
+    const renderWeekSummary = () => {
+      const plannedCount = weekLessons.filter(lesson => lesson.status === "scheduled").length;
+      const completedCount = weekLessons.filter(lesson => lesson.status === "completed").length;
+      setText("teacherWeekLessonCount", String(weekLessons.length).padStart(2, "0"));
+      setText("teacherWeekLessonMeta", `${plannedCount} planlagt · ${completedCount} gjennomført`);
+      setText("teacherWeekLessonHint", "Timer i den aktive undervisningsuken.");
+    };
+    const setCalendarSyncState = (state, message) => {
+      const node = $("teacherCalendarSyncState");
+      if (!node) return;
+      node.classList.remove("is-connecting", "is-live", "is-offline", "is-error");
+      node.classList.add(`is-${state}`);
+      const label = node.querySelector("span");
+      if (label) label.textContent = message;
+    };
+
     renderCalendar();
-    $("teacherCalendarPrev")?.addEventListener("click", async () => {
-      if(calendarState.view==="month") calendarState.month=shiftMonth(calendarState.month+"-01",-1), calendarState.selected=calendarState.month+"-01";
-      else calendarState.selected=addDays(calendarState.selected,-7), calendarState.month=calendarState.selected.slice(0,7);
-      await refreshCalendarLessons();
-    });
-    $("teacherCalendarNext")?.addEventListener("click", async () => {
-      if(calendarState.view==="month") calendarState.month=shiftMonth(calendarState.month+"-01",1), calendarState.selected=calendarState.month+"-01";
-      else calendarState.selected=addDays(calendarState.selected,7), calendarState.month=calendarState.selected.slice(0,7);
-      await refreshCalendarLessons();
-    });
-    $("teacherCalendarToday")?.addEventListener("click", async () => {
-      calendarState.selected=range.today; calendarState.month=range.today.slice(0,7);
-      await refreshCalendarLessons();
-    });
-    document.querySelectorAll("[data-calendar-view]").forEach(button=>button.addEventListener("click",()=>{
-      calendarState.view=button.dataset.calendarView;
-      document.querySelectorAll("[data-calendar-view]").forEach(item=>{
-        const active=item===button;
-        item.classList.toggle("is-active",active);
-        item.setAttribute("aria-pressed",String(active));
-      });
-      renderCalendar();
-    }));
-    $("teacherCalendarDays")?.addEventListener("click",async event=>{
-      const button=event.target.closest("[data-calendar-date]");
-      if(!button)return;
-      calendarState.selected=button.dataset.calendarDate;
-      const nextMonth=calendarState.selected.slice(0,7);
-      const monthChanged=calendarState.month!==nextMonth;
-      calendarState.month=nextMonth;
-      if(monthChanged) await refreshCalendarLessons();
-      else renderCalendar();
-    });
-    async function refreshCalendarLessons(){
-      const days=$("teacherCalendarDays");
-      if(days) days.setAttribute("aria-busy","true");
-      try{
-        lessons=await fetchCalendarLessons(staff.studio_id,calendarState.month+"-01",timezone);
+
+    async function refreshCalendarLessons({ force = false, refreshWeek = false } = {}) {
+      const visibleRange = calendarVisibleRange(calendarState);
+      const nextRangeKey = `${visibleRange.start}|${visibleRange.end}`;
+      const shouldFetchCalendar = force || nextRangeKey !== loadedCalendarRange;
+      if (!shouldFetchCalendar && !refreshWeek) {
         renderCalendar();
-      }catch(error){
-        console.error("Could not refresh teacher calendar overview",error);
-        const selected=$("teacherCalendarSelectedLessons");
-        if(selected) selected.innerHTML='<p class="teacher-calendar-empty">Kunne ikke oppdatere kalenderen. Prøv igjen.</p>';
-      }finally{
-        if(days) days.removeAttribute("aria-busy");
+        return;
+      }
+
+      const requestId = ++calendarRefreshSequence;
+      const days = $("teacherCalendarDays");
+      if (days) days.setAttribute("aria-busy", "true");
+      try {
+        const [nextLessons, nextWeekLessons] = await Promise.all([
+          shouldFetchCalendar
+            ? fetchLessonsBetween(staff.studio_id, visibleRange.start, visibleRange.end, timezone)
+            : Promise.resolve(lessons),
+          refreshWeek
+            ? fetchLessonsBetween(staff.studio_id, range.monday, addDays(range.sunday, 1), timezone)
+            : Promise.resolve(weekLessons)
+        ]);
+        if (requestId !== calendarRefreshSequence) return;
+        lessons = nextLessons;
+        weekLessons = (nextWeekLessons || []).filter(lesson => lesson.status !== "cancelled");
+        loadedCalendarRange = nextRangeKey;
+        renderCalendar();
+        renderWeekSummary();
+      } catch (error) {
+        if (requestId !== calendarRefreshSequence) return;
+        console.error("Could not synchronize teacher calendar with Supabase", {
+          message: error?.message || "Unknown error",
+          code: error?.code || null
+        });
+        setCalendarSyncState("error", "Kunne ikke synkronisere");
+        const selected = $("teacherCalendarSelectedLessons");
+        if (selected) selected.innerHTML = '<p class="teacher-calendar-empty">Kunne ikke hente oppdaterte timer. Prøv igjen.</p>';
+      } finally {
+        if (requestId === calendarRefreshSequence && days) days.removeAttribute("aria-busy");
       }
     }
 
+    const refreshCurrentCalendarData = () => refreshCalendarLessons({ force: true, refreshWeek: true });
+    $("teacherCalendarPrev")?.addEventListener("click", async () => {
+      if (calendarState.view === "month") {
+        calendarState.month = shiftMonth(calendarState.month + "-01", -1);
+        calendarState.selected = calendarState.month + "-01";
+      } else {
+        calendarState.selected = addDays(calendarState.selected, -7);
+        calendarState.month = calendarState.selected.slice(0,7);
+      }
+      await refreshCalendarLessons();
+    });
+    $("teacherCalendarNext")?.addEventListener("click", async () => {
+      if (calendarState.view === "month") {
+        calendarState.month = shiftMonth(calendarState.month + "-01", 1);
+        calendarState.selected = calendarState.month + "-01";
+      } else {
+        calendarState.selected = addDays(calendarState.selected, 7);
+        calendarState.month = calendarState.selected.slice(0,7);
+      }
+      await refreshCalendarLessons();
+    });
+    $("teacherCalendarToday")?.addEventListener("click", async () => {
+      calendarState.selected = range.today;
+      calendarState.month = range.today.slice(0,7);
+      await refreshCalendarLessons();
+    });
+    document.querySelectorAll("[data-calendar-view]").forEach(button => button.addEventListener("click", async () => {
+      calendarState.view = button.dataset.calendarView;
+      document.querySelectorAll("[data-calendar-view]").forEach(item => {
+        const active = item === button;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      await refreshCalendarLessons();
+    }));
+    $("teacherCalendarDays")?.addEventListener("click", async event => {
+      const button = event.target.closest("[data-calendar-date]");
+      if (!button) return;
+      calendarState.selected = button.dataset.calendarDate;
+      const nextMonth = calendarState.selected.slice(0,7);
+      calendarState.month = nextMonth;
+      await refreshCalendarLessons();
+    });
+
+    // Realtime is scoped to this studio. Supabase also enforces the lessons SELECT RLS policy.
+    calendarRealtimeChannel = supabase
+      .channel(`teacher-calendar-lessons:${staff.studio_id}`)
+      .on("postgres_changes", {
+        event: "*",
+        schema: "public",
+        table: "lessons",
+        filter: `studio_id=eq.${staff.studio_id}`
+      }, () => {
+        if (calendarRealtimeTimer) window.clearTimeout(calendarRealtimeTimer);
+        calendarRealtimeTimer = window.setTimeout(() => {
+          refreshCurrentCalendarData();
+        }, 220);
+      })
+      .subscribe(status => {
+        if (status === "SUBSCRIBED") {
+          setCalendarSyncState("live", "Live · Synkronisert");
+          refreshCurrentCalendarData();
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          setCalendarSyncState("offline", "Live-tilkobling avbrutt");
+        }
+      });
+
+    const handleCalendarVisibility = () => {
+      if (document.visibilityState === "visible") refreshCurrentCalendarData();
+    };
+    window.addEventListener("focus", refreshCurrentCalendarData);
+    document.addEventListener("visibilitychange", handleCalendarVisibility);
+    calendarFallbackTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") refreshCurrentCalendarData();
+    }, 90000);
+    window.addEventListener("pagehide", () => {
+      if (calendarRealtimeTimer) window.clearTimeout(calendarRealtimeTimer);
+      if (calendarFallbackTimer) window.clearInterval(calendarFallbackTimer);
+      if (calendarRealtimeChannel) supabase.removeChannel(calendarRealtimeChannel);
+      window.removeEventListener("focus", refreshCurrentCalendarData);
+      document.removeEventListener("visibilitychange", handleCalendarVisibility);
+    }, { once: true });
 
     const packageIds = packages.map((pkg) => pkg.id);
     const balances = new Map();
@@ -385,13 +498,7 @@ async function loadTeacherDashboard() {
 
     const activePackages = packages.filter((pkg) => pkg.status === "active" && pkg.payment_status === "paid" && (balances.get(pkg.id) || 0) > 0);
     const endingPackages = activePackages.filter((pkg) => balances.get(pkg.id) === 1);
-    // weekLessons was loaded separately for the weekly summary; keep month lessons for the calendar.
-    const plannedCount = weekLessons.filter((lesson) => lesson.status === "scheduled").length;
-    const completedCount = weekLessons.filter((lesson) => lesson.status === "completed").length;
-
-    setText("teacherWeekLessonCount", String(weekLessons.length).padStart(2, "0"));
-    setText("teacherWeekLessonMeta", `${plannedCount} planlagt · ${completedCount} gjennomført`);
-    setText("teacherWeekLessonHint", "Timer i den aktive undervisningsuken.");
+    renderWeekSummary();
     setText("teacherActivePackageCount", String(activePackages.length).padStart(2, "0"));
     setText("teacherActivePackageMeta", `${activePackages.reduce((total, pkg) => total + (balances.get(pkg.id) || 0), 0)} gjenstående timer`);
     setText("teacherPackagesEndingCount", String(endingPackages.length).padStart(2, "0"));
