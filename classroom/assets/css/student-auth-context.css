@@ -23,3 +23,18 @@
   .student-auth-error-panel{background:rgba(36,33,29,.98);color:#f3eee6}
   .student-auth-error-panel>p:not(.student-auth-error-eyebrow){color:#b8ad9e}
 }
+
+/* Keep the generic HTML fallback out of view until the authenticated student
+   identity has been loaded. The reserved space prevents the top bar shifting. */
+.top-profile-copy,
+.top-profile > .avatar {
+  transition: opacity .18s ease, visibility .18s ease;
+}
+body:not([data-student-auth-ready="true"]) .top-profile-copy,
+body:not([data-student-auth-ready="true"]) .top-profile > .avatar {
+  visibility: hidden;
+  opacity: 0;
+}
+body:not([data-student-auth-ready="true"]) .top-profile {
+  pointer-events: none;
+}
