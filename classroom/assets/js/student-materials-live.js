@@ -7,7 +7,7 @@ import {
 } from "./classroom-materials-common.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { context: null, materials: [], channel: null, loading: false };
+const state = { context: null, materials: [], channel: null, loading: false, refreshPending: false };
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -82,17 +82,24 @@ async function download(id) {
   catch (error) { feedback(explainMaterialError(error), true); }
 }
 async function loadMaterials() {
-  if (!state.context || state.loading) return;
+  if (!state.context) return;
+  if (state.loading) {
+    state.refreshPending = true;
+    return;
+  }
   state.loading = true;
   try {
-    const { data, error } = await supabase.from("classroom_materials")
-      .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, resource_type, file_name, mime_type, file_size_bytes, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
-      .eq("studio_id", state.context.studioId)
-      .order("created_at", { ascending: false })
-      .limit(300);
-    if (error) throw error;
-    state.materials = data || [];
-    render();
+    do {
+      state.refreshPending = false;
+      const { data, error } = await supabase.from("classroom_materials")
+        .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, resource_type, file_name, mime_type, file_size_bytes, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
+        .eq("studio_id", state.context.studioId)
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (error) throw error;
+      state.materials = data || [];
+      render();
+    } while (state.refreshPending);
   } catch (error) {
     console.error("Could not load synchronized student materials", { message: error?.message || "Unknown error", code: error?.code || null });
     feedback(explainMaterialError(error), true);
