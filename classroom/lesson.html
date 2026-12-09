@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/classroom.css?v=20261206-3">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-2">
+  <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-3">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -25,7 +25,7 @@
       <a class="brand" href="./index.html" aria-label="Tilbake til Classroom">
         <img src="../assets/images/melody-voice-logo.svg" alt="" width="64" height="64">
       </a>
-      <div class="topbar-note">VOKAL- OG PIANOUNDERVISNING <span>·</span> OSLO</div>
+      <div class="topbar-note">MELODY VOICE <span>·</span> DIGITAL STUDIO</div>
       <div class="lesson-header-actions">
         <div class="languages">
   <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
@@ -35,23 +35,29 @@
     <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
   </div>
 </div>
-        <div class="preview-status"><span class="status-dot"></span> PRIVAT FORHÅNDSVISNING</div><a class="lesson-logout-link" href="./index.html" data-classroom-logout>Logg ut ↗</a>
+        <div class="preview-status"><span class="status-dot"></span> PRIVAT UNDERVISNINGSROM</div><a class="lesson-logout-link" href="./index.html" data-classroom-logout>AVSLUTT ↗</a>
       </div>
     </header>
     <main id="main-content">
-      <section class="intro">
-        <p class="eyebrow">MELODY VOICE · ONLINE STUDIO</p>
-        <h1>Et rom for å <em>finne tonen.</em></h1>
-        <p class="intro-copy">Et rolig, personlig rom for vokal- og pianoundervisning — der musikken og din utvikling får plass.</p>
+      <section class="lesson-welcome" aria-label="Undervisningsrom">
+        <div>
+          <p class="eyebrow">UNDERVISNINGSROM · MELODY VOICE</p>
+          <h1>Velkommen til <em>timen.</em></h1>
+          <p class="lesson-welcome-copy">Et rolig digitalt rom for konsentrert musikkundervisning.</p>
+        </div>
+        <div class="lesson-session-meta">
+          <span class="session-live-mark"><i></i> PRIVAT ØKT</span>
+          <span id="lesson-session-detail">Sikker tilkobling</span>
+        </div>
       </section>
-      <section class="lesson-layout" aria-label="Forhåndsvisning av undervisningsrommet">
+      <section class="lesson-layout" aria-label="Melody Voice digitalt undervisningsrom">
         <div class="lesson-main">
           <div class="lesson-heading">
-            <div><p class="eyebrow">UNDERVISNINGSROM</p><h2>Velkommen til timen</h2></div>
-            <span class="demo-label" id="lesson-room-badge">SIKKERT UNDERVISNINGSROM</span>
+            <div><p class="eyebrow">LIVE UNDERVISNING</p><h2>Din undervisning.</h2></div>
+            <span class="demo-label" id="lesson-room-badge">SIKKERT ROM</span>
           </div>
-          <section class="video-stage" aria-label="Forhåndsvisning av videorommet">
-            <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> PRIVAT LEKSJON</span><span class="stage-caption">VIDEOOMRÅDE</span></div>
+          <section class="video-stage" aria-label="Videorom">
+            <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><span class="stage-caption">LIVE VIDEO</span></div>
             <div class="jitsi-container" id="jitsi-container" aria-label="Sikker videoforbindelse">
               <div class="lesson-room-placeholder" id="lesson-room-placeholder">
                 <span class="lesson-room-spinner" aria-hidden="true"></span>
@@ -68,8 +74,8 @@
         </div>
         <aside class="lesson-aside">
           <section class="tools-card" aria-labelledby="tools-title">
-            <p class="eyebrow">ALT PÅ ETT STED</p><h2 id="tools-title">Verktøy for timen.</h2>
-            <p class="tools-intro">De viktigste hjelpemidlene — samlet i ett enkelt undervisningsrom.</p>
+            <p class="eyebrow">UNDERVISNINGSVERKTØY</p><h2 id="tools-title">Studioverktøy.</h2>
+            <p class="tools-intro">Vi bygger et samlet arbeidsrom for vokal- og pianoundervisning.</p>
             <div class="tool-list">
               <div class="tool-item"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="8" width="26" height="16" rx="2"></rect><path d="M9 8v10m6-10v10m6-10v10m-12 0h18M12 8v6m6-6v6m6-6v6"></path></svg></span><span class="tool-copy"><strong>Interaktivt piano</strong><small>Spill og øv sammen</small></span><span class="tool-soon">SNART</span></div>
               <div class="tool-item"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="19" rx="2"></rect><path d="m10 17 5-6 3 3 4-5m-10 18h8m-4-5v5"></path></svg></span><span class="tool-copy"><strong>Felles tavle</strong><small>Tegn, skriv og forklar</small></span><span class="tool-soon">SNART</span></div>
@@ -77,13 +83,13 @@
               <div class="tool-item"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 7h22v16H14l-7 5v-5H5z"></path><path d="M10 13h12m-12 5h8"></path></svg></span><span class="tool-copy"><strong>Chat</strong><small>Små beskjeder underveis</small></span><span class="tool-soon">SNART</span></div>
             </div>
           </section>
-          <section class="next-card"><span class="next-symbol" aria-hidden="true">M</span><div><p class="eyebrow">MELODY VOICE CLASSROOM</p><h3>Din stemme. Ditt rom.</h3><p>Et digitalt supplement til den personlige undervisningen.</p></div></section>
+          <section class="next-card"><span class="next-symbol" aria-hidden="true">M</span><div><p class="eyebrow">MELODY VOICE CLASSROOM</p><h3>Et rom for utvikling.</h3><p>Personlig undervisning, med digitale verktøy som støtter læringen.</p></div></section>
         </aside>
       </section>
     </main>
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-room.js?v=20261209-2"></script>
+  <script type="module" src="./assets/js/lesson-room.js?v=20261209-3"></script>
 </body>
 </html>
