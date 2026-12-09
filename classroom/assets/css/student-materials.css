@@ -41,3 +41,8 @@
 
 .student-shared-material-button{width:100%;border:1px solid var(--line);font:inherit;text-align:left;cursor:pointer}
 .student-shared-material-button:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
+
+.student-upload-fields select{width:100%;min-height:36px;padding:9px;border:1px solid var(--line);border-radius:3px;outline:none;color:var(--ink);background:var(--white);font:10px 'Manrope',sans-serif}
+.student-upload-fields select:focus{border-color:var(--bronze)}
+#studentUploadFeedback[data-state="error"]{color:#a45f52}
+#studentUploadFeedback[data-state="success"]{color:var(--bronze-dark)}
