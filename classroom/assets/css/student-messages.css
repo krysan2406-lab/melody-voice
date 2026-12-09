@@ -44,3 +44,87 @@
 .student-message-tabs .messages-online-label:not(.is-connected):before{content:"";width:6px;height:6px;border-radius:50%;background:#b9a991}
 .student-compose button:disabled{opacity:.55;cursor:wait;transform:none}
 .student-compose>small[data-error="true"]{color:#a24e3d}
+
+
+/* Student messages layout parity with Teacher Studio */
+.student-messages-page{
+  width:100%;
+  max-width:1500px;
+  margin:0 auto;
+  padding:30px 32px 46px;
+}
+.student-messages-workspace{
+  width:100%;
+  min-width:0;
+  min-height:510px;
+  grid-template-columns:minmax(260px,340px) minmax(0,1fr);
+  align-items:stretch;
+}
+.student-teacher-inbox{
+  min-width:0;
+  min-height:510px;
+}
+.student-message-chat{
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:510px;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-self:stretch;
+}
+.student-message-conversation{
+  display:flex;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  flex:1 1 auto;
+  flex-direction:column;
+  align-self:stretch;
+}
+.student-message-teacher{
+  width:100%;
+  min-height:72px;
+  padding:15px 20px;
+}
+.student-message-feed{
+  width:100%;
+  min-width:0;
+  min-height:260px;
+  max-height:390px;
+  flex:1 1 auto;
+  padding:22px;
+}
+.student-message-feed .message-bubble-wrap{
+  max-width:min(78%,470px);
+}
+.student-message-feed .message-bubble{
+  font-size:10px;
+  line-height:1.7;
+}
+.student-compose{
+  width:100%;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:7px;
+  padding:13px 16px;
+}
+.student-compose textarea{min-width:0}
+@media(max-width:900px){
+  .student-messages-page{padding:25px 20px 38px}
+  .student-messages-workspace{grid-template-columns:270px minmax(0,1fr)}
+}
+@media(max-width:650px){
+  .student-messages-page{padding:22px 14px 32px}
+  .student-messages-workspace{grid-template-columns:minmax(0,1fr);min-height:0}
+  .student-teacher-inbox{min-height:0;border-right:0;border-bottom:1px solid var(--line)}
+  .student-message-chat{min-height:450px}
+  .student-message-conversation{min-height:450px}
+  .student-message-feed{min-height:300px;max-height:320px;padding:18px 14px}
+  .student-compose{padding:11px}
+  .student-message-teacher{min-height:64px;padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .student-message-preview-row,.student-message-preview-arrow{transition:none}
+}
