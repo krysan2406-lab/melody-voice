@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { getStudentContext } from "./student-auth-context.js";
+import { getStudentContext } from "./student-auth-context.js?v=20261209-1";
 
 const $ = (id) => document.getElementById(id);
 const state = {
