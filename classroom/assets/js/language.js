@@ -1499,6 +1499,69 @@
     "TIMEPLAN · MELDINGER · MATERIELL": "РАСПИСАНИЕ · СООБЩЕНИЯ · МАТЕРИАЛЫ"
   });
 
+  Object.assign(dictionaries.uk, {
+    "Et studio for": "Студія для",
+    "din undervisning.": "вашого викладання.",
+    "Opprett ditt eget digitale arbeidsområde for elever, timer, materiell og kommunikasjon. Start med Google eller e-post.": "Створіть власний цифровий простір для учнів, занять, матеріалів і спілкування. Почніть із Google або електронної пошти.",
+    "Din egen lærerprofil": "Ваш профіль викладача",
+    "Elever via personlig invitasjon": "Учні за особистим запрошенням",
+    "Kalender og undervisningsrom": "Календар і навчальна кімната",
+    "LÆRER · PERSONLIG KONTO": "ВИКЛАДАЧ · ОСОБИСТИЙ ОБЛІКОВИЙ ЗАПИС",
+    "Opprett en personlig konto og sett opp ditt eget lærerstudio.": "Створіть особистий обліковий запис і налаштуйте власну студію.",
+    "Google-innlogging er kun for lærere. Elever kommer inn via invitasjon fra læreren.": "Вхід через Google призначений лише для викладачів. Учні приєднуються за запрошенням викладача.",
+    "ELLER BRUK E-POST": "АБО ВИКОРИСТАТИ ЕЛЕКТРОННУ ПОШТУ",
+    "Ditt navn": "Ваше ім’я",
+    "Opprett ny konto": "Створити новий обліковий запис",
+    "Jeg har allerede konto": "У мене вже є обліковий запис",
+    "NESTE STEG": "НАСТУПНИЙ КРОК",
+    "Opprett lærerstudio.": "Створити студію викладача.",
+    "Studioet blir ditt private arbeidsområde. Elevene inviteres inn med sin egen konto.": "Студія стане вашим особистим робочим простором. Учні приєднуватимуться через власні облікові записи.",
+    "Navn på studio": "Назва студії",
+    "Opprett studio": "Створити студію",
+    "Ved å opprette en konto godtar du at nødvendig kontoinformasjon brukes for å levere Classroom.": "Створюючи обліковий запис, ви погоджуєтеся з використанням необхідної інформації для роботи Classroom.",
+    "Google-innlogging er ennå ikke aktivert i Supabase. Aktiver Google under Authentication → Sign In / Providers, og legg inn Client ID og Client Secret fra Google Cloud.": "Вхід через Google ще не активований у Supabase. Увімкніть Google у Authentication → Sign In / Providers і додайте Client ID та Client Secret із Google Cloud.",
+    "Denne kontoen er registrert som elev. Elever logger inn via sin personlige invitasjon.": "Цей обліковий запис зареєстрований як учнівський. Учні входять за особистим запрошенням.",
+    "Logg ut og gå til elevinngangen": "Вийти та перейти до входу учня",
+    "Opprett konto": "Створити обліковий запис",
+    "Velkommen tilbake.": "З поверненням.",
+    "Opprett en personlig konto og sett opp ditt eget lærerstudio.": "Створіть особистий обліковий запис і налаштуйте власну студію.",
+    "Logg inn med kontoen din for å åpne lærerstudioet.": "Увійдіть до свого облікового запису, щоб відкрити студію викладача.",
+    "Skriv inn et navn på lærerstudioet.": "Введіть назву студії викладача.",
+    "Kontroller opplysningene.": "Перевірте введені дані.",
+    "Google-innlogging er kun for lærere.": "Вхід через Google призначений лише для викладачів.",
+    "Elever får tilgang gjennom en personlig invitasjon.": "Учні отримують доступ через особисте запрошення."
+  });
+  Object.assign(dictionaries.ru, {
+    "Et studio for": "Студия для",
+    "din undervisning.": "вашего преподавания.",
+    "Opprett ditt eget digitale arbeidsområde for elever, timer, materiell og kommunikasjon. Start med Google eller e-post.": "Создайте собственное цифровое пространство для учеников, занятий, материалов и общения. Начните с Google или электронной почты.",
+    "Din egen lærerprofil": "Ваш профиль преподавателя",
+    "Elever via personlig invitasjon": "Ученики по личному приглашению",
+    "Kalender og undervisningsrom": "Календарь и учебная комната",
+    "LÆRER · PERSONLIG KONTO": "ПРЕПОДАВАТЕЛЬ · ЛИЧНЫЙ АККАУНТ",
+    "Opprett en personlig konto og sett opp ditt eget lærerstudio.": "Создайте личный аккаунт и настройте собственную студию.",
+    "Google-innlogging er kun for lærere. Elever kommer inn via invitasjon fra læreren.": "Вход через Google предназначен только для преподавателей. Ученики присоединяются по приглашению преподавателя.",
+    "ELLER BRUK E-POST": "ИЛИ ИСПОЛЬЗУЙТЕ ЭЛЕКТРОННУЮ ПОЧТУ",
+    "Ditt navn": "Ваше имя",
+    "Opprett ny konto": "Создать новый аккаунт",
+    "Jeg har allerede konto": "У меня уже есть аккаунт",
+    "NESTE STEG": "СЛЕДУЮЩИЙ ШАГ",
+    "Opprett lærerstudio.": "Создать студию преподавателя.",
+    "Studioet blir ditt private arbeidsområde. Elevene inviteres inn med sin egen konto.": "Студия станет вашим личным рабочим пространством. Ученики будут присоединяться через собственные аккаунты.",
+    "Navn på studio": "Название студии",
+    "Opprett studio": "Создать студию",
+    "Ved å opprette en konto godtar du at nødvendig kontoinformasjon brukes for å levere Classroom.": "Создавая аккаунт, вы соглашаетесь с использованием необходимых данных для работы Classroom.",
+    "Google-innlogging er ennå ikke aktivert i Supabase. Aktiver Google under Authentication → Sign In / Providers, og legg inn Client ID og Client Secret fra Google Cloud.": "Вход через Google ещё не активирован в Supabase. Включите Google в Authentication → Sign In / Providers и добавьте Client ID и Client Secret из Google Cloud.",
+    "Denne kontoen er registrert som elev. Elever logger inn via sin personlige invitasjon.": "Этот аккаунт зарегистрирован как ученический. Ученики входят по личному приглашению.",
+    "Logg ut og gå til elevinngangen": "Выйти и перейти ко входу ученика",
+    "Opprett konto": "Создать аккаунт",
+    "Velkommen tilbake.": "С возвращением.",
+    "Logg inn med kontoen din for å åpne lærerstudioet.": "Войдите в свой аккаунт, чтобы открыть студию преподавателя.",
+    "Skriv inn et navn på lærerstudioet.": "Введите название студии преподавателя.",
+    "Google-innlogging er kun for lærere.": "Вход через Google предназначен только для преподавателей.",
+    "Elever får tilgang gjennom en personlig invitasjon.": "Ученики получают доступ по личному приглашению."
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
