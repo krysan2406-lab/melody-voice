@@ -320,7 +320,7 @@ async function submitMaterial(event) {
     file_size_bytes: file?.size || null,
     storage_path: storagePath,
     external_url: url || null,
-    is_published: data.get("published") === "on",
+    is_published: false,
     share_with_all: allStudents
   };
 
@@ -348,6 +348,18 @@ async function submitMaterial(event) {
         if (storagePath) await removeMaterialFile(storagePath).catch(() => {});
         await supabase.from("classroom_materials").delete().eq("id", materialId);
         throw assignmentError;
+      }
+    }
+    const shouldPublish = data.get("published") === "on";
+    if (shouldPublish) {
+      const { error: publishError } = await supabase.from("classroom_materials")
+        .update({ is_published: true, updated_at: new Date().toISOString() })
+        .eq("id", materialId).eq("studio_id", state.studioId);
+      if (publishError) {
+        if (storagePath) await removeMaterialFile(storagePath).catch(() => {});
+        await supabase.from("classroom_material_assignments").delete().eq("material_id", materialId);
+        await supabase.from("classroom_materials").delete().eq("id", materialId);
+        throw publishError;
       }
     }
     await loadMaterials();
