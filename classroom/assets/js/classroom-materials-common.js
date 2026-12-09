@@ -1,4 +1,4 @@
-import { supabase } from "./core/supabase-client.js";
+import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./core/supabase-client.js?v=20261209-2";
 
 export const MATERIAL_BUCKET = "classroom-materials";
 export const MAX_MATERIAL_BYTES = 50 * 1024 * 1024;
@@ -141,7 +141,7 @@ export async function uploadMaterialFile(file, storagePath, onProgress = () => {
   if (sessionError) throw sessionError;
   if (!session?.access_token) throw new Error("Økten er utløpt. Logg inn på nytt.");
 
-  const projectRef = new URL(supabase.supabaseUrl).hostname.split(".")[0];
+  const projectRef = new URL(SUPABASE_URL).hostname.split(".")[0];
   const endpoint = `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
   const { Upload } = await import("https://esm.sh/tus-js-client@4.3.1");
 
@@ -151,7 +151,7 @@ export async function uploadMaterialFile(file, storagePath, onProgress = () => {
       retryDelays: [0, 3000, 5000, 10000, 20000],
       headers: {
         authorization: `Bearer ${session.access_token}`,
-        apikey: supabase.supabaseKey
+        apikey: SUPABASE_PUBLISHABLE_KEY
       },
       uploadDataDuringCreation: true,
       removeFingerprintOnSuccess: true,
