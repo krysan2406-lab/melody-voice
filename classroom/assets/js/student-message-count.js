@@ -5,7 +5,6 @@ const nodes = () => document.querySelectorAll("#studentMessageNavCount");
 let userId = null;
 let studioId = null;
 let studentProfileId = null;
-let channel = null;
 let loading = false;
 let pending = false;
 
@@ -16,25 +15,69 @@ function renderCount(value) {
   });
 }
 
-function updateDashboardPreview(message) {
-  const title = document.getElementById("studentLatestMessageTitle");
-  const copy = document.getElementById("studentLatestMessageText");
-  if (!title || !copy) return;
+function createEmptyPreview(host) {
+  host.replaceChildren();
+  const empty = document.createElement("div");
+  empty.className = "student-empty-state student-message-empty";
+  const icon = document.createElement("span");
+  icon.className = "student-empty-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "✉";
+  const title = document.createElement("strong");
+  title.textContent = "Ingen nye meldinger";
+  const copy = document.createElement("p");
+  copy.textContent = "Når læreren sender en melding, vises navnet her.";
+  empty.append(icon, title, copy);
+  host.append(empty);
+}
 
+function updateDashboardPreview(host, message, unreadCount) {
+  if (!host) return;
   if (!message) {
-    title.textContent = "Ingen meldinger ennå";
-    copy.textContent = "Når læreren din sender deg en melding, finner du den her.";
+    createEmptyPreview(host);
     return;
   }
 
-  title.textContent = message.sender_user_id === userId
-    ? "Du sendte den siste meldingen"
-    : "Du har fått en melding fra læreren";
-  const stamp = new Intl.DateTimeFormat("nb-NO", {
+  host.replaceChildren();
+  const unread = Number(unreadCount) > 0;
+  const row = document.createElement("a");
+  row.className = "student-message-preview-row";
+  row.href = "./student-messages.html";
+  row.setAttribute("aria-label", "Åpne samtalen med " + message.senderName);
+
+  const avatar = document.createElement("span");
+  avatar.className = "student-message-preview-avatar";
+  avatar.textContent = message.senderName.trim().split(/\s+/).filter(Boolean).slice(0, 2)
+    .map((part) => part[0]).join("").toLocaleUpperCase("no");
+
+  const copy = document.createElement("span");
+  copy.className = "student-message-preview-copy";
+  const title = document.createElement("strong");
+  title.textContent = message.senderName;
+  const meta = document.createElement("small");
+  meta.textContent = unread ? "Ny melding fra læreren" : "Siste melding fra læreren";
+  copy.append(title, meta);
+
+  const trailing = document.createElement("span");
+  trailing.className = "student-message-preview-meta";
+  if (unread) {
+    const badge = document.createElement("i");
+    badge.textContent = "NY";
+    trailing.append(badge);
+  }
+  const time = document.createElement("time");
+  time.dateTime = message.created_at;
+  time.textContent = new Intl.DateTimeFormat("nb-NO", {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
   }).format(new Date(message.created_at));
-  const excerpt = String(message.body || "").trim();
-  copy.textContent = (excerpt.length > 100 ? excerpt.slice(0, 97) + "…" : excerpt) + " · " + stamp;
+  trailing.append(time);
+
+  const arrow = document.createElement("span");
+  arrow.className = "student-message-preview-arrow";
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.textContent = "↗";
+  row.append(avatar, copy, trailing, arrow);
+  host.append(row);
 }
 
 async function refreshCount() {
@@ -59,24 +102,36 @@ async function refreshCount() {
       const unreadLabel = document.getElementById("studentMessageUnreadLabel");
       if (unreadLabel) unreadLabel.textContent = String(count || 0).padStart(2, "0") + " NYE";
 
-      if (document.getElementById("studentLatestMessageTitle")) {
-        const { data: latest, error: latestError } = await supabase
-          .from("classroom_messages")
-          .select("sender_user_id, body, created_at")
-          .eq("studio_id", studioId)
-          .eq("student_profile_id", studentProfileId)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle();
-        if (latestError) throw latestError;
-        updateDashboardPreview(latest || null);
+      const host = document.getElementById("studentMessagePreviewList");
+      if (!host) continue;
+      const { data: latest, error: latestError } = await supabase
+        .from("classroom_messages")
+        .select("sender_user_id, created_at")
+        .eq("studio_id", studioId)
+        .eq("student_profile_id", studentProfileId)
+        .neq("sender_user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (latestError) throw latestError;
+      if (!latest) {
+        updateDashboardPreview(host, null, count || 0);
+        continue;
       }
+
+      const { data: senderName, error: senderError } = await supabase.rpc(
+        "get_classroom_message_teacher_name",
+        {
+          p_student_profile_id: studentProfileId,
+          p_sender_user_id: latest.sender_user_id
+        }
+      );
+      if (senderError) throw senderError;
+      updateDashboardPreview(host, {
+        senderName: senderName || "Læreren din",
+        created_at: latest.created_at
+      }, count || 0);
     } while (pending);
-  } catch (error) {
-    console.error("Could not refresh student unread message count", {
-      message: error?.message || "Unknown error",
-      code: error?.code || null
-    });
   } finally {
     loading = false;
   }
@@ -91,7 +146,7 @@ async function init() {
   studentProfileId = context.studentId;
 
   await refreshCount();
-  channel = supabase
+  supabase
     .channel("student-unread-message-count:" + studentProfileId)
     .on("postgres_changes", {
       event: "*",
@@ -110,6 +165,7 @@ async function init() {
     if (document.visibilityState === "visible") refreshCount();
   });
 }
+
 init().catch((error) => {
   console.error("Student unread message count initialization failed", {
     message: error?.message || "Unknown error",
