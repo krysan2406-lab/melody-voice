@@ -634,6 +634,11 @@ function openLessonModal(lesson = null, dateKey = state.selectedDate) {
   state.editingLessonId = lesson?.id || null;
   $("addLessonForm").reset();
   $("lessonId").value = lesson?.id || "";
+  const joinRoom = $("teacherJoinLesson");
+  if (joinRoom) {
+    joinRoom.hidden = !(lesson?.id && lesson.status === "scheduled" && lesson.delivery_mode === "online");
+    joinRoom.href = lesson?.id ? `./lesson.html?lesson_id=${encodeURIComponent(lesson.id)}` : "./lesson.html";
+  }
   $("lessonModalTitle").textContent = lesson ? "Rediger online-time" : "Legg til online-time";
   $("saveLessonButton").textContent = lesson ? "Lagre endringer" : "Lagre time";
 
