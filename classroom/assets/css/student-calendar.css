@@ -126,3 +126,8 @@ body.student-lesson-open{overflow:hidden}
 @keyframes student-calendar-page-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:900px){.student-calendar-full .student-calendar-grid.month-view{min-height:0}.student-calendar-full .student-calendar-day{min-height:68px}.student-calendar-page .student-calendar-grid.week-view{grid-template-columns:repeat(4,minmax(0,1fr))}.student-calendar-page .student-calendar-week-column:nth-child(n+5){display:none}}
 @media(max-width:620px){.student-calendar-page-heading{align-items:flex-start;flex-direction:column}.student-calendar-full{padding:16px 11px}.student-calendar-full .student-calendar-heading{gap:12px}.student-calendar-page .student-calendar-controls{justify-content:flex-start}.student-calendar-full .student-calendar-day{min-height:58px;padding:4px 2px}.student-calendar-page .student-calendar-mini{font-size:6px}.student-calendar-page .student-calendar-grid.week-view{grid-template-columns:repeat(2,minmax(0,1fr))}.student-calendar-page .student-calendar-week-column:nth-child(n+3){display:none}.student-reschedule-card{padding:23px 18px}}
+
+.student-calendar-error{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;min-height:220px;padding:24px;text-align:center}
+.student-calendar-error small{max-width:420px;line-height:1.7}
+.student-calendar-retry{margin-top:8px;padding:10px 16px;border:1px solid var(--bronze);border-radius:3px;background:var(--paper);color:var(--ink);font:600 10px Manrope,sans-serif;cursor:pointer;transition:background .2s ease,color .2s ease}
+.student-calendar-retry:hover{background:var(--bronze);color:#fff}
