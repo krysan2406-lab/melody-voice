@@ -36,3 +36,11 @@
 @media(max-width:900px){.student-messages-page{padding:25px 20px 38px}.student-messages-workspace{grid-template-columns:235px minmax(0,1fr)}}
 @media(max-width:650px){.student-messages-page{padding:22px 14px 32px}.student-messages-workspace{grid-template-columns:1fr}.student-teacher-inbox{border-right:0;border-bottom:1px solid var(--line)}.student-inbox-note{margin:12px}.student-message-chat,.student-message-conversation{min-height:450px}.student-message-feed{min-height:300px;max-height:320px;padding:18px 14px}.student-message-teacher{padding:14px}.student-compose{padding:12px}.student-message-tabs{padding:0 15px}}
 @media(prefers-reduced-motion:reduce){.student-messages-page,.student-messages-workspace,.student-message-feed .message-bubble-wrap,.student-message-tabs button.is-active:after{animation:none}}
+
+.student-message-tabs{justify-content:space-between;align-items:center}
+.student-message-tabs .messages-online-label{padding-right:2px;font-size:8px}
+.student-message-tabs .messages-online-label.is-connected{color:#7d8e72}
+.student-message-tabs .messages-online-label.is-connected:before{content:"";width:6px;height:6px;border-radius:50%;background:#87977b}
+.student-message-tabs .messages-online-label:not(.is-connected):before{content:"";width:6px;height:6px;border-radius:50%;background:#b9a991}
+.student-compose button:disabled{opacity:.55;cursor:wait;transform:none}
+.student-compose>small[data-error="true"]{color:#a24e3d}
