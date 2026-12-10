@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261210-9";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261210-10";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
@@ -76,6 +76,7 @@ window.addEventListener("lesson-workspace-mode", (event) => {
   const mode = event.detail?.mode;
   if (!["video", "piano", "pdf", "link"].includes(mode)) return;
   setWorkspaceMode(mode, false);
+  state.studioTools?.syncModePresence?.(mode, event.detail?.modeUpdatedAt);
 });
 
 function syncPrejoinControls() {
