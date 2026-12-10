@@ -154,7 +154,13 @@ function clearYouTubePlayer() {
     state.youtubeSyncTimer = null;
   }
   if (state.youtubePlayer) {
+    const existingFrame = $("studio-resource-frame");
+    const frameWrap = $("studio-link-frame-wrap");
     try { state.youtubePlayer.destroy?.(); } catch { /* The iframe may already be gone. */ }
+    if (existingFrame && !existingFrame.isConnected && frameWrap) {
+      const replacementFrame = existingFrame.cloneNode(false);
+      frameWrap.replaceChildren(replacementFrame);
+    }
   }
   state.youtubePlayer = null;
   state.youtubePlayerReady = false;
@@ -241,7 +247,7 @@ async function initializeYouTubePlayer(frame, videoId) {
     };
 
     try {
-      state.youtubePlayer = new YT.Player(frame, {
+      state.youtubePlayer = new YT.Player(frame.id, {
         events: {
           onReady: (event) => {
             state.youtubePlayer = event.target;
