@@ -1,0 +1,55 @@
+/* Native lib-jitsi-meet prototype — no iframe */
+.native-meeting-grid{
+  position:absolute;inset:0;z-index:1;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));
+  grid-auto-rows:minmax(0,1fr);gap:12px;padding:12px;
+  align-content:center;overflow:auto;background:#090908
+}
+.native-meeting-grid[hidden]{display:none!important}
+.native-video-tile{
+  position:relative;min-width:0;min-height:0;overflow:hidden;
+  border:1px solid rgba(220,203,177,.18);border-radius:7px;
+  background:radial-gradient(ellipse at 50% 38%,#33302b,#10100f 70%)
+}
+.native-video-tile video{
+  display:block;width:100%;height:100%;min-height:0;object-fit:cover;background:#080807
+}
+.native-video-tile.is-audio-only{display:none}
+.native-video-label{
+  position:absolute;left:10px;bottom:10px;z-index:2;max-width:75%;
+  overflow:hidden;padding:7px 10px;border:1px solid rgba(255,255,255,.13);
+  border-radius:3px;background:rgba(20,19,17,.78);color:#eee4d5;
+  font:600 9px Manrope,sans-serif;letter-spacing:.06em;text-overflow:ellipsis;white-space:nowrap
+}
+.native-video-label::before{
+  display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;
+  background:#b99a72;content:"";vertical-align:1px
+}
+.native-video-tile.is-local{border-color:rgba(185,154,114,.48)}
+.native-meeting-grid:has(.native-video-tile:only-child){grid-template-columns:minmax(0,1fr)}
+.native-meeting-grid:has(.native-video-tile:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.native-call-controls{
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px
+}
+.native-call-controls[hidden]{display:none!important}
+.native-call-controls button{
+  min-height:31px;padding:0 11px;border:1px solid rgba(220,203,177,.28);
+  border-radius:3px;background:rgba(255,255,255,.06);color:#eee4d5;
+  font:700 8px Manrope,sans-serif;letter-spacing:.08em;cursor:pointer;
+  transition:background .2s,border-color .2s
+}
+.native-call-controls button[aria-pressed="false"]{
+  border-color:rgba(196,119,98,.5);background:rgba(130,61,49,.3)
+}
+.native-call-controls button.is-danger{
+  border-color:rgba(196,119,98,.55);background:#6b392f;color:#fff2ed
+}
+.native-call-controls button:hover{border-color:#b99a72;background:rgba(185,154,114,.18)}
+#lesson-native-prototype-note{
+  color:#ab9577;font-size:8px;letter-spacing:.1em
+}
+@media(max-width:760px){
+  .native-meeting-grid{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:minmax(190px,1fr);gap:8px;padding:8px}
+  .native-call-controls{justify-content:flex-start}
+  .native-call-controls button{min-height:34px;padding:0 8px;font-size:7px}
+}
