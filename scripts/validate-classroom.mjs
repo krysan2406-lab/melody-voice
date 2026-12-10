@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { Script } from 'node:vm';
+import { resolveResourceEmbed } from '../classroom/assets/js/resource-embed.js';
 
 const ROOT = process.cwd();
 const CLASSROOM = path.join(ROOT, 'classroom');
@@ -123,6 +124,42 @@ for (const required of ['.on("presence", { event: "sync" }', 'channel.track(', '
     errors.push(`classroom/assets/js/lesson-studio-tools.js: missing collaboration recovery behavior: ${required}`);
   }
 }
+// Exercise the shared resource resolver so common video links cannot regress to raw iframe URLs.
+const youtubeShare = resolveResourceEmbed('https://youtu.be/dQw4w9WgXcQ?si=classroom');
+if (youtubeShare.type !== 'youtube' || youtubeShare.embedUrl !== 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1&rel=0&controls=1') {
+  errors.push('classroom/assets/js/resource-embed.js: youtu.be links must resolve to the privacy-enhanced YouTube embed player');
+}
+const youtubeWatch = resolveResourceEmbed('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s');
+if (youtubeWatch.type !== 'youtube' || !youtubeWatch.embedUrl.endsWith('&start=90')) {
+  errors.push('classroom/assets/js/resource-embed.js: YouTube watch links must preserve the video start time');
+}
+const youtubeShort = resolveResourceEmbed('https://youtube.com/shorts/dQw4w9WgXcQ');
+if (youtubeShort.type !== 'youtube' || !youtubeShort.embedUrl.includes('/embed/dQw4w9WgXcQ?')) {
+  errors.push('classroom/assets/js/resource-embed.js: YouTube Shorts links must resolve to an embeddable player');
+}
+const genericResource = resolveResourceEmbed('https://example.com/practice');
+if (genericResource.type !== 'website' || genericResource.embedUrl !== 'https://example.com/practice') {
+  errors.push('classroom/assets/js/resource-embed.js: generic HTTPS resources must retain their original URL');
+}
+let rejectedInvalidYoutubeId = false;
+try {
+  resolveResourceEmbed('https://youtu.be/1234567890');
+} catch {
+  rejectedInvalidYoutubeId = true;
+}
+if (!rejectedInvalidYoutubeId) {
+  errors.push('classroom/assets/js/resource-embed.js: malformed YouTube video IDs must show a helpful validation error');
+}
+let rejectedInsecureResource = false;
+try {
+  resolveResourceEmbed('http://example.com/practice');
+} catch {
+  rejectedInsecureResource = true;
+}
+if (!rejectedInsecureResource) {
+  errors.push('classroom/assets/js/resource-embed.js: insecure HTTP resources must be rejected');
+}
+
 const migrationDirectory = path.join(ROOT, 'supabase', 'migrations');
 const presenceMigrationPath = walk(migrationDirectory).find(file => file.endsWith('_enable_lesson_workspace_presence.sql'));
 if (!presenceMigrationPath) {
