@@ -408,6 +408,7 @@ async function joinMeeting() {
     if (state.conference) {
       try { await state.conference.dispose(); } catch { /* Continue releasing local resources. */ }
       state.conference = null;
+      clearLocalTrackReferences();
     } else {
       disposeLocalTracks();
     }
@@ -423,11 +424,16 @@ async function leaveMeeting() {
   try {
     state.studioTools?.destroy?.();
     state.studioTools = null;
-    if (state.conference) await state.conference.dispose();
+    if (state.conference) {
+      await state.conference.dispose();
+      state.conference = null;
+      clearLocalTrackReferences();
+    } else {
+      disposeLocalTracks();
+    }
   } catch (error) {
     console.warn("Error while leaving native room", { message: error?.message || "Unknown error" });
   } finally {
-    disposeLocalTracks();
     cleanupAudioGraph();
     state.conference = null;
     state.connected = false;
@@ -435,6 +441,12 @@ async function leaveMeeting() {
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
   }
+}
+
+function clearLocalTrackReferences() {
+  state.localTracks = [];
+  state.videoTracks = [];
+  state.mixedAudioTrack = null;
 }
 
 function disposeLocalTracks() {
