@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-6">
-  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261210-6">
-  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261210-1">
+  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261210-7">
+  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261210-2">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -69,7 +69,7 @@
 
             <div class="lesson-workspace-stage" id="lesson-workspace-stage">
               <section class="video-stage" aria-label="Videorom">
-            <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><span class="stage-caption">LIVE VIDEO</span><button type="button" class="workspace-video-return" data-room-mode="video">UTVID VIDEO ↗</button></div>
+            <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><span class="stage-caption">NATIVE VIDEO · CUSTOM UI</span><button type="button" class="workspace-video-return" data-room-mode="video">UTVID VIDEO ↗</button></div>
             <div class="jitsi-container" id="jitsi-container" aria-label="Sikker videoforbindelse">
               <section class="lesson-prejoin" id="lesson-prejoin" hidden aria-labelledby="prejoin-title">
                 <div class="prejoin-copy">
@@ -115,6 +115,7 @@
                 </div>
               </section>
               <div class="native-meeting-grid" id="meeting-grid" hidden aria-live="polite"></div>
+              <div class="native-audio-host" id="native-audio-host" aria-hidden="true"></div>
               <div class="lesson-room-placeholder" id="lesson-room-placeholder">
                 <span class="lesson-room-spinner" aria-hidden="true"></span>
                 <strong>Forbereder undervisningsrommet</strong>
@@ -231,6 +232,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261210-1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261210-2"></script>
 </body>
 </html>
