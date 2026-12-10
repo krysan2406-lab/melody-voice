@@ -51,7 +51,6 @@ function setWorkspaceMode(mode, announce = true) {
   panel.hidden = mode === "video";
   const videoStage = document.querySelector(".video-stage");
   if (videoStage) videoStage.hidden = false;
-  $("workspace-mode-tabs").hidden = false;
   $("studio-score-panel").hidden = mode !== "pdf";
   $("studio-piano-panel").hidden = mode !== "piano";
   $("studio-link-panel").hidden = mode !== "link";
@@ -320,7 +319,6 @@ function registerConferenceEvents(conference) {
     if (videoStage) videoStage.hidden = false;
     $("meeting-grid").hidden = false;
     $("native-call-controls").hidden = false;
-    $("workspace-mode-tabs").hidden = false;
     $("lesson-studio-workspace").hidden = true;
     $("lesson-workspace-frame").dataset.mode = "video";
     $("lesson-room-badge").textContent = state.roomData.role === "teacher" ? "LÆRER · LIVE" : "ELEV · LIVE";
@@ -347,7 +345,6 @@ function registerConferenceEvents(conference) {
     const videoStage = document.querySelector(".video-stage");
     if (videoStage) videoStage.hidden = false;
     $("lesson-studio-workspace").hidden = true;
-    $("workspace-mode-tabs").hidden = true;
     setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
