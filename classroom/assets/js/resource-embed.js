@@ -29,9 +29,9 @@ export function normalizeResourceUrl(value) {
 
 function parseStartTime(value) {
   if (!value) return 0;
-  if (/^\\d+$/.test(value)) return Number(value);
+  if (/^\d+$/.test(value)) return Number(value);
 
-  const match = String(value).match(/^(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?$/i);
+  const match = String(value).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
   if (!match || !match.slice(1).some(Boolean)) return 0;
 
   return Number(match[1] || 0) * 3600 +
@@ -40,7 +40,7 @@ function parseStartTime(value) {
 }
 
 function readYouTubeVideoId(url) {
-  const host = url.hostname.toLowerCase().replace(/\\.$/, "");
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
   if (SHORT_YOUTUBE_HOSTS.has(host)) {
     return { isYouTube: true, videoId: url.pathname.split("/").filter(Boolean)[0] || "" };
   }
