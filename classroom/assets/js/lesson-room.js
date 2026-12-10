@@ -46,6 +46,43 @@ function showRoomError(message) {
   if (placeholder) placeholder.hidden = false;
   if (prejoin) prejoin.hidden = true;
 }
+function setWorkspaceMode(mode) {
+  const allowed = new Set(["video", "piano", "pdf", "link"]);
+  if (!allowed.has(mode)) return;
+  const frame = document.getElementById("lesson-workspace-frame");
+  const panel = document.getElementById("lesson-studio-workspace");
+  const tabs = document.getElementById("workspace-mode-tabs");
+  if (!frame || !panel) return;
+
+  frame.dataset.mode = mode;
+  panel.hidden = mode === "video";
+  if (tabs) tabs.hidden = false;
+  const score = document.getElementById("studio-score-panel");
+  const piano = document.getElementById("studio-piano-panel");
+  const link = document.getElementById("studio-link-panel");
+  if (score) score.hidden = mode !== "pdf";
+  if (piano) piano.hidden = mode !== "piano";
+  if (link) link.hidden = mode !== "link";
+
+  const title = document.getElementById("workspace-panel-title");
+  if (title) {
+    title.textContent = ({
+      piano: "Interaktivt piano.",
+      pdf: "Noter og partitur.",
+      link: "Eksterne ressurser."
+    })[mode] || "Musikkrommet.";
+  }
+  document.querySelectorAll("[data-room-mode]").forEach((button) => {
+    const active = button.dataset.roomMode === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+document.querySelectorAll("[data-room-mode]").forEach((button) => {
+  button.addEventListener("click", () => setWorkspaceMode(button.dataset.roomMode));
+});
+
 function handleDashboardNavigation(event, link, message) {
   if (!link || link.dataset.roleReady === "true") return;
   event.preventDefault();
@@ -165,8 +202,9 @@ async function joinMeeting() {
     });
     meetingApi.addEventListener("videoConferenceJoined", async () => {
       setStatus("Du er inne i undervisningsrommet.");
-      const studioPanel = document.getElementById("lesson-studio-workspace");
-      if (studioPanel) studioPanel.hidden = false;
+      const modeTabs = document.getElementById("workspace-mode-tabs");
+      if (modeTabs) modeTabs.hidden = false;
+      setWorkspaceMode("video");
       if (!studioToolsInitPromise) {
         studioToolsInitPromise = initializeLessonStudioTools({ lessonId, roomData });
       }
@@ -189,9 +227,13 @@ async function joinMeeting() {
         try { await meetingApi.setAudioInputDevice(selectedMicrophone); } catch { /* Device selection is best effort. */ }
       }
     });
-    meetingApi.addEventListener("videoConferenceLeft", () => setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt."));
+    meetingApi.addEventListener("videoConferenceLeft", () => {
+      setWorkspaceMode("video");
+      setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
+    });
     meetingApi.addEventListener("readyToClose", () => {
       studioTools?.destroy?.();
+      setWorkspaceMode("video");
       setStatus("Videorommet er lukket. Timen er fortsatt planlagt.");
     });
     meetingApi.addEventListener("errorOccurred", () => setStatus("Det oppstod en feil i videoforbindelsen. Prøv å laste inn siden på nytt.", true));
