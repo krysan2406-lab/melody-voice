@@ -232,6 +232,8 @@ The original repository findings below have been superseded by the implementatio
 - `lesson-studio-tools.js` provides a two-octave virtual piano (C4–B5), sampled piano audio, keyboard/pointer input, private Realtime note events, shared PDF rendering, page navigation, annotation preview broadcasts, and persisted annotation strokes.
 - The native room mixes microphone and piano audio into the outgoing Jitsi audio track so the other participant can hear the instrument in the call.
 - The selected workspace mode (video, piano, PDF, external link) is synchronized through a private Supabase Realtime channel.
+- Realtime Presence is used for participant online state and mode snapshots. On a participant leave, held-note state and unfinished PDF stroke previews from that user are cleared.
+- On channel reconnect or late join, a one-time piano-state request/response restores currently held keys without using Presence for high-frequency note events.
 
 ### Remaining product work and verification
 - Run live two-account tests for teacher/student authorization, camera/microphone permissions, remote audio, piano audio mixing, note visuals, PDF sharing, annotations, and reconnect behavior.
