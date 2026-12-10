@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#fbf9f5">
+  <meta name="description" content="Melody Voice Classroom — privat forhåndsvisning av det digitale undervisningsrommet.">
+  <title>Native Music Classroom Prototype | Melody Voice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/classroom.css?v=20261206-3">
+  <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-6">
+  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261210-6">
+  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261210-1">
+  <script src="./assets/js/language.js?v=20261208-1" defer></script>
+  <script src="./assets/js/preferences.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" id="lessonHomeLink" href="./index.html" aria-label="Åpner oversikten din når kontoen er bekreftet">
+        <img src="../assets/images/melody-voice-logo.svg" alt="" width="64" height="64">
+      </a>
+      <div class="topbar-note">MELODY VOICE <span>·</span> DIGITAL STUDIO</div>
+      <div class="lesson-header-actions">
+        <div class="languages">
+  <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
+  <div class="language-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
+    <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
+    <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
+  </div>
+</div>
+        <div class="preview-status"><span class="status-dot"></span> PRIVAT UNDERVISNINGSROM</div><a class="lesson-logout-link" id="lessonExitLink" href="./index.html" aria-label="Avslutt undervisningsrommet og gå tilbake til oversikten">AVSLUTT ↗</a>
+      </div>
+    </header>
+    <main id="main-content">
+      <section class="lesson-welcome" aria-label="Undervisningsrom">
+        <div>
+          <p class="eyebrow">UNDERVISNINGSROM · MELODY VOICE</p>
+          <h1>Velkommen til <em>timen.</em></h1>
+          <p class="lesson-welcome-copy">Et rolig digitalt rom for konsentrert musikkundervisning.</p>
+        </div>
+        <div class="lesson-session-meta">
+          <span class="session-live-mark"><i></i> PRIVAT ØKT</span>
+          <span id="lesson-session-detail">Sikker tilkobling</span>
+        </div>
+      </section>
+      <section class="lesson-layout lesson-workspace-layout" aria-label="Melody Voice digitalt undervisningsrom">
+        <div class="lesson-main lesson-workspace-main">
+          <div class="lesson-heading">
+            <div><p class="eyebrow">LIVE UNDERVISNING</p><h2>Din undervisning.</h2></div>
+            <span class="demo-label" id="lesson-room-badge">SIKKERT ROM</span>
+          </div>
+
+          <section class="lesson-workspace-frame" id="lesson-workspace-frame" data-mode="video" aria-label="Felles arbeidsområde">
+            <nav class="workspace-mode-tabs" id="workspace-mode-tabs" aria-label="Velg arbeidsområde" hidden>
+              <button type="button" class="workspace-mode-tab is-active" data-room-mode="video" aria-pressed="true"><span>01</span> VIDEO</button>
+              <button type="button" class="workspace-mode-tab" data-room-mode="piano" aria-pressed="false"><span>02</span> PIANO</button>
+              <button type="button" class="workspace-mode-tab" data-room-mode="pdf" aria-pressed="false"><span>03</span> NOTER / PDF</button>
+              <button type="button" class="workspace-mode-tab" data-room-mode="link" aria-pressed="false"><span>04</span> LENKE</button>
+            </nav>
+
+            <div class="lesson-workspace-stage" id="lesson-workspace-stage">
+              <section class="video-stage" aria-label="Videorom">
+            <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><span class="stage-caption">LIVE VIDEO</span><button type="button" class="workspace-video-return" data-room-mode="video">UTVID VIDEO ↗</button></div>
+            <div class="jitsi-container" id="jitsi-container" aria-label="Sikker videoforbindelse">
+              <section class="lesson-prejoin" id="lesson-prejoin" hidden aria-labelledby="prejoin-title">
+                <div class="prejoin-copy">
+                  <p class="eyebrow">MELODY VOICE · KLAR TIL UNDERVISNING</p>
+                  <h2 id="prejoin-title">Gjør deg klar til <em>timen.</em></h2>
+                  <p class="prejoin-description">Kontroller navn, kamera og mikrofon før du går inn i undervisningsrommet.</p>
+                </div>
+                <div class="prejoin-grid">
+                  <div class="prejoin-preview-wrap">
+                    <div class="prejoin-preview" id="prejoin-preview">
+                      <video id="prejoin-video" autoplay muted playsinline hidden></video>
+                      <div class="prejoin-preview-empty" id="prejoin-preview-empty">
+                        <span class="prejoin-avatar">M</span>
+                        <span>Kameraforhåndsvisning</span>
+                      </div>
+                      <span class="prejoin-preview-label"><i></i> LOKAL FORHÅNDSVISNING</span>
+                    </div>
+                    <div class="prejoin-device-actions">
+                      <button type="button" class="prejoin-device-button" id="prejoin-camera-toggle" aria-pressed="false">
+                        <svg class="prejoin-control-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="m16 10 5-3v10l-5-3"></path></svg><span id="prejoin-camera-label">Slå på kamera</span>
+                      </button>
+                      <button type="button" class="prejoin-device-button" id="prejoin-mic-toggle" aria-pressed="false">
+                        <svg class="prejoin-control-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path></svg><span id="prejoin-mic-label">Slå på mikrofon</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="prejoin-settings">
+                    <label class="prejoin-field" for="prejoin-name">DITT NAVN
+                      <input id="prejoin-name" type="text" maxlength="80" autocomplete="name" spellcheck="false">
+                    </label>
+                    <label class="prejoin-field" for="prejoin-camera">KAMERA
+                      <select id="prejoin-camera"><option value="">Standard kamera</option></select>
+                    </label>
+                    <label class="prejoin-field" for="prejoin-microphone">MIKROFON
+                      <select id="prejoin-microphone"><option value="">Standard mikrofon</option></select>
+                    </label>
+                    <p class="prejoin-hint" id="prejoin-hint" role="status" aria-live="polite">Kamera og mikrofon er avslått til du velger å slå dem på.</p>
+                    <button type="button" class="prejoin-join-button" id="prejoin-join" disabled>
+                      <span>Gå inn i undervisningsrommet</span><span aria-hidden="true">↗</span>
+                    </button>
+                    <p class="prejoin-secure-note"><span>✳</span> Privat og sikkert rom for eleven og læreren.</p>
+                  </div>
+                </div>
+              </section>
+              <div class="native-meeting-grid" id="meeting-grid" hidden aria-live="polite"></div>
+              <div class="lesson-room-placeholder" id="lesson-room-placeholder">
+                <span class="lesson-room-spinner" aria-hidden="true"></span>
+                <strong>Forbereder undervisningsrommet</strong>
+                <span>Kontrollerer tilgang til den planlagte timen …</span>
+              </div>
+            </div>
+            <div class="stage-bottom">
+              <p><span class="stage-dot"></span> <span id="lesson-room-status" role="status" aria-live="polite">Klargjør sikker videoforbindelse …</span></p>
+              <div class="native-call-controls" id="native-call-controls" hidden>
+                <button type="button" id="native-mic-toggle" aria-pressed="true">SLÅ AV MIKROFON</button>
+                <button type="button" id="native-camera-toggle" aria-pressed="true">SLÅ AV KAMERA</button>
+                <button type="button" id="native-leave" class="is-danger">FORLAT MØTET</button>
+              </div>
+            </div>
+          </section>
+              <aside class="lesson-studio-panel" id="lesson-studio-workspace" hidden aria-label="Felles musikkverktøy">
+                <div class="lesson-studio-head">
+                  <div>
+                    <p class="eyebrow">MELODY VOICE · LIVE WORKSPACE</p>
+                    <h2 id="workspace-panel-title">Musikkrommet.</h2>
+                  </div>
+                  <div class="studio-header-actions">
+                    <span class="studio-sync-status" id="studio-sync-status" data-state="info">KOBLER TIL …</span>
+                    <button type="button" class="studio-return-video" data-room-mode="video" aria-label="Gå tilbake til video">VIDEO ↗</button>
+                  </div>
+                </div>
+
+                <section class="studio-score-panel" id="studio-score-panel" role="tabpanel">
+            <div class="studio-file-row">
+              <select id="studio-material-select" aria-label="Velg delt PDF-partitur">
+                <option value="">Velg et delt PDF-partitur …</option>
+              </select>
+              <button type="button" id="studio-open-pdf" disabled>ÅPNE ↗</button>
+            </div>
+            <div class="studio-material-count" id="studio-material-count">0 PDF</div>
+
+            <div class="studio-page-actions">
+              <button type="button" id="studio-prev-page" disabled>← FORRIGE</button>
+              <span class="studio-page-label" id="studio-page-label">INGEN PARTITUR</span>
+              <button type="button" id="studio-next-page" disabled>NESTE →</button>
+            </div>
+
+            <div class="studio-annotation-tools" aria-label="Tegneverktøy">
+              <button type="button" id="studio-pen" class="is-active">PENN</button>
+              <button type="button" id="studio-highlighter">MARKØR</button>
+              <button type="button" class="studio-color-button is-active" data-studio-color="#b34d3c" aria-label="Rød farge" title="Rød">
+                <span class="studio-color-swatch" style="--swatch:#b34d3c"></span>
+              </button>
+              <button type="button" class="studio-color-button" data-studio-color="#315e91" aria-label="Blå farge" title="Blå">
+                <span class="studio-color-swatch" style="--swatch:#315e91"></span>
+              </button>
+              <button type="button" class="studio-color-button" data-studio-color="#292722" aria-label="Sort farge" title="Sort">
+                <span class="studio-color-swatch" style="--swatch:#292722"></span>
+              </button>
+              <button type="button" id="studio-clear-page" disabled>RYDD SIDE</button>
+            </div>
+
+            <div class="studio-score-viewport" id="studio-pdf-viewport">
+              <div class="studio-score-empty" id="studio-score-empty">
+                <strong>Åpne et partitur.</strong>
+                <p id="studio-empty-message">Velg en PDF fra det delte undervisningsmateriellet. Læreren må dele filen med eleven først.</p>
+              </div>
+              <div class="studio-pdf-page-shell" id="studio-pdf-page-shell" hidden>
+                <canvas id="studio-pdf-canvas" aria-label="PDF-partitur"></canvas>
+                <canvas id="studio-annotation-canvas" data-tool="pen" aria-label="Felles tegneflate over partituret"></canvas>
+              </div>
+            </div>
+            <p class="studio-score-footnote"><strong id="studio-active-file">Ingen fil valgt</strong> · Markeringer lagres og vises hos både lærer og elev.</p>
+          </section>
+
+          
+                <section class="studio-piano-panel" id="studio-piano-panel" role="tabpanel" hidden>
+            <div class="studio-piano-actions">
+              <button type="button" id="studio-piano-audio">AKTIVER PIANOLYD</button>
+              <span class="studio-piano-note">C4 – B5 · 2 oktaver</span>
+            </div>
+            <div class="studio-piano-keyboard" id="studio-piano-keyboard" aria-label="Interaktivt piano med to oktaver"></div>
+            <p class="studio-piano-instructions">Spill ved å trykke på tangentene eller bruk tastene A–J på tastaturet. Begge deltakerne må aktivere pianolyden på sin egen enhet for å høre tonene.</p>
+          </section>
+
+                <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Eksternt undervisningsmateriale">
+                  <div class="studio-link-intro">
+                    <p class="eyebrow">EKSTERNT MATERIALE</p>
+                    <h3>Åpne en ressurs.</h3>
+                    <p>Del en nettside, et interaktivt øvingsverktøy eller en video med eleven. Lenken åpnes her hvis nettsiden tillater innebygging.</p>
+                  </div>
+                  <form class="studio-link-form" id="studio-link-form">
+                    <label for="studio-link-url">NETTADRESSE</label>
+                    <div class="studio-file-row">
+                      <input id="studio-link-url" type="url" inputmode="url" autocomplete="url" placeholder="https:// …" required>
+                      <button type="submit">ÅPNE ↗</button>
+                    </div>
+                    <div class="studio-link-actions">
+                      <span id="studio-link-status" role="status" aria-live="polite">Bare sikre HTTPS-lenker støttes.</span>
+                      <button type="button" id="studio-link-new-tab" disabled>ÅPNE I NY FANE ↗</button>
+                    </div>
+                  </form>
+                  <div class="studio-link-frame-wrap" id="studio-link-frame-wrap" hidden>
+                    <iframe id="studio-resource-frame" title="Ekstern undervisningsressurs" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation" allowfullscreen></iframe>
+                  </div>
+                  <div class="studio-link-empty" id="studio-link-empty">
+                    <span>↗</span>
+                    <strong>Din eksterne ressurs vises her.</strong>
+                    <small>Noen nettsider tillater ikke visning inne i andre tjenester. Da kan du åpne lenken i en ny fane.</small>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          </section>
+          <div class="room-note"><span class="note-mark">✳</span><p><strong>Et trygt rom for utvikling.</strong> Bare eleven og læreren som er knyttet til denne timen, får tilgang til videorommet og de delte verktøyene.</p></div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
+  </div>
+  <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261210-1"></script>
+</body>
+</html>
