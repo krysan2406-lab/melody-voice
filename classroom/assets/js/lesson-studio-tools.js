@@ -172,13 +172,21 @@ function reconcileWorkspacePresence() {
     if (!onlineUserIds.has(userId)) clearRemoteUserState(userId);
   }
 
-  if (!remotePresences.length) {
-    setStatus("SANNTID TILKOBLET · VENTER PÅ DELTAKER", "info");
-    return;
+  const counterpart = remotePresences.find((presence) =>
+    (state.role === "teacher" && presence.role === "student") ||
+    (state.role === "student" && presence.role === "teacher")
+  );
+  if (!counterpart) {
+    setStatus(
+      state.role === "teacher" ? "SANNTID TILKOBLET · VENTER PÅ ELEV" : "SANNTID TILKOBLET · VENTER PÅ LÆRER",
+      "info"
+    );
+  } else {
+    setStatus("LÆRER OG ELEV ER SYNKRONISERT", "success");
   }
 
-  setStatus("LÆRER OG ELEV ER SYNKRONISERT", "success");
-  const latestMode = remotePresences
+  const modeCandidates = counterpart ? [counterpart] : remotePresences;
+  const latestMode = modeCandidates
     .filter((presence) => ["video", "piano", "pdf", "link"].includes(presence.mode))
     .sort((a, b) => Number(b.modeUpdatedAt || 0) - Number(a.modeUpdatedAt || 0))[0];
 
@@ -1008,13 +1016,18 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
           userId: state.userId
         }),
         trackWorkspacePresence()
-      ]);
+      ]).catch((error) => {
+        console.warn("Lesson mode presence update failed", { message: error?.message || "Unknown error" });
+        setStatus("Verktøyet ble åpnet, men synkronisering av romstatus feilet.", "warning");
+      });
     },
     syncModePresence(mode, modeUpdatedAt = 0) {
       if (!["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
       state.currentMode = mode;
       state.modeUpdatedAt = Math.max(state.modeUpdatedAt, Number(modeUpdatedAt) || Date.now());
-      return trackWorkspacePresence();
+      return trackWorkspacePresence().catch((error) => {
+        console.warn("Lesson mode presence sync failed", { message: error?.message || "Unknown error" });
+      });
     },
     destroy() {
       state.destroyed = true;
