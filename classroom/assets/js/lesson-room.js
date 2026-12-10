@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261210-2";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261210-3";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const container = document.getElementById("jitsi-container");
@@ -80,7 +80,14 @@ function setWorkspaceMode(mode) {
 }
 
 document.querySelectorAll("[data-room-mode]").forEach((button) => {
-  button.addEventListener("click", () => setWorkspaceMode(button.dataset.roomMode));
+  button.addEventListener("click", async () => {
+    const mode = button.dataset.roomMode;
+    setWorkspaceMode(mode);
+    if (studioTools?.broadcastMode) await studioTools.broadcastMode(mode);
+  });
+});
+window.addEventListener("lesson-workspace-mode", (event) => {
+  setWorkspaceMode(event.detail?.mode);
 });
 
 function handleDashboardNavigation(event, link, message) {
