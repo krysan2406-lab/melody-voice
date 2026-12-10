@@ -25,6 +25,8 @@ const state = {
   color: "#b34d3c",
   channelStatus: "connecting",
   audioContext: null,
+  pianoDestination: null,
+  ownsAudioContext: false,
   audioEnabled: false,
   activeNotes: new Map(),
   locallyHeldNotes: new Set(),
@@ -482,7 +484,10 @@ async function ensureAudio() {
   }
 
   try {
-    if (!state.audioContext) state.audioContext = new AudioContextClass();
+    if (!state.audioContext) {
+      state.audioContext = new AudioContextClass();
+      state.ownsAudioContext = true;
+    }
     if (state.audioContext.state === "suspended") await state.audioContext.resume();
 
     if (!state.pianoInstrument) {
@@ -493,6 +498,7 @@ async function ensureAudio() {
       const notes = Array.from({ length: 24 }, (_, index) => 60 + index);
       const sampleStorage = typeof caches !== "undefined" ? CacheStorage() : undefined;
       state.pianoInstrument = SplendidGrandPiano(state.audioContext, {
+        destination: state.pianoDestination || state.audioContext.destination,
         volume: 88,
         velocity: 92,
         decayTime: 0.55,
@@ -763,10 +769,13 @@ function watchViewerResize() {
   state.resizeObserver.observe(host);
 }
 
-export async function initializeLessonStudioTools({ lessonId, roomData }) {
+export async function initializeLessonStudioTools({ lessonId, roomData, audioContext = null, pianoDestination = null }) {
   state.lessonId = lessonId;
   state.roomData = roomData;
   state.role = roomData?.role;
+  state.audioContext = audioContext;
+  state.pianoDestination = pianoDestination;
+  state.ownsAudioContext = !audioContext;
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
   state.userId = sessionData?.session?.user?.id;
@@ -809,7 +818,9 @@ export async function initializeLessonStudioTools({ lessonId, roomData }) {
       }
       state.locallyHeldNotes.clear();
       state.pianoInstrument?.dispose?.();
-      state.audioContext?.close?.().catch(() => {});
+      if (state.ownsAudioContext) state.audioContext?.close?.().catch(() => {});
+      state.audioContext = null;
+      state.pianoDestination = null;
       state.pdf?.destroy?.();
       if (state.channel) supabase.removeChannel(state.channel);
       state.channel = null;
