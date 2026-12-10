@@ -35,6 +35,15 @@ const state = {
   remoteActiveStrokes: new Map(),
   currentMode: "video",
   modeUpdatedAt: 0,
+  currentResourceUrl: "",
+  currentResourceType: "",
+  youtubeVideoId: "",
+  youtubePlayer: null,
+  youtubePlayerReady: false,
+  youtubePlaybackOwner: null,
+  youtubeSuppressUntil: 0,
+  pendingYoutubePlayback: null,
+  youtubeSyncTimer: null,
   lastStrokeBroadcastAt: 0,
   resizeObserver: null,
   resizeTimer: null,
@@ -43,6 +52,7 @@ const state = {
 
 let pdfjsPromise = null;
 let pianoLibraryPromise = null;
+let youtubeApiPromise = null;
 
 function makeId() {
   return globalThis.crypto?.randomUUID?.() ||
@@ -97,6 +107,186 @@ async function broadcast(event, payload) {
   }
 }
 
+
+
+function loadYouTubeIframeApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (youtubeApiPromise) return youtubeApiPromise;
+
+  youtubeApiPromise = new Promise((resolve, reject) => {
+    const timeout = window.setTimeout(() => {
+      youtubeApiPromise = null;
+      reject(new Error("Kunne ikke laste YouTube-spilleren."));
+    }, 15000);
+
+    const previousReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof previousReady === "function") {
+        try { previousReady(); } catch (error) {
+          console.warn("Previous YouTube API callback failed", error);
+        }
+      }
+      window.clearTimeout(timeout);
+      if (window.YT?.Player) resolve(window.YT);
+      else reject(new Error("YouTube-spilleren ble ikke initialisert."));
+    };
+
+    let script = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      script.onerror = () => {
+        window.clearTimeout(timeout);
+        youtubeApiPromise = null;
+        reject(new Error("Kunne ikke laste YouTube IFrame API."));
+      };
+      document.head.append(script);
+    }
+  });
+
+  return youtubeApiPromise;
+}
+
+function clearYouTubePlayer() {
+  if (state.youtubeSyncTimer) {
+    window.clearInterval(state.youtubeSyncTimer);
+    state.youtubeSyncTimer = null;
+  }
+  if (state.youtubePlayer) {
+    try { state.youtubePlayer.destroy?.(); } catch { /* The iframe may already be gone. */ }
+  }
+  state.youtubePlayer = null;
+  state.youtubePlayerReady = false;
+  state.youtubeVideoId = "";
+  state.pendingYoutubePlayback = null;
+  state.youtubeSuppressUntil = 0;
+}
+
+function youtubePlayerState() {
+  try { return state.youtubePlayer?.getPlayerState?.() ?? -1; }
+  catch { return -1; }
+}
+
+function publishYoutubePlayback() {
+  if (!state.youtubePlayerReady || !state.youtubePlayer || !state.youtubeVideoId || state.destroyed) return;
+  const playerState = youtubePlayerState();
+  if (![0, 1, 2].includes(playerState)) return;
+
+  state.youtubePlaybackOwner = state.userId;
+  broadcast("youtube-playback", {
+    videoId: state.youtubeVideoId,
+    playerState,
+    currentTime: Math.max(0, Number(state.youtubePlayer.getCurrentTime?.()) || 0),
+    sentAt: Date.now(),
+    userId: state.userId,
+    role: state.role
+  });
+}
+
+function startYoutubePlaybackHeartbeat() {
+  if (state.youtubeSyncTimer) window.clearInterval(state.youtubeSyncTimer);
+  state.youtubeSyncTimer = window.setInterval(() => {
+    if (state.youtubePlaybackOwner !== state.userId) return;
+    publishYoutubePlayback();
+  }, 2000);
+}
+
+function applyRemoteYoutubePlayback(payload) {
+  if (!payload || payload.userId === state.userId || payload.videoId !== state.youtubeVideoId) return;
+  state.youtubePlaybackOwner = payload.userId;
+
+  if (!state.youtubePlayerReady || !state.youtubePlayer) {
+    state.pendingYoutubePlayback = payload;
+    return;
+  }
+
+  const player = state.youtubePlayer;
+  const remoteState = Number(payload.playerState);
+  const sentAt = Number(payload.sentAt) || Date.now();
+  const latencySeconds = Math.max(0, Math.min(5, (Date.now() - sentAt) / 1000));
+  const targetTime = Math.max(0, Number(payload.currentTime) + (remoteState === 1 ? latencySeconds : 0));
+  const currentTime = Math.max(0, Number(player.getCurrentTime?.()) || 0);
+  const localState = youtubePlayerState();
+  state.youtubeSuppressUntil = Date.now() + 2500;
+
+  try {
+    if (Math.abs(currentTime - targetTime) > 1.1) player.seekTo(targetTime, true);
+
+    if (remoteState === 1 && localState !== 1) {
+      player.playVideo();
+    } else if (remoteState === 2 && localState !== 2) {
+      player.pauseVideo();
+    } else if (remoteState === 0 && localState !== 0) {
+      player.pauseVideo();
+    }
+  } catch (error) {
+    console.warn("Could not synchronize YouTube playback", {
+      message: error?.message || "Unknown error"
+    });
+  }
+}
+
+async function initializeYouTubePlayer(frame, videoId) {
+  clearYouTubePlayer();
+  state.youtubeVideoId = videoId;
+  const YT = await loadYouTubeIframeApi();
+
+  return await new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+
+    try {
+      state.youtubePlayer = new YT.Player(frame, {
+        events: {
+          onReady: (event) => {
+            state.youtubePlayer = event.target;
+            state.youtubePlayerReady = true;
+            $("studio-link-status").textContent = state.role === "teacher"
+              ? "YouTube er klar. Avspillingen synkroniseres med eleven."
+              : "YouTube er klar. Avspillingen synkroniseres med læreren.";
+            startYoutubePlaybackHeartbeat();
+            if (state.pendingYoutubePlayback) {
+              const pending = state.pendingYoutubePlayback;
+              state.pendingYoutubePlayback = null;
+              applyRemoteYoutubePlayback(pending);
+            } else if (state.youtubePlaybackOwner === state.userId) {
+              publishYoutubePlayback();
+            }
+            finish(true);
+          },
+          onStateChange: (event) => {
+            if (Date.now() < state.youtubeSuppressUntil) return;
+            if ([0, 1, 2].includes(event.data)) {
+              publishYoutubePlayback();
+            } else if (event.data === 3) {
+              window.setTimeout(publishYoutubePlayback, 350);
+            }
+          },
+          onError: (event) => {
+            const message = [101, 150].includes(event.data)
+              ? "Eieren av videoen har deaktivert innebygd avspilling. Bruk «Åpne i ny fane» eller velg en video som tillater innebygging."
+              : event.data === 153
+                ? "YouTube krever identifikasjon av nettstedet. Kontroller nettstedets referrer-innstillinger."
+                : "YouTube kunne ikke spille av denne videoen.";
+            $("studio-link-status").textContent = message;
+            setStatus(message, "warning");
+            finish(false);
+          },
+          onAutoplayBlocked: () => {
+            $("studio-link-status").textContent = "Trykk én gang på avspilling i denne nettleseren for å tillate synkronisert avspilling.";
+          }
+        }
+      });
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
 
 function isValidPianoNote(value) {
   const note = Number(value);
@@ -344,11 +534,26 @@ async function connectWorkspaceChannel() {
       redrawAnnotations();
       setStatus("Læreren har ryddet siden.", "success");
     })
+    .on("broadcast", { event: "youtube-playback" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId !== state.userId) applyRemoteYoutubePlayback(payload);
+    })
+    .on("broadcast", { event: "youtube-state-request" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || !state.currentResourceUrl) return;
+      broadcast("resource-link", {
+        url: state.currentResourceUrl,
+        userId: state.userId,
+        role: state.role
+      });
+      window.setTimeout(publishYoutubePlayback, 900);
+    })
     .on("broadcast", { event: "resource-link" }, (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !payload.url) return;
       window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
-      applyResourceLink(payload.url, { announce: false });
+      state.youtubePlaybackOwner = payload.userId || null;
+      applyResourceLink(payload.url, { announce: false, sourceUserId: payload.userId || null });
     })
     .on("presence", { event: "sync" }, reconcileWorkspacePresence)
     .on("presence", { event: "join" }, reconcileWorkspacePresence)
@@ -372,6 +577,7 @@ async function connectWorkspaceChannel() {
           .then(async () => {
             reconcileWorkspacePresence();
             await requestPianoState();
+            await broadcast("youtube-state-request", { userId: state.userId, role: state.role });
           })
           .catch((presenceError) => {
             console.warn("Lesson presence could not be published", {
@@ -862,7 +1068,7 @@ function attachKeyboardShortcuts() {
   };
 }
 
-async function applyResourceLink(value, { announce = true } = {}) {
+async function applyResourceLink(value, { announce = true, sourceUserId = null } = {}) {
   let resource;
   try {
     resource = resolveResourceEmbed(value);
@@ -872,18 +1078,18 @@ async function applyResourceLink(value, { announce = true } = {}) {
     return false;
   }
 
-  const { url, embedUrl, type } = resource;
+  const { url, embedUrl, type, videoId } = resource;
+  clearYouTubePlayer();
+  state.currentResourceUrl = url;
+  state.currentResourceType = type;
+  state.youtubePlaybackOwner = sourceUserId || state.userId;
   $("studio-link-url").value = url;
   $("studio-link-new-tab").disabled = false;
   $("studio-link-frame-wrap").hidden = false;
   $("studio-link-empty").hidden = true;
 
   const frame = $("studio-resource-frame");
-  frame.onload = () => {
-    $("studio-link-status").textContent = type === "youtube"
-      ? "YouTube-videoen er klar. Trykk på avspillingsknappen."
-      : "Ressursen er lastet. Noen nettsteder kan begrense visning her.";
-  };
+  frame.onload = null;
   frame.onerror = () => {
     $("studio-link-status").textContent = "Nettstedet kan ikke vises her. Bruk «Åpne i ny fane».";
   };
@@ -894,21 +1100,44 @@ async function applyResourceLink(value, { announce = true } = {}) {
     frame.removeAttribute("sandbox");
     frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
     frame.allowFullscreen = true;
-    $("studio-link-status").textContent = "Laster YouTube-video …";
-  } else {
-    frame.title = "Ekstern undervisningsressurs";
-    frame.referrerPolicy = "no-referrer";
-    frame.setAttribute("sandbox", "allow-scripts allow-forms allow-presentation");
-    frame.removeAttribute("allow");
-    frame.allowFullscreen = false;
-    $("studio-link-status").textContent = "Åpner ressursen …";
+
+    const playerUrl = new URL(embedUrl);
+    playerUrl.searchParams.set("enablejsapi", "1");
+    playerUrl.searchParams.set("origin", window.location.origin);
+    frame.loading = "eager";
+    frame.src = playerUrl.href;
+    $("studio-link-status").textContent = "Laster YouTube-video og klargjør synkronisering …";
+
+    if (announce) {
+      await broadcast("resource-link", { url, userId: state.userId, role: state.role });
+    }
+
+    try {
+      await initializeYouTubePlayer(frame, videoId);
+    } catch (error) {
+      console.error("YouTube player initialization failed", {
+        message: error?.message || "Unknown error"
+      });
+      $("studio-link-status").textContent = "Kunne ikke klargjøre YouTube-spilleren. Bruk «Åpne i ny fane».";
+      return false;
+    }
+    return true;
   }
 
+  frame.title = "Ekstern undervisningsressurs";
+  frame.referrerPolicy = "no-referrer";
+  frame.setAttribute("sandbox", "allow-scripts allow-forms allow-presentation");
+  frame.removeAttribute("allow");
+  frame.allowFullscreen = false;
   frame.loading = "eager";
+  frame.onload = () => {
+    $("studio-link-status").textContent = "Ressursen er lastet. Noen nettsteder kan begrense visning her.";
+  };
+  $("studio-link-status").textContent = "Åpner ressursen …";
   frame.src = embedUrl;
 
   if (announce) {
-    await broadcast("resource-link", { url, userId: state.userId });
+    await broadcast("resource-link", { url, userId: state.userId, role: state.role });
   }
   return true;
 }
@@ -1054,6 +1283,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
       state.locallyHeldNotes.clear();
       state.remoteVisualNotes.clear();
       state.pianoAudioViaMeeting = false;
+      clearYouTubePlayer();
       state.pianoInstrument?.dispose?.();
       if (state.ownsAudioContext) state.audioContext?.close?.().catch(() => {});
       state.audioContext = null;
