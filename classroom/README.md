@@ -1,34 +1,41 @@
 # Melody Voice Classroom
 
-Private development workspace for the future Melody Voice online lesson room.
+Private development workspace for the Melody Voice online music lesson platform.
 
-## Availability
-- This work lives on the `classroom-dev` branch.
-- Do not merge this branch into `main` until the Classroom is approved.
-- Netlify production deploys from `main`; the Classroom is not part of the production site.
+## Availability and branch safety
+- All Classroom work lives on `classroom-dev`.
+- Do not merge this branch into `main` until the Classroom is explicitly approved.
+- Netlify production deploys from `main`; use the Classroom branch deploy preview for testing.
 - Do not add a link to Classroom on the public website during development.
 
 ## Product decisions
-- Audience: Melody Voice teachers and students.
-- **Updated decision:** both teachers and students will have individual accounts (full account model, Option B).
-- Supabase is the selected backend for Auth, Postgres database, private file storage, and selective Realtime features.
+- Teachers and students have individual authenticated accounts.
+- Supabase is the backend for Auth, Postgres, private file storage, and selective Realtime features.
 - Each teacher operates within a studio/workspace. Students join through an invitation and can be linked to the relevant studio.
-- A lesson room will be associated with an authenticated lesson record; it must not rely on an unprotected public URL as its only access control.
-- Planned room features: video/audio lesson, interactive piano, shared board, chat and sheet-music sharing.
-- Consider a reminder email 15 minutes before a scheduled lesson.
-- Initial expected scale: approximately 15 online lessons per month.
+- A lesson room is associated with an authenticated scheduled lesson and is protected by a server-issued JaaS JWT.
+- The lesson workspace must keep participant video visible while the selected teaching tool is open.
 
-The earlier proposal that the first release would not require student accounts is superseded by the full-account decision above.
+## Current lesson-room implementation
+- `classroom/lesson.html` is the canonical route opened by teacher and student calendars.
+- The canonical room uses the low-level `lib-jitsi-meet` SDK from JaaS, not the older Jitsi IFrame API.
+- `supabase/functions/create-lesson-room-token` verifies the signed-in user's access to the scheduled lesson and issues a short-lived JaaS JWT.
+- The room mixes the local microphone and sampled piano audio into the outgoing Jitsi audio track.
+- The virtual piano currently covers C4–B5, supports pointer and computer-keyboard input, and broadcasts note on/off events through a private Supabase Realtime channel.
+- Shared PDF scores are loaded from the private `classroom-materials` bucket. PDF page changes and drawing previews are broadcast to the other participant; completed strokes are persisted in `lesson_workspace_strokes`.
+- Workspace mode changes (video, piano, PDF, external link) are synchronized between participants.
+- The earlier IFrame-based room remains in `lesson-room.js` for reference; it must not be loaded by the canonical `lesson.html` route.
+- `lesson-native-prototype.html` is retained as a development reference. Make functional changes through the canonical route and its shared modules.
 
-## Implementation approach
-1. Build and test the classroom interface independently of the public website.
-2. Keep lesson-room configuration separate from the main website.
-3. Establish database schema, Row Level Security (RLS), and authorization tests before connecting existing pages to live data.
-4. Preserve the existing UI and migrate from browser storage through shared data adapters.
-5. Add video-room integration only after validating the interface and privacy/security model.
-6. Keep API secrets, service-role keys, room secrets and email credentials in trusted server-side environment variables, never in client-side code or Git.
+## Known limitations before product release
+- Real two-account testing is still required for camera, microphone, incoming audio, piano audio mixing, Realtime reconnects, and PDF permissions.
+- External MIDI keyboard input, vocal analysis, the full Warm-ups exercise library, and a synchronized audio player are not yet complete product features.
+- Some external websites block iframe embedding; the room offers opening the resource in a separate tab as a fallback.
+- Browser autoplay/device permissions and mobile Safari audio behavior must be tested on real devices.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the target schema, access model, migration phases and security requirements.
+## Technical checks
+- Run `npm run check` from the repository root.
+- GitHub Actions runs the same code-quality checks on `classroom-dev`.
+- These checks validate syntax, markup IDs, local references, and static room wiring. They do not replace live two-participant browser testing.
 
 ## Local preview
 From the repository root, run a static server, for example:
@@ -37,6 +44,4 @@ From the repository root, run a static server, for example:
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000/classroom/`.
-
-This remains a local UI prototype until Supabase is configured and the authentication/data migration is implemented. No live video, piano synchronization, board persistence or reminder emails are implemented yet.
+Then open `http://localhost:8000/classroom/`. A live lesson requires the configured development Supabase project, an authenticated account, JaaS credentials, and an existing scheduled lesson.
