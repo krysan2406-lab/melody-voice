@@ -28,6 +28,8 @@ const state = {
   audioEnabled: false,
   activeNotes: new Map(),
   locallyHeldNotes: new Set(),
+  remoteActiveStrokes: new Map(),
+  lastStrokeBroadcastAt: 0,
   resizeObserver: null,
   resizeTimer: null,
   destroyed: false
@@ -139,13 +141,26 @@ async function connectWorkspaceChannel() {
         redrawAnnotations();
       }
     })
+    .on("broadcast", { event: "pdf-stroke-preview" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
+          Number(payload.pageNumber) !== state.pageNumber || !payload.stroke) return;
+      state.remoteActiveStrokes.set(payload.stroke.id, payload.stroke);
+      redrawAnnotations();
+    })
     .on("broadcast", { event: "pdf-clear-page" }, (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
           Number(payload.pageNumber) !== state.pageNumber) return;
       state.strokes = [];
+      state.remoteActiveStrokes.clear();
       redrawAnnotations();
       setStatus("Læreren har ryddet siden.", "success");
+    })
+    .on("broadcast", { event: "resource-link" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || !payload.url) return;
+      applyResourceLink(payload.url, { announce: false });
     });
 
   state.channel = channel;
@@ -311,6 +326,7 @@ function redrawAnnotations() {
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   context.clearRect(0, 0, width, height);
   for (const stroke of state.strokes) drawStroke(context, width, height, stroke);
+  for (const stroke of state.remoteActiveStrokes.values()) drawStroke(context, width, height, stroke);
   if (state.activeStroke) drawStroke(context, width, height, state.activeStroke);
 }
 
@@ -388,6 +404,16 @@ function moveStroke(event) {
   if (state.activeStroke.points.length >= 1800) return;
   state.activeStroke.points.push(point);
   redrawAnnotations();
+  const now = Date.now();
+  if (now - state.lastStrokeBroadcastAt >= 45) {
+    state.lastStrokeBroadcastAt = now;
+    broadcast("pdf-stroke-preview", {
+      materialId: state.activeStroke.material_id,
+      pageNumber: state.activeStroke.page_number,
+      stroke: state.activeStroke,
+      userId: state.userId
+    });
+  }
 }
 
 async function finishStroke() {
@@ -400,6 +426,7 @@ async function finishStroke() {
     const { error } = await supabase.from("lesson_workspace_strokes").insert(stroke);
     if (error) throw error;
     state.strokes.push(stroke);
+    state.remoteActiveStrokes.delete(stroke.id);
     redrawAnnotations();
     await broadcast("pdf-stroke", {
       materialId: stroke.material_id,
@@ -408,6 +435,7 @@ async function finishStroke() {
       userId: state.userId
     });
   } catch (error) {
+    state.remoteActiveStrokes.delete(stroke.id);
     console.error("Could not save lesson annotation", {
       message: error?.message || "Unknown error",
       code: error?.code || null
@@ -428,6 +456,7 @@ async function clearCurrentPage() {
     return;
   }
   state.strokes = [];
+  state.remoteActiveStrokes.clear();
   redrawAnnotations();
   await broadcast("pdf-clear-page", {
     materialId: state.activeMaterial.id,
@@ -615,6 +644,47 @@ function attachKeyboardShortcuts() {
   };
 }
 
+function normalizeResourceUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) throw new Error("Lim inn en nettadresse først.");
+  let url;
+  try { url = new URL(raw); }
+  catch { throw new Error("Skriv inn en gyldig nettadresse som begynner med https://."); }
+  if (url.protocol !== "https:" || url.username || url.password) {
+    throw new Error("Bare sikre HTTPS-lenker støttes.");
+  }
+  return url.href;
+}
+
+async function applyResourceLink(value, { announce = true } = {}) {
+  let url;
+  try { url = normalizeResourceUrl(value); }
+  catch (error) {
+    $("studio-link-status").textContent = error.message;
+    setStatus(error.message, "warning");
+    return false;
+  }
+
+  $("studio-link-url").value = url;
+  $("studio-link-new-tab").disabled = false;
+  $("studio-link-frame-wrap").hidden = false;
+  $("studio-link-empty").hidden = true;
+  $("studio-link-status").textContent = "Åpner ressursen …";
+  const frame = $("studio-resource-frame");
+  frame.src = url;
+  frame.onload = () => {
+    $("studio-link-status").textContent = "Ressursen er lastet. Noen nettsteder kan begrense visning her.";
+  };
+  frame.onerror = () => {
+    $("studio-link-status").textContent = "Nettstedet kan ikke vises her. Bruk «Åpne i ny fane».";
+  };
+
+  if (announce) {
+    await broadcast("resource-link", { url, userId: state.userId });
+  }
+  return true;
+}
+
 function attachEvents() {
   $("studio-open-pdf").addEventListener("click", async () => {
     const material = state.materials.find((item) => item.id === $("studio-material-select").value);
@@ -649,34 +719,26 @@ function attachEvents() {
   canvas.addEventListener("pointermove", moveStroke);
   canvas.addEventListener("pointerup", finishStroke);
   canvas.addEventListener("pointercancel", finishStroke);
+  canvas.addEventListener("lostpointercapture", finishStroke);
 
-  $("studio-piano-toggle").addEventListener("click", () => {
-    const panel = $("studio-piano-panel");
-    panel.hidden = !panel.hidden;
-    $("studio-piano-toggle").setAttribute("aria-expanded", String(!panel.hidden));
-  });
   $("studio-piano-audio").addEventListener("click", () => { ensureAudio(); });
-
-  document.querySelectorAll("[data-studio-panel]").forEach((button) => {
-    button.addEventListener("click", () => {
-      const panelName = button.dataset.studioPanel;
-      const showScore = panelName === "score";
-      $("studio-score-panel").hidden = !showScore;
-      $("studio-piano-panel").hidden = showScore;
-      $("studio-piano-toggle").hidden = !showScore;
-      $("studio-piano-toggle").setAttribute("aria-expanded", "false");
-      if (showScore) $("studio-piano-panel").hidden = true;
-      document.querySelectorAll("[data-studio-panel]").forEach((tab) => {
-        const active = tab === button;
-        tab.classList.toggle("is-active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-    });
-  });
 
   $("studio-material-select").addEventListener("change", () => {
     const material = state.materials.find((item) => item.id === $("studio-material-select").value);
     $("studio-open-pdf").disabled = !material;
+  });
+
+  $("studio-link-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await applyResourceLink($("studio-link-url").value, { announce: true });
+  });
+  $("studio-link-new-tab").addEventListener("click", () => {
+    try {
+      const url = normalizeResourceUrl($("studio-link-url").value);
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      $("studio-link-status").textContent = error.message;
+    }
   });
 }
 
