@@ -1171,3 +1171,21 @@ body{font-size:15px;line-height:1.75}
   .teacher-onboarding-choice,.teacher-onboarding-choice-check,.teacher-onboarding-duration-option>span{transition:none!important}
   .teacher-onboarding-choice:hover{transform:none!important}
 }
+
+
+/* Email confirmation: the one-time token is redeemed only after a deliberate click. */
+.email-confirm-main{display:grid;place-items:center;min-height:min(72vh,760px);padding:56px 0}
+.email-confirm-card{width:min(100%,590px);margin:0 auto;padding:clamp(28px,5vw,54px);border:1px solid #e4dacd;border-radius:6px;background:rgba(255,253,250,.94);box-shadow:0 24px 70px rgba(48,42,34,.07)}
+.email-confirm-card-top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-bottom:17px;border-bottom:1px solid #eee8df}
+.email-confirm-card-top .eyebrow{margin:0;color:#a68a66;font-size:8px;font-weight:700;letter-spacing:.18em}
+.email-confirm-index{color:#b4a894;font-size:7px;font-weight:700;letter-spacing:.14em}
+.email-confirm-symbol{display:grid;place-items:center;width:54px;height:54px;margin:28px 0 18px;border:1px solid rgba(166,138,102,.45);border-radius:50%;color:#a68a66;background:#f8f3eb;font:28px 'Cormorant Garamond',Georgia,serif}
+.email-confirm-card h1{margin:0 0 9px;color:#292722;font:500 clamp(39px,5vw,54px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
+.email-confirm-copy{max-width:430px;margin:0;color:#81776b;font-size:11px;line-height:1.8}
+.email-confirm-action{width:100%;margin-top:28px}
+.email-confirm-status{min-height:18px;margin:13px 0 0;color:#806849;font-size:9px;line-height:1.7}
+.email-confirm-back{display:inline-flex;margin-top:18px;color:#806849;font-size:9px;font-weight:700;text-decoration:none;text-underline-offset:4px}
+.email-confirm-back:hover{text-decoration:underline}
+.email-confirm-action:disabled{opacity:.6;cursor:wait}
+@media(max-width:600px){.email-confirm-main{min-height:65vh;padding:32px 0}.email-confirm-card{padding:27px 21px}.email-confirm-card h1{font-size:42px}}
+@media(prefers-reduced-motion:reduce){.email-confirm-card,.email-confirm-action{transition:none!important}}
