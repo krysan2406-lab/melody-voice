@@ -48,6 +48,7 @@ function setWorkspaceMode(mode, announce = true) {
   const panel = $("lesson-studio-workspace");
   if (!frame || !panel) return;
   frame.dataset.mode = mode;
+  panel.dataset.panel = mode;
   panel.hidden = mode === "video";
   const videoStage = document.querySelector(".video-stage");
   if (videoStage) videoStage.hidden = false;
