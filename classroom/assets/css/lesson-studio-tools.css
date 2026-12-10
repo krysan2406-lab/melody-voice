@@ -74,3 +74,97 @@
 @media(prefers-reduced-motion:reduce){
   .studio-tools-tab,.studio-file-row button,.studio-page-actions button,.studio-annotation-tools button,.studio-piano-actions button{transition:none}
 }
+
+
+/* Unified lesson stage: video, piano, PDF and external resources share one canvas. */
+.lesson-workspace-layout{display:block!important;grid-template-columns:minmax(0,1fr)!important;width:100%;margin:0}
+.lesson-workspace-main{display:block;width:100%;min-width:0}
+.lesson-workspace-frame{position:relative;width:100%;height:min(78vh,920px);min-height:660px;overflow:hidden;border:1px solid rgba(166,138,102,.24);border-radius:12px;background:#211f1b;box-shadow:0 22px 55px rgba(41,39,34,.14)}
+.workspace-mode-tabs{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:7px;border:1px solid #ded5c8;border-bottom:0;border-radius:10px 10px 0 0;background:linear-gradient(145deg,#f8f4ed,#eee7dc)}
+.workspace-mode-tabs[hidden]{display:none!important}
+.workspace-mode-tab{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 12px;border:1px solid transparent;border-radius:4px;background:transparent;color:#716657;font:700 9px Manrope,sans-serif;letter-spacing:.11em;cursor:pointer;transition:background .22s,border-color .22s,color .22s,transform .22s}
+.workspace-mode-tab span{color:#a68a66;font-size:8px}
+.workspace-mode-tab:hover{background:rgba(255,255,255,.65);color:#40382e}
+.workspace-mode-tab.is-active{border-color:#cdbda8;background:#fffdfa;color:#4e402f;box-shadow:0 4px 14px rgba(41,39,34,.07)}
+.lesson-workspace-stage{position:relative;width:100%;height:100%;min-height:0}
+.lesson-workspace-stage>.video-stage{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;width:auto;height:auto;min-height:0;margin:0;padding:16px;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 0%,rgba(166,138,102,.2),transparent 48%),linear-gradient(145deg,#302c26,#211f1b 78%);box-shadow:none;transition:width .32s ease,height .32s ease,inset .32s ease,border-radius .32s ease,padding .32s ease}
+.lesson-workspace-stage>.video-stage .stage-topline{display:flex;align-items:center;justify-content:space-between;padding:0 4px 13px}
+.lesson-workspace-stage>.video-stage .jitsi-container{flex:1;width:100%;height:auto;min-height:0;overflow:hidden;border:1px solid rgba(220,203,177,.2);border-radius:8px;background:#080807}
+.lesson-workspace-stage>.video-stage .jitsi-container iframe{width:100%!important;height:100%!important;min-height:0!important;border:0}
+.lesson-workspace-stage>.video-stage .stage-bottom{padding:12px 4px 0}
+.workspace-video-return{display:none;min-height:27px;padding:0 9px;border:1px solid rgba(220,203,177,.25);border-radius:3px;background:rgba(20,19,17,.55);color:#eee4d5;font:700 7px Manrope,sans-serif;letter-spacing:.1em;cursor:pointer}
+.lesson-studio-panel{position:absolute;inset:0;z-index:2;display:flex;min-width:0;min-height:0;flex-direction:column;gap:13px;padding:clamp(16px,2vw,28px);overflow:hidden;border:0;border-radius:0;background:linear-gradient(145deg,#fbf9f5 0%,#f1ece3 100%);box-shadow:none;color:#292722}
+.lesson-studio-panel[hidden]{display:none!important}
+.lesson-studio-head{flex:0 0 auto;align-items:center}
+.studio-header-actions{display:flex;align-items:center;gap:8px}
+.studio-return-video{min-height:30px;padding:0 10px;border:1px solid #d5c8b6;border-radius:3px;background:#fffdfa;color:#75634c;font:700 7px Manrope,sans-serif;letter-spacing:.08em;cursor:pointer}
+.studio-score-panel,.studio-piano-panel,.studio-link-panel{width:100%;min-height:0;flex:1;overflow:hidden}
+.studio-score-panel{display:flex;flex-direction:column;gap:9px}
+.studio-score-panel[hidden],.studio-piano-panel[hidden],.studio-link-panel[hidden]{display:none!important}
+.studio-file-row input{width:100%;min-width:0;min-height:38px;padding:0 10px;border:1px solid #d7cbbb;border-radius:3px;background:#fffdfa;color:#413b33;font:500 10px Manrope,sans-serif}
+.studio-score-viewport{width:100%;max-height:none;min-height:0;flex:1;overflow:auto;align-items:flex-start}
+.studio-score-empty{min-height:100%;width:100%}
+.studio-pdf-page-shell{margin:0 auto}
+.studio-piano-panel{justify-content:center;gap:20px;padding:clamp(8px,4vh,34px) 0}
+.studio-piano-actions{flex:0 0 auto;align-items:center}
+.studio-piano-keyboard{height:clamp(190px,38vh,370px);max-height:45vh}
+.studio-piano-key-black{width:clamp(18px,2.4vw,30px)}
+.studio-piano-instructions{max-width:680px;margin:0 auto;text-align:center;font-size:10px}
+.studio-link-panel{display:flex;flex-direction:column;gap:16px;overflow:auto}
+.studio-link-panel[hidden]{display:none!important}
+.studio-link-intro h3{margin:4px 0 6px;font:400 clamp(26px,3vw,38px)/1 'Cormorant Garamond',Georgia,serif;color:#342e26}
+.studio-link-intro p:last-child{max-width:650px;margin:0;color:#746e65;font-size:11px;line-height:1.7}
+.studio-link-form{display:flex;flex-direction:column;gap:7px}
+.studio-link-form>label{color:#8d7658;font-size:8px;font-weight:700;letter-spacing:.15em}
+.studio-link-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studio-link-actions span{color:#887b68;font-size:9px}
+.studio-link-actions button{min-height:31px;padding:0 10px;border:1px solid #d4c5b0;border-radius:3px;background:#fbf8f2;color:#6b563b;font:700 7px Manrope,sans-serif;letter-spacing:.08em;cursor:pointer}
+.studio-link-actions button:disabled{opacity:.4;cursor:not-allowed}
+.studio-link-frame-wrap{min-height:260px;flex:1;overflow:hidden;border:1px solid #d9d0c4;border-radius:4px;background:#fff}
+.studio-link-frame-wrap[hidden]{display:none!important}
+.studio-link-frame-wrap iframe{display:block;width:100%;height:100%;min-height:420px;border:0;background:#fff}
+.studio-link-empty{display:flex;min-height:170px;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:20px;border:1px dashed #d5c7b4;border-radius:4px;color:#8b7d68;text-align:center}
+.studio-link-empty[hidden]{display:none!important}
+.studio-link-empty>span{font-size:28px;color:#a68a66}
+.studio-link-empty strong{font:400 23px 'Cormorant Garamond',Georgia,serif;color:#5c4c37}
+.studio-link-empty small{max-width:420px;font-size:9px;line-height:1.6}
+@media(max-width:760px){
+  .lesson-workspace-frame{height:calc(100vh - 245px);min-height:620px}
+  .workspace-mode-tabs{gap:3px;padding:4px}
+  .workspace-mode-tab{min-height:42px;gap:4px;padding:0 4px;font-size:7px;letter-spacing:.04em}
+  .workspace-mode-tab span{display:none}
+  .lesson-studio-panel{padding:13px;gap:9px}
+  .lesson-studio-head h2{font-size:26px}
+  .studio-header-actions{gap:5px;flex-direction:column;align-items:flex-end}
+  .studio-sync-status{max-width:130px;font-size:6px}
+  .studio-return-video{min-height:25px}
+  .lesson-workspace-stage>.video-stage{padding:9px}
+  .lesson-workspace-frame[data-mode="piano"] .lesson-workspace-stage>.video-stage,
+  .lesson-workspace-frame[data-mode="pdf"] .lesson-workspace-stage>.video-stage,
+  .lesson-workspace-frame[data-mode="link"] .lesson-workspace-stage>.video-stage{
+    inset:auto 9px 9px auto;width:clamp(164px,44vw,230px);height:142px;padding:6px;border:1px solid rgba(220,203,177,.3);border-radius:6px
+  }
+  .lesson-workspace-frame[data-mode="piano"] .lesson-workspace-stage>.video-stage .stage-topline,
+  .lesson-workspace-frame[data-mode="pdf"] .lesson-workspace-stage>.video-stage .stage-topline,
+  .lesson-workspace-frame[data-mode="link"] .lesson-workspace-stage>.video-stage .stage-topline{padding:0 3px 4px}
+  .lesson-workspace-frame[data-mode="piano"] .lesson-workspace-stage>.video-stage .stage-bottom,
+  .lesson-workspace-frame[data-mode="pdf"] .lesson-workspace-stage>.video-stage .stage-bottom,
+  .lesson-workspace-frame[data-mode="link"] .lesson-workspace-stage>.video-stage .stage-bottom{display:none}
+  .lesson-workspace-frame[data-mode="piano"] .lesson-workspace-stage>.video-stage .jitsi-container,
+  .lesson-workspace-frame[data-mode="pdf"] .lesson-workspace-stage>.video-stage .jitsi-container,
+  .lesson-workspace-frame[data-mode="link"] .lesson-workspace-stage>.video-stage .jitsi-container{min-height:0;height:calc(100% - 18px)}
+  .studio-score-viewport{min-height:0}
+  .studio-piano-keyboard{height:150px}
+  .studio-piano-key-black{width:17px}
+  .studio-link-actions{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:420px){
+  .lesson-workspace-frame{min-height:570px}
+  .workspace-mode-tab{font-size:6px}
+  .studio-page-actions button{min-width:43px;padding:0 6px;font-size:6px}
+  .studio-annotation-tools button{min-height:27px;font-size:6px}
+  .studio-piano-keyboard{height:125px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lesson-workspace-stage>.video-stage,.workspace-mode-tab{transition:none}
+}
