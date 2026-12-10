@@ -226,3 +226,31 @@ body.modal-open{overflow:hidden}
 .student-row-readonly{color:#a69b8c;font-size:12px}
 .live-student-state{padding:18px 16px;margin:0;color:#7e766b;font-size:13px;line-height:1.6}
 .students-demo-note{color:#82796d}
+
+
+/* Live student profile editor */
+.student-profile-edit-modal[hidden]{display:none}
+.student-profile-edit-card{width:min(100%,600px)}
+.student-profile-edit-heading{display:flex;align-items:center;gap:14px;margin:10px 42px 20px 0}
+.student-profile-edit-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;border:1px solid rgba(166,138,102,.45);border-radius:50%;color:var(--bronze-dark);background:rgba(166,138,102,.1);font:500 24px 'Cormorant Garamond',Georgia,serif}
+.student-profile-edit-heading h2{margin:0 0 4px;font:500 32px/1.05 'Cormorant Garamond',Georgia,serif}
+.student-profile-edit-heading p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.student-profile-edit-card form{display:grid;gap:12px}
+.student-profile-edit-card .student-form-field{display:grid;gap:6px;min-width:0}
+.student-profile-edit-card .student-form-field label{margin:0;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.08em}
+.student-profile-edit-card .student-form-field input{min-height:44px}
+.student-profile-edit-card .student-form-field input[readonly]{color:#8f877c;background:#f4f0e9;cursor:not-allowed}
+.student-field-help{color:#948a7e;font-size:8px;line-height:1.6}
+.student-profile-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.student-profile-edit-feedback{min-height:16px;margin:2px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.student-profile-edit-feedback.is-success{color:#6d866f}
+.student-profile-edit-feedback.is-error{color:#a45f50}
+.student-profile-edit-card .student-modal-actions{margin-top:3px}
+@media(max-width:620px){
+  .student-profile-edit-card{padding:24px 19px}
+  .student-profile-edit-grid{grid-template-columns:1fr}
+  .student-profile-edit-heading h2{font-size:29px}
+}
+@media(prefers-reduced-motion:reduce){
+  .student-edit-button,.student-profile-edit-avatar{transition:none!important}
+}
