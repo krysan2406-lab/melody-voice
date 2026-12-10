@@ -103,19 +103,19 @@ for (const file of cssFiles) {
 // The calendar opens this canonical route, so it must use the native room shell.
 const lessonEntryPath = path.join(CLASSROOM, 'lesson.html');
 const lessonEntrySource = fs.readFileSync(lessonEntryPath, 'utf8');
-if (!/assets\\/js\\/lesson-native-room\\.js/.test(lessonEntrySource)) {
+if (!lessonEntrySource.includes('lesson-native-room.js')) {
   errors.push('classroom/lesson.html: canonical lesson route must load lesson-native-room.js');
 }
-if (/assets\\/js\\/lesson-room\\.js/.test(lessonEntrySource)) {
+if (lessonEntrySource.includes('assets/js/lesson-room.js')) {
   errors.push('classroom/lesson.html: legacy iframe room script must not be loaded on the canonical lesson route');
 }
 for (const id of ['meeting-grid', 'native-audio-host', 'native-mic-toggle', 'native-camera-toggle', 'native-leave', 'lesson-studio-workspace', 'studio-piano-keyboard', 'studio-annotation-canvas']) {
-  if (!new RegExp('\\\\bid=["\\\\\\\\']' + id + '["\\\\\\\\']').test(lessonEntrySource)) {
+  if (!lessonEntrySource.includes(`id="${id}"`) && !lessonEntrySource.includes(`id='${id}'`)) {
     errors.push(`classroom/lesson.html: native room element is missing: #${id}`);
   }
 }
 const studioToolsSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
-if (!/remoteVisualNotes: new Set\\(\\)/.test(studioToolsSource)) {
+if (!studioToolsSource.includes('remoteVisualNotes: new Set()')) {
   errors.push('classroom/assets/js/lesson-studio-tools.js: remote piano note state must be initialized');
 }
 
