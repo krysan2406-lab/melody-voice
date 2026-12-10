@@ -32,6 +32,8 @@ const state = {
   locallyHeldNotes: new Set(),
   remoteVisualNotes: new Set(),
   remoteActiveStrokes: new Map(),
+  currentMode: "video",
+  modeUpdatedAt: 0,
   lastStrokeBroadcastAt: 0,
   resizeObserver: null,
   resizeTimer: null,
@@ -94,6 +96,152 @@ async function broadcast(event, payload) {
   }
 }
 
+
+function isValidPianoNote(value) {
+  const note = Number(value);
+  return Number.isInteger(note) && note >= 60 && note <= 83;
+}
+
+function clearRemoteNotesForUser(userId) {
+  if (!userId || userId === state.userId) return;
+  const prefix = `${userId}:`;
+  const changedNotes = new Set();
+
+  for (const key of [...state.remoteVisualNotes]) {
+    if (!key.startsWith(prefix)) continue;
+    const note = Number(key.slice(prefix.length));
+    state.remoteVisualNotes.delete(key);
+    if (isValidPianoNote(note)) changedNotes.add(note);
+  }
+
+  for (const key of [...state.activeNotes.keys()]) {
+    if (!key.startsWith(prefix)) continue;
+    const note = Number(key.slice(prefix.length));
+    releaseNote(note, userId);
+    if (isValidPianoNote(note)) changedNotes.add(note);
+  }
+
+  for (const note of changedNotes) syncPressedKey(note);
+}
+
+function clearRemoteUserState(userId) {
+  if (!userId || userId === state.userId) return;
+  clearRemoteNotesForUser(userId);
+  let changed = false;
+  for (const [strokeId, stroke] of state.remoteActiveStrokes) {
+    if (stroke?.user_id !== userId) continue;
+    state.remoteActiveStrokes.delete(strokeId);
+    changed = true;
+  }
+  if (changed) redrawAnnotations();
+}
+
+function clearAllRemoteWorkspaceState() {
+  const userIds = new Set();
+  for (const key of state.remoteVisualNotes) userIds.add(key.slice(0, key.lastIndexOf(":")));
+  for (const key of state.activeNotes.keys()) {
+    const userId = key.slice(0, key.lastIndexOf(":"));
+    if (userId !== state.userId) userIds.add(userId);
+  }
+  for (const stroke of state.remoteActiveStrokes.values()) {
+    if (stroke?.user_id && stroke.user_id !== state.userId) userIds.add(stroke.user_id);
+  }
+  for (const userId of userIds) clearRemoteUserState(userId);
+}
+
+function reconcileWorkspacePresence() {
+  if (!state.channel || state.destroyed) return;
+  const presenceState = state.channel.presenceState?.() || {};
+  const presences = Object.values(presenceState).flat().filter((presence) =>
+    presence && typeof presence === "object" && typeof presence.userId === "string"
+  );
+  const remotePresences = presences.filter((presence) => presence.userId !== state.userId);
+  const onlineUserIds = new Set(remotePresences.map((presence) => presence.userId));
+  const knownRemoteIds = new Set();
+
+  for (const key of state.remoteVisualNotes) knownRemoteIds.add(key.slice(0, key.lastIndexOf(":")));
+  for (const key of state.activeNotes.keys()) {
+    const userId = key.slice(0, key.lastIndexOf(":"));
+    if (userId !== state.userId) knownRemoteIds.add(userId);
+  }
+  for (const stroke of state.remoteActiveStrokes.values()) {
+    if (stroke?.user_id && stroke.user_id !== state.userId) knownRemoteIds.add(stroke.user_id);
+  }
+
+  for (const userId of knownRemoteIds) {
+    if (!onlineUserIds.has(userId)) clearRemoteUserState(userId);
+  }
+
+  if (!remotePresences.length) {
+    setStatus("SANNTID TILKOBLET · VENTER PÅ DELTAKER", "info");
+    return;
+  }
+
+  setStatus("LÆRER OG ELEV ER SYNKRONISERT", "success");
+  const latestMode = remotePresences
+    .filter((presence) => ["video", "piano", "pdf", "link"].includes(presence.mode))
+    .sort((a, b) => Number(b.modeUpdatedAt || 0) - Number(a.modeUpdatedAt || 0))[0];
+
+  if (latestMode) {
+    const remoteTimestamp = Number(latestMode.modeUpdatedAt || 0);
+    if (remoteTimestamp > state.modeUpdatedAt) {
+      state.currentMode = latestMode.mode;
+      state.modeUpdatedAt = remoteTimestamp;
+      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", {
+        detail: { mode: latestMode.mode, modeUpdatedAt: remoteTimestamp }
+      }));
+    }
+  }
+}
+
+async function trackWorkspacePresence() {
+  if (!state.channel || !state.connected || state.destroyed || !state.userId) return;
+  const result = await state.channel.track({
+    userId: state.userId,
+    role: state.role,
+    mode: state.currentMode,
+    modeUpdatedAt: state.modeUpdatedAt
+  });
+  if (result !== "ok") throw new Error("Could not publish lesson presence.");
+}
+
+async function sendPianoState() {
+  if (!state.channel || !state.connected || state.destroyed) return;
+  const notes = [...state.locallyHeldNotes].filter(isValidPianoNote);
+  try {
+    await state.channel.send({
+      type: "broadcast",
+      event: "piano-state",
+      payload: { userId: state.userId, notes }
+    });
+  } catch (error) {
+    console.warn("Could not synchronize held piano keys", { message: error?.message || "Unknown error" });
+  }
+}
+
+async function requestPianoState() {
+  if (!state.channel || !state.connected || state.destroyed) return;
+  try {
+    await state.channel.send({
+      type: "broadcast",
+      event: "piano-state-request",
+      payload: { userId: state.userId }
+    });
+  } catch (error) {
+    console.warn("Could not request piano state", { message: error?.message || "Unknown error" });
+  }
+}
+
+function applyRemotePianoState(userId, notes) {
+  if (!userId || userId === state.userId || !Array.isArray(notes)) return;
+  clearRemoteNotesForUser(userId);
+  for (const value of new Set(notes.map(Number))) {
+    if (!isValidPianoNote(value)) continue;
+    if (state.pianoAudioViaMeeting) setRemoteNoteVisual(value, userId, true);
+    else playRemoteNote(value, userId);
+  }
+}
+
 async function connectWorkspaceChannel() {
   await supabase.realtime.setAuth();
   const channel = supabase.channel(`lesson-workspace:${state.lessonId}`, {
@@ -106,22 +254,36 @@ async function connectWorkspaceChannel() {
   channel
     .on("broadcast", { event: "piano-note-on" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId && payload.userId !== state.userId) {
+      if (payload.userId && payload.userId !== state.userId && isValidPianoNote(payload.midi)) {
         if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, true);
         else playRemoteNote(payload.midi, payload.userId);
       }
     })
     .on("broadcast", { event: "piano-note-off" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId && payload.userId !== state.userId) {
+      if (payload.userId && payload.userId !== state.userId && isValidPianoNote(payload.midi)) {
         if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, false);
         else releaseNote(payload.midi, payload.userId);
+      }
+    })
+    .on("broadcast", { event: "piano-state-request" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId && payload.userId !== state.userId) sendPianoState();
+    })
+    .on("broadcast", { event: "piano-state" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId && payload.userId !== state.userId) {
+        applyRemotePianoState(payload.userId, payload.notes);
       }
     })
     .on("broadcast", { event: "workspace-mode" }, (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !["video", "piano", "pdf", "link"].includes(payload.mode)) return;
-      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: payload.mode } }));
+      state.currentMode = payload.mode;
+      state.modeUpdatedAt = Number(payload.modeUpdatedAt) || Date.now();
+      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", {
+        detail: { mode: payload.mode, modeUpdatedAt: state.modeUpdatedAt }
+      }));
     })
     .on("broadcast", { event: "pdf-open" }, async (message) => {
       const payload = channelPayload(message);
@@ -178,7 +340,10 @@ async function connectWorkspaceChannel() {
       if (payload.userId === state.userId || !payload.url) return;
       window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
       applyResourceLink(payload.url, { announce: false });
-    });
+    })
+    .on("presence", { event: "sync" }, reconcileWorkspacePresence)
+    .on("presence", { event: "join" }, reconcileWorkspacePresence)
+    .on("presence", { event: "leave" }, reconcileWorkspacePresence);
 
   state.channel = channel;
   return new Promise((resolve) => {
@@ -194,7 +359,17 @@ async function connectWorkspaceChannel() {
       if (status === "SUBSCRIBED") {
         state.connected = true;
         state.channelStatus = status;
-        setStatus("LÆRER OG ELEV ER SYNKRONISERT", "success");
+        trackWorkspacePresence()
+          .then(async () => {
+            reconcileWorkspacePresence();
+            await requestPianoState();
+          })
+          .catch((presenceError) => {
+            console.warn("Lesson presence could not be published", {
+              message: presenceError?.message || "Unknown error"
+            });
+            setStatus("Sanntid er tilkoblet, men tilstedeværelsesstatus kunne ikke synkroniseres.", "warning");
+          });
         if (!settled) {
           settled = true;
           window.clearTimeout(fallback);
@@ -203,6 +378,7 @@ async function connectWorkspaceChannel() {
       } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
         state.connected = false;
         state.channelStatus = status;
+        clearAllRemoteWorkspaceState();
         setStatus(error?.message || "Mistet sanntidstilkoblingen.", "warning");
         if (!settled) {
           settled = true;
@@ -584,6 +760,7 @@ function releaseNote(midi, sourceUserId = state.userId) {
 
 async function pianoNoteOn(midi, announce = true) {
   const note = Number(midi);
+  if (!isValidPianoNote(note)) return;
   state.locallyHeldNotes.add(note);
   const ready = state.audioEnabled || await ensureAudio();
   if (!ready || !state.locallyHeldNotes.has(note)) return;
@@ -593,6 +770,7 @@ async function pianoNoteOn(midi, announce = true) {
 
 async function pianoNoteOff(midi, announce = true) {
   const note = Number(midi);
+  if (!isValidPianoNote(note)) return;
   const wasHeld = state.locallyHeldNotes.delete(note);
   releaseNote(note, state.userId);
   if (announce && wasHeld) await broadcast("piano-note-off", { midi: note, userId: state.userId });
@@ -821,7 +999,22 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
   return {
     broadcastMode(mode) {
       if (!["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
-      return broadcast("workspace-mode", { mode, userId: state.userId });
+      state.currentMode = mode;
+      state.modeUpdatedAt = Date.now();
+      return Promise.all([
+        broadcast("workspace-mode", {
+          mode,
+          modeUpdatedAt: state.modeUpdatedAt,
+          userId: state.userId
+        }),
+        trackWorkspacePresence()
+      ]);
+    },
+    syncModePresence(mode, modeUpdatedAt = 0) {
+      if (!["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
+      state.currentMode = mode;
+      state.modeUpdatedAt = Math.max(state.modeUpdatedAt, Number(modeUpdatedAt) || Date.now());
+      return trackWorkspacePresence();
     },
     destroy() {
       state.destroyed = true;
