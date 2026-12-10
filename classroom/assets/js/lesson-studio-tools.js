@@ -27,6 +27,7 @@ const state = {
   audioContext: null,
   audioEnabled: false,
   activeNotes: new Map(),
+  locallyHeldNotes: new Set(),
   resizeObserver: null,
   resizeTimer: null,
   destroyed: false
@@ -100,11 +101,11 @@ async function connectWorkspaceChannel() {
   channel
     .on("broadcast", { event: "piano-note-on" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId !== state.userId) playRemoteNote(payload.midi);
+      if (payload.userId && payload.userId !== state.userId) playRemoteNote(payload.midi, payload.userId);
     })
     .on("broadcast", { event: "piano-note-off" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId !== state.userId) releaseNote(payload.midi);
+      if (payload.userId && payload.userId !== state.userId) releaseNote(payload.midi, payload.userId);
     })
     .on("broadcast", { event: "pdf-open" }, async (message) => {
       const payload = channelPayload(message);
@@ -484,42 +485,55 @@ async function ensureAudio() {
   }
 }
 
-function playTone(midi) {
+function syncPressedKey(midi) {
+  const noteIsActive = [...state.activeNotes.keys()].some((key) => key.endsWith(`:${Number(midi)}`));
+  document.querySelectorAll(`[data-midi="${Number(midi)}"]`).forEach((key) => {
+    key.classList.toggle("is-pressed", noteIsActive);
+  });
+}
+
+function playTone(midi, sourceUserId = state.userId) {
   if (!state.audioEnabled || !state.pianoInstrument || !Number.isInteger(Number(midi))) return;
   const note = Number(midi);
+  const stopId = `${sourceUserId}:${note}`;
   try {
-    state.pianoInstrument.start({ note, velocity: 92 });
-    state.activeNotes.set(note, true);
-    document.querySelectorAll(`[data-midi="${note}"]`).forEach((key) => key.classList.add("is-pressed"));
+    state.pianoInstrument.start({ note, stopId, velocity: 92 });
+    state.activeNotes.set(stopId, true);
+    syncPressedKey(note);
   } catch (error) {
     console.warn("Could not play piano note", { note, message: error?.message || "Unknown error" });
   }
 }
 
-function playRemoteNote(midi) {
-  if (!state.audioEnabled || !state.pianoInstrument) return;
-  playTone(Number(midi));
+function playRemoteNote(midi, sourceUserId) {
+  if (!state.audioEnabled || !state.pianoInstrument || !sourceUserId) return;
+  playTone(Number(midi), sourceUserId);
 }
 
-function releaseNote(midi) {
+function releaseNote(midi, sourceUserId = state.userId) {
   const note = Number(midi);
-  if (state.pianoInstrument && state.activeNotes.has(note)) {
-    try { state.pianoInstrument.stop(note); } catch { /* The note may already have ended. */ }
-    state.activeNotes.delete(note);
+  const stopId = `${sourceUserId}:${note}`;
+  if (state.pianoInstrument && state.activeNotes.has(stopId)) {
+    try { state.pianoInstrument.stop(stopId); } catch { /* The note may already have ended. */ }
+    state.activeNotes.delete(stopId);
   }
-  document.querySelectorAll(`[data-midi="${note}"]`).forEach((key) => key.classList.remove("is-pressed"));
+  syncPressedKey(note);
 }
 
 async function pianoNoteOn(midi, announce = true) {
+  const note = Number(midi);
+  state.locallyHeldNotes.add(note);
   const ready = state.audioEnabled || await ensureAudio();
-  if (!ready) return;
-  playTone(midi);
-  if (announce) await broadcast("piano-note-on", { midi, userId: state.userId });
+  if (!ready || !state.locallyHeldNotes.has(note)) return;
+  playTone(note, state.userId);
+  if (announce) await broadcast("piano-note-on", { midi: note, userId: state.userId });
 }
 
 async function pianoNoteOff(midi, announce = true) {
-  releaseNote(midi);
-  if (announce) await broadcast("piano-note-off", { midi, userId: state.userId });
+  const note = Number(midi);
+  const wasHeld = state.locallyHeldNotes.delete(note);
+  releaseNote(note, state.userId);
+  if (announce && wasHeld) await broadcast("piano-note-off", { midi: note, userId: state.userId });
 }
 
 function buildPiano() {
@@ -711,7 +725,13 @@ export async function initializeLessonStudioTools({ lessonId, roomData }) {
       state.resizeObserver?.disconnect();
       window.clearTimeout(state.resizeTimer);
       state.removeKeyboardShortcuts?.();
-      for (const midi of [...state.activeNotes.keys()]) releaseNote(midi);
+      for (const stopId of [...state.activeNotes.keys()]) {
+        const separator = stopId.lastIndexOf(":");
+        const userId = stopId.slice(0, separator);
+        const midi = Number(stopId.slice(separator + 1));
+        releaseNote(midi, userId);
+      }
+      state.locallyHeldNotes.clear();
       state.pianoInstrument?.dispose?.();
       state.audioContext?.close?.().catch(() => {});
       state.pdf?.destroy?.();
