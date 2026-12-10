@@ -123,6 +123,17 @@ for (const required of ['.on("presence", { event: "sync" }', 'channel.track(', '
     errors.push(`classroom/assets/js/lesson-studio-tools.js: missing collaboration recovery behavior: ${required}`);
   }
 }
+const migrationDirectory = path.join(ROOT, 'supabase', 'migrations');
+const presenceMigrationPath = walk(migrationDirectory).find(file => file.endsWith('_enable_lesson_workspace_presence.sql'));
+if (!presenceMigrationPath) {
+  errors.push('supabase/migrations: lesson workspace Presence migration is missing');
+} else {
+  const presenceMigrationSource = fs.readFileSync(presenceMigrationPath, 'utf8');
+  const policyCount = (presenceMigrationSource.match(/extension in \\('broadcast', 'presence'\\)/g) || []).length;
+  if (policyCount < 2) {
+    errors.push('supabase/migrations: Presence must be authorized for both SELECT and INSERT');
+  }
+}
 
 if (errors.length) {
   console.error(errors.map(error => `✗ ${error}`).join('\n'));
