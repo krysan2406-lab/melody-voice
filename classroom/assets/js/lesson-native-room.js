@@ -50,7 +50,7 @@ function setWorkspaceMode(mode, announce = true) {
   frame.dataset.mode = mode;
   panel.hidden = mode === "video";
   const videoStage = document.querySelector(".video-stage");
-  if (videoStage) videoStage.hidden = state.connected;
+  if (videoStage) videoStage.hidden = false;
   $("workspace-mode-tabs").hidden = false;
   $("studio-score-panel").hidden = mode !== "pdf";
   $("studio-piano-panel").hidden = mode !== "piano";
@@ -317,7 +317,7 @@ function registerConferenceEvents(conference) {
     $("lesson-prejoin").hidden = true;
     $("lesson-room-placeholder").hidden = true;
     const videoStage = document.querySelector(".video-stage");
-    if (videoStage) videoStage.hidden = true;
+    if (videoStage) videoStage.hidden = false;
     $("meeting-grid").hidden = false;
     $("native-call-controls").hidden = false;
     $("workspace-mode-tabs").hidden = false;
