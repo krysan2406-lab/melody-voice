@@ -1,8 +1,8 @@
 # Melody Voice Classroom — Target Architecture
 
-**Status:** Architecture proposal approved for preparation  
+**Status:** Target architecture with an implemented Supabase foundation and an incremental native lesson-room implementation  
 **Branch:** `classroom-dev` only  
-**Current baseline:** `d6919b86275367ff09285e2b585e9713e07e8467`  
+**Working branch:** `classroom-dev` (current repository state is newer than the original architecture baseline)  
 **Authentication decision:** Full accounts for teachers and students (Option B)  
 **Backend decision:** Supabase
 
@@ -213,16 +213,32 @@ The current static site has no Supabase client or migration directory yet. The i
 - Back up and test restore procedures before production launch.
 - Log security-sensitive events without logging passwords, tokens, signed URLs, or private lesson content.
 
-## 11. Current repository findings
+## 11. Current repository findings (implementation status: 2026-12-10)
 
-At the architecture baseline:
-- Classroom is a static HTML/CSS/vanilla-JS prototype.
-- No Supabase client, Supabase migration directory, or Supabase dependency is present.
-- Login UI is still a demo placeholder; the Google button does not authenticate.
-- Teacher/student pages use hard-coded demo identities and browser storage.
-- Teacher and student materials use IndexedDB for local file blobs.
-- Existing lesson ledger is a useful prototype for append-only accounting, but it is not a server-side transactional ledger.
-- Existing pages and styles should be retained and connected through shared adapters rather than rewritten.
+The original repository findings below have been superseded by the implementation now present on `classroom-dev`.
+
+### Implemented foundation
+- The frontend remains static HTML/CSS/vanilla JavaScript.
+- Supabase Auth, the studio/member model, lessons, packages, append-only lesson ledger, messages, notifications, materials, and workspace annotations have migrations in the repository.
+- The development Supabase project is `melody-voice-classroom-dev` in `eu-west-2`; the workspace-tools migrations are applied there.
+- The private `classroom-materials` Storage bucket is configured with a 50 MB limit and MIME allow-list.
+- The `create-lesson-room-token` Edge Function is deployed. It verifies the caller's lesson and studio membership before issuing a short-lived JaaS JWT.
+- RLS policies protect lesson workspace strokes, private Realtime broadcast topics, and private material objects.
+
+### Current lesson room
+- `classroom/lesson.html` is the canonical route opened by teacher and student calendars.
+- The canonical route now loads `lesson-native-room.js` and `lesson-native-room.css`, using JaaS `lib-jitsi-meet` for a custom in-page video experience.
+- `lesson-room.js` remains the older IFrame-based implementation and must not be loaded by the canonical route.
+- `lesson-studio-tools.js` provides a two-octave virtual piano (C4–B5), sampled piano audio, keyboard/pointer input, private Realtime note events, shared PDF rendering, page navigation, annotation preview broadcasts, and persisted annotation strokes.
+- The native room mixes microphone and piano audio into the outgoing Jitsi audio track so the other participant can hear the instrument in the call.
+- The selected workspace mode (video, piano, PDF, external link) is synchronized through a private Supabase Realtime channel.
+
+### Remaining product work and verification
+- Run live two-account tests for teacher/student authorization, camera/microphone permissions, remote audio, piano audio mixing, note visuals, PDF sharing, annotations, and reconnect behavior.
+- Add robust presence/recovery behavior so held notes and in-progress drawing previews cannot remain visually stuck after a participant disconnects.
+- Complete the product-level floating tools/settings experience, responsive behavior, external MIDI keyboard support, Warm-ups, and synchronized audio player.
+- Add browser end-to-end tests. Current GitHub Actions checks syntax, markup IDs, CSS structure, and local references; they do not prove live Jitsi media or two-user Realtime behavior.
+- Keep all work on `classroom-dev`; do not merge or deploy to the public `main` site without explicit approval.
 
 ## References
 
