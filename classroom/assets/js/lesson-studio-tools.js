@@ -1,0 +1,688 @@
+import { supabase } from "./core/supabase-client.js";
+
+const PDFJS_VERSION = "6.5.438";
+const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
+const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
+const MATERIAL_BUCKET = "classroom-materials";
+
+const $ = (id) => document.getElementById(id);
+const state = {
+  lessonId: null,
+  roomData: null,
+  userId: null,
+  role: null,
+  channel: null,
+  connected: false,
+  materials: [],
+  activeMaterial: null,
+  pdf: null,
+  pageNumber: 1,
+  renderTask: null,
+  renderVersion: 0,
+  strokes: [],
+  activeStroke: null,
+  tool: "pen",
+  color: "#b34d3c",
+  channelStatus: "connecting",
+  audioContext: null,
+  audioEnabled: false,
+  activeNotes: new Map(),
+  resizeObserver: null,
+  resizeTimer: null,
+  destroyed: false
+};
+
+let pdfjsPromise = null;
+
+function makeId() {
+  return globalThis.crypto?.randomUUID?.() ||
+    "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+      const value = Math.random() * 16 | 0;
+      return (char === "x" ? value : (value & 3 | 8)).toString(16);
+    });
+}
+
+function setStatus(message, stateName = "info") {
+  const node = $("studio-sync-status");
+  if (!node) return;
+  node.textContent = message;
+  node.dataset.state = stateName;
+}
+
+function setPageLabel() {
+  const label = $("studio-page-label");
+  if (!label) return;
+  label.textContent = state.pdf
+    ? `SIDE ${state.pageNumber} / ${state.pdf.numPages}`
+    : "INGEN PARTITUR";
+  $("studio-prev-page").disabled = !state.pdf || state.pageNumber <= 1;
+  $("studio-next-page").disabled = !state.pdf || state.pageNumber >= state.pdf.numPages;
+  $("studio-clear-page").disabled = !state.pdf || state.role !== "teacher";
+}
+
+async function getPdfJs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = import(PDFJS_URL).then((pdfjs) => {
+      pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+      return pdfjs;
+    });
+  }
+  return pdfjsPromise;
+}
+
+function channelPayload(message) {
+  return message?.payload || message || {};
+}
+
+async function broadcast(event, payload) {
+  if (!state.channel || !state.connected || state.destroyed) return;
+  try {
+    await state.channel.send({ type: "broadcast", event, payload });
+  } catch (error) {
+    console.warn("Lesson workspace broadcast failed", {
+      event,
+      message: error?.message || "Unknown error"
+    });
+    setStatus("Tilkoblingen er ustabil. Endringene lagres lokalt.", "warning");
+  }
+}
+
+async function connectWorkspaceChannel() {
+  await supabase.realtime.setAuth();
+  const channel = supabase.channel(`lesson-workspace:${state.lessonId}`, {
+    config: {
+      private: true,
+      broadcast: { self: false }
+    }
+  });
+
+  channel
+    .on("broadcast", { event: "piano-note-on" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId !== state.userId) playRemoteNote(payload.midi);
+    })
+    .on("broadcast", { event: "piano-note-off" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId !== state.userId) releaseNote(payload.midi);
+    })
+    .on("broadcast", { event: "pdf-open" }, async (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId) return;
+      const material = state.materials.find((item) => item.id === payload.materialId);
+      if (!material) {
+        setStatus("Læreren åpnet en fil, men den er ikke delt med denne elevkontoen.", "warning");
+        return;
+      }
+      try {
+        await openMaterial(material, { announce: false, pageNumber: payload.pageNumber || 1 });
+      } catch (error) {
+        console.error("Could not open shared lesson PDF", error);
+        setStatus("Kunne ikke åpne den delte PDF-filen.", "error");
+      }
+    })
+    .on("broadcast", { event: "pdf-page" }, async (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id) return;
+      const page = Number(payload.pageNumber);
+      if (Number.isInteger(page) && state.pdf && page >= 1 && page <= state.pdf.numPages) {
+        await renderPage(page, { announce: false });
+      }
+    })
+    .on("broadcast", { event: "pdf-stroke" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
+          Number(payload.pageNumber) !== state.pageNumber || !payload.stroke) return;
+      if (!state.strokes.some((stroke) => stroke.id === payload.stroke.id)) {
+        state.strokes.push(payload.stroke);
+        redrawAnnotations();
+      }
+    })
+    .on("broadcast", { event: "pdf-clear-page" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
+          Number(payload.pageNumber) !== state.pageNumber) return;
+      state.strokes = [];
+      redrawAnnotations();
+      setStatus("Læreren har ryddet siden.", "success");
+    });
+
+  state.channel = channel;
+  return new Promise((resolve) => {
+    let settled = false;
+    const fallback = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      setStatus("Sanntid er ikke tilgjengelig akkurat nå. PDF og piano fungerer lokalt.", "warning");
+      resolve(false);
+    }, 12000);
+
+    channel.subscribe((status, error) => {
+      if (status === "SUBSCRIBED") {
+        state.connected = true;
+        state.channelStatus = status;
+        setStatus("LÆRER OG ELEV ER SYNKRONISERT", "success");
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(fallback);
+          resolve(true);
+        }
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        state.connected = false;
+        state.channelStatus = status;
+        setStatus(error?.message || "Mistet sanntidstilkoblingen.", "warning");
+        if (!settled) {
+          settled = true;
+          window.clearTimeout(fallback);
+          resolve(false);
+        }
+      }
+    });
+  });
+}
+
+async function loadAvailableMaterials() {
+  const select = $("studio-material-select");
+  select.replaceChildren(new Option("Velg et delt PDF-partitur …", ""));
+  const { data, error } = await supabase
+    .from("classroom_materials")
+    .select("id, title, file_name, mime_type, resource_type, storage_path, created_at")
+    .eq("studio_id", state.roomData.studio_id)
+    .eq("mime_type", "application/pdf")
+    .not("storage_path", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) throw error;
+  state.materials = data || [];
+  for (const material of state.materials) {
+    const title = material.title || material.file_name || "PDF";
+    const file = material.file_name ? ` · ${material.file_name}` : "";
+    select.add(new Option(title + file, material.id));
+  }
+  $("studio-material-count").textContent = `${state.materials.length} PDF`;
+  if (!state.materials.length) {
+    $("studio-empty-message").textContent = state.role === "teacher"
+      ? "Legg PDF-partitur inn i Lærerens materiell og del det med eleven. Deretter vises det her."
+      : "Læreren må dele et PDF-partitur med deg før det vises her.";
+  }
+}
+
+async function openMaterial(material, { announce = true, pageNumber = 1 } = {}) {
+  if (!material?.storage_path) throw new Error("Denne ressursen har ingen PDF-fil.");
+  setStatus("Åpner partituret …");
+  $("studio-score-empty").hidden = true;
+  $("studio-pdf-page-shell").hidden = true;
+  const { data: file, error } = await supabase.storage.from(MATERIAL_BUCKET).download(material.storage_path);
+  if (error) throw error;
+  if (!file) throw new Error("PDF-filen ble ikke funnet.");
+
+  const pdfjs = await getPdfJs();
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+
+  state.pdf?.destroy?.();
+  state.pdf = pdf;
+  state.activeMaterial = material;
+  state.pageNumber = Math.min(Math.max(1, Number(pageNumber) || 1), pdf.numPages);
+  $("studio-active-file").textContent = material.title || material.file_name || "Partitur";
+  $("studio-pdf-page-shell").hidden = false;
+  await renderPage(state.pageNumber, { announce: false });
+
+  if (announce) {
+    await broadcast("pdf-open", {
+      materialId: material.id,
+      pageNumber: state.pageNumber,
+      userId: state.userId
+    });
+  }
+  setStatus("Partituret er åpent for begge deltakerne.", "success");
+}
+
+async function renderPage(pageNumber, { announce = false } = {}) {
+  if (!state.pdf) return;
+  const version = ++state.renderVersion;
+  state.renderTask?.cancel?.();
+  const page = await state.pdf.getPage(pageNumber);
+  if (version !== state.renderVersion) return;
+
+  const canvas = $("studio-pdf-canvas");
+  const overlay = $("studio-annotation-canvas");
+  const viewportHost = $("studio-pdf-viewport");
+  const baseViewport = page.getViewport({ scale: 1 });
+  const availableWidth = Math.max(240, viewportHost.clientWidth - 28);
+  const scale = Math.min(1.55, availableWidth / baseViewport.width);
+  const viewport = page.getViewport({ scale });
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.floor(viewport.width);
+  const height = Math.floor(viewport.height);
+
+  for (const target of [canvas, overlay]) {
+    target.width = Math.ceil(width * pixelRatio);
+    target.height = Math.ceil(height * pixelRatio);
+    target.style.width = `${width}px`;
+    target.style.height = `${height}px`;
+  }
+
+  const context = canvas.getContext("2d", { alpha: false });
+  state.renderTask = page.render({
+    canvasContext: context,
+    viewport,
+    transform: [pixelRatio, 0, 0, pixelRatio, 0, 0]
+  });
+  await state.renderTask.promise;
+  if (version !== state.renderVersion) return;
+
+  state.pageNumber = pageNumber;
+  setPageLabel();
+  await loadPageStrokes();
+  if (announce) {
+    await broadcast("pdf-page", {
+      materialId: state.activeMaterial.id,
+      pageNumber,
+      userId: state.userId
+    });
+  }
+}
+
+async function loadPageStrokes() {
+  if (!state.activeMaterial) return;
+  const { data, error } = await supabase
+    .from("lesson_workspace_strokes")
+    .select("id, lesson_id, material_id, page_number, user_id, tool, color, size, points, created_at")
+    .eq("lesson_id", state.lessonId)
+    .eq("material_id", state.activeMaterial.id)
+    .eq("page_number", state.pageNumber)
+    .order("created_at", { ascending: true })
+    .limit(1000);
+  if (error) throw error;
+  state.strokes = data || [];
+  redrawAnnotations();
+}
+
+function redrawAnnotations() {
+  const canvas = $("studio-annotation-canvas");
+  const context = canvas?.getContext("2d");
+  if (!canvas || !context) return;
+  const width = Number.parseFloat(canvas.style.width) || canvas.clientWidth;
+  const height = Number.parseFloat(canvas.style.height) || canvas.clientHeight;
+  const pixelRatio = canvas.width / Math.max(width, 1);
+  context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  context.clearRect(0, 0, width, height);
+  for (const stroke of state.strokes) drawStroke(context, width, height, stroke);
+  if (state.activeStroke) drawStroke(context, width, height, state.activeStroke);
+}
+
+function drawStroke(context, width, height, stroke) {
+  const points = Array.isArray(stroke.points) ? stroke.points : [];
+  if (!points.length) return;
+  context.save();
+  context.beginPath();
+  context.lineCap = "round";
+  context.lineJoin = "round";
+  context.strokeStyle = stroke.color || "#b34d3c";
+  context.fillStyle = stroke.color || "#b34d3c";
+  context.lineWidth = Math.max(1.5, Number(stroke.size || 0.004) * width);
+  context.globalAlpha = stroke.tool === "highlighter" ? 0.34 : 0.96;
+  const first = points[0];
+  context.moveTo(first.x * width, first.y * height);
+  for (let index = 1; index < points.length; index += 1) {
+    context.lineTo(points[index].x * width, points[index].y * height);
+  }
+  if (points.length === 1) {
+    context.arc(first.x * width, first.y * height, context.lineWidth / 2, 0, Math.PI * 2);
+    context.fill();
+  } else {
+    context.stroke();
+  }
+  context.restore();
+}
+
+function setTool(tool) {
+  state.tool = tool;
+  $("studio-pen").classList.toggle("is-active", tool === "pen");
+  $("studio-highlighter").classList.toggle("is-active", tool === "highlighter");
+  $("studio-annotation-canvas").dataset.tool = tool;
+}
+
+function setColor(color) {
+  state.color = color;
+  document.querySelectorAll("[data-studio-color]").forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.studioColor === color);
+  });
+}
+
+function annotationPoint(event) {
+  const rect = $("studio-annotation-canvas").getBoundingClientRect();
+  return {
+    x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+    y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+  };
+}
+
+function beginStroke(event) {
+  if (!state.pdf || !state.activeMaterial || state.activeStroke) return;
+  event.preventDefault();
+  const canvas = $("studio-annotation-canvas");
+  canvas.setPointerCapture?.(event.pointerId);
+  state.activeStroke = {
+    id: makeId(),
+    lesson_id: state.lessonId,
+    material_id: state.activeMaterial.id,
+    page_number: state.pageNumber,
+    user_id: state.userId,
+    tool: state.tool,
+    color: state.color,
+    size: state.tool === "highlighter" ? 0.016 : 0.0035,
+    points: [annotationPoint(event)]
+  };
+  redrawAnnotations();
+}
+
+function moveStroke(event) {
+  if (!state.activeStroke) return;
+  const point = annotationPoint(event);
+  const last = state.activeStroke.points.at(-1);
+  if (Math.hypot(point.x - last.x, point.y - last.y) < 0.0012) return;
+  if (state.activeStroke.points.length >= 1800) return;
+  state.activeStroke.points.push(point);
+  redrawAnnotations();
+}
+
+async function finishStroke() {
+  if (!state.activeStroke) return;
+  const stroke = state.activeStroke;
+  state.activeStroke = null;
+  redrawAnnotations();
+
+  try {
+    const { error } = await supabase.from("lesson_workspace_strokes").insert(stroke);
+    if (error) throw error;
+    state.strokes.push(stroke);
+    redrawAnnotations();
+    await broadcast("pdf-stroke", {
+      materialId: stroke.material_id,
+      pageNumber: stroke.page_number,
+      stroke,
+      userId: state.userId
+    });
+  } catch (error) {
+    console.error("Could not save lesson annotation", {
+      message: error?.message || "Unknown error",
+      code: error?.code || null
+    });
+    setStatus("Kunne ikke lagre markeringen. Kontroller tilkoblingen.", "error");
+  }
+}
+
+async function clearCurrentPage() {
+  if (!state.activeMaterial || state.role !== "teacher") return;
+  const { error } = await supabase.from("lesson_workspace_strokes")
+    .delete()
+    .eq("lesson_id", state.lessonId)
+    .eq("material_id", state.activeMaterial.id)
+    .eq("page_number", state.pageNumber);
+  if (error) {
+    setStatus("Kunne ikke rydde siden.", "error");
+    return;
+  }
+  state.strokes = [];
+  redrawAnnotations();
+  await broadcast("pdf-clear-page", {
+    materialId: state.activeMaterial.id,
+    pageNumber: state.pageNumber,
+    userId: state.userId
+  });
+  setStatus("Markeringene på siden er fjernet.", "success");
+}
+
+function ensureAudio() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    setStatus("Denne nettleseren støtter ikke Web Audio.", "warning");
+    return false;
+  }
+  if (!state.audioContext) state.audioContext = new AudioContextClass();
+  if (state.audioContext.state === "suspended") state.audioContext.resume().catch(() => {});
+  state.audioEnabled = true;
+  $("studio-piano-audio").textContent = "LYD ER AKTIV";
+  $("studio-piano-audio").classList.add("is-active");
+  return true;
+}
+
+function playTone(midi) {
+  if (!state.audioEnabled || !state.audioContext || !Number.isInteger(Number(midi))) return;
+  const note = Number(midi);
+  releaseNote(note);
+  const context = state.audioContext;
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  const filter = context.createBiquadFilter();
+  const now = context.currentTime;
+  oscillator.type = "triangle";
+  oscillator.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
+  filter.type = "lowpass";
+  filter.frequency.value = 3400;
+  envelope.gain.setValueAtTime(0.0001, now);
+  envelope.gain.exponentialRampToValueAtTime(0.18, now + 0.025);
+  oscillator.connect(filter);
+  filter.connect(envelope);
+  envelope.connect(context.destination);
+  oscillator.start(now);
+  const timer = window.setTimeout(() => releaseNote(note), 12000);
+  state.activeNotes.set(note, { oscillator, envelope, timer });
+  document.querySelectorAll(`[data-midi="${note}"]`).forEach((key) => key.classList.add("is-pressed"));
+}
+
+function playRemoteNote(midi) {
+  if (!state.audioEnabled) return;
+  playTone(Number(midi));
+}
+
+function releaseNote(midi) {
+  const note = Number(midi);
+  const voice = state.activeNotes.get(note);
+  if (voice) {
+    window.clearTimeout(voice.timer);
+    const now = state.audioContext?.currentTime || 0;
+    try {
+      voice.envelope.gain.cancelScheduledValues(now);
+      voice.envelope.gain.setTargetAtTime(0.0001, now, 0.045);
+      voice.oscillator.stop(now + 0.22);
+    } catch { /* Voice may already be stopped. */ }
+    state.activeNotes.delete(note);
+  }
+  document.querySelectorAll(`[data-midi="${note}"]`).forEach((key) => key.classList.remove("is-pressed"));
+}
+
+async function pianoNoteOn(midi, announce = true) {
+  if (!ensureAudio()) return;
+  playTone(midi);
+  if (announce) await broadcast("piano-note-on", { midi, userId: state.userId });
+}
+
+async function pianoNoteOff(midi, announce = true) {
+  releaseNote(midi);
+  if (announce) await broadcast("piano-note-off", { midi, userId: state.userId });
+}
+
+function buildPiano() {
+  const keyboard = $("studio-piano-keyboard");
+  keyboard.replaceChildren();
+  const whiteSemitones = new Set([0, 2, 4, 5, 7, 9, 11]);
+  const notes = [];
+  let whiteIndex = 0;
+  const whiteCount = 14;
+
+  for (let midi = 60; midi <= 83; midi += 1) {
+    const semitone = midi % 12;
+    const isWhite = whiteSemitones.has(semitone);
+    const names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+    const octave = Math.floor(midi / 12) - 1;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = isWhite ? "studio-piano-key studio-piano-key-white" : "studio-piano-key studio-piano-key-black";
+    button.dataset.midi = String(midi);
+    button.setAttribute("aria-label", `${names[semitone]} ${octave}`);
+    button.title = `${names[semitone]} ${octave}`;
+    if (isWhite) {
+      button.style.flex = "1 1 0";
+      if (semitone === 0) {
+        const label = document.createElement("span");
+        label.textContent = `C${octave}`;
+        button.append(label);
+      }
+      whiteIndex += 1;
+    } else {
+      const boundary = whiteIndex / whiteCount * 100;
+      button.style.left = `calc(${boundary}% - 12px)`;
+    }
+    button.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      button.setPointerCapture?.(event.pointerId);
+      pianoNoteOn(midi);
+    });
+    const stop = () => pianoNoteOff(midi);
+    button.addEventListener("pointerup", stop);
+    button.addEventListener("pointercancel", stop);
+    button.addEventListener("lostpointercapture", stop);
+    notes.push(button);
+    if (isWhite) keyboard.append(button);
+  }
+  for (const button of notes.filter((item) => item.classList.contains("studio-piano-key-black"))) {
+    keyboard.append(button);
+  }
+}
+
+function attachKeyboardShortcuts() {
+  const keyMap = new Map([
+    ["a", 60], ["w", 61], ["s", 62], ["e", 63], ["d", 64], ["f", 65],
+    ["t", 66], ["g", 67], ["y", 68], ["h", 69], ["u", 70], ["j", 71]
+  ]);
+  const pressed = new Set();
+  const onDown = (event) => {
+    if (!keyMap.has(event.key.toLowerCase()) || event.repeat ||
+        /INPUT|TEXTAREA|SELECT/.test(event.target?.tagName || "")) return;
+    event.preventDefault();
+    const key = event.key.toLowerCase();
+    if (pressed.has(key)) return;
+    pressed.add(key);
+    pianoNoteOn(keyMap.get(key));
+  };
+  const onUp = (event) => {
+    const key = event.key.toLowerCase();
+    if (!pressed.has(key)) return;
+    pressed.delete(key);
+    pianoNoteOff(keyMap.get(key));
+  };
+  window.addEventListener("keydown", onDown);
+  window.addEventListener("keyup", onUp);
+  return () => {
+    window.removeEventListener("keydown", onDown);
+    window.removeEventListener("keyup", onUp);
+  };
+}
+
+function attachEvents() {
+  $("studio-open-pdf").addEventListener("click", async () => {
+    const material = state.materials.find((item) => item.id === $("studio-material-select").value);
+    if (!material) {
+      setStatus("Velg et PDF-partitur først.", "warning");
+      return;
+    }
+    try {
+      await openMaterial(material);
+    } catch (error) {
+      console.error("Could not open lesson PDF", { message: error?.message || "Unknown error" });
+      setStatus("Kunne ikke åpne PDF-filen. Kontroller at du har tilgang.", "error");
+    }
+  });
+  $("studio-prev-page").addEventListener("click", () => {
+    if (state.pageNumber > 1) renderPage(state.pageNumber - 1, { announce: true }).catch(() => {});
+  });
+  $("studio-next-page").addEventListener("click", () => {
+    if (state.pdf && state.pageNumber < state.pdf.numPages) {
+      renderPage(state.pageNumber + 1, { announce: true }).catch(() => {});
+    }
+  });
+  $("studio-pen").addEventListener("click", () => setTool("pen"));
+  $("studio-highlighter").addEventListener("click", () => setTool("highlighter"));
+  document.querySelectorAll("[data-studio-color]").forEach((button) =>
+    button.addEventListener("click", () => setColor(button.dataset.studioColor))
+  );
+  $("studio-clear-page").addEventListener("click", clearCurrentPage);
+
+  const canvas = $("studio-annotation-canvas");
+  canvas.addEventListener("pointerdown", beginStroke);
+  canvas.addEventListener("pointermove", moveStroke);
+  canvas.addEventListener("pointerup", finishStroke);
+  canvas.addEventListener("pointercancel", finishStroke);
+
+  $("studio-piano-toggle").addEventListener("click", () => {
+    const panel = $("studio-piano-panel");
+    panel.hidden = !panel.hidden;
+    $("studio-piano-toggle").setAttribute("aria-expanded", String(!panel.hidden));
+  });
+  $("studio-piano-audio").addEventListener("click", ensureAudio);
+
+  $("studio-material-select").addEventListener("change", () => {
+    const material = state.materials.find((item) => item.id === $("studio-material-select").value);
+    $("studio-open-pdf").disabled = !material;
+  });
+}
+
+function watchViewerResize() {
+  const host = $("studio-pdf-viewport");
+  if (!window.ResizeObserver || !host) return;
+  state.resizeObserver = new ResizeObserver(() => {
+    if (!state.pdf || state.destroyed) return;
+    window.clearTimeout(state.resizeTimer);
+    state.resizeTimer = window.setTimeout(() => {
+      renderPage(state.pageNumber).catch(() => {});
+    }, 180);
+  });
+  state.resizeObserver.observe(host);
+}
+
+export async function initializeLessonStudioTools({ lessonId, roomData }) {
+  state.lessonId = lessonId;
+  state.roomData = roomData;
+  state.role = roomData?.role;
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  state.userId = sessionData?.session?.user?.id;
+  if (!state.userId) throw new Error("Authentication is required for lesson tools.");
+
+  try {
+    await loadAvailableMaterials();
+  } catch (error) {
+    console.error("Lesson PDF library could not be loaded", { message: error?.message || "Unknown error" });
+    setStatus("Kunne ikke hente delte PDF-filer.", "warning");
+  }
+
+  buildPiano();
+  attachEvents();
+  state.removeKeyboardShortcuts = attachKeyboardShortcuts();
+  watchViewerResize();
+  setTool("pen");
+  setColor(state.color);
+  setPageLabel();
+
+  const connected = await connectWorkspaceChannel();
+  if (!connected) {
+    setStatus("Piano og PDF fungerer, men sanntid mellom deltakerne er ikke tilkoblet.", "warning");
+  }
+  return {
+    destroy() {
+      state.destroyed = true;
+      state.resizeObserver?.disconnect();
+      window.clearTimeout(state.resizeTimer);
+      state.removeKeyboardShortcuts?.();
+      for (const midi of [...state.activeNotes.keys()]) releaseNote(midi);
+      state.audioContext?.close?.().catch(() => {});
+      state.pdf?.destroy?.();
+      if (state.channel) supabase.removeChannel(state.channel);
+      state.channel = null;
+      state.connected = false;
+    }
+  };
+}
