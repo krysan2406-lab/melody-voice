@@ -1,0 +1,76 @@
+/* Shared music workspace inside a live lesson */
+.lesson-layout{grid-template-columns:minmax(0,1.18fr) minmax(360px,.92fr);align-items:stretch;gap:18px}
+.lesson-studio-panel{display:flex;min-width:0;min-height:540px;flex-direction:column;gap:12px;padding:18px;border:1px solid rgba(166,138,102,.22);border-radius:10px;background:linear-gradient(155deg,#fbf9f5 0%,#f1ece3 100%);box-shadow:0 18px 42px rgba(41,39,34,.09);color:#292722}
+.lesson-studio-panel[hidden]{display:none!important}
+.lesson-studio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lesson-studio-head h2{margin:3px 0 0;font:400 30px/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
+.lesson-studio-head .eyebrow{margin:0;color:#9a7b55;font-size:8px;letter-spacing:.15em}
+.studio-sync-status{max-width:150px;padding:6px 8px;border:1px solid #ded3c3;border-radius:2px;color:#796e5e;font-size:7px;font-weight:700;letter-spacing:.08em;text-align:center}
+.studio-sync-status[data-state="success"]{border-color:#c8d8c4;color:#54724d;background:#f4f8f0}
+.studio-sync-status[data-state="warning"]{border-color:#e4d2ad;color:#8a6734;background:#fbf6e9}
+.studio-sync-status[data-state="error"]{border-color:#e2c5bd;color:#9b4b3d;background:#fbf0ed}
+.studio-tools-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border:1px solid #e0d8cc;border-radius:4px;background:#f3eee6}
+.studio-tools-tab{min-height:34px;border:1px solid transparent;border-radius:2px;background:transparent;color:#71695d;font:700 8px Manrope,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.studio-tools-tab.is-active{border-color:#d8cbbb;background:#fffdfa;color:#5f4c35;box-shadow:0 2px 8px rgba(41,39,34,.06)}
+.studio-score-panel,.studio-piano-panel{display:flex;min-height:0;flex:1;flex-direction:column;gap:10px}
+.studio-score-panel[hidden],.studio-piano-panel[hidden]{display:none!important}
+.studio-file-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.studio-file-row select{width:100%;min-width:0;min-height:38px;padding:0 10px;border:1px solid #d7cbbb;border-radius:3px;background:#fffdfa;color:#413b33;font:500 10px Manrope,sans-serif}
+.studio-file-row button,.studio-page-actions button,.studio-annotation-tools button,.studio-piano-actions button{min-height:36px;padding:0 11px;border:1px solid #cfc1ad;border-radius:3px;background:#f8f4ed;color:#5d4c37;font:700 8px Manrope,sans-serif;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.studio-file-row button:hover:not(:disabled),.studio-page-actions button:hover:not(:disabled),.studio-annotation-tools button:hover:not(:disabled),.studio-piano-actions button:hover:not(:disabled){transform:translateY(-1px);border-color:#a68a66;background:#eee5d8}
+.studio-file-row button:disabled,.studio-page-actions button:disabled,.studio-annotation-tools button:disabled{opacity:.42;cursor:not-allowed}
+.studio-material-count{color:#938674;font-size:8px;letter-spacing:.1em;text-align:right}
+.studio-page-actions{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.studio-page-actions button{min-width:54px}
+.studio-page-label{flex:1;color:#8c7d68;font-size:8px;font-weight:700;letter-spacing:.12em;text-align:center}
+.studio-annotation-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px;border:1px solid #e2d9cd;border-radius:3px;background:rgba(255,255,255,.55)}
+.studio-annotation-tools button{min-height:30px;padding:0 9px;font-size:7px}
+.studio-annotation-tools button.is-active{border-color:#9c7b52;background:#e9dece;color:#513f2a}
+.studio-color-button{display:inline-flex;align-items:center;gap:6px}
+.studio-color-swatch{width:11px;height:11px;border:1px solid rgba(0,0,0,.15);border-radius:50%;background:var(--swatch)}
+.studio-color-button.is-active{outline:2px solid rgba(166,138,102,.35);outline-offset:1px}
+.studio-score-viewport{position:relative;display:flex;min-height:250px;max-height:calc(74vh - 205px);flex:1;align-items:flex-start;justify-content:center;overflow:auto;padding:10px;border:1px solid #ded5c8;border-radius:4px;background:radial-gradient(ellipse at 50% 20%,#f5f0e8,#e8e1d6)}
+.studio-score-viewport[hidden]{display:none!important}
+.studio-score-empty{display:flex;max-width:300px;min-height:210px;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#8b806e;text-align:center}
+.studio-score-empty[hidden]{display:none!important}
+.studio-score-empty strong{font:400 24px 'Cormorant Garamond',Georgia,serif;color:#65553f}
+.studio-score-empty p{margin:0;font-size:9px;line-height:1.7}
+.studio-pdf-page-shell{position:relative;display:inline-block;max-width:100%;align-self:flex-start;box-shadow:0 9px 25px rgba(41,39,34,.16);background:#fff}
+.studio-pdf-page-shell[hidden]{display:none!important}
+#studio-pdf-canvas{display:block;max-width:none;background:#fff}
+#studio-annotation-canvas{position:absolute;inset:0;z-index:2;display:block;max-width:none;touch-action:none;cursor:crosshair}
+#studio-annotation-canvas[data-tool="highlighter"]{cursor:cell}
+.studio-score-footnote{margin:0;color:#928775;font-size:8px;line-height:1.5}
+.studio-piano-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.studio-piano-actions p{margin:0;color:#877b68;font-size:8px;line-height:1.5}
+#studio-piano-audio.is-active{border-color:#b6c8ac;background:#edf4e9;color:#4f7148}
+.studio-piano-instructions{margin:0;color:#8a7c69;font-size:8px;line-height:1.6}
+.studio-piano-keyboard{position:relative;display:flex;width:100%;height:154px;overflow:hidden;border:1px solid #b9ad9c;border-radius:3px;background:#2a2824;user-select:none;touch-action:none}
+.studio-piano-key{position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:0;cursor:pointer;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+.studio-piano-key-white{z-index:1;height:100%;border-right:1px solid #c8c1b7;border-bottom:3px solid #c6bfb4;border-radius:0 0 3px 3px;background:linear-gradient(180deg,#fffefa 0%,#f5f2eb 85%,#e9e2d7 100%);color:#9a8d7b;flex:1 1 0}
+.studio-piano-key-white span{padding-bottom:7px;font:600 8px Manrope,sans-serif;pointer-events:none}
+.studio-piano-key-black{position:absolute;z-index:3;top:0;width:24px;height:63%;border:1px solid #111;border-radius:0 0 3px 3px;background:linear-gradient(110deg,#3e3b36,#111 58%,#2f2c27);box-shadow:0 3px 5px rgba(0,0,0,.35);color:#d7c7ad}
+.studio-piano-key-white.is-pressed{background:linear-gradient(180deg,#e6d8c3,#cdb99a);border-bottom-color:#ad926c}
+.studio-piano-key-black.is-pressed{background:linear-gradient(110deg,#9d8059,#5f4931 65%,#88704f);border-color:#b59a74;transform:translateY(1px)}
+.studio-piano-note{display:flex;align-items:center;gap:8px;color:#8c7f6d;font-size:8px}
+.studio-piano-note::before{width:6px;height:6px;border-radius:50%;background:#a68a66;content:""}
+.studio-mobile-hint{display:none;color:#938674;font-size:8px;line-height:1.5}
+@media(max-width:980px){
+  .lesson-layout{grid-template-columns:minmax(0,1fr)}
+  .lesson-studio-panel{min-height:580px}
+  .studio-score-viewport{max-height:none;min-height:380px}
+}
+@media(max-width:620px){
+  .lesson-studio-panel{padding:14px;min-height:530px}
+  .lesson-studio-head h2{font-size:27px}
+  .studio-file-row{grid-template-columns:minmax(0,1fr) auto}
+  .studio-score-viewport{min-height:340px;padding:7px}
+  .studio-piano-keyboard{height:126px}
+  .studio-piano-key-black{width:19px}
+  .studio-mobile-hint{display:block}
+  .studio-annotation-tools{gap:5px}
+  .studio-annotation-tools button{padding:0 7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .studio-tools-tab,.studio-file-row button,.studio-page-actions button,.studio-annotation-tools button,.studio-piano-actions button{transition:none}
+}
