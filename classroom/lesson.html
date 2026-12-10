@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-6">
-  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261210-2">
+  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261210-3">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -51,13 +51,23 @@
           <span id="lesson-session-detail">Sikker tilkobling</span>
         </div>
       </section>
-      <section class="lesson-layout" aria-label="Melody Voice digitalt undervisningsrom">
-        <div class="lesson-main">
+      <section class="lesson-layout lesson-workspace-layout" aria-label="Melody Voice digitalt undervisningsrom">
+        <div class="lesson-main lesson-workspace-main">
           <div class="lesson-heading">
             <div><p class="eyebrow">LIVE UNDERVISNING</p><h2>Din undervisning.</h2></div>
             <span class="demo-label" id="lesson-room-badge">SIKKERT ROM</span>
           </div>
-          <section class="video-stage" aria-label="Videorom">
+
+          <section class="lesson-workspace-frame" id="lesson-workspace-frame" data-mode="video" aria-label="Felles arbeidsområde">
+            <nav class="workspace-mode-tabs" id="workspace-mode-tabs" aria-label="Velg arbeidsområde" hidden>
+              <button type="button" class="workspace-mode-tab is-active" data-room-mode="video" aria-pressed="true"><span>01</span> VIDEO</button>
+              <button type="button" class="workspace-mode-tab" data-room-mode="piano" aria-pressed="false"><span>02</span> PIANO</button>
+              <button type="button" class="workspace-mode-tab" data-room-mode="pdf" aria-pressed="false"><span>03</span> NOTER / PDF</button>
+              <button type="button" class="workspace-mode-tab" data-room-mode="link" aria-pressed="false"><span>04</span> LENKE</button>
+            </nav>
+
+            <div class="lesson-workspace-stage" id="lesson-workspace-stage">
+              <section class="video-stage" aria-label="Videorom">
             <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><span class="stage-caption">LIVE VIDEO</span></div>
             <div class="jitsi-container" id="jitsi-container" aria-label="Sikker videoforbindelse">
               <section class="lesson-prejoin" id="lesson-prejoin" hidden aria-labelledby="prejoin-title">
@@ -114,23 +124,19 @@
 
             </div>
           </section>
-          <div class="room-note"><span class="note-mark">✳</span><p><strong>Et trygt rom for utvikling.</strong> Bare eleven og læreren som er knyttet til denne timen, får tilgang til videorommet.</p></div>
-        </div>
-        <aside class="lesson-aside lesson-studio-panel" id="lesson-studio-workspace" hidden aria-label="Felles musikkverktøy">
-          <div class="lesson-studio-head">
-            <div>
-              <p class="eyebrow">MELODY VOICE · LIVE WORKSPACE</p>
-              <h2>Musikkrommet.</h2>
-            </div>
-            <span class="studio-sync-status" id="studio-sync-status" data-state="info">KOBLER TIL …</span>
-          </div>
+              <aside class="lesson-studio-panel" id="lesson-studio-workspace" hidden aria-label="Felles musikkverktøy">
+                <div class="lesson-studio-head">
+                  <div>
+                    <p class="eyebrow">MELODY VOICE · LIVE WORKSPACE</p>
+                    <h2 id="workspace-panel-title">Musikkrommet.</h2>
+                  </div>
+                  <div class="studio-header-actions">
+                    <span class="studio-sync-status" id="studio-sync-status" data-state="info">KOBLER TIL …</span>
+                    <button type="button" class="studio-return-video" data-room-mode="video" aria-label="Gå tilbake til video">VIDEO ↗</button>
+                  </div>
+                </div>
 
-          <div class="studio-tools-tabs" role="tablist" aria-label="Undervisningsverktøy">
-            <button type="button" class="studio-tools-tab is-active" data-studio-panel="score" role="tab" aria-selected="true">NOTER OG PDF</button>
-            <button type="button" class="studio-tools-tab" data-studio-panel="piano" role="tab" aria-selected="false">PIANINO</button>
-          </div>
-
-          <section class="studio-score-panel" id="studio-score-panel" role="tabpanel">
+                <section class="studio-score-panel" id="studio-score-panel" role="tabpanel">
             <div class="studio-file-row">
               <select id="studio-material-select" aria-label="Velg delt PDF-partitur">
                 <option value="">Velg et delt PDF-partitur …</option>
@@ -174,7 +180,8 @@
             <button type="button" id="studio-piano-toggle" class="studio-tools-tab" aria-expanded="false">ÅPNE PIANINO UNDER PARTITURET ↓</button>
           </section>
 
-          <section class="studio-piano-panel" id="studio-piano-panel" role="tabpanel" hidden>
+          
+                <section class="studio-piano-panel" id="studio-piano-panel" role="tabpanel" hidden>
             <div class="studio-piano-actions">
               <button type="button" id="studio-piano-audio">AKTIVER PIANOLYD</button>
               <span class="studio-piano-note">C4 – B5 · 2 oktaver</span>
@@ -182,13 +189,43 @@
             <div class="studio-piano-keyboard" id="studio-piano-keyboard" aria-label="Interaktivt piano med to oktaver"></div>
             <p class="studio-piano-instructions">Spill ved å trykke på tangentene eller bruk tastene A–J på tastaturet. Begge deltakerne må aktivere pianolyden på sin egen enhet for å høre tonene.</p>
           </section>
-          <p class="studio-mobile-hint">På mobil: bruk Noter/PDF og Pianino-fanene for å bytte mellom verktøyene.</p>
-        </aside>
+
+                <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Eksternt undervisningsmateriale">
+                  <div class="studio-link-intro">
+                    <p class="eyebrow">EKSTERNT MATERIALE</p>
+                    <h3>Åpne en ressurs.</h3>
+                    <p>Del en nettside, et interaktivt øvingsverktøy eller en video med eleven. Lenken åpnes her hvis nettsiden tillater innebygging.</p>
+                  </div>
+                  <form class="studio-link-form" id="studio-link-form">
+                    <label for="studio-link-url">NETTADRESSE</label>
+                    <div class="studio-file-row">
+                      <input id="studio-link-url" type="url" inputmode="url" autocomplete="url" placeholder="https:// …" required>
+                      <button type="submit">ÅPNE ↗</button>
+                    </div>
+                    <div class="studio-link-actions">
+                      <span id="studio-link-status" role="status" aria-live="polite">Bare sikre HTTPS-lenker støttes.</span>
+                      <button type="button" id="studio-link-new-tab" disabled>ÅPNE I NY FANE ↗</button>
+                    </div>
+                  </form>
+                  <div class="studio-link-frame-wrap" id="studio-link-frame-wrap" hidden>
+                    <iframe id="studio-resource-frame" title="Ekstern undervisningsressurs" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation" allowfullscreen></iframe>
+                  </div>
+                  <div class="studio-link-empty" id="studio-link-empty">
+                    <span>↗</span>
+                    <strong>Din eksterne ressurs vises her.</strong>
+                    <small>Noen nettsider tillater ikke visning inne i andre tjenester. Da kan du åpne lenken i en ny fane.</small>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          </section>
+          <div class="room-note"><span class="note-mark">✳</span><p><strong>Et trygt rom for utvikling.</strong> Bare eleven og læreren som er knyttet til denne timen, får tilgang til videorommet og de delte verktøyene.</p></div>
+        </div>
       </section>
     </main>
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-room.js?v=20261210-2"></script>
+  <script type="module" src="./assets/js/lesson-room.js?v=20261210-3"></script>
 </body>
 </html>
