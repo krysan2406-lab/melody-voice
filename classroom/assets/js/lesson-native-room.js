@@ -1,0 +1,535 @@
+import { supabase } from "./core/supabase-client.js";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261210-7";
+
+const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
+const $ = (id) => document.getElementById(id);
+
+const state = {
+  roomData: null,
+  conference: null,
+  localTracks: [],
+  videoTracks: [],
+  mixedAudioTrack: null,
+  audioContext: null,
+  mixDestination: null,
+  pianoOutput: null,
+  microphoneStream: null,
+  microphoneSource: null,
+  microphoneGain: null,
+  cameraEnabled: false,
+  microphoneEnabled: false,
+  previewStream: null,
+  studioTools: null,
+  connected: false,
+  joining: false,
+  disposed: false,
+  tiles: new Map()
+};
+
+function setStatus(message, isError = false) {
+  const node = $("lesson-room-status");
+  if (node) node.textContent = message;
+  if (isError) {
+    const badge = $("lesson-room-badge");
+    if (badge) badge.textContent = "TILKOBLING FEILET";
+  }
+}
+
+function showError(message) {
+  setStatus(message, true);
+  $("lesson-room-placeholder").hidden = false;
+  $("lesson-prejoin").hidden = true;
+  $("meeting-grid").hidden = true;
+}
+
+function setWorkspaceMode(mode) {
+  if (!["video", "piano", "pdf", "link"].includes(mode)) return;
+  const frame = $("lesson-workspace-frame");
+  const panel = $("lesson-studio-workspace");
+  if (!frame || !panel) return;
+  frame.dataset.mode = mode;
+  panel.hidden = mode === "video";
+  $("workspace-mode-tabs").hidden = false;
+  $("studio-score-panel").hidden = mode !== "pdf";
+  $("studio-piano-panel").hidden = mode !== "piano";
+  $("studio-link-panel").hidden = mode !== "link";
+  const title = $("workspace-panel-title");
+  if (title) title.textContent = ({
+    piano: "Interaktivt piano.",
+    pdf: "Noter og partitur.",
+    link: "Eksterne ressurser."
+  })[mode] || "Musikkrommet.";
+  document.querySelectorAll("[data-room-mode]").forEach((button) => {
+    const active = button.dataset.roomMode === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  state.studioTools?.broadcastMode?.(mode);
+}
+
+document.querySelectorAll("[data-room-mode]").forEach((button) => {
+  button.addEventListener("click", () => setWorkspaceMode(button.dataset.roomMode));
+});
+window.addEventListener("lesson-workspace-mode", (event) => {
+  const mode = event.detail?.mode;
+  if (!["video", "piano", "pdf", "link"].includes(mode)) return;
+  setWorkspaceMode(mode);
+});
+
+function syncPrejoinControls() {
+  $("prejoin-camera-toggle").setAttribute("aria-pressed", String(state.cameraEnabled));
+  $("prejoin-mic-toggle").setAttribute("aria-pressed", String(state.microphoneEnabled));
+  $("prejoin-camera-label").textContent = state.cameraEnabled ? "Slå av kamera" : "Slå på kamera";
+  $("prejoin-mic-label").textContent = state.microphoneEnabled ? "Slå av mikrofon" : "Slå på mikrofon";
+}
+
+function syncCallControls() {
+  const mic = $("native-mic-toggle");
+  const camera = $("native-camera-toggle");
+  mic.textContent = state.microphoneEnabled ? "SLÅ AV MIKROFON" : "SLÅ PÅ MIKROFON";
+  mic.setAttribute("aria-pressed", String(state.microphoneEnabled));
+  camera.textContent = state.cameraEnabled ? "SLÅ AV KAMERA" : "SLÅ PÅ KAMERA";
+  camera.setAttribute("aria-pressed", String(state.cameraEnabled));
+}
+
+async function refreshDevices() {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const fill = (select, kind, fallback) => {
+    const selected = select.value;
+    const items = devices.filter((device) => device.kind === kind);
+    select.replaceChildren(new Option(fallback, ""));
+    items.forEach((device, index) => {
+      select.add(new Option(device.label || `${fallback} ${index + 1}`, device.deviceId));
+    });
+    if (items.some((device) => device.deviceId === selected)) select.value = selected;
+  };
+  fill($("prejoin-camera"), "videoinput", "Standard kamera");
+  fill($("prejoin-microphone"), "audioinput", "Standard mikrofon");
+}
+
+function stopPreview() {
+  state.previewStream?.getTracks().forEach((track) => track.stop());
+  state.previewStream = null;
+  const video = $("prejoin-video");
+  video.srcObject = null;
+  video.hidden = true;
+  $("prejoin-preview-empty").hidden = false;
+}
+
+async function updatePreview() {
+  stopPreview();
+  if (!state.cameraEnabled && !state.microphoneEnabled) {
+    $("prejoin-hint").textContent = "Kamera og mikrofon er avslått til du slår dem på.";
+    return;
+  }
+  try {
+    const constraints = {
+      audio: state.microphoneEnabled
+        ? ($("prejoin-microphone").value ? { deviceId: { exact: $("prejoin-microphone").value } } : true)
+        : false,
+      video: state.cameraEnabled
+        ? ($("prejoin-camera").value ? { deviceId: { exact: $("prejoin-camera").value } } : true)
+        : false
+    };
+    state.previewStream = await navigator.mediaDevices.getUserMedia(constraints);
+    const video = $("prejoin-video");
+    const previewEmpty = $("prejoin-preview-empty");
+    if (state.cameraEnabled) {
+      video.srcObject = state.previewStream;
+      video.hidden = false;
+      previewEmpty.hidden = true;
+    }
+    $("prejoin-hint").textContent = "Enhetene er klare. Forhåndsvisningen vises bare for deg.";
+    await refreshDevices();
+  } catch (error) {
+    state.cameraEnabled = false;
+    state.microphoneEnabled = false;
+    stopPreview();
+    syncPrejoinControls();
+    $("prejoin-hint").textContent = error?.name === "NotAllowedError"
+      ? "Nettleseren blokkerte tilgang. Tillat kamera og mikrofon i nettleserinnstillingene."
+      : "Kunne ikke åpne enhetene. Kontroller tillatelsene og prøv igjen.";
+  }
+}
+
+async function loadJitsiLibrary() {
+  if (window.JitsiMeetJS) return;
+  await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://8x8.vc/libs/lib-jitsi-meet.min.js";
+    script.async = true;
+    script.onload = () => window.JitsiMeetJS ? resolve() : reject(new Error("lib-jitsi-meet ble ikke initialisert."));
+    script.onerror = () => reject(new Error("Kunne ikke laste lib-jitsi-meet fra 8x8."));
+    document.head.append(script);
+  });
+}
+
+async function createAudioMix() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) throw new Error("Nettleseren støtter ikke Web Audio API.");
+
+  const context = new AudioContextClass();
+  await context.resume();
+  const mixDestination = context.createMediaStreamDestination();
+  const pianoOutput = context.createGain();
+  pianoOutput.gain.value = 0.88;
+  pianoOutput.connect(mixDestination);
+  pianoOutput.connect(context.destination);
+
+  const microphoneGain = context.createGain();
+  microphoneGain.gain.value = 0;
+  microphoneGain.connect(mixDestination);
+
+  state.audioContext = context;
+  state.mixDestination = mixDestination;
+  state.pianoOutput = pianoOutput;
+  state.microphoneGain = microphoneGain;
+
+  if (state.microphoneEnabled) await connectMicrophone();
+  const tracks = window.JitsiMeetJS.createLocalTracksFromMediaStreams([{
+    mediaType: "audio",
+    sourceType: "piano-mix",
+    stream: mixDestination.stream
+  }]);
+  if (!tracks?.length) throw new Error("Kunne ikke opprette lydsporet for piano og mikrofon.");
+  state.mixedAudioTrack = tracks[0];
+  return state.mixedAudioTrack;
+}
+
+async function connectMicrophone() {
+  if (state.microphoneSource) {
+    state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.025);
+    return;
+  }
+  const deviceId = $("prejoin-microphone").value;
+  const constraints = {
+    audio: {
+      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true
+    },
+    video: false
+  };
+  state.microphoneStream = await navigator.mediaDevices.getUserMedia(constraints);
+  state.microphoneSource = state.audioContext.createMediaStreamSource(state.microphoneStream);
+  state.microphoneSource.connect(state.microphoneGain);
+  state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.04);
+}
+
+async function enableMicrophone(enabled) {
+  if (!state.audioContext || !state.microphoneGain) return;
+  if (enabled) {
+    await connectMicrophone();
+  } else {
+    state.microphoneGain.gain.setTargetAtTime(0, state.audioContext.currentTime, 0.025);
+  }
+  state.microphoneEnabled = enabled;
+  syncCallControls();
+}
+
+function createVideoTile(participantId, isLocal, displayName) {
+  const key = isLocal ? "local" : String(participantId || "remote");
+  if (state.tiles.has(key)) return state.tiles.get(key);
+  const tile = document.createElement("article");
+  tile.className = "native-video-tile" + (isLocal ? " is-local" : "");
+  const video = document.createElement("video");
+  video.autoplay = true;
+  video.playsInline = true;
+  video.muted = isLocal;
+  video.setAttribute("aria-label", isLocal ? "Din kameravisning" : "Kameravisning fra deltaker");
+  const label = document.createElement("span");
+  label.className = "native-video-label";
+  label.textContent = displayName || (isLocal ? state.roomData.display_name : "Deltaker");
+  tile.append(video, label);
+  $("meeting-grid").append(tile);
+  state.tiles.set(key, { tile, video, label });
+  $("meeting-grid").hidden = false;
+  return state.tiles.get(key);
+}
+
+function participantName(participantId) {
+  const participant = state.conference?.getParticipantById?.(participantId);
+  return participant?.getDisplayName?.() || "Deltaker";
+}
+
+function handleTrackAdded(track) {
+  if (track.getType() === "video") {
+    const isLocal = track.isLocal();
+    const id = isLocal ? "local" : track.getParticipantId();
+    const displayName = isLocal ? state.roomData.display_name : participantName(id);
+    const tile = createVideoTile(id, isLocal, displayName);
+    const existing = tile.video.dataset.trackId;
+    if (existing && existing !== track.getId()) {
+      const oldTrack = document.getElementById(`native-track-${existing}`);
+      oldTrack?.remove();
+    }
+    tile.video.id = `native-track-${track.getId()}`;
+    tile.video.dataset.trackId = track.getId();
+    track.attach(tile.video);
+    tile.tile.classList.remove("is-audio-only");
+  } else if (track.getType() === "audio" && !track.isLocal()) {
+    const audio = document.createElement("audio");
+    audio.id = `native-track-${track.getId()}`;
+    audio.autoplay = true;
+    audio.playsInline = true;
+    audio.dataset.participantId = track.getParticipantId();
+    $("native-audio-host").append(audio);
+    track.attach(audio);
+    audio.play?.().catch(() => {
+      setStatus("Trykk på siden for å aktivere lyd fra den andre deltakeren.");
+    });
+    const tile = createVideoTile(track.getParticipantId(), false, participantName(track.getParticipantId()));
+    tile.tile.classList.add("is-audio-only");
+  }
+}
+
+function handleTrackRemoved(track) {
+  const trackId = track.getId();
+  const node = document.getElementById(`native-track-${trackId}`);
+  if (node) {
+    try { track.detach(node); } catch { /* Track may already be detached. */ }
+    node.remove();
+  }
+  if (track.getType() === "video") {
+    const key = track.isLocal() ? "local" : String(track.getParticipantId());
+    const tile = state.tiles.get(key);
+    tile?.tile.remove();
+    state.tiles.delete(key);
+  }
+}
+
+function registerConferenceEvents(conference) {
+  const events = window.JitsiMeetJS.events.conference;
+  conference.on(events.TRACK_ADDED, handleTrackAdded);
+  conference.on(events.TRACK_REMOVED, handleTrackRemoved);
+  conference.on(events.CONFERENCE_JOINED, async () => {
+    state.connected = true;
+    $("lesson-prejoin").hidden = true;
+    $("lesson-room-placeholder").hidden = true;
+    $("meeting-grid").hidden = false;
+    $("native-call-controls").hidden = false;
+    $("workspace-mode-tabs").hidden = false;
+    $("lesson-studio-workspace").hidden = true;
+    $("lesson-workspace-frame").dataset.mode = "video";
+    $("lesson-room-badge").textContent = state.roomData.role === "teacher" ? "LÆRER · LIVE" : "ELEV · LIVE";
+    setStatus("Du er tilkoblet det private undervisningsrommet.");
+
+    try {
+      state.studioTools = await initializeLessonStudioTools({
+        lessonId,
+        roomData: state.roomData,
+        audioContext: state.audioContext,
+        pianoDestination: state.pianoOutput
+      });
+    } catch (error) {
+      console.error("Lesson workspace tools failed", { message: error?.message || "Unknown error" });
+      $("studio-sync-status").textContent = "VERKTØY UTILGJENGELIGE";
+      $("studio-sync-status").dataset.state = "error";
+    }
+  });
+  conference.on(events.CONFERENCE_LEFT, () => {
+    setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
+    $("native-call-controls").hidden = true;
+    $("meeting-grid").hidden = true;
+  });
+  conference.on(events.USER_JOINED, (id) => {
+    createVideoTile(id, false, participantName(id));
+    setStatus("En deltaker ble med i undervisningsrommet.");
+  });
+  conference.on(events.USER_LEFT, (id) => {
+    const tile = state.tiles.get(String(id));
+    tile?.tile.remove();
+    state.tiles.delete(String(id));
+  });
+}
+
+async function createCameraTracks() {
+  if (!state.cameraEnabled) return [];
+  const cameraDeviceId = $("prejoin-camera").value || undefined;
+  return await window.JitsiMeetJS.createLocalTracks({
+    devices: ["video"],
+    ...(cameraDeviceId ? { cameraDeviceId } : {}),
+    resolution: "720"
+  });
+}
+
+async function joinMeeting() {
+  if (state.joining || !state.roomData) return;
+  state.joining = true;
+  $("prejoin-join").disabled = true;
+  $("prejoin-join").querySelector("span").textContent = "Kobler til det private rommet …";
+  setStatus("Oppretter sikker video- og lydforbindelse …");
+  stopPreview();
+
+  try {
+    await loadJitsiLibrary();
+    window.JitsiMeetJS.init({ enableAnalyticsLogging: false });
+
+    const audioTrack = await createAudioMix();
+    const cameraTracks = await createCameraTracks();
+    state.videoTracks = cameraTracks;
+    state.localTracks = [...cameraTracks, audioTrack];
+
+    const roomName = String(state.roomData.room_name || "").split("/").pop();
+    if (!roomName || !state.roomData.app_id || !state.roomData.jwt) {
+      throw new Error("Møteinformasjonen er ufullstendig.");
+    }
+
+    const conference = await window.JitsiMeetJS.joinConference(
+      roomName,
+      state.roomData.app_id,
+      state.roomData.jwt,
+      { tracks: state.localTracks }
+    );
+    state.conference = conference;
+    registerConferenceEvents(conference);
+
+    // The conference join runs asynchronously after joinConference resolves.
+    setStatus("Forbinder video, mikrofon og pianolyd …");
+  } catch (error) {
+    console.error("Native Jitsi room failed", {
+      name: error?.name || null,
+      message: error?.message || "Unknown error"
+    });
+    showError(error?.message || "Kunne ikke koble til videorommet.");
+    state.joining = false;
+    $("prejoin-join").disabled = false;
+    $("prejoin-join").querySelector("span").textContent = "Prøv å koble til igjen";
+  }
+}
+
+async function leaveMeeting() {
+  try {
+    state.studioTools?.destroy?.();
+    state.studioTools = null;
+    if (state.conference) await state.conference.leave();
+  } catch (error) {
+    console.warn("Error while leaving native room", { message: error?.message || "Unknown error" });
+  } finally {
+    cleanupAudioGraph();
+    state.conference = null;
+    state.connected = false;
+    setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
+    $("native-call-controls").hidden = true;
+    $("meeting-grid").hidden = true;
+  }
+}
+
+function cleanupAudioGraph() {
+  state.microphoneStream?.getTracks().forEach((track) => track.stop());
+  state.mixDestination?.stream?.getTracks?.().forEach((track) => track.stop());
+  state.audioContext?.close?.().catch(() => {});
+  state.microphoneStream = null;
+  state.microphoneSource = null;
+  state.microphoneGain = null;
+  state.mixDestination = null;
+  state.pianoOutput = null;
+  state.audioContext = null;
+}
+
+async function startLessonRoom() {
+  if (!lessonId) {
+    showError("Åpne et planlagt undervisningsrom fra kalenderen.");
+    return;
+  }
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData?.session?.user) {
+    window.location.replace("./index.html");
+    return;
+  }
+
+  setStatus("Kontrollerer tilgangen til undervisningstimen …");
+  const { data, error } = await supabase.functions.invoke("create-lesson-room-token", {
+    body: { lesson_id: lessonId }
+  });
+  if (error || !data?.jwt || !data?.app_id || !data?.room_name) {
+    let message = data?.error || error?.message || "Kunne ikke opprette en sikker videoforbindelse.";
+    if (error?.context instanceof Response) {
+      try {
+        const payload = await error.context.clone().json();
+        message = payload?.error || message;
+      } catch { /* Keep the safe fallback. */ }
+    }
+    throw new Error(message);
+  }
+
+  const homeRoute = data.role === "teacher" ? "./teacher-dashboard.html" : "./dashboard.html";
+  $("lessonHomeLink").href = homeRoute;
+  $("lessonExitLink").href = homeRoute;
+  $("lessonHomeLink").dataset.roleReady = "true";
+  $("lessonExitLink").dataset.roleReady = "true";
+  state.roomData = data;
+
+  if ($("lesson-session-detail")) {
+    const duration = Number(data.duration_minutes);
+    $("lesson-session-detail").textContent = duration > 0
+      ? `${data.subject || "Undervisning"} · ${duration} MIN`
+      : (data.subject || "Privat undervisning");
+  }
+  $("prejoin-name").value = data.display_name || "";
+  $("lesson-prejoin").hidden = false;
+  $("lesson-room-placeholder").hidden = true;
+  $("prejoin-join").disabled = false;
+  setStatus("Tilgang godkjent. Kontroller kamera og mikrofon før du går inn.");
+  await refreshDevices().catch(() => {});
+}
+
+$("prejoin-camera-toggle").addEventListener("click", async () => {
+  state.cameraEnabled = !state.cameraEnabled;
+  syncPrejoinControls();
+  await updatePreview();
+});
+$("prejoin-mic-toggle").addEventListener("click", async () => {
+  state.microphoneEnabled = !state.microphoneEnabled;
+  syncPrejoinControls();
+  await updatePreview();
+});
+$("prejoin-camera").addEventListener("change", () => { if (state.cameraEnabled) updatePreview(); });
+$("prejoin-microphone").addEventListener("change", () => { if (state.microphoneEnabled) updatePreview(); });
+$("prejoin-join").addEventListener("click", joinMeeting);
+
+$("native-mic-toggle").addEventListener("click", async () => {
+  try {
+    await enableMicrophone(!state.microphoneEnabled);
+  } catch (error) {
+    setStatus("Kunne ikke få tilgang til mikrofonen.", true);
+  }
+});
+$("native-camera-toggle").addEventListener("click", async () => {
+  try {
+    if (state.cameraEnabled) {
+      for (const track of state.videoTracks) await track.mute();
+      state.cameraEnabled = false;
+    } else {
+      if (!state.videoTracks.length) {
+        const tracks = await createCameraTracks();
+        for (const track of tracks) {
+          state.videoTracks.push(track);
+          state.localTracks.push(track);
+          await state.conference.addTrack(track);
+        }
+      }
+      for (const track of state.videoTracks) await track.unmute();
+      state.cameraEnabled = true;
+    }
+    syncCallControls();
+  } catch (error) {
+    setStatus("Kunne ikke endre kamerainnstillingen.", true);
+  }
+});
+$("native-leave").addEventListener("click", leaveMeeting);
+
+window.addEventListener("pagehide", () => {
+  state.disposed = true;
+  state.studioTools?.destroy?.();
+  state.conference?.dispose?.();
+  cleanupAudioGraph();
+}, { once: true });
+
+startLessonRoom().catch((error) => {
+  console.error("Native lesson initialization failed", { message: error?.message || "Unknown error" });
+  showError(error?.message || "Kunne ikke klargjøre undervisningsrommet.");
+});
