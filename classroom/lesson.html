@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-6">
+  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261210-1">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -115,24 +116,79 @@
           </section>
           <div class="room-note"><span class="note-mark">✳</span><p><strong>Et trygt rom for utvikling.</strong> Bare eleven og læreren som er knyttet til denne timen, får tilgang til videorommet.</p></div>
         </div>
-        <aside class="lesson-aside">
-          <section class="tools-card" aria-labelledby="tools-title">
-            <p class="eyebrow">UNDERVISNINGSVERKTØY</p><h2 id="tools-title">Studioverktøy.</h2>
-            <p class="tools-intro">Vi bygger et samlet arbeidsrom for vokal- og pianoundervisning.</p>
-            <div class="tool-list">
-              <div class="tool-item"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="8" width="26" height="16" rx="2"></rect><path d="M9 8v10m6-10v10m6-10v10m-12 0h18M12 8v6m6-6v6m6-6v6"></path></svg></span><span class="tool-copy"><strong>Interaktivt piano</strong><small>Spill og øv sammen</small></span><span class="tool-soon">SNART</span></div>
-              <div class="tool-item"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="19" rx="2"></rect><path d="m10 17 5-6 3 3 4-5m-10 18h8m-4-5v5"></path></svg></span><span class="tool-copy"><strong>Felles tavle</strong><small>Tegn, skriv og forklar</small></span><span class="tool-soon">SNART</span></div>
-              <div class="tool-item"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 4h12l5 5v19H8z"></path><path d="M20 4v6h5M12 15h9m-9 5h9m-9 5h6"></path></svg></span><span class="tool-copy"><strong>Noter og øvelser</strong><small>Del materiale til timen</small></span><span class="tool-soon">SNART</span></div>
-              <div class="tool-item"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 7h22v16H14l-7 5v-5H5z"></path><path d="M10 13h12m-12 5h8"></path></svg></span><span class="tool-copy"><strong>Chat</strong><small>Små beskjeder underveis</small></span><span class="tool-soon">SNART</span></div>
+        <aside class="lesson-aside lesson-studio-panel" id="lesson-studio-workspace" hidden aria-label="Felles musikkverktøy">
+          <div class="lesson-studio-head">
+            <div>
+              <p class="eyebrow">MELODY VOICE · LIVE WORKSPACE</p>
+              <h2>Musikkrommet.</h2>
             </div>
+            <span class="studio-sync-status" id="studio-sync-status" data-state="info">KOBLER TIL …</span>
+          </div>
+
+          <div class="studio-tools-tabs" role="tablist" aria-label="Undervisningsverktøy">
+            <button type="button" class="studio-tools-tab is-active" data-studio-panel="score" role="tab" aria-selected="true">NOTER OG PDF</button>
+            <button type="button" class="studio-tools-tab" data-studio-panel="piano" role="tab" aria-selected="false">PIANINO</button>
+          </div>
+
+          <section class="studio-score-panel" id="studio-score-panel" role="tabpanel">
+            <div class="studio-file-row">
+              <select id="studio-material-select" aria-label="Velg delt PDF-partitur">
+                <option value="">Velg et delt PDF-partitur …</option>
+              </select>
+              <button type="button" id="studio-open-pdf" disabled>ÅPNE ↗</button>
+            </div>
+            <div class="studio-material-count" id="studio-material-count">0 PDF</div>
+
+            <div class="studio-page-actions">
+              <button type="button" id="studio-prev-page" disabled>← FORRIGE</button>
+              <span class="studio-page-label" id="studio-page-label">INGEN PARTITUR</span>
+              <button type="button" id="studio-next-page" disabled>NESTE →</button>
+            </div>
+
+            <div class="studio-annotation-tools" aria-label="Tegneverktøy">
+              <button type="button" id="studio-pen" class="is-active">PENN</button>
+              <button type="button" id="studio-highlighter">MARKØR</button>
+              <button type="button" class="studio-color-button is-active" data-studio-color="#b34d3c" aria-label="Rød farge" title="Rød">
+                <span class="studio-color-swatch" style="--swatch:#b34d3c"></span>
+              </button>
+              <button type="button" class="studio-color-button" data-studio-color="#315e91" aria-label="Blå farge" title="Blå">
+                <span class="studio-color-swatch" style="--swatch:#315e91"></span>
+              </button>
+              <button type="button" class="studio-color-button" data-studio-color="#292722" aria-label="Sort farge" title="Sort">
+                <span class="studio-color-swatch" style="--swatch:#292722"></span>
+              </button>
+              <button type="button" id="studio-clear-page" disabled>RYDD SIDE</button>
+            </div>
+
+            <div class="studio-score-viewport" id="studio-pdf-viewport">
+              <div class="studio-score-empty" id="studio-score-empty">
+                <strong>Åpne et partitur.</strong>
+                <p id="studio-empty-message">Velg en PDF fra det delte undervisningsmateriellet. Læreren må dele filen med eleven først.</p>
+              </div>
+              <div class="studio-pdf-page-shell" id="studio-pdf-page-shell" hidden>
+                <canvas id="studio-pdf-canvas" aria-label="PDF-partitur"></canvas>
+                <canvas id="studio-annotation-canvas" data-tool="pen" aria-label="Felles tegneflate over partituret"></canvas>
+              </div>
+            </div>
+            <p class="studio-score-footnote"><strong id="studio-active-file">Ingen fil valgt</strong> · Markeringer lagres og vises hos både lærer og elev.</p>
+            <button type="button" id="studio-piano-toggle" class="studio-tools-tab" aria-expanded="false">ÅPNE PIANINO UNDER PARTITURET ↓</button>
           </section>
-          <section class="next-card"><span class="next-symbol" aria-hidden="true">M</span><div><p class="eyebrow">MELODY VOICE CLASSROOM</p><h3>Et rom for utvikling.</h3><p>Personlig undervisning, med digitale verktøy som støtter læringen.</p></div></section>
+
+          <section class="studio-piano-panel" id="studio-piano-panel" role="tabpanel" hidden>
+            <div class="studio-piano-actions">
+              <button type="button" id="studio-piano-audio">AKTIVER PIANOLYD</button>
+              <span class="studio-piano-note">C4 – B5 · 2 oktaver</span>
+            </div>
+            <div class="studio-piano-keyboard" id="studio-piano-keyboard" aria-label="Interaktivt piano med to oktaver"></div>
+            <p class="studio-piano-instructions">Spill ved å trykke på tangentene eller bruk tastene A–J på tastaturet. Begge deltakerne må aktivere pianolyden på sin egen enhet for å høre tonene.</p>
+          </section>
+          <p class="studio-mobile-hint">På mobil: bruk Noter/PDF og Pianino-fanene for å bytte mellom verktøyene.</p>
         </aside>
       </section>
     </main>
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-room.js?v=20261209-7"></script>
+  <script type="module" src="./assets/js/lesson-room.js?v=20261210-1"></script>
 </body>
 </html>
