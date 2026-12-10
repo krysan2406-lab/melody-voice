@@ -1,12 +1,21 @@
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
+const translate = (value) => window.classroomTranslateText?.(value) || value;
+
+function currentLocale() {
+  let locale = window.classroomCurrentLanguage?.() || "";
+  if (!locale) {
+    try { locale = localStorage.getItem("melodyVoiceLanguage") || ""; } catch { /* use default */ }
+  }
+  return ["no", "uk", "ru"].includes(locale) ? locale : "no";
+}
 let mode = "signup";
 let setupCheckInProgress = false;
 
 function status(message, { focus = false } = {}) {
   const box = $("accountStatus");
-  box.textContent = message;
+  box.textContent = translate(message);
   box.hidden = false;
   if (focus) box.focus();
 }
@@ -88,14 +97,14 @@ async function continueSetup() {
       return;
     }
 
-    // A newly authenticated teacher has no studio membership yet.
-    // The user must explicitly create the studio before entering the dashboard.
+    // A new teacher chooses only the settings needed to prepare the workspace.
+    // The workspace itself is created automatically by the secured database RPC.
+    $("accountTitle").textContent = translate("Tilpass arbeidsområdet.");
+    $("accountIntro").textContent = translate("Velg fagene du underviser i og standard varigheten for nye timer.");
+    ["teacherGoogleButton", "teacherGoogleCaption", "teacherAccountDivider", "accountForm", "accountSwitch"]
+      .forEach((id) => { const element = $(id); if (element) element.hidden = true; });
     $("studioSetup").hidden = false;
-    $("accountName").value ||= user.user_metadata?.full_name || user.user_metadata?.name || "";
-    if (!$("studioName").value) {
-      const displayName = user.user_metadata?.full_name || user.user_metadata?.name || "";
-      $("studioName").value = displayName ? displayName + " Studio" : "";
-    }
+    syncTeachingSubjectCards();
   } catch (error) {
     status(error.message || "Kunne ikke hente kontotilgangen. Prøv igjen.");
   } finally {
@@ -201,28 +210,57 @@ $("accountForm").addEventListener("submit", async (event) => {
   }
 });
 
+function syncTeachingSubjectCards() {
+  document.querySelectorAll(".teacher-onboarding-choice").forEach((card) => {
+    const checkbox = card.querySelector('input[name="teachingSubjects"]');
+    card.classList.toggle("is-selected", Boolean(checkbox?.checked));
+  });
+}
+
+document.querySelectorAll('input[name="teachingSubjects"]').forEach((checkbox) => {
+  checkbox.addEventListener("change", syncTeachingSubjectCards);
+});
+
 $("studioForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const button = event.submitter || $("studioForm").querySelector("button[type=submit]");
+
+  const subjects = [...document.querySelectorAll('input[name="teachingSubjects"]:checked')]
+    .map((input) => input.value);
+  if (!subjects.length) {
+    status("Velg minst ett undervisningsfag.");
+    $("studioForm").querySelector('input[name="teachingSubjects"]')?.focus();
+    return;
+  }
+
+  const duration = Number($("studioForm").querySelector('input[name="defaultLessonDuration"]:checked')?.value);
+  if (![30, 45, 60].includes(duration)) {
+    status("Velg standard varighet for nye timer.");
+    return;
+  }
+
+  const button = event.submitter || $("teacherSetupSubmit");
   button.disabled = true;
+  button.textContent = translate("Lagrer oppsett …");
 
   try {
-    const studioName = $("studioName").value.trim();
-    if (!studioName) throw new Error("Skriv inn et navn på lærerstudioet.");
-
-    const { data, error } = await supabase.rpc("create_classroom_studio", {
-      p_name: studioName,
-      p_timezone: "Europe/Oslo"
+    const { data, error } = await supabase.rpc("complete_classroom_teacher_setup", {
+      p_teaching_subjects: subjects,
+      p_default_lesson_duration_minutes: duration,
+      p_locale: currentLocale()
     });
 
     if (error) throw error;
-    if (!data) throw new Error("Studioet ble ikke opprettet.");
+    if (!data) throw new Error("Kunne ikke opprette arbeidsområdet. Prøv igjen.");
 
     location.replace("./teacher-dashboard.html");
   } catch (error) {
-    status(error.message || "Kunne ikke opprette studioet.");
-  } finally {
+    console.error("Teacher workspace onboarding failed", {
+      message: error?.message || "Unknown error",
+      code: error?.code || null
+    });
+    status(error?.message || "Kunne ikke opprette arbeidsområdet. Prøv igjen.");
     button.disabled = false;
+    button.textContent = translate("Fullfør oppsett");
   }
 });
 
