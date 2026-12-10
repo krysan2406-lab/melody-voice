@@ -1,4 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
+import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-1";
 
 const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
@@ -861,40 +862,50 @@ function attachKeyboardShortcuts() {
   };
 }
 
-function normalizeResourceUrl(value) {
-  const raw = String(value || "").trim();
-  if (!raw) throw new Error("Lim inn en nettadresse først.");
-  let url;
-  try { url = new URL(raw); }
-  catch { throw new Error("Skriv inn en gyldig nettadresse som begynner med https://."); }
-  if (url.protocol !== "https:" || url.username || url.password) {
-    throw new Error("Bare sikre HTTPS-lenker støttes.");
-  }
-  return url.href;
-}
-
 async function applyResourceLink(value, { announce = true } = {}) {
-  let url;
-  try { url = normalizeResourceUrl(value); }
-  catch (error) {
+  let resource;
+  try {
+    resource = resolveResourceEmbed(value);
+  } catch (error) {
     $("studio-link-status").textContent = error.message;
     setStatus(error.message, "warning");
     return false;
   }
 
+  const { url, embedUrl, type } = resource;
   $("studio-link-url").value = url;
   $("studio-link-new-tab").disabled = false;
   $("studio-link-frame-wrap").hidden = false;
   $("studio-link-empty").hidden = true;
-  $("studio-link-status").textContent = "Åpner ressursen …";
+
   const frame = $("studio-resource-frame");
-  frame.src = url;
   frame.onload = () => {
-    $("studio-link-status").textContent = "Ressursen er lastet. Noen nettsteder kan begrense visning her.";
+    $("studio-link-status").textContent = type === "youtube"
+      ? "YouTube-videoen er klar. Trykk på avspillingsknappen."
+      : "Ressursen er lastet. Noen nettsteder kan begrense visning her.";
   };
   frame.onerror = () => {
     $("studio-link-status").textContent = "Nettstedet kan ikke vises her. Bruk «Åpne i ny fane».";
   };
+
+  if (type === "youtube") {
+    frame.title = "YouTube-video i undervisningsrommet";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+    frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+    frame.allowFullscreen = true;
+    $("studio-link-status").textContent = "Laster YouTube-video …";
+  } else {
+    frame.title = "Ekstern undervisningsressurs";
+    frame.referrerPolicy = "no-referrer";
+    frame.setAttribute("sandbox", "allow-scripts allow-forms allow-presentation");
+    frame.removeAttribute("allow");
+    frame.allowFullscreen = false;
+    $("studio-link-status").textContent = "Åpner ressursen …";
+  }
+
+  frame.loading = "eager";
+  frame.src = embedUrl;
 
   if (announce) {
     await broadcast("resource-link", { url, userId: state.userId });
