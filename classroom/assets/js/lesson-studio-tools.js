@@ -452,12 +452,14 @@ async function ensureAudio() {
       if (!pianoLibraryPromise) {
         pianoLibraryPromise = import("https://esm.sh/smplr@1.3.0");
       }
-      const { SplendidGrandPiano } = await pianoLibraryPromise;
+      const { SplendidGrandPiano, CacheStorage } = await pianoLibraryPromise;
       const notes = Array.from({ length: 24 }, (_, index) => 60 + index);
+      const sampleStorage = typeof caches !== "undefined" ? CacheStorage() : undefined;
       state.pianoInstrument = SplendidGrandPiano(state.audioContext, {
         volume: 88,
         velocity: 92,
         decayTime: 0.55,
+        ...(sampleStorage ? { storage: sampleStorage } : {}),
         notesToLoad: {
           notes,
           velocityRange: [1, 127],
