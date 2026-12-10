@@ -339,6 +339,7 @@ function registerConferenceEvents(conference) {
     }
   });
   conference.on(events.CONFERENCE_LEFT, () => {
+    state.connected = false;
     setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
@@ -415,7 +416,7 @@ async function leaveMeeting() {
   try {
     state.studioTools?.destroy?.();
     state.studioTools = null;
-    if (state.conference) await state.conference.leave();
+    if (state.conference) await state.conference.dispose();
   } catch (error) {
     console.warn("Error while leaving native room", { message: error?.message || "Unknown error" });
   } finally {
