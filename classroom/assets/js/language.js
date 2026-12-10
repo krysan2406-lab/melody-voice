@@ -1604,6 +1604,51 @@
     "Hopp til hovedinnhold": "Перейти к основному содержимому"
   });
 
+  Object.assign(dictionaries.uk, {
+    "Rediger": "Редагувати",
+    "Rediger elevprofil": "Редагувати профіль учня",
+    "Oppdater kontaktinformasjonen som vises i lærerstudioet.": "Оновіть контактні дані, які відображаються в кабінеті викладача.",
+    "Elevens navn": "Ім’я учня",
+    "E-post for innlogging": "Електронна пошта для входу",
+    "Innloggingse-posten endres ikke her. En endring må bekreftes separat av eleven.": "Електронну пошту для входу не можна змінити тут. Зміна потребує окремого підтвердження учня.",
+    "Telefon": "Телефон",
+    "Foresatt / kontaktperson": "Батьки / контактна особа",
+    "Navn, telefon eller e-post": "Ім’я, телефон або електронна пошта",
+    "Lagre endringer": "Зберегти зміни",
+    "Skriv inn elevens navn.": "Введіть ім’я учня.",
+    "Kontroller lengden på feltene og prøv igjen.": "Перевірте довжину введених даних і спробуйте ще раз.",
+    "Lagrer …": "Збереження …",
+    "Lagrer endringene i elevprofilen …": "Зберігаємо зміни профілю учня …",
+    "Elevprofilen er oppdatert og lagret.": "Профіль учня оновлено та збережено.",
+    "Kunne ikke lagre elevprofilen. Prøv igjen.": "Не вдалося зберегти профіль учня. Спробуйте ще раз.",
+    "Profilen ble ikke oppdatert. Kontroller tilgangen din og prøv igjen.": "Профіль не оновлено. Перевірте права доступу та спробуйте ще раз.",
+    "Kunne ikke identifisere elevprofilen. Lukk vinduet og prøv igjen.": "Не вдалося визначити профіль учня. Закрийте вікно та спробуйте ще раз.",
+    "Lagret": "Збережено",
+    "Prøv igjen": "Спробувати ще раз"
+  });
+  Object.assign(dictionaries.ru, {
+    "Rediger": "Редактировать",
+    "Rediger elevprofil": "Редактировать профиль ученика",
+    "Oppdater kontaktinformasjonen som vises i lærerstudioet.": "Обновите контактные данные, отображаемые в кабинете преподавателя.",
+    "Elevens navn": "Имя ученика",
+    "E-post for innlogging": "Электронная почта для входа",
+    "Innloggingse-posten endres ikke her. En endring må bekreftes separat av eleven.": "Электронную почту для входа нельзя изменить здесь. Изменение требует отдельного подтверждения ученика.",
+    "Telefon": "Телефон",
+    "Foresatt / kontaktperson": "Родитель / контактное лицо",
+    "Navn, telefon eller e-post": "Имя, телефон или электронная почта",
+    "Lagre endringer": "Сохранить изменения",
+    "Skriv inn elevens navn.": "Введите имя ученика.",
+    "Kontroller lengden på feltene og prøv igjen.": "Проверьте длину введённых данных и попробуйте ещё раз.",
+    "Lagrer …": "Сохранение …",
+    "Lagrer endringene i elevprofilen …": "Сохраняем изменения профиля ученика …",
+    "Elevprofilen er oppdatert og lagret.": "Профиль ученика обновлён и сохранён.",
+    "Kunne ikke lagre elevprofilen. Prøv igjen.": "Не удалось сохранить профиль ученика. Попробуйте ещё раз.",
+    "Profilen ble ikke oppdatert. Kontroller tilgangen din og prøv igjen.": "Профиль не обновлён. Проверьте права доступа и попробуйте ещё раз.",
+    "Kunne ikke identifisere elevprofilen. Lukk vinduet og prøv igjen.": "Не удалось определить профиль ученика. Закройте окно и попробуйте ещё раз.",
+    "Lagret": "Сохранено",
+    "Prøv igjen": "Попробовать ещё раз"
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
