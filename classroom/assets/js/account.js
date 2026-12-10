@@ -174,7 +174,7 @@ $("accountForm").addEventListener("submit", async (event) => {
         password,
         options: {
           data: { display_name: $("accountName").value.trim() },
-          emailRedirectTo: new URL("./account.html", window.location.href).toString()
+          emailRedirectTo: new URL("./confirm-email.html", window.location.href).toString()
         }
       });
 
