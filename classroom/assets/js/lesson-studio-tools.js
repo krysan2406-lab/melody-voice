@@ -33,6 +33,7 @@ const state = {
 };
 
 let pdfjsPromise = null;
+let pianoLibraryPromise = null;
 
 function makeId() {
   return globalThis.crypto?.randomUUID?.() ||
@@ -435,67 +436,83 @@ async function clearCurrentPage() {
   setStatus("Markeringene på siden er fjernet.", "success");
 }
 
-function ensureAudio() {
+async function ensureAudio() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) {
     setStatus("Denne nettleseren støtter ikke Web Audio.", "warning");
     return false;
   }
-  if (!state.audioContext) state.audioContext = new AudioContextClass();
-  if (state.audioContext.state === "suspended") state.audioContext.resume().catch(() => {});
-  state.audioEnabled = true;
-  $("studio-piano-audio").textContent = "LYD ER AKTIV";
-  $("studio-piano-audio").classList.add("is-active");
-  return true;
+
+  try {
+    if (!state.audioContext) state.audioContext = new AudioContextClass();
+    if (state.audioContext.state === "suspended") await state.audioContext.resume();
+
+    if (!state.pianoInstrument) {
+      if (!pianoLibraryPromise) {
+        pianoLibraryPromise = import("https://esm.sh/smplr@1.3.0");
+      }
+      const { SplendidGrandPiano } = await pianoLibraryPromise;
+      const notes = Array.from({ length: 24 }, (_, index) => 60 + index);
+      state.pianoInstrument = SplendidGrandPiano(state.audioContext, {
+        volume: 88,
+        velocity: 92,
+        decayTime: 0.55,
+        notesToLoad: {
+          notes,
+          velocityRange: [1, 127],
+          fallback: "nearest"
+        },
+        onLoadProgress: ({ loaded, total }) => {
+          setStatus(`LASTER PIANOLYD … ${loaded}/${total}`, "info");
+        }
+      });
+      await state.pianoInstrument.ready;
+    }
+
+    state.audioEnabled = true;
+    $("studio-piano-audio").textContent = "PIANOLYD ER AKTIV";
+    $("studio-piano-audio").classList.add("is-active");
+    setStatus("PIANOLYD ER KLAR", "success");
+    return true;
+  } catch (error) {
+    console.error("Sampled piano could not be loaded", {
+      message: error?.message || "Unknown error"
+    });
+    state.audioEnabled = false;
+    setStatus("Kunne ikke laste pianolyden. Kontroller internettforbindelsen og prøv igjen.", "error");
+    return false;
+  }
 }
 
 function playTone(midi) {
-  if (!state.audioEnabled || !state.audioContext || !Number.isInteger(Number(midi))) return;
+  if (!state.audioEnabled || !state.pianoInstrument || !Number.isInteger(Number(midi))) return;
   const note = Number(midi);
-  releaseNote(note);
-  const context = state.audioContext;
-  const oscillator = context.createOscillator();
-  const envelope = context.createGain();
-  const filter = context.createBiquadFilter();
-  const now = context.currentTime;
-  oscillator.type = "triangle";
-  oscillator.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
-  filter.type = "lowpass";
-  filter.frequency.value = 3400;
-  envelope.gain.setValueAtTime(0.0001, now);
-  envelope.gain.exponentialRampToValueAtTime(0.18, now + 0.025);
-  oscillator.connect(filter);
-  filter.connect(envelope);
-  envelope.connect(context.destination);
-  oscillator.start(now);
-  const timer = window.setTimeout(() => releaseNote(note), 12000);
-  state.activeNotes.set(note, { oscillator, envelope, timer });
-  document.querySelectorAll(`[data-midi="${note}"]`).forEach((key) => key.classList.add("is-pressed"));
+  try {
+    state.pianoInstrument.start({ note, velocity: 92 });
+    state.activeNotes.set(note, true);
+    document.querySelectorAll(`[data-midi="${note}"]`).forEach((key) => key.classList.add("is-pressed"));
+  } catch (error) {
+    console.warn("Could not play piano note", { note, message: error?.message || "Unknown error" });
+  }
 }
 
 function playRemoteNote(midi) {
-  if (!state.audioEnabled) return;
+  if (!state.audioEnabled || !state.pianoInstrument) return;
   playTone(Number(midi));
 }
 
 function releaseNote(midi) {
   const note = Number(midi);
-  const voice = state.activeNotes.get(note);
-  if (voice) {
-    window.clearTimeout(voice.timer);
-    const now = state.audioContext?.currentTime || 0;
-    try {
-      voice.envelope.gain.cancelScheduledValues(now);
-      voice.envelope.gain.setTargetAtTime(0.0001, now, 0.045);
-      voice.oscillator.stop(now + 0.22);
-    } catch { /* Voice may already be stopped. */ }
+  if (state.pianoInstrument && state.activeNotes.has(note)) {
+    try { state.pianoInstrument.stop(note); } catch { /* The note may already have ended. */ }
     state.activeNotes.delete(note);
   }
   document.querySelectorAll(`[data-midi="${note}"]`).forEach((key) => key.classList.remove("is-pressed"));
 }
 
 async function pianoNoteOn(midi, announce = true) {
-  if (!ensureAudio()) return;
+  const ready = state.audioEnabled || await ensureAudio();
+  if (!ready) return;
   playTone(midi);
   if (announce) await broadcast("piano-note-on", { midi, userId: state.userId });
 }
@@ -622,7 +639,24 @@ function attachEvents() {
     panel.hidden = !panel.hidden;
     $("studio-piano-toggle").setAttribute("aria-expanded", String(!panel.hidden));
   });
-  $("studio-piano-audio").addEventListener("click", ensureAudio);
+  $("studio-piano-audio").addEventListener("click", () => { ensureAudio(); });
+
+  document.querySelectorAll("[data-studio-panel]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const panelName = button.dataset.studioPanel;
+      const showScore = panelName === "score";
+      $("studio-score-panel").hidden = !showScore;
+      $("studio-piano-panel").hidden = showScore;
+      $("studio-piano-toggle").hidden = !showScore;
+      $("studio-piano-toggle").setAttribute("aria-expanded", "false");
+      if (showScore) $("studio-piano-panel").hidden = true;
+      document.querySelectorAll("[data-studio-panel]").forEach((tab) => {
+        const active = tab === button;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+    });
+  });
 
   $("studio-material-select").addEventListener("change", () => {
     const material = state.materials.find((item) => item.id === $("studio-material-select").value);
@@ -678,6 +712,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData }) {
       window.clearTimeout(state.resizeTimer);
       state.removeKeyboardShortcuts?.();
       for (const midi of [...state.activeNotes.keys()]) releaseNote(midi);
+      state.pianoInstrument?.dispose?.();
       state.audioContext?.close?.().catch(() => {});
       state.pdf?.destroy?.();
       if (state.channel) supabase.removeChannel(state.channel);
