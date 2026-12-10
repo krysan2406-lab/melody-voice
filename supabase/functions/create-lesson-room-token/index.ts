@@ -283,6 +283,7 @@ Deno.serve(async (req: Request) => {
       room_name: `${jaasAppId}/${room}`,
       display_name: displayName,
       role,
+      studio_id: lesson.studio_id,
       expires_at: new Date(expiresAt * 1000).toISOString(),
       subject: lesson.subject,
       duration_minutes: lesson.duration_minutes,
