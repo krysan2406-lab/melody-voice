@@ -80,6 +80,8 @@ export function resolveResourceEmbed(value) {
 
   return {
     url: normalizedUrl,
+    videoId,
+    startSeconds,
     embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`,
     type: "youtube"
   };
