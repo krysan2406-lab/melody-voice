@@ -1,4 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261210-1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const container = document.getElementById("jitsi-container");
@@ -26,6 +27,8 @@ let roomData = null;
 let previewStream = null;
 let cameraEnabled = false;
 let microphoneEnabled = false;
+let studioTools = null;
+let studioToolsInitPromise = null;
 
 function setStatus(message, isError = false) {
   if (statusNode) statusNode.textContent = message;
@@ -162,6 +165,23 @@ async function joinMeeting() {
     });
     meetingApi.addEventListener("videoConferenceJoined", async () => {
       setStatus("Du er inne i undervisningsrommet.");
+      const studioPanel = document.getElementById("lesson-studio-workspace");
+      if (studioPanel) studioPanel.hidden = false;
+      if (!studioToolsInitPromise) {
+        studioToolsInitPromise = initializeLessonStudioTools({ lessonId, roomData });
+      }
+      try {
+        studioTools = await studioToolsInitPromise;
+      } catch (studioError) {
+        console.error("Lesson studio tools initialization failed", {
+          message: studioError?.message || "Unknown error"
+        });
+        const syncStatus = document.getElementById("studio-sync-status");
+        if (syncStatus) {
+          syncStatus.textContent = "VERKTØY UTILGJENGELIGE";
+          syncStatus.dataset.state = "error";
+        }
+      }
       if (selectedCamera) {
         try { await meetingApi.setVideoInputDevice(selectedCamera); } catch { /* Device selection is best effort. */ }
       }
@@ -170,7 +190,10 @@ async function joinMeeting() {
       }
     });
     meetingApi.addEventListener("videoConferenceLeft", () => setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt."));
-    meetingApi.addEventListener("readyToClose", () => setStatus("Videorommet er lukket. Timen er fortsatt planlagt."));
+    meetingApi.addEventListener("readyToClose", () => {
+      studioTools?.destroy?.();
+      setStatus("Videorommet er lukket. Timen er fortsatt planlagt.");
+    });
     meetingApi.addEventListener("errorOccurred", () => setStatus("Det oppstod en feil i videoforbindelsen. Prøv å laste inn siden på nytt.", true));
     if (badge) badge.textContent = roomData.role === "teacher" ? "LÆRER · MODERATOR" : "ELEV · DELTAKER";
   } catch (error) {
@@ -254,6 +277,7 @@ joinButton?.addEventListener("click", joinMeeting);
 window.addEventListener("pagehide", () => {
   disposed = true;
   stopPreview();
+  studioTools?.destroy?.();
   meetingApi?.dispose();
 }, { once: true });
 
