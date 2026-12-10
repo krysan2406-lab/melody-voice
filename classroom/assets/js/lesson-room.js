@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261210-1";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261210-2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const container = document.getElementById("jitsi-container");
