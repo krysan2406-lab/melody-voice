@@ -1211,3 +1211,116 @@ body.modal-open{overflow:hidden}
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* Definitive dashboard row sizing.
+   Use a stretched vertical flex stack for the dashboard sections so the
+   calendar composition cannot shrink to an implicit grid column. */
+@media(min-width:901px){
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    max-width:1900px!important;
+    min-width:0!important;
+    margin-inline:auto!important;
+    padding-inline:20px;
+    box-sizing:border-box!important;
+  }
+
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-tools,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas{
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-self:stretch!important;
+    justify-self:stretch!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    margin-inline:0!important;
+    box-sizing:border-box!important;
+  }
+
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-tools{
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:18px!important;
+  }
+
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas{
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:14px!important;
+  }
+
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
+    display:grid!important;
+    grid-template-columns:minmax(0,2fr) minmax(340px,.92fr)!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    column-gap:16px!important;
+    row-gap:16px!important;
+  }
+
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-calendar-column,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    min-height:100%!important;
+    align-self:stretch!important;
+    box-sizing:border-box!important;
+  }
+
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:repeat(2,minmax(0,1fr))!important;
+    align-content:stretch!important;
+    align-items:stretch!important;
+    gap:16px!important;
+  }
+}
+
+@media(min-width:901px) and (max-width:1240px){
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
+    grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr)!important;
+    column-gap:13px!important;
+  }
+}
+
+@media(max-width:900px){
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content{
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    padding-inline:15px;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-tools{
+    display:flex!important;
+    width:100%!important;
+    align-items:flex-start!important;
+    flex-direction:column!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas{
+    display:grid!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
+    display:grid!important;
+    width:100%!important;
+    max-width:none!important;
+    min-width:0!important;
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+}
