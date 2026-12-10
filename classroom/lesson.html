@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#fbf9f5">
   <meta name="description" content="Melody Voice Classroom — privat forhåndsvisning av det digitale undervisningsrommet.">
-  <title>Undervisningsrom | Melody Voice Classroom</title>
+  <title>Native Music Classroom Prototype | Melody Voice</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,8 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-6">
-  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261210-5">
+  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261210-9">
+  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261210-9">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -59,16 +60,15 @@
           </div>
 
           <section class="lesson-workspace-frame" id="lesson-workspace-frame" data-mode="video" aria-label="Felles arbeidsområde">
-            <nav class="workspace-mode-tabs" id="workspace-mode-tabs" aria-label="Velg arbeidsområde" hidden>
-              <button type="button" class="workspace-mode-tab is-active" data-room-mode="video" aria-pressed="true"><span>01</span> VIDEO</button>
-              <button type="button" class="workspace-mode-tab" data-room-mode="piano" aria-pressed="false"><span>02</span> PIANO</button>
-              <button type="button" class="workspace-mode-tab" data-room-mode="pdf" aria-pressed="false"><span>03</span> NOTER / PDF</button>
-              <button type="button" class="workspace-mode-tab" data-room-mode="link" aria-pressed="false"><span>04</span> LENKE</button>
-            </nav>
-
-            <div class="lesson-workspace-stage" id="lesson-workspace-stage">
+          <div class="lesson-workspace-stage" id="lesson-workspace-stage">
+            
+            <div class="workspace-callbar">
+              <p class="workspace-call-status"><span class="stage-dot"></span> <span id="lesson-room-status" role="status" aria-live="polite">Klargjør sikker videoforbindelse …</span></p>
+              
+            </div>
+            <div class="workspace-main-surface" id="workspace-main-surface">
               <section class="video-stage" aria-label="Videorom">
-            <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><span class="stage-caption">LIVE VIDEO</span><button type="button" class="workspace-video-return" data-room-mode="video">UTVID VIDEO ↗</button></div>
+            <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><span class="stage-caption">NATIVE VIDEO · CUSTOM UI</span><button type="button" class="workspace-video-return" data-room-mode="video">UTVID VIDEO ↗</button></div>
             <div class="jitsi-container" id="jitsi-container" aria-label="Sikker videoforbindelse">
               <section class="lesson-prejoin" id="lesson-prejoin" hidden aria-labelledby="prejoin-title">
                 <div class="prejoin-copy">
@@ -113,17 +113,15 @@
                   </div>
                 </div>
               </section>
+              
+              
               <div class="lesson-room-placeholder" id="lesson-room-placeholder">
                 <span class="lesson-room-spinner" aria-hidden="true"></span>
                 <strong>Forbereder undervisningsrommet</strong>
                 <span>Kontrollerer tilgang til den planlagte timen …</span>
               </div>
-            </div>
-            <div class="stage-bottom">
-              <p><span class="stage-dot"></span> <span id="lesson-room-status" role="status" aria-live="polite">Klargjør sikker videoforbindelse …</span></p>
-
-            </div>
-          </section>
+              <div class="native-meeting-grid" id="meeting-grid" hidden aria-live="polite"></div>
+            
               <aside class="lesson-studio-panel" id="lesson-studio-workspace" hidden aria-label="Felles musikkverktøy">
                 <div class="lesson-studio-head">
                   <div>
@@ -216,7 +214,27 @@
                   </div>
                 </section>
               </aside>
+              <div class="native-audio-host" id="native-audio-host" aria-hidden="true"></div>
+              <div class="lesson-tools-toolbar" id="lesson-tools-toolbar" aria-label="Инструменты встречи">
+                <button type="button" class="lesson-toolbar-tool is-active" data-room-mode="video" aria-pressed="true"><span class="tool-icon">◉</span><span>VIDEO</span></button>
+                <button type="button" class="lesson-toolbar-tool" data-room-mode="piano" aria-pressed="false"><span class="tool-icon">▥</span><span>PIANO</span></button>
+                <button type="button" class="lesson-toolbar-tool" data-room-mode="pdf" aria-pressed="false"><span class="tool-icon">♫</span><span>NOTER / PDF</span></button>
+                <button type="button" class="lesson-toolbar-tool" data-room-mode="link" aria-pressed="false"><span class="tool-icon">↗</span><span>MATERIELL</span></button>
+                <span class="toolbar-spacer"></span>
+                <div class="native-call-controls" id="native-call-controls" hidden>
+                  <button type="button" id="native-mic-toggle" aria-pressed="true">SLÅ AV MIKROFON</button>
+                  <button type="button" id="native-camera-toggle" aria-pressed="true">SLÅ AV KAMERA</button>
+                  <button type="button" id="native-leave" class="is-danger">FORLAT MØTET</button>
+                </div>
+              </div>
             </div>
+            </section>
+              
+              
+              
+              
+            </div>
+          </div>
           </section>
           <div class="room-note"><span class="note-mark">✳</span><p><strong>Et trygt rom for utvikling.</strong> Bare eleven og læreren som er knyttet til denne timen, får tilgang til videorommet og de delte verktøyene.</p></div>
         </div>
@@ -225,6 +243,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-room.js?v=20261210-5"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261210-9"></script>
 </body>
 </html>
