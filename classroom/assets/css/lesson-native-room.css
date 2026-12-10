@@ -214,3 +214,117 @@
 @media(prefers-reduced-motion:reduce){
   .workspace-mode-tab,.native-call-controls button{transition:none}
 }
+
+
+/* Persistent video at the top, selected teaching tool directly beneath it. */
+.workspace-main-surface{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(190px,.42fr) minmax(0,.58fr)!important;
+  gap:0!important;
+}
+.workspace-main-surface>.video-stage{
+  position:relative!important;inset:auto!important;z-index:5;
+  display:flex!important;grid-column:1!important;grid-row:1!important;
+  width:100%!important;height:100%!important;min-width:0;min-height:0;
+  margin:0!important;padding:10px 12px!important;overflow:hidden;
+  border:0!important;border-bottom:1px solid rgba(221,202,172,.18)!important;
+  border-radius:0!important;box-shadow:none!important;
+  background:linear-gradient(145deg,#28251f 0%,#1d1b17 100%)!important;
+}
+.workspace-main-surface>.video-stage[hidden]{display:none!important}
+.workspace-main-surface>.video-stage .stage-topline{
+  flex:0 0 auto;min-height:22px;padding:0 3px 7px!important
+}
+.workspace-main-surface>.video-stage .jitsi-container{
+  position:relative!important;display:flex!important;flex:1 1 auto!important;
+  width:100%!important;height:auto!important;min-width:0;min-height:0!important;
+  overflow:hidden!important;border:1px solid rgba(220,203,177,.2);
+  border-radius:6px;background:#080807
+}
+.workspace-main-surface>.video-stage .stage-bottom{display:none!important}
+.workspace-main-surface>.video-stage .workspace-video-return{display:none!important}
+.workspace-main-surface>.lesson-studio-panel,
+.workspace-main-surface>.lesson-studio-panel:not([hidden]){
+  position:relative!important;inset:auto!important;z-index:2;
+  display:flex;grid-column:1!important;grid-row:2!important;
+  width:100%!important;height:100%!important;min-width:0;min-height:0;
+  margin:0!important;padding:12px clamp(14px,2vw,26px)!important;
+  overflow:hidden;border:0!important;border-radius:0!important;
+  background:linear-gradient(145deg,#24211d 0%,#1a1916 100%)!important;
+  box-shadow:none!important;color:#f2eadf
+}
+.workspace-main-surface>.lesson-studio-panel[hidden]{display:none!important}
+.workspace-main-surface>.lesson-studio-panel .lesson-studio-head{min-height:36px}
+.workspace-main-surface>.lesson-studio-panel .lesson-studio-head h2{font-size:clamp(23px,2.2vw,30px)}
+.workspace-main-surface>.lesson-studio-panel .studio-piano-panel{
+  justify-content:center;gap:10px;padding:4px 0!important
+}
+.workspace-main-surface>.lesson-studio-panel .studio-piano-keyboard{
+  height:clamp(145px,22vh,235px)!important;max-height:34vh!important
+}
+.workspace-main-surface>.lesson-studio-panel .studio-piano-instructions{
+  margin:0 auto;max-width:780px;text-align:center;font-size:8px
+}
+.workspace-main-surface>.lesson-studio-panel .studio-score-panel{
+  display:flex;min-height:0;flex:1;flex-direction:column;gap:6px
+}
+.workspace-main-surface>.lesson-studio-panel .studio-score-viewport{
+  min-height:0;max-height:none;flex:1
+}
+.workspace-main-surface>.lesson-studio-panel .studio-link-panel{
+  display:flex;min-height:0;flex:1;flex-direction:column;gap:8px;overflow:auto
+}
+.workspace-main-surface>.lesson-studio-panel .studio-link-frame-wrap{
+  min-height:0;flex:1
+}
+.workspace-main-surface>.lesson-studio-panel .studio-link-frame-wrap iframe{
+  min-height:220px;height:100%
+}
+.workspace-main-surface .native-meeting-grid,
+.lesson-workspace-frame:not([data-mode="video"]) .workspace-main-surface .native-meeting-grid,
+.lesson-workspace-frame[data-mode="video"] .workspace-main-surface .native-meeting-grid{
+  position:absolute!important;inset:0!important;z-index:4!important;
+  display:grid;grid-column:auto!important;grid-row:auto!important;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;align-content:center;
+  width:auto!important;height:auto!important;min-height:0!important;
+  gap:8px!important;padding:8px!important;overflow:auto!important;
+  background:#090908!important;border:0!important
+}
+.native-meeting-grid[hidden]{display:none!important}
+.workspace-main-surface .native-video-tile,
+.lesson-workspace-frame:not([data-mode="video"]) .workspace-main-surface .native-video-tile{
+  display:block;flex:initial!important;width:100%!important;height:100%!important;
+  min-width:0;min-height:0;border-radius:5px
+}
+.workspace-main-surface .native-video-tile video{width:100%;height:100%;object-fit:cover}
+.workspace-main-surface .native-video-tile.is-audio-only{display:flex;align-items:center;justify-content:center}
+.lesson-workspace-frame[data-mode="video"] .workspace-main-surface{
+  grid-template-rows:minmax(0,1fr)!important
+}
+.lesson-workspace-frame[data-mode="video"] .workspace-main-surface>.video-stage{
+  grid-row:1!important
+}
+.lesson-workspace-frame[data-mode="video"] .workspace-main-surface>.lesson-studio-panel{
+  display:none!important
+}
+@media(max-width:760px){
+  .workspace-main-surface{
+    grid-template-rows:minmax(150px,.38fr) minmax(0,.62fr)!important
+  }
+  .workspace-main-surface>.video-stage{padding:7px 8px!important}
+  .workspace-main-surface>.video-stage .stage-topline{min-height:18px;padding-bottom:5px!important}
+  .workspace-main-surface>.lesson-studio-panel{padding:8px 10px!important;gap:7px}
+  .workspace-main-surface>.lesson-studio-panel .lesson-studio-head h2{font-size:22px}
+  .workspace-main-surface>.lesson-studio-panel .studio-piano-keyboard{height:clamp(118px,19vh,165px)!important}
+  .workspace-main-surface .native-meeting-grid,
+  .lesson-workspace-frame:not([data-mode="video"]) .workspace-main-surface .native-meeting-grid,
+  .lesson-workspace-frame[data-mode="video"] .workspace-main-surface .native-meeting-grid{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;padding:5px!important
+  }
+}
+@media(max-width:420px){
+  .workspace-main-surface{grid-template-rows:minmax(132px,.34fr) minmax(0,.66fr)!important}
+  .workspace-main-surface>.lesson-studio-panel .studio-piano-keyboard{height:112px!important}
+}
