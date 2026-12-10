@@ -109,9 +109,15 @@ async function connectWorkspaceChannel() {
       const payload = channelPayload(message);
       if (payload.userId && payload.userId !== state.userId) releaseNote(payload.midi, payload.userId);
     })
+    .on("broadcast", { event: "workspace-mode" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || !["video", "piano", "pdf", "link"].includes(payload.mode)) return;
+      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: payload.mode } }));
+    })
     .on("broadcast", { event: "pdf-open" }, async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId) return;
+      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
       const material = state.materials.find((item) => item.id === payload.materialId);
       if (!material) {
         setStatus("Læreren åpnet en fil, men den er ikke delt med denne elevkontoen.", "warning");
@@ -161,6 +167,7 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "resource-link" }, (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !payload.url) return;
+      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
       applyResourceLink(payload.url, { announce: false });
     });
 
@@ -785,6 +792,10 @@ export async function initializeLessonStudioTools({ lessonId, roomData }) {
     setStatus("Piano og PDF fungerer, men sanntid mellom deltakerne er ikke tilkoblet.", "warning");
   }
   return {
+    broadcastMode(mode) {
+      if (!["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
+      return broadcast("workspace-mode", { mode, userId: state.userId });
+    },
     destroy() {
       state.destroyed = true;
       state.resizeObserver?.disconnect();
