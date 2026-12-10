@@ -136,6 +136,7 @@ async function connectWorkspaceChannel() {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
           Number(payload.pageNumber) !== state.pageNumber || !payload.stroke) return;
+      state.remoteActiveStrokes.delete(payload.stroke.id);
       if (!state.strokes.some((stroke) => stroke.id === payload.stroke.id)) {
         state.strokes.push(payload.stroke);
         redrawAnnotations();
