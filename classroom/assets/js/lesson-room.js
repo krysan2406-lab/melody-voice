@@ -7,6 +7,7 @@ const statusNode = document.getElementById("lesson-room-status");
 const badge = document.getElementById("lesson-room-badge");
 const sessionDetail = document.getElementById("lesson-session-detail");
 const homeLink = document.getElementById("lessonHomeLink");
+const exitLink = document.getElementById("lessonExitLink");
 const prejoin = document.getElementById("lesson-prejoin");
 const previewVideo = document.getElementById("prejoin-video");
 const previewEmpty = document.getElementById("prejoin-preview-empty");
@@ -42,11 +43,17 @@ function showRoomError(message) {
   if (placeholder) placeholder.hidden = false;
   if (prejoin) prejoin.hidden = true;
 }
+function handleDashboardNavigation(event, link, message) {
+  if (!link || link.dataset.roleReady === "true") return;
+  event.preventDefault();
+  setStatus(message);
+}
+
 homeLink?.addEventListener("click", (event) => {
-  if (homeLink.dataset.roleReady !== "true") {
-    event.preventDefault();
-    setStatus("Kontrollerer kontoen din før vi åpner oversikten …");
-  }
+  handleDashboardNavigation(event, homeLink, "Kontrollerer kontoen din før vi åpner oversikten …");
+});
+exitLink?.addEventListener("click", (event) => {
+  handleDashboardNavigation(event, exitLink, "Kontrollerer kontoen din før vi avslutter rommet og åpner oversikten …");
 });
 
 function loadJitsiScript(appId) {
@@ -201,15 +208,20 @@ async function startLessonRoom() {
       ? "./dashboard.html"
       : null;
   if (!homeRoute) throw new Error("Fant ingen gyldig oversikt for denne kontorollen.");
-  if (homeLink) {
-    homeLink.href = homeRoute;
-    homeLink.dataset.roleReady = "true";
-    homeLink.setAttribute(
+  const dashboardLabel = data.role === "teacher" ? "læreroversikten" : "elevoversikten";
+  [homeLink, exitLink].filter(Boolean).forEach((link) => {
+    link.href = homeRoute;
+    link.dataset.roleReady = "true";
+    link.setAttribute(
       "aria-label",
-      data.role === "teacher" ? "Til læreroversikten" : "Til elevoversikten"
+      link === exitLink
+        ? `Avslutt undervisningsrommet og gå tilbake til ${dashboardLabel}`
+        : `Til ${dashboardLabel}`
     );
-    homeLink.title = data.role === "teacher" ? "Til læreroversikten" : "Til elevoversikten";
-  }
+    link.title = link === exitLink
+      ? `Avslutt undervisningsrommet og gå tilbake til ${dashboardLabel}`
+      : `Til ${dashboardLabel}`;
+  });
   roomData = data;
   if (sessionDetail) {
     const subject = data.subject ? String(data.subject) : "Privat undervisning";
