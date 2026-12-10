@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
-  <link rel="stylesheet" href="./assets/css/teacher-students.css?v=20261207-3">
+  <link rel="stylesheet" href="./assets/css/teacher-students.css?v=20261210-1">
   <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261207-1">
   <link rel="stylesheet" href="./assets/css/student-invitations.css?v=20261208-1">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
@@ -231,6 +231,48 @@
       <div class="student-profile-footer"><button class="student-secondary-button" type="button" data-close-profile>Lukk</button><a class="teacher-primary-button" href="./teacher-calendar.html">Åpne kalender ↗</a></div>
     </section>
   </div>
+
+  <div class="student-admin-modal student-profile-edit-modal" id="studentProfileEditModal" hidden>
+    <button class="student-admin-backdrop" type="button" data-close-student-profile-edit aria-label="Lukk"></button>
+    <section class="student-admin-card student-profile-edit-card" role="dialog" aria-modal="true" aria-labelledby="studentProfileEditTitle" aria-describedby="studentProfileEditDescription">
+      <button class="student-admin-close" type="button" data-close-student-profile-edit aria-label="Lukk">×</button>
+      <p class="eyebrow">TEACHER STUDIO · ELEVPROFIL</p>
+      <div class="student-profile-edit-heading">
+        <span class="student-profile-edit-avatar" id="studentEditAvatar">E</span>
+        <div>
+          <h2 id="studentProfileEditTitle">Rediger elevprofil</h2>
+          <p id="studentProfileEditDescription">Oppdater kontaktinformasjonen som vises i lærerstudioet.</p>
+        </div>
+      </div>
+      <form id="studentProfileEditForm" novalidate>
+        <div class="student-form-field">
+          <label for="studentEditPreferredName">Elevens navn</label>
+          <input id="studentEditPreferredName" name="preferred_name" type="text" required maxlength="120" autocomplete="name">
+        </div>
+        <div class="student-form-field">
+          <label for="studentEditEmail">E-post for innlogging</label>
+          <input id="studentEditEmail" name="email" type="email" readonly aria-describedby="studentEditEmailHelp">
+          <small class="student-field-help" id="studentEditEmailHelp">Innloggingse-posten endres ikke her. En endring må bekreftes separat av eleven.</small>
+        </div>
+        <div class="student-profile-edit-grid">
+          <div class="student-form-field">
+            <label for="studentEditPhone">Telefon</label>
+            <input id="studentEditPhone" name="phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+47 …">
+          </div>
+          <div class="student-form-field">
+            <label for="studentEditParentContact">Foresatt / kontaktperson</label>
+            <input id="studentEditParentContact" name="parent_contact" type="text" maxlength="160" placeholder="Navn, telefon eller e-post">
+          </div>
+        </div>
+        <p class="student-profile-edit-feedback" id="studentProfileEditFeedback" role="status" aria-live="polite"></p>
+        <div class="student-modal-actions">
+          <button class="student-secondary-button" type="button" data-close-student-profile-edit>Avbryt</button>
+          <button class="teacher-primary-button" type="submit" id="saveStudentProfileEdit">Lagre endringer</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
   <script src="./assets/js/lesson-ledger.js"></script>
   <script src="./assets/js/lesson-accounting.js?v=20261207-3"></script>
 
@@ -238,7 +280,7 @@
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Розгорнути меню':'Згорнути меню');toggle.title=collapsed?'Розгорнути меню':'Згорнути меню';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
 <script type="module" src="./assets/js/student-invitation.js"></script>
-<script type="module" src="./assets/js/student-roster.js?v=20261208-2"></script>
+<script type="module" src="./assets/js/student-roster.js?v=20261210-1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-message-count.js?v=20261209-1"></script>
