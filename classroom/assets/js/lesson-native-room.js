@@ -42,7 +42,7 @@ function showError(message) {
   $("meeting-grid").hidden = true;
 }
 
-function setWorkspaceMode(mode) {
+function setWorkspaceMode(mode, announce = true) {
   if (!["video", "piano", "pdf", "link"].includes(mode)) return;
   const frame = $("lesson-workspace-frame");
   const panel = $("lesson-studio-workspace");
@@ -64,7 +64,7 @@ function setWorkspaceMode(mode) {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  state.studioTools?.broadcastMode?.(mode);
+  if (announce) state.studioTools?.broadcastMode?.(mode);
 }
 
 document.querySelectorAll("[data-room-mode]").forEach((button) => {
@@ -73,7 +73,7 @@ document.querySelectorAll("[data-room-mode]").forEach((button) => {
 window.addEventListener("lesson-workspace-mode", (event) => {
   const mode = event.detail?.mode;
   if (!["video", "piano", "pdf", "link"].includes(mode)) return;
-  setWorkspaceMode(mode);
+  setWorkspaceMode(mode, false);
 });
 
 function syncPrejoinControls() {
@@ -165,12 +165,13 @@ async function loadJitsiLibrary() {
   });
 }
 
-async function createAudioMix() {
+function prepareAudioGraph() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) throw new Error("Nettleseren støtter ikke Web Audio API.");
 
+  // Create and resume AudioContext immediately inside the user's Join click.
   const context = new AudioContextClass();
-  await context.resume();
+  const resumePromise = context.resume();
   const mixDestination = context.createMediaStreamDestination();
   const pianoOutput = context.createGain();
   pianoOutput.gain.value = 0.88;
@@ -186,11 +187,16 @@ async function createAudioMix() {
   state.pianoOutput = pianoOutput;
   state.microphoneGain = microphoneGain;
 
-  if (state.microphoneEnabled) await connectMicrophone();
+  return resumePromise.then(async () => {
+    if (state.microphoneEnabled) await connectMicrophone();
+  });
+}
+
+function createMixedAudioTrack() {
   const tracks = window.JitsiMeetJS.createLocalTracksFromMediaStreams([{
     mediaType: "audio",
     sourceType: "piano-mix",
-    stream: mixDestination.stream
+    stream: state.mixDestination.stream
   }]);
   if (!tracks?.length) throw new Error("Kunne ikke opprette lydsporet for piano og mikrofon.");
   state.mixedAudioTrack = tracks[0];
@@ -314,6 +320,8 @@ function registerConferenceEvents(conference) {
     $("lesson-studio-workspace").hidden = true;
     $("lesson-workspace-frame").dataset.mode = "video";
     $("lesson-room-badge").textContent = state.roomData.role === "teacher" ? "LÆRER · LIVE" : "ELEV · LIVE";
+    state.joining = false;
+    syncCallControls();
     setStatus("Du er tilkoblet det private undervisningsrommet.");
 
     try {
@@ -321,7 +329,8 @@ function registerConferenceEvents(conference) {
         lessonId,
         roomData: state.roomData,
         audioContext: state.audioContext,
-        pianoDestination: state.pianoOutput
+        pianoDestination: state.pianoOutput,
+        pianoAudioViaMeeting: true
       });
     } catch (error) {
       console.error("Lesson workspace tools failed", { message: error?.message || "Unknown error" });
@@ -364,10 +373,12 @@ async function joinMeeting() {
   stopPreview();
 
   try {
+    const audioGraphReady = prepareAudioGraph();
     await loadJitsiLibrary();
     window.JitsiMeetJS.init({ enableAnalyticsLogging: false });
+    await audioGraphReady;
 
-    const audioTrack = await createAudioMix();
+    const audioTrack = createMixedAudioTrack();
     const cameraTracks = await createCameraTracks();
     state.videoTracks = cameraTracks;
     state.localTracks = [...cameraTracks, audioTrack];
