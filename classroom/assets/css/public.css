@@ -1127,3 +1127,47 @@ body{font-size:15px;line-height:1.75}
   .teacher-account-orbit,.teacher-account-monogram{animation:none!important;transition:none!important}
   .js .teacher-account-intro.reveal>.eyebrow,.js .teacher-account-intro.reveal>h1,.js .teacher-account-intro.reveal>.teacher-account-lead,.js .teacher-account-intro.reveal>.teacher-account-benefits{opacity:1!important;transform:none!important;transition:none!important}
 }
+
+
+/* Teacher onboarding — short setup, no public studio/business name */
+.teacher-account-card [hidden]{display:none!important}
+.teacher-onboarding{margin-top:21px;padding-top:18px}
+.teacher-onboarding>h3{margin-top:7px}
+.teacher-onboarding>p{max-width:420px}
+.teacher-onboarding-fieldset{min-width:0;margin:18px 0 0;padding:0;border:0}
+.teacher-onboarding-fieldset legend{padding:0;color:#62594d;font-size:9px;font-weight:700;letter-spacing:.1em}
+.teacher-onboarding-hint{margin:5px 0 10px;color:#948a7d;font-size:8px;line-height:1.6}
+.teacher-onboarding-subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.teacher-onboarding-choice{position:relative;display:flex;align-items:center;gap:10px;min-height:72px;padding:12px;border:1px solid #e7ded1;border-radius:4px;background:linear-gradient(110deg,#faf7f1,#f5f0e8);cursor:pointer;transition:transform .3s,border-color .3s,background .3s,box-shadow .3s}
+.teacher-onboarding-choice input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.teacher-onboarding-choice-icon{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border:1px solid rgba(166,138,102,.34);border-radius:50%;color:#a68a66;background:#fffdfa;font:20px 'Cormorant Garamond',Georgia,serif}
+.teacher-onboarding-choice-copy{display:grid;gap:3px;min-width:0}
+.teacher-onboarding-choice-copy strong{color:#403b34;font-size:9px}
+.teacher-onboarding-choice-copy small{color:#92877a;font-size:7px;line-height:1.5}
+.teacher-onboarding-choice-check{display:grid;place-items:center;width:18px;height:18px;flex:0 0 18px;margin-left:auto;border:1px solid #d9cdbc;border-radius:50%;color:transparent;font-size:10px;transition:background .25s,border-color .25s,color .25s}
+.teacher-onboarding-choice:hover{transform:translateY(-1px);border-color:#cbb89c}
+.teacher-onboarding-choice.is-selected{border-color:#b99b73;background:linear-gradient(110deg,#f7efe3,#f2e8da);box-shadow:0 7px 18px rgba(41,39,34,.045)}
+.teacher-onboarding-choice.is-selected .teacher-onboarding-choice-check{border-color:#a68a66;color:#fff;background:#a68a66}
+.teacher-onboarding-choice:focus-within{outline:2px solid rgba(166,138,102,.45);outline-offset:3px}
+.teacher-onboarding-duration-fieldset{margin-top:19px}
+.teacher-onboarding-duration-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+.teacher-onboarding-duration-option{position:relative;display:block;cursor:pointer}
+.teacher-onboarding-duration-option input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.teacher-onboarding-duration-option>span{display:flex;align-items:baseline;justify-content:center;gap:5px;min-height:49px;padding:12px 8px;border:1px solid #e7ded1;border-radius:4px;color:#71675a;background:#faf8f4;transition:border-color .25s,background .25s,color .25s,transform .25s}
+.teacher-onboarding-duration-option strong{font:500 24px/1 'Cormorant Garamond',Georgia,serif}
+.teacher-onboarding-duration-option small{font-size:7px;font-weight:700;letter-spacing:.1em}
+.teacher-onboarding-duration-option input:checked+span{border-color:#b99b73;color:#725c3f;background:#f4eadc;box-shadow:inset 0 0 0 1px rgba(185,155,115,.12)}
+.teacher-onboarding-duration-option:focus-within>span{outline:2px solid rgba(166,138,102,.45);outline-offset:3px}
+.teacher-onboarding-system-info{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:15px 0 12px;padding:10px 0;border-top:1px solid #eee8df;color:#92877a;font-size:7px;letter-spacing:.04em}
+.teacher-onboarding-system-info span:first-child{display:flex;align-items:center;gap:7px;color:#7f705c;font-weight:700;letter-spacing:.1em}
+.teacher-onboarding-system-info i{display:block;width:6px;height:6px;border-radius:50%;background:#a68a66;box-shadow:0 0 0 3px rgba(166,138,102,.12)}
+.teacher-onboarding .account-submit{margin-top:2px}
+@media(max-width:600px){
+  .teacher-onboarding-subject-grid{grid-template-columns:1fr}
+  .teacher-onboarding-choice{min-height:65px}
+  .teacher-onboarding-system-info{align-items:flex-start;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+  .teacher-onboarding-choice,.teacher-onboarding-choice-check,.teacher-onboarding-duration-option>span{transition:none!important}
+  .teacher-onboarding-choice:hover{transform:none!important}
+}
