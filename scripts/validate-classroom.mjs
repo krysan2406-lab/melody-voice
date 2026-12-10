@@ -126,7 +126,7 @@ for (const required of ['.on("presence", { event: "sync" }', 'channel.track(', '
 }
 // Exercise the shared resource resolver so common video links cannot regress to raw iframe URLs.
 const youtubeShare = resolveResourceEmbed('https://youtu.be/dQw4w9WgXcQ?si=classroom');
-if (youtubeShare.type !== 'youtube' || youtubeShare.embedUrl !== 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1&rel=0&controls=1') {
+if (youtubeShare.type !== 'youtube' || youtubeShare.videoId !== 'dQw4w9WgXcQ' || youtubeShare.embedUrl !== 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?playsinline=1&rel=0&controls=1') {
   errors.push('classroom/assets/js/resource-embed.js: youtu.be links must resolve to the privacy-enhanced YouTube embed player');
 }
 const youtubeWatch = resolveResourceEmbed('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s');
@@ -158,6 +158,24 @@ try {
 }
 if (!rejectedInsecureResource) {
   errors.push('classroom/assets/js/resource-embed.js: insecure HTTP resources must be rejected');
+}
+
+
+for (const required of ['new YT.Player(frame', 'enablejsapi', 'youtube-playback', 'youtube-state-request', 'player.playVideo()', 'player.pauseVideo()', 'player.seekTo(']) {
+  if (!studioToolsSource.includes(required)) {
+    errors.push(`classroom/assets/js/lesson-studio-tools.js: missing synchronized YouTube playback behavior: ${required}`);
+  }
+}
+const nativeRoomSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-native-room.js'), 'utf8');
+if (!nativeRoomSource.includes('pianoDestination: state.pianoOutput') || !nativeRoomSource.includes('pianoAudioViaMeeting: true')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: piano sound must be mixed into the live meeting audio track');
+}
+const roomTokenPath = path.join(ROOT, 'supabase', 'functions', 'create-lesson-room-token', 'index.ts');
+if (fs.existsSync(roomTokenPath)) {
+  const roomTokenSource = fs.readFileSync(roomTokenPath, 'utf8');
+  if (!roomTokenSource.includes('`lesson-${lesson.id}`')) {
+    errors.push('create-lesson-room-token: teacher and student must receive the same room name for a scheduled lesson');
+  }
 }
 
 const migrationDirectory = path.join(ROOT, 'supabase', 'migrations');
