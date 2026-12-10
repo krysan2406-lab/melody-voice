@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-1";
+import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-2";
 
 const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
@@ -891,7 +891,7 @@ async function applyResourceLink(value, { announce = true } = {}) {
   if (type === "youtube") {
     frame.title = "YouTube-video i undervisningsrommet";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
-    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+    frame.removeAttribute("sandbox");
     frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
     frame.allowFullscreen = true;
     $("studio-link-status").textContent = "Laster YouTube-video …";
