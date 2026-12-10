@@ -1649,6 +1649,47 @@
     "Prøv igjen": "Попробовать ещё раз"
   });
 
+  Object.assign(dictionaries.uk, {
+    "Opprett en personlig konto og konfigurer arbeidsområdet ditt.": "Створіть особистий обліковий запис і налаштуйте робочий простір.",
+    "Logg inn med kontoen din for å åpne arbeidsområdet.": "Увійдіть до свого облікового запису, щоб відкрити робочий простір.",
+    "Tilpass arbeidsområdet.": "Налаштуйте робочий простір.",
+    "Velg fagene du underviser i og standard varigheten for nye timer.": "Оберіть предмети, які викладаєте, і стандартну тривалість нових уроків.",
+    "Hva underviser du i?": "Що ви викладаєте?",
+    "Velg ett eller begge fagene du underviser i.": "Оберіть один або обидва предмети, які викладаєте.",
+    "Vokal": "Вокал",
+    "Piano": "Фортепіано",
+    "Sangteknikk, pust og repertoar": "Техніка співу, дихання та репертуар",
+    "Teknikk, noter og repertoar": "Техніка, ноти та репертуар",
+    "Standard varighet for nye timer": "Стандартна тривалість нових уроків",
+    "ONLINE UNDERVISNING": "ОНЛАЙН-НАВЧАННЯ",
+    "Europe/Oslo · tidssone satt automatisk": "Europe/Oslo · часовий пояс встановлено автоматично",
+    "Fullfør oppsett": "Завершити налаштування",
+    "Lagrer oppsett …": "Збереження налаштувань …",
+    "Velg minst ett undervisningsfag.": "Оберіть щонайменше один предмет викладання.",
+    "Velg standard varighet for nye timer.": "Оберіть стандартну тривалість нових уроків.",
+    "Kunne ikke opprette arbeidsområdet. Prøv igjen.": "Не вдалося створити робочий простір. Спробуйте ще раз."
+  });
+  Object.assign(dictionaries.ru, {
+    "Opprett en personlig konto og konfigurer arbeidsområdet ditt.": "Создайте личный аккаунт и настройте рабочее пространство.",
+    "Logg inn med kontoen din for å åpne arbeidsområdet.": "Войдите в свой аккаунт, чтобы открыть рабочее пространство.",
+    "Tilpass arbeidsområdet.": "Настройте рабочее пространство.",
+    "Velg fagene du underviser i og standard varigheten for nye timer.": "Выберите предметы, которые преподаёте, и стандартную длительность новых уроков.",
+    "Hva underviser du i?": "Что вы преподаёте?",
+    "Velg ett eller begge fagene du underviser i.": "Выберите один или оба предмета, которые преподаёте.",
+    "Vokal": "Вокал",
+    "Piano": "Фортепиано",
+    "Sangteknikk, pust og repertoar": "Техника пения, дыхание и репертуар",
+    "Teknikk, noter og repertoar": "Техника, ноты и репертуар",
+    "Standard varighet for nye timer": "Стандартная длительность новых уроков",
+    "ONLINE UNDERVISNING": "ОНЛАЙН-ОБУЧЕНИЕ",
+    "Europe/Oslo · tidssone satt automatisk": "Europe/Oslo · часовой пояс установлен автоматически",
+    "Fullfør oppsett": "Завершить настройку",
+    "Lagrer oppsett …": "Сохранение настроек …",
+    "Velg minst ett undervisningsfag.": "Выберите хотя бы один предмет преподавания.",
+    "Velg standard varighet for nye timer.": "Выберите стандартную длительность новых уроков.",
+    "Kunne ikke opprette arbeidsområdet. Prøv igjen.": "Не удалось создать рабочее пространство. Попробуйте ещё раз."
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
