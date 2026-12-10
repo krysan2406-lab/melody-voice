@@ -501,3 +501,174 @@
   .lesson-tools-toolbar .native-call-controls button#native-camera-toggle{display:none}
   .lesson-toolbar-tool{min-width:45px}
 }
+
+
+/* Reference-inspired room: persistent participant video plus floating tool surfaces. */
+.workspace-main-surface{display:block!important;position:relative!important;overflow:hidden!important}
+.workspace-main-surface>.video-stage{
+  position:absolute!important;inset:0!important;z-index:1!important;
+  display:flex!important;width:100%!important;height:100%!important;
+  min-width:0;min-height:0;padding:10px 12px 0!important;margin:0!important;
+  border:0!important;border-radius:0!important;overflow:hidden!important;
+  background:linear-gradient(145deg,#28251f 0%,#1a1916 100%)!important;box-shadow:none!important
+}
+.workspace-main-surface>.video-stage[hidden]{display:none!important}
+.workspace-main-surface>.video-stage .jitsi-container{
+  position:relative!important;display:block!important;flex:1 1 auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;overflow:hidden!important;
+  border:1px solid rgba(220,203,177,.18)!important;border-radius:8px 8px 0 0!important;background:#11100f!important
+}
+.lesson-workspace-frame .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid{
+  position:absolute!important;inset:0!important;z-index:1!important;
+  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;grid-column:auto!important;grid-row:auto!important;
+  width:auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+  align-content:center;gap:12px!important;padding:12px!important;overflow:auto!important;
+  background:#11100f!important;border:0!important
+}
+.lesson-workspace-frame .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid[hidden]{
+  display:none!important
+}
+.lesson-workspace-frame .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid .native-video-tile{
+  display:block!important;position:relative;min-width:0;min-height:0;width:100%!important;height:100%!important;
+  flex:initial!important;border:1px solid rgba(221,202,172,.18);border-radius:7px;background:#24211e
+}
+.lesson-workspace-frame .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid .native-video-tile video{
+  display:block;width:100%;height:100%;object-fit:cover
+}
+.lesson-workspace-frame .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid .native-video-tile.is-audio-only{
+  display:flex!important;align-items:center;justify-content:center
+}
+.jitsi-container>.lesson-studio-panel{
+  position:absolute!important;z-index:8!important;
+  display:flex;width:auto!important;min-width:0;min-height:0;max-height:calc(100% - 76px);
+  flex-direction:column;gap:9px;padding:12px 15px!important;overflow:hidden;
+  border:1px solid rgba(221,202,172,.28)!important;border-radius:10px!important;
+  background:rgba(27,25,22,.97)!important;color:#f2eadf;
+  box-shadow:0 24px 70px rgba(0,0,0,.5)!important;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.jitsi-container>.lesson-studio-panel[hidden]{display:none!important}
+.jitsi-container>.lesson-studio-panel[data-panel="piano"]{
+  left:50%!important;right:auto!important;bottom:66px!important;top:auto!important;
+  width:min(1120px,calc(100% - 36px))!important;height:clamp(205px,34vh,290px)!important;
+  transform:translateX(-50%)
+}
+.jitsi-container>.lesson-studio-panel[data-panel="pdf"]{
+  left:50%!important;right:auto!important;top:16px!important;bottom:66px!important;
+  width:min(760px,calc(100% - 36px))!important;height:auto!important;max-height:calc(100% - 88px);
+  transform:translateX(-50%)
+}
+.jitsi-container>.lesson-studio-panel[data-panel="link"]{
+  top:16px!important;right:16px!important;bottom:66px!important;left:auto!important;
+  width:min(780px,calc(100% - 32px))!important;height:auto!important
+}
+.jitsi-container>.lesson-studio-panel .lesson-studio-head{
+  flex:0 0 auto;min-height:29px;align-items:center
+}
+.jitsi-container>.lesson-studio-panel .lesson-studio-head h2{
+  color:#f3eadc;font-size:clamp(20px,2vw,26px)
+}
+.jitsi-container>.lesson-studio-panel .lesson-studio-head .eyebrow{color:#b99a72}
+.jitsi-container>.lesson-studio-panel .studio-header-actions{display:flex;align-items:center;gap:8px}
+.jitsi-container>.lesson-studio-panel .studio-return-video{
+  min-height:28px;padding:0 10px;border:1px solid rgba(221,202,172,.32);
+  border-radius:4px;background:#353027;color:#eee4d5;font-size:7px
+}
+.jitsi-container>.lesson-studio-panel .studio-score-panel,
+.jitsi-container>.lesson-studio-panel .studio-piano-panel,
+.jitsi-container>.lesson-studio-panel .studio-link-panel{
+  display:flex;min-height:0;flex:1;flex-direction:column;gap:7px;overflow:hidden
+}
+.jitsi-container>.lesson-studio-panel .studio-score-panel[hidden],
+.jitsi-container>.lesson-studio-panel .studio-piano-panel[hidden],
+.jitsi-container>.lesson-studio-panel .studio-link-panel[hidden]{display:none!important}
+.jitsi-container>.lesson-studio-panel .studio-piano-panel{justify-content:center;padding:0!important}
+.jitsi-container>.lesson-studio-panel .studio-piano-keyboard{
+  height:clamp(115px,19vh,180px)!important;max-height:190px!important
+}
+.jitsi-container>.lesson-studio-panel .studio-piano-instructions{
+  max-width:800px;margin:0 auto;color:#c2b39e;text-align:center;font-size:8px
+}
+.jitsi-container>.lesson-studio-panel .studio-score-panel{gap:5px}
+.jitsi-container>.lesson-studio-panel .studio-score-viewport{
+  min-height:0;max-height:none;flex:1
+}
+.jitsi-container>.lesson-studio-panel .studio-link-panel{gap:8px;overflow:auto}
+.jitsi-container>.lesson-studio-panel .studio-link-frame-wrap{min-height:0;flex:1}
+.jitsi-container>.lesson-studio-panel .studio-link-frame-wrap iframe{height:100%;min-height:230px}
+.jitsi-container>.lesson-studio-panel .studio-file-row select,
+.jitsi-container>.lesson-studio-panel .studio-file-row input{
+  min-height:34px;border:1px solid #75644d;background:#faf6ee;color:#302b24
+}
+.jitsi-container>.lesson-studio-panel .studio-file-row button,
+.jitsi-container>.lesson-studio-panel .studio-page-actions button,
+.jitsi-container>.lesson-studio-panel .studio-annotation-tools button,
+.jitsi-container>.lesson-studio-panel .studio-piano-actions button{
+  min-height:29px;border:1px solid rgba(221,202,172,.32);background:#373229;color:#eee4d5
+}
+.jitsi-container>.lesson-studio-panel .studio-page-label,
+.jitsi-container>.lesson-studio-panel .studio-material-count,
+.jitsi-container>.lesson-studio-panel .studio-score-footnote,
+.jitsi-container>.lesson-studio-panel .studio-piano-note{color:#c2b39e}
+.lesson-tools-toolbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:12;
+  display:flex;align-items:center;gap:5px;min-height:58px;padding:6px 12px;
+  border-top:1px solid rgba(221,202,172,.16);
+  background:rgba(23,21,19,.98);color:#e9dfd1;box-shadow:0 -8px 24px rgba(0,0,0,.18)
+}
+.lesson-toolbar-tool{
+  display:flex;min-width:70px;min-height:44px;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:4px 8px;border:1px solid transparent;border-radius:5px;
+  background:transparent;color:#cdbfae;font:700 7px Manrope,sans-serif;letter-spacing:.07em;
+  cursor:pointer;transition:background .18s,border-color .18s,color .18s
+}
+.lesson-toolbar-tool .tool-icon{font-size:17px;line-height:1}
+.lesson-toolbar-tool:hover{background:rgba(255,255,255,.06);color:#fff}
+.lesson-toolbar-tool.is-active{
+  border-color:rgba(185,154,114,.38);background:rgba(185,154,114,.14);color:#e9c99b
+}
+.toolbar-spacer{flex:1}
+.lesson-tools-toolbar .native-call-controls{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.lesson-tools-toolbar .native-call-controls[hidden]{display:none!important}
+.lesson-tools-toolbar .native-call-controls button{
+  min-height:34px;padding:0 10px;border:1px solid rgba(221,202,172,.28);
+  border-radius:4px;background:#353027;color:#eee4d5;font:700 7px Manrope,sans-serif;letter-spacing:.06em
+}
+.lesson-tools-toolbar .native-call-controls button.is-danger{
+  border-color:rgba(196,119,98,.5);background:#733d33;color:#fff2ed
+}
+.workspace-callbar{
+  min-height:30px;padding:5px 13px;background:#25231f;border-bottom:1px solid rgba(221,202,172,.12)
+}
+.workspace-callbar .workspace-call-status{font-size:8px}
+.lesson-workspace-frame{height:min(88vh,1000px);min-height:690px}
+@media(max-width:760px){
+  .lesson-workspace-frame{height:calc(100vh - 170px);min-height:610px}
+  .workspace-main-surface>.video-stage{padding:6px 6px 0!important}
+  .jitsi-container>.lesson-studio-panel[data-panel="piano"]{
+    width:calc(100% - 14px)!important;bottom:58px!important;height:clamp(190px,34vh,255px)!important
+  }
+  .jitsi-container>.lesson-studio-panel[data-panel="pdf"]{
+    left:7px!important;right:7px!important;top:7px!important;bottom:58px!important;
+    width:auto!important;max-height:none;transform:none
+  }
+  .jitsi-container>.lesson-studio-panel[data-panel="link"]{
+    left:7px!important;right:7px!important;top:7px!important;bottom:58px!important;width:auto!important
+  }
+  .jitsi-container>.lesson-studio-panel{padding:8px 10px!important;gap:6px}
+  .jitsi-container>.lesson-studio-panel .lesson-studio-head h2{font-size:21px}
+  .jitsi-container>.lesson-studio-panel .studio-piano-keyboard{height:clamp(102px,17vh,140px)!important}
+  .jitsi-container>.lesson-studio-panel .studio-piano-instructions{font-size:7px}
+  .lesson-tools-toolbar{min-height:56px;padding:5px 5px;gap:1px;overflow-x:auto}
+  .lesson-toolbar-tool{min-width:54px;min-height:42px;padding:3px 4px;font-size:6px}
+  .lesson-toolbar-tool .tool-icon{font-size:15px}
+  .lesson-tools-toolbar .native-call-controls{gap:3px}
+  .lesson-tools-toolbar .native-call-controls button{min-height:29px;padding:0 6px;font-size:6px}
+  .jitsi-container>.native-meeting-grid{grid-template-columns:1fr!important;padding:6px!important}
+}
+@media(max-width:420px){
+  .lesson-workspace-frame{min-height:560px}
+  .lesson-tools-toolbar .native-call-controls button#native-camera-toggle{display:none}
+  .lesson-toolbar-tool{min-width:46px}
+}
