@@ -20,9 +20,11 @@ Private development workspace for the Melody Voice online music lesson platform.
 - The canonical room uses the low-level `lib-jitsi-meet` SDK from JaaS, not the older Jitsi IFrame API.
 - `supabase/functions/create-lesson-room-token` verifies the signed-in user's access to the scheduled lesson and issues a short-lived JaaS JWT.
 - The room mixes the local microphone and sampled piano audio into the outgoing Jitsi audio track.
-- The virtual piano currently covers C4–B5, supports pointer and computer-keyboard input, and broadcasts note on/off events through a private Supabase Realtime channel.
+- The virtual piano currently covers C4–B5 and supports pointer and computer-keyboard input. Piano audio is mixed into the outgoing JaaS audio track, so a note played by either participant is heard by both; Realtime Broadcast separately synchronizes key highlighting and held-note recovery.
 - Shared PDF scores are loaded from the private `classroom-materials` bucket. PDF page changes and drawing previews are broadcast to the other participant; completed strokes are persisted in `lesson_workspace_strokes`.
 - Workspace mode changes (video, piano, PDF, external link) are synchronized between participants.
+- YouTube links use the IFrame Player API when embedding is allowed. Play, pause, seek position, and low-frequency playback correction are synchronized between both participants; the last participant to control playback becomes the current sync source. A video owner may disable embedding, in which case neither the IFrame API nor in-room playback sync can bypass that restriction.
+- The JaaS room name is deterministic from the scheduled lesson ID (`lesson-<lesson id>`), so teacher and linked student joining the same lesson enter the same live conference.
 - Supabase Realtime Presence tracks which lesson participant is connected. The client clears that participant's held-note visuals and unfinished PDF stroke previews when they leave.
 - On reconnect or late join, participants request a one-time snapshot of currently held piano keys; key presses themselves remain Broadcast events rather than high-frequency Presence updates.
 - The status badge distinguishes an active teacher/student pair from waiting for the other role.
