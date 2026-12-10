@@ -1690,6 +1690,33 @@
     "Kunne ikke opprette arbeidsområdet. Prøv igjen.": "Не удалось создать рабочее пространство. Попробуйте ещё раз."
   });
 
+  Object.assign(dictionaries.uk, {
+    "BEKREFT E-POST": "ПІДТВЕРДЖЕННЯ E-MAIL",
+    "Bekreft e-postadressen din.": "Підтвердьте свою електронну адресу.",
+    "Trykk på knappen under for å bekrefte e-postadressen din og fortsette oppsettet av lærerkontoen.": "Натисніть кнопку нижче, щоб підтвердити електронну адресу та продовжити налаштування облікового запису викладача.",
+    "Bekreft og fortsett": "Підтвердити та продовжити",
+    "Kontrollerer e-postadressen …": "Перевіряємо електронну адресу …",
+    "E-postadressen er bekreftet. Åpner læreroppsettet …": "Електронну адресу підтверджено. Відкриваємо налаштування викладача …",
+    "Denne bekreftelseslenken mangler eller er ugyldig. Gå til innlogging og logg inn hvis e-postadressen allerede er bekreftet.": "Посилання для підтвердження відсутнє або недійсне. Перейдіть до входу та авторизуйтеся, якщо адресу вже підтверджено.",
+    "Lenken er brukt eller utløpt. Gå til innlogging og velg «Jeg har allerede konto».": "Посилання використано або термін його дії минув. Перейдіть до входу та виберіть «Я вже маю обліковий запис».",
+    "Kunne ikke bekrefte e-postadressen. Prøv igjen eller gå til innlogging.": "Не вдалося підтвердити електронну адресу. Спробуйте ще раз або перейдіть до входу.",
+    "Tilbake til innlogging": "Повернутися до входу",
+    "MELODY VOICE · SIKKER KONTO": "MELODY VOICE · ЗАХИЩЕНИЙ ОБЛІКОВИЙ ЗАПИС"
+  });
+  Object.assign(dictionaries.ru, {
+    "BEKREFT E-POST": "ПОДТВЕРЖДЕНИЕ E-MAIL",
+    "Bekreft e-postadressen din.": "Подтвердите свой адрес электронной почты.",
+    "Trykk på knappen under for å bekrefte e-postadressen din og fortsette oppsettet av lærerkontoen.": "Нажмите кнопку ниже, чтобы подтвердить адрес электронной почты и продолжить настройку аккаунта преподавателя.",
+    "Bekreft og fortsett": "Подтвердить и продолжить",
+    "Kontrollerer e-postadressen …": "Проверяем адрес электронной почты …",
+    "E-postadressen er bekreftet. Åpner læreroppsettet …": "Адрес электронной почты подтверждён. Открываем настройки преподавателя …",
+    "Denne bekreftelseslenken mangler eller er ugyldig. Gå til innlogging og logg inn hvis e-postadressen allerede er bekreftet.": "Ссылка для подтверждения отсутствует или недействительна. Перейдите ко входу и авторизуйтесь, если адрес уже подтверждён.",
+    "Lenken er brukt eller utløpt. Gå til innlogging og velg «Jeg har allerede konto».": "Ссылка уже использована или срок её действия истёк. Перейдите ко входу и выберите «У меня уже есть аккаунт».",
+    "Kunne ikke bekrefte e-postadressen. Prøv igjen eller gå til innlogging.": "Не удалось подтвердить адрес электронной почты. Попробуйте ещё раз или перейдите ко входу.",
+    "Tilbake til innlogging": "Вернуться ко входу",
+    "MELODY VOICE · SIKKER KONTO": "MELODY VOICE · ЗАЩИЩЁННЫЙ АККАУНТ"
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
