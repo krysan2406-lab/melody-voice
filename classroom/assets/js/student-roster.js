@@ -12,8 +12,21 @@ const emptyState = $("studentsEmpty");
 const countLabel = $("studentsListCount");
 const pageDescription = $("studentsListDescription");
 
+const editModal = $("studentProfileEditModal");
+const editForm = $("studentProfileEditForm");
+const editName = $("studentEditPreferredName");
+const editEmail = $("studentEditEmail");
+const editPhone = $("studentEditPhone");
+const editParentContact = $("studentEditParentContact");
+const editAvatar = $("studentEditAvatar");
+const editFeedback = $("studentProfileEditFeedback");
+const editSaveButton = $("saveStudentProfileEdit");
+
 let students = [];
 let currentQuery = "";
+let currentStudioId = null;
+let editingStudent = null;
+let returnFocusTarget = null;
 
 function setRosterStatus(message) {
   tbody.innerHTML = `<tr><td colspan="7"><p class="live-student-state">${escapeHtml(message)}</p></td></tr>`;
@@ -34,7 +47,7 @@ function studentName(student) {
 function render() {
   const query = currentQuery.trim().toLocaleLowerCase("no");
   const filtered = students.filter((student) => {
-    const searchable = `${studentName(student)} ${student.email || ""}`.toLocaleLowerCase("no");
+    const searchable = `${studentName(student)} ${student.email || ""} ${student.phone || ""} ${student.parent_contact || ""}`.toLocaleLowerCase("no");
     return searchable.includes(query);
   });
 
@@ -57,7 +70,7 @@ function render() {
       <td><span class="student-progress"><strong>—</strong><small>Ingen historikk ennå</small></span></td>
       <td class="student-next-lesson">Ikke planlagt</td>
       <td><span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small></td>
-      <td><span class="student-row-readonly">—</span></td>
+      <td><button class="student-edit-button" type="button" data-edit-student="${escapeHtml(student.id)}" aria-label="Rediger elevprofil for ${escapeHtml(name)}">Rediger</button></td>
     </tr>`;
   }).join("");
 
@@ -79,6 +92,104 @@ function render() {
   }
   if (pageDescription) {
     pageDescription.textContent = "Aktive elevkontoer i studioet. Fag, pakker og timehistorikk vises når disse opplysningene er registrert.";
+  }
+}
+
+function openStudentEditor(student, trigger) {
+  if (!editModal || !editForm || !student) return;
+  editingStudent = student;
+  returnFocusTarget = trigger || document.activeElement;
+
+  const name = studentName(student);
+  editName.value = student.preferred_name || name;
+  editEmail.value = student.email || "";
+  editPhone.value = student.phone || "";
+  editParentContact.value = student.parent_contact || "";
+  editAvatar.textContent = name.trim().charAt(0).toLocaleUpperCase("no") || "E";
+  editFeedback.textContent = "";
+  editFeedback.classList.remove("is-success", "is-error");
+  editSaveButton.disabled = false;
+  editSaveButton.textContent = "Lagre endringer";
+
+  editModal.hidden = false;
+  document.body.classList.add("modal-open");
+  requestAnimationFrame(() => editName.focus());
+}
+
+function closeStudentEditor() {
+  if (!editModal || editModal.hidden) return;
+  editModal.hidden = true;
+  document.body.classList.remove("modal-open");
+  editingStudent = null;
+  if (returnFocusTarget instanceof HTMLElement) returnFocusTarget.focus();
+  returnFocusTarget = null;
+}
+
+function setEditFeedback(message, state = "") {
+  editFeedback.textContent = message;
+  editFeedback.classList.toggle("is-success", state === "success");
+  editFeedback.classList.toggle("is-error", state === "error");
+}
+
+async function saveStudentProfile(event) {
+  event.preventDefault();
+  if (!editingStudent || !currentStudioId || !editSaveButton) {
+    setEditFeedback("Kunne ikke identifisere elevprofilen. Lukk vinduet og prøv igjen.", "error");
+    return;
+  }
+
+  const preferredName = editName.value.trim();
+  const phone = editPhone.value.trim();
+  const parentContact = editParentContact.value.trim();
+
+  if (!preferredName) {
+    setEditFeedback("Skriv inn elevens navn.", "error");
+    editName.focus();
+    return;
+  }
+  if (preferredName.length > 120 || phone.length > 40 || parentContact.length > 160) {
+    setEditFeedback("Kontroller lengden på feltene og prøv igjen.", "error");
+    return;
+  }
+
+  editSaveButton.disabled = true;
+  editSaveButton.textContent = "Lagrer …";
+  setEditFeedback("Lagrer endringene i elevprofilen …");
+
+  try {
+    const { data: updatedProfile, error } = await supabase
+      .from("student_profiles")
+      .update({
+        preferred_name: preferredName,
+        phone: phone || null,
+        parent_contact: parentContact || null
+      })
+      .eq("id", editingStudent.id)
+      .eq("studio_id", currentStudioId)
+      .eq("studio_member_id", editingStudent.studio_member_id)
+      .select("id, studio_member_id, preferred_name, email, phone, parent_contact, created_at, updated_at")
+      .single();
+
+    if (error) throw error;
+    if (!updatedProfile) throw new Error("Profilen ble ikke oppdatert. Kontroller tilgangen din og prøv igjen.");
+
+    students = students.map((student) => student.id === updatedProfile.id
+      ? { ...student, ...updatedProfile }
+      : student);
+    editingStudent = students.find((student) => student.id === updatedProfile.id) || updatedProfile;
+    render();
+    editAvatar.textContent = studentName(updatedProfile).trim().charAt(0).toLocaleUpperCase("no") || "E";
+    setEditFeedback("Elevprofilen er oppdatert og lagret.", "success");
+    editSaveButton.disabled = false;
+    editSaveButton.textContent = "Lagret";
+  } catch (error) {
+    console.error("Could not update student profile", {
+      message: error?.message || "Unknown error",
+      code: error?.code || null
+    });
+    setEditFeedback(error?.message || "Kunne ikke lagre elevprofilen. Prøv igjen.", "error");
+    editSaveButton.disabled = false;
+    editSaveButton.textContent = "Prøv igjen";
   }
 }
 
@@ -104,11 +215,12 @@ async function loadTeacherRoster() {
       setRosterStatus("Denne kontoen har ikke et aktivt lærerstudio.");
       return;
     }
+    currentStudioId = studioMembership.studio_id;
 
     const { data: studentMemberships, error: studentMembershipError } = await supabase
       .from("studio_members")
       .select("id")
-      .eq("studio_id", studioMembership.studio_id)
+      .eq("studio_id", currentStudioId)
       .eq("role", "student")
       .eq("status", "active");
 
@@ -119,8 +231,8 @@ async function loadTeacherRoster() {
     if (activeMemberIds.length) {
       const { data: profiles, error: profileError } = await supabase
         .from("student_profiles")
-        .select("id, preferred_name, email, created_at, studio_member_id")
-        .eq("studio_id", studioMembership.studio_id)
+        .select("id, preferred_name, email, phone, parent_contact, created_at, studio_member_id")
+        .eq("studio_id", currentStudioId)
         .in("studio_member_id", activeMemberIds)
         .order("created_at", { ascending: false });
 
@@ -159,6 +271,23 @@ async function loadTeacherRoster() {
     document.body.dataset.studentRosterReady = "true";
   }
 }
+
+tbody?.addEventListener("click", (event) => {
+  const trigger = event.target instanceof Element ? event.target.closest("[data-edit-student]") : null;
+  if (!trigger) return;
+  const student = students.find((item) => item.id === trigger.dataset.editStudent);
+  if (!student) return;
+  openStudentEditor(student, trigger);
+});
+
+editModal?.querySelectorAll("[data-close-student-profile-edit]").forEach((button) => {
+  button.addEventListener("click", closeStudentEditor);
+});
+editForm?.addEventListener("submit", saveStudentProfile);
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && editModal && !editModal.hidden) closeStudentEditor();
+});
 
 searchInput?.addEventListener("input", () => {
   currentQuery = searchInput.value;
