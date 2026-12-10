@@ -105,11 +105,17 @@ async function connectWorkspaceChannel() {
   channel
     .on("broadcast", { event: "piano-note-on" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId && payload.userId !== state.userId) playRemoteNote(payload.midi, payload.userId);
+      if (payload.userId && payload.userId !== state.userId) {
+        if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, true);
+        else playRemoteNote(payload.midi, payload.userId);
+      }
     })
     .on("broadcast", { event: "piano-note-off" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId && payload.userId !== state.userId) releaseNote(payload.midi, payload.userId);
+      if (payload.userId && payload.userId !== state.userId) {
+        if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, false);
+        else releaseNote(payload.midi, payload.userId);
+      }
     })
     .on("broadcast", { event: "workspace-mode" }, (message) => {
       const payload = channelPayload(message);
@@ -531,10 +537,20 @@ async function ensureAudio() {
 }
 
 function syncPressedKey(midi) {
-  const noteIsActive = [...state.activeNotes.keys()].some((key) => key.endsWith(`:${Number(midi)}`));
+  const suffix = `:${Number(midi)}`;
+  const noteIsActive = [...state.activeNotes.keys()].some((key) => key.endsWith(suffix)) ||
+    [...state.remoteVisualNotes].some((key) => key.endsWith(suffix));
   document.querySelectorAll(`[data-midi="${Number(midi)}"]`).forEach((key) => {
     key.classList.toggle("is-pressed", noteIsActive);
   });
+}
+
+function setRemoteNoteVisual(midi, sourceUserId, pressed) {
+  const note = Number(midi);
+  const key = `${sourceUserId}:${note}`;
+  if (pressed) state.remoteVisualNotes.add(key);
+  else state.remoteVisualNotes.delete(key);
+  syncPressedKey(note);
 }
 
 function playTone(midi, sourceUserId = state.userId) {
@@ -769,12 +785,13 @@ function watchViewerResize() {
   state.resizeObserver.observe(host);
 }
 
-export async function initializeLessonStudioTools({ lessonId, roomData, audioContext = null, pianoDestination = null }) {
+export async function initializeLessonStudioTools({ lessonId, roomData, audioContext = null, pianoDestination = null, pianoAudioViaMeeting = false }) {
   state.lessonId = lessonId;
   state.roomData = roomData;
   state.role = roomData?.role;
   state.audioContext = audioContext;
   state.pianoDestination = pianoDestination;
+  state.pianoAudioViaMeeting = pianoAudioViaMeeting;
   state.ownsAudioContext = !audioContext;
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
@@ -817,6 +834,8 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
         releaseNote(midi, userId);
       }
       state.locallyHeldNotes.clear();
+      state.remoteVisualNotes.clear();
+      state.pianoAudioViaMeeting = false;
       state.pianoInstrument?.dispose?.();
       if (state.ownsAudioContext) state.audioContext?.close?.().catch(() => {});
       state.audioContext = null;
