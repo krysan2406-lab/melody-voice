@@ -30,6 +30,7 @@ const state = {
   audioEnabled: false,
   activeNotes: new Map(),
   locallyHeldNotes: new Set(),
+  remoteVisualNotes: new Set(),
   remoteActiveStrokes: new Map(),
   lastStrokeBroadcastAt: 0,
   resizeObserver: null,
