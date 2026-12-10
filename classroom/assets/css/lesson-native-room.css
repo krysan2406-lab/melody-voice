@@ -672,3 +672,46 @@
   .lesson-tools-toolbar .native-call-controls button#native-camera-toggle{display:none}
   .lesson-toolbar-tool{min-width:46px}
 }
+
+
+/* Piano mode uses a split stage: keep participant video visible above the keyboard. */
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container{
+  display:flex!important;flex-direction:column!important;align-items:stretch;
+  justify-content:flex-start;gap:0;overflow:hidden!important
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid{
+  position:relative!important;inset:auto!important;z-index:1!important;
+  display:grid!important;flex:1 1 auto!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))!important;
+  grid-auto-rows:minmax(0,1fr)!important;width:100%!important;height:auto!important;
+  min-height:150px!important;max-height:none!important;align-content:stretch;
+  gap:8px!important;padding:8px!important;overflow:auto!important
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid[hidden]{
+  display:none!important
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.lesson-studio-panel[data-panel="piano"]{
+  position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+  z-index:2!important;display:flex;flex:0 0 clamp(225px,36%,300px)!important;
+  width:100%!important;height:clamp(225px,36%,300px)!important;min-width:0;min-height:0;
+  max-height:42%!important;margin:0!important;padding:10px 14px!important;
+  transform:none!important;border:0!important;border-top:1px solid rgba(221,202,172,.2)!important;
+  border-radius:0!important;box-shadow:none!important
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.lesson-studio-panel[data-panel="piano"] .studio-piano-panel{
+  min-height:0;overflow:hidden
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.lesson-studio-panel[data-panel="piano"] .studio-piano-keyboard{
+  height:clamp(112px,19vh,176px)!important;max-height:176px!important
+}
+@media(max-width:760px){
+  .lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid{
+    grid-template-columns:minmax(0,1fr)!important;min-height:130px!important;padding:5px!important
+  }
+  .lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.lesson-studio-panel[data-panel="piano"]{
+    flex-basis:clamp(205px,36%,250px)!important;height:clamp(205px,36%,250px)!important;
+    max-height:44%!important;padding:8px 9px!important
+  }
+  .lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.lesson-studio-panel[data-panel="piano"] .studio-piano-keyboard{
+    height:clamp(100px,16vh,132px)!important;max-height:132px!important
+  }
+}
