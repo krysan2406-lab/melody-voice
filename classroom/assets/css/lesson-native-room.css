@@ -53,3 +53,17 @@
   .native-call-controls{justify-content:flex-start}
   .native-call-controls button{min-height:34px;padding:0 8px;font-size:7px}
 }
+
+.native-audio-host{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  white-space:nowrap;pointer-events:none
+}
+.native-meeting-grid .native-video-tile.is-audio-only{
+  display:flex;align-items:center;justify-content:center;min-height:220px;
+  background:radial-gradient(ellipse at 50% 42%,#514536,#171614 72%)
+}
+.native-meeting-grid .native-video-tile.is-audio-only::before{
+  display:grid;place-items:center;width:76px;height:76px;border:1px solid rgba(197,167,125,.5);
+  border-radius:50%;color:#d4bb98;font:400 34px 'Cormorant Garamond',Georgia,serif;
+  content:"MV"
+}
