@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-2";
+import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-3";
 
 const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
@@ -169,7 +169,7 @@ function youtubePlayerState() {
 }
 
 function publishYoutubePlayback() {
-  if (!state.youtubePlayerReady || !state.youtubePlayer || !state.youtubeVideoId || state.destroyed) return;
+  if (!state.youtubePlayerReady || !state.youtubePlayer || !state.youtubeVideoId || state.destroyed || Date.now() < state.youtubeSuppressUntil) return;
   const playerState = youtubePlayerState();
   if (![0, 1, 2].includes(playerState)) return;
 
