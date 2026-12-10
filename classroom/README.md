@@ -23,6 +23,9 @@ Private development workspace for the Melody Voice online music lesson platform.
 - The virtual piano currently covers C4–B5, supports pointer and computer-keyboard input, and broadcasts note on/off events through a private Supabase Realtime channel.
 - Shared PDF scores are loaded from the private `classroom-materials` bucket. PDF page changes and drawing previews are broadcast to the other participant; completed strokes are persisted in `lesson_workspace_strokes`.
 - Workspace mode changes (video, piano, PDF, external link) are synchronized between participants.
+- Supabase Realtime Presence tracks which lesson participant is connected. The client clears that participant's held-note visuals and unfinished PDF stroke previews when they leave.
+- On reconnect or late join, participants request a one-time snapshot of currently held piano keys; key presses themselves remain Broadcast events rather than high-frequency Presence updates.
+- The status badge distinguishes an active teacher/student pair from waiting for the other role.
 - The earlier IFrame-based room remains in `lesson-room.js` for reference; it must not be loaded by the canonical `lesson.html` route.
 - `lesson-native-prototype.html` is retained as a development reference. Make functional changes through the canonical route and its shared modules.
 
