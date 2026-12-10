@@ -190,7 +190,7 @@ async function loadStudioContext() {
 
   const { data: studio, error: studioError } = await supabase
     .from("studios")
-    .select("id, name, timezone")
+    .select("id, name, timezone, teaching_subjects, default_lesson_duration_minutes")
     .eq("id", state.studioId)
     .maybeSingle();
   if (studioError) throw studioError;
@@ -643,8 +643,16 @@ function openLessonModal(lesson = null, dateKey = state.selectedDate) {
   $("saveLessonButton").textContent = lesson ? "Lagre endringer" : "Lagre time";
 
   $("lessonStudent").value = lesson?.student_profile_id || "";
-  $("lessonSubject").value = lesson?.subject || "voice";
-  $("lessonDuration").value = String(lesson?.duration_minutes || 45);
+  const configuredSubjects = Array.isArray(state.studio?.teaching_subjects)
+    ? state.studio.teaching_subjects
+    : ["voice", "piano"];
+  const defaultSubject = configuredSubjects.includes("voice")
+    ? "voice"
+    : (configuredSubjects[0] || "voice");
+  $("lessonSubject").value = lesson?.subject || defaultSubject;
+  $("lessonDuration").value = String(
+    lesson?.duration_minutes || state.studio?.default_lesson_duration_minutes || 45
+  );
   $("lessonTopic").value = lesson?.topic || "";
   $("lessonDate").value = lesson ? localDateKey(lesson.starts_at) : (dateKey || localDateKey(new Date()));
   $("lessonTime").value = lesson ? localTimeValue(lesson.starts_at) : "10:00";
