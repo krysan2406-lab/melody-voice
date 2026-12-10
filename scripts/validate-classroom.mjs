@@ -118,6 +118,11 @@ const studioToolsSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', '
 if (!studioToolsSource.includes('remoteVisualNotes: new Set()')) {
   errors.push('classroom/assets/js/lesson-studio-tools.js: remote piano note state must be initialized');
 }
+for (const required of ['.on("presence", { event: "sync" }', 'channel.track(', 'piano-state-request', 'clearRemoteUserState']) {
+  if (!studioToolsSource.includes(required)) {
+    errors.push(`classroom/assets/js/lesson-studio-tools.js: missing collaboration recovery behavior: ${required}`);
+  }
+}
 
 if (errors.length) {
   console.error(errors.map(error => `✗ ${error}`).join('\n'));
