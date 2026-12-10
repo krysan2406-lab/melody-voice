@@ -129,7 +129,7 @@ if (!presenceMigrationPath) {
   errors.push('supabase/migrations: lesson workspace Presence migration is missing');
 } else {
   const presenceMigrationSource = fs.readFileSync(presenceMigrationPath, 'utf8');
-  const policyCount = (presenceMigrationSource.match(/extension in \\('broadcast', 'presence'\\)/g) || []).length;
+  const policyCount = presenceMigrationSource.split("extension in ('broadcast', 'presence')").length - 1;
   if (policyCount < 2) {
     errors.push('supabase/migrations: Presence must be authorized for both SELECT and INSERT');
   }
