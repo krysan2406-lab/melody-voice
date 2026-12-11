@@ -227,3 +227,18 @@
 @media(max-width:420px){
   .studio-piano-keyboard{--piano-white-key-width:42px;--piano-black-key-width:16px}
 }
+
+
+/* Separate horizontal navigation from playing gestures. */
+.studio-piano-key{touch-action:pan-x}
+.studio-piano-range-controls{flex-wrap:wrap}
+.studio-piano-octave-label{color:#9b896f;font:700 7px Manrope,sans-serif;letter-spacing:.1em}
+.studio-piano-range-controls select{
+  min-height:27px;padding:0 22px 0 8px;border:1px solid rgba(166,138,102,.45);
+  border-radius:3px;background:#292621;color:#e9dfd0;font:700 8px Manrope,sans-serif;
+  cursor:pointer
+}
+@media(max-width:760px){
+  .studio-piano-octave-label{display:none}
+  .studio-piano-range-controls select{min-height:25px}
+}
