@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261211-3";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261211-12";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
