@@ -113,7 +113,7 @@ function showError(message) {
 function initializeWorkspaceSplitter() {
   const splitter = $("workspace-splitter");
   const frame = $("lesson-workspace-frame");
-  const surface = $("jitsi-container");
+  const surface = $("lesson-workspace-stage");
   if (!splitter || !frame || !surface) return;
 
   let splitPercent = 48;
