@@ -445,6 +445,7 @@ function registerConferenceEvents(conference) {
     $("lesson-room-badge").textContent = state.roomData.role === "teacher" ? "LÆRER · LIVE" : "ELEV · LIVE";
     state.joining = false;
     syncCallControls();
+    await refreshDevices().catch(() => {});
     setStatus("Du er tilkoblet det private undervisningsrommet.");
 
     try {
