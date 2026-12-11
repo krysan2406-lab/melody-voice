@@ -112,21 +112,37 @@ function showError(message) {
 
 function initializeWorkspaceSplitter() {
   const splitter = $("workspace-splitter");
-  const frame = $("lesson-workspace-frame");
-  const surface = $("lesson-workspace-stage");
-  if (!splitter || !frame || !surface) return;
+  const surface = $("jitsi-container");
+  if (!splitter || !surface) return;
 
-  let splitPercent = 48;
+  const toolbarReserve = 66;
+  const splitterHalf = 7;
+  const minPanelHeight = 190;
+  const minVideoHeight = 150;
+  let panelHeight = 270;
   let dragPointerId = null;
-  const applySplit = (value) => {
-    splitPercent = Math.max(22, Math.min(72, Math.round(value)));
-    frame.style.setProperty("--workspace-video-height", `${splitPercent}%`);
-    splitter.setAttribute("aria-valuenow", String(splitPercent));
+
+  const limits = () => {
+    const available = surface.getBoundingClientRect().height;
+    return {
+      min: minPanelHeight,
+      max: Math.max(minPanelHeight, available - toolbarReserve - minVideoHeight)
+    };
+  };
+  const applyPanelHeight = (value) => {
+    const range = limits();
+    panelHeight = Math.round(Math.max(range.min, Math.min(range.max, value)));
+    surface.style.setProperty("--workspace-piano-height", `${panelHeight}px`);
+    splitter.setAttribute("aria-valuemin", String(range.min));
+    splitter.setAttribute("aria-valuemax", String(range.max));
+    splitter.setAttribute("aria-valuenow", String(panelHeight));
+    splitter.setAttribute("aria-valuetext", `${panelHeight} пикселів висота піаніно`);
   };
   const updateFromPointer = (clientY) => {
     const bounds = surface.getBoundingClientRect();
     if (!bounds.height) return;
-    applySplit(((clientY - bounds.top) / bounds.height) * 100);
+    const nextHeight = bounds.bottom - clientY - toolbarReserve + splitterHalf;
+    applyPanelHeight(nextHeight);
   };
 
   splitter.addEventListener("pointerdown", (event) => {
@@ -149,16 +165,17 @@ function initializeWorkspaceSplitter() {
   splitter.addEventListener("pointercancel", finishDrag);
   splitter.addEventListener("lostpointercapture", () => { dragPointerId = null; });
   splitter.addEventListener("keydown", (event) => {
-    let next = splitPercent;
-    if (event.key === "ArrowUp" || event.key === "ArrowLeft") next -= 2;
-    else if (event.key === "ArrowDown" || event.key === "ArrowRight") next += 2;
-    else if (event.key === "Home") next = 22;
-    else if (event.key === "End") next = 72;
+    let next = panelHeight;
+    if (event.key === "ArrowUp" || event.key === "ArrowLeft") next += 16;
+    else if (event.key === "ArrowDown" || event.key === "ArrowRight") next -= 16;
+    else if (event.key === "Home") next = limits().min;
+    else if (event.key === "End") next = limits().max;
     else return;
     event.preventDefault();
-    applySplit(next);
+    applyPanelHeight(next);
   });
-  applySplit(splitPercent);
+  window.addEventListener("resize", () => applyPanelHeight(panelHeight));
+  applyPanelHeight(panelHeight);
 }
 
 function setWorkspaceMode(mode, announce = true) {
@@ -170,7 +187,7 @@ function setWorkspaceMode(mode, announce = true) {
   panel.dataset.panel = mode;
   panel.hidden = mode === "video";
   const splitter = $("workspace-splitter");
-  if (splitter) splitter.hidden = mode === "video";
+  if (splitter) splitter.hidden = mode !== "piano";
   const videoStage = document.querySelector(".video-stage");
   if (videoStage) videoStage.hidden = false;
   $("studio-score-panel").hidden = mode !== "pdf";
