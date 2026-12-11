@@ -104,6 +104,13 @@ for (const file of cssFiles) {
 // The calendar opens this canonical route, so it must use the native room shell.
 const lessonEntryPath = path.join(CLASSROOM, 'lesson.html');
 const lessonEntrySource = fs.readFileSync(lessonEntryPath, 'utf8');
+const nativeRoomSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-native-room.js'), 'utf8');
+for (const required of ['workspace-fullscreen-toggle', 'requestFullscreen', 'fullscreenchange', 'is-fullscreen']) {
+  if (!nativeRoomSource.includes(required)) {
+    errors.push(`classroom/assets/js/lesson-native-room.js: missing full workspace fullscreen behavior: ${required}`);
+  }
+}
+
 if (!lessonEntrySource.includes('lesson-native-room.js')) {
   errors.push('classroom/lesson.html: canonical lesson route must load lesson-native-room.js');
 }
