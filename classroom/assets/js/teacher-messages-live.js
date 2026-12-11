@@ -43,7 +43,7 @@ function unreadCount() {
 }
 
 function updateBadges() {
-  const count = String(unreadCount()).padStart(2, "0");
+  const count = String(unreadCount());
   if ($("teacherUnreadCount")) $("teacherUnreadCount").textContent = count;
   document.querySelectorAll("#teacherMessageNavCount").forEach((node) => {
     node.textContent = count;
