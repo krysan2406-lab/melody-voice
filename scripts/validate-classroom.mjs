@@ -122,6 +122,16 @@ for (const required of ['workspace-fullscreen-toggle', 'requestFullscreen', 'ful
 const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
 const pianoToolsSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
 const pianoStylesSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'lesson-studio-tools.css'), 'utf8');
+if (!lessonHtml.includes('id="workspace-splitter"') || !lessonHtml.includes('role="separator"')) {
+  errors.push('classroom/lesson.html: missing accessible draggable workspace splitter');
+}
+const nativeRoomForSplitter = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-native-room.js'), 'utf8');
+if (!nativeRoomForSplitter.includes('initializeWorkspaceSplitter') || !nativeRoomForSplitter.includes('aria-valuenow')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: missing keyboard-accessible workspace splitter behavior');
+}
+if (!pianoStylesSource.includes('.workspace-splitter') || !pianoStylesSource.includes('inset:var(--workspace-video-height,48%) 0 0')) {
+  errors.push('classroom/assets/css/lesson-studio-tools.css: missing responsive video/workspace splitter layout');
+}
 if (!lessonHtml.includes('id="studio-piano-size"') || !lessonHtml.includes('id="studio-piano-size-value"')) {
   errors.push('classroom/lesson.html: missing adjustable piano size control');
 }
