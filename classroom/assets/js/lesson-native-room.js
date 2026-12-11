@@ -193,14 +193,6 @@ function setWorkspaceMode(mode, announce = true) {
 initializeWorkspaceSplitter();
 
 document.querySelectorAll("[data-room-mode]").forEach((button) => {
-    const active = button.dataset.roomMode === mode;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  if (announce) state.studioTools?.broadcastMode?.(mode);
-}
-
-document.querySelectorAll("[data-room-mode]").forEach((button) => {
   button.addEventListener("click", () => setWorkspaceMode(button.dataset.roomMode));
 });
 window.addEventListener("lesson-workspace-mode", (event) => {
@@ -209,8 +201,6 @@ window.addEventListener("lesson-workspace-mode", (event) => {
   setWorkspaceMode(mode, false);
   state.studioTools?.syncModePresence?.(mode, event.detail?.modeUpdatedAt);
 });
-
-initializeWorkspaceSplitter();
 
 function syncPrejoinControls() {
   $("prejoin-camera-toggle").setAttribute("aria-pressed", String(state.cameraEnabled));
