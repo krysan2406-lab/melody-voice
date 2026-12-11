@@ -46,6 +46,7 @@ const state = {
   youtubeSyncTimer: null,
   pianoScrollFrame: 0,
   pianoPointer: null,
+  pianoBroadcastQueue: Promise.resolve(),
   lastStrokeBroadcastAt: 0,
   resizeObserver: null,
   resizeTimer: null,
@@ -94,6 +95,12 @@ async function getPdfJs() {
 
 function channelPayload(message) {
   return message?.payload || message || {};
+}
+
+function broadcastPiano(event, payload) {
+  const send = state.pianoBroadcastQueue.then(() => broadcast(event, payload));
+  state.pianoBroadcastQueue = send.catch(() => {});
+  return send;
 }
 
 async function broadcast(event, payload) {
@@ -988,7 +995,7 @@ async function pianoNoteOn(midi, announce = true) {
   const ready = state.audioEnabled || await ensureAudio();
   if (!ready || !state.locallyHeldNotes.has(note)) return;
   playTone(note, state.userId);
-  if (announce) await broadcast("piano-note-on", { midi: note, userId: state.userId });
+  if (announce) await broadcastPiano("piano-note-on", { midi: note, userId: state.userId });
 }
 
 async function pianoNoteOff(midi, announce = true) {
@@ -996,7 +1003,7 @@ async function pianoNoteOff(midi, announce = true) {
   if (!isValidPianoNote(note)) return;
   const wasHeld = state.locallyHeldNotes.delete(note);
   releaseNote(note, state.userId);
-  if (announce && wasHeld) await broadcast("piano-note-off", { midi: note, userId: state.userId });
+  if (announce && wasHeld) await broadcastPiano("piano-note-off", { midi: note, userId: state.userId });
 }
 
 function buildPiano() {
@@ -1050,7 +1057,7 @@ function buildPiano() {
   const finishPianoPointer = (event) => {
     const active = state.pianoPointer;
     if (!active || active.id !== event.pointerId) return;
-    pianoNoteOff(active.midi);
+    if (active.midi !== null) pianoNoteOff(active.midi);
     state.pianoPointer = null;
     if (active.type === "mouse" && viewport.hasPointerCapture?.(event.pointerId)) {
       viewport.releasePointerCapture(event.pointerId);
@@ -1072,10 +1079,14 @@ function buildPiano() {
     const active = state.pianoPointer;
     if (!active || active.id !== event.pointerId || active.type !== "mouse") return;
     const key = document.elementFromPoint(event.clientX, event.clientY)?.closest?.(".studio-piano-key");
-    if (!key || !viewport.contains(key)) return;
+    if (!key || !viewport.contains(key)) {
+      if (active.midi !== null) pianoNoteOff(active.midi);
+      active.midi = null;
+      return;
+    }
     const midi = Number(key.dataset.midi);
     if (!isValidPianoNote(midi) || midi === active.midi) return;
-    pianoNoteOff(active.midi);
+    if (active.midi !== null) pianoNoteOff(active.midi);
     active.midi = midi;
     pianoNoteOn(midi);
   };
