@@ -110,28 +110,7 @@ function showError(message) {
   $("meeting-grid").hidden = true;
 }
 
-function setWorkspaceMode(mode, announce = true) {
-  if (!["video", "piano", "pdf", "link"].includes(mode)) return;
-  const frame = $("lesson-workspace-frame");
-  const panel = $("lesson-studio-workspace");
-  if (!frame || !panel) return;
-  frame.dataset.mode = mode;
-  panel.dataset.panel = mode;
-  panel.hidden = mode === "video";
-  const splitter = $("workspace-splitter");
-  if (splitter) splitter.hidden = mode === "video";
-  const videoStage = document.querySelector(".video-stage");
-  if (videoStage) videoStage.hidden = false;
-  $("studio-score-panel").hidden = mode !== "pdf";
-  $("studio-piano-panel").hidden = mode !== "piano";
-  $("studio-link-panel").hidden = mode !== "link";
-  const title = $("workspace-panel-title");
-  if (title) title.textContent = ({
-    piano: "Interaktivt piano.",
-    pdf: "Noter og partitur.",
-    link: "Eksterne ressurser."
-  })[mode] || "Musikkrommet.";
-  function initializeWorkspaceSplitter() {
+function initializeWorkspaceSplitter() {
   const splitter = $("workspace-splitter");
   const frame = $("lesson-workspace-frame");
   const surface = $("jitsi-container");
@@ -181,6 +160,37 @@ function setWorkspaceMode(mode, announce = true) {
   });
   applySplit(splitPercent);
 }
+
+function setWorkspaceMode(mode, announce = true) {
+  if (!["video", "piano", "pdf", "link"].includes(mode)) return;
+  const frame = $("lesson-workspace-frame");
+  const panel = $("lesson-studio-workspace");
+  if (!frame || !panel) return;
+  frame.dataset.mode = mode;
+  panel.dataset.panel = mode;
+  panel.hidden = mode === "video";
+  const splitter = $("workspace-splitter");
+  if (splitter) splitter.hidden = mode === "video";
+  const videoStage = document.querySelector(".video-stage");
+  if (videoStage) videoStage.hidden = false;
+  $("studio-score-panel").hidden = mode !== "pdf";
+  $("studio-piano-panel").hidden = mode !== "piano";
+  $("studio-link-panel").hidden = mode !== "link";
+  const title = $("workspace-panel-title");
+  if (title) title.textContent = ({
+    piano: "Interaktivt piano.",
+    pdf: "Noter og partitur.",
+    link: "Eksterne ressurser."
+  })[mode] || "Musikkrommet.";
+  document.querySelectorAll("[data-room-mode]").forEach((button) => {
+    const active = button.dataset.roomMode === mode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  if (announce) state.studioTools?.broadcastMode?.(mode);
+}
+
+initializeWorkspaceSplitter();
 
 document.querySelectorAll("[data-room-mode]").forEach((button) => {
     const active = button.dataset.roomMode === mode;
