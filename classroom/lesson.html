@@ -64,9 +64,13 @@
             
             <div class="workspace-callbar">
               <p class="workspace-call-status"><span class="stage-dot"></span> <span id="lesson-room-status" role="status" aria-live="polite">Klargjør sikker videoforbindelse …</span></p>
-              <button type="button" class="workspace-fullscreen-toggle" id="workspace-fullscreen-toggle" aria-label="Åpne undervisningsrommet i fullskjerm" aria-pressed="false">
-                <span aria-hidden="true">⛶</span><span class="workspace-fullscreen-label">FULLSKJERM</span>
-              </button>
+              <div class="workspace-window-controls" role="group" aria-label="Kontroller undervisningsvinduet">
+                <button type="button" class="workspace-window-control" id="workspace-minimize-toggle" aria-label="Minimer undervisningsrommet" title="Minimer">−</button>
+                <button type="button" class="workspace-fullscreen-toggle" id="workspace-fullscreen-toggle" aria-label="Åpne undervisningsrommet i fullskjerm" aria-pressed="false" title="Fullskjerm">
+                  <span aria-hidden="true">□</span><span class="workspace-fullscreen-label">FULLSKJERM</span>
+                </button>
+                <button type="button" class="workspace-window-control is-close" id="workspace-close-toggle" aria-label="Lukk undervisningsrommet og forlat møtet" title="Lukk">×</button>
+              </div>
             </div>
             <div class="workspace-main-surface" id="workspace-main-surface">
               <section class="video-stage" aria-label="Videorom">
