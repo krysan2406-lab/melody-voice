@@ -26,6 +26,74 @@ const state = {
   tiles: new Map()
 };
 
+function isWorkspaceFullscreen() {
+  const frame = $("lesson-workspace-frame");
+  return document.fullscreenElement === frame || frame?.classList.contains("is-fullscreen");
+}
+
+function syncWorkspaceFullscreenControl() {
+  const button = $("workspace-fullscreen-toggle");
+  if (!button) return;
+  const active = isWorkspaceFullscreen();
+  button.setAttribute("aria-pressed", String(active));
+  button.setAttribute("aria-label", active
+    ? "Lukk fullskjerm og gå tilbake til siden"
+    : "Åpne undervisningsrommet i fullskjerm");
+  const label = button.querySelector(".workspace-fullscreen-label");
+  if (label) label.textContent = active ? "LUKK FULLSKJERM" : "FULLSKJERM";
+  const icon = button.querySelector("[aria-hidden='true']");
+  if (icon) icon.textContent = active ? "⛶" : "⛶";
+}
+
+async function toggleWorkspaceFullscreen() {
+  const frame = $("lesson-workspace-frame");
+  if (!frame) return;
+  if (document.fullscreenElement === frame) {
+    await document.exitFullscreen?.();
+    return;
+  }
+  if (frame.classList.contains("is-fullscreen")) {
+    frame.classList.remove("is-fullscreen");
+    document.body.classList.remove("workspace-fullscreen-active");
+    syncWorkspaceFullscreenControl();
+    return;
+  }
+  if (document.fullscreenElement) await document.exitFullscreen?.();
+  if (frame.requestFullscreen) {
+    try {
+      await frame.requestFullscreen({ navigationUI: "hide" });
+      return;
+    } catch (error) {
+      console.warn("Native fullscreen unavailable; using page fullscreen mode.", {
+        message: error?.message || "Unknown error"
+      });
+    }
+  }
+  frame.classList.add("is-fullscreen");
+  document.body.classList.add("workspace-fullscreen-active");
+  syncWorkspaceFullscreenControl();
+}
+
+$("workspace-fullscreen-toggle")?.addEventListener("click", () => {
+  toggleWorkspaceFullscreen().catch((error) => {
+    console.error("Could not toggle lesson fullscreen", { message: error?.message || "Unknown error" });
+  });
+});
+document.addEventListener("fullscreenchange", syncWorkspaceFullscreenControl);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && $("lesson-workspace-frame")?.classList.contains("is-fullscreen")) {
+    $("lesson-workspace-frame").classList.remove("is-fullscreen");
+    document.body.classList.remove("workspace-fullscreen-active");
+    syncWorkspaceFullscreenControl();
+  }
+});
+window.addEventListener("pagehide", () => {
+  if ($("lesson-workspace-frame")?.classList.contains("is-fullscreen")) {
+    $("lesson-workspace-frame").classList.remove("is-fullscreen");
+    document.body.classList.remove("workspace-fullscreen-active");
+  }
+});
+
 function setStatus(message, isError = false) {
   const node = $("lesson-room-status");
   if (node) node.textContent = message;
