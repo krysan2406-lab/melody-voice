@@ -550,7 +550,7 @@ function render() {
   const upcoming = state.lessons.filter((lesson) =>
     lesson.status === "scheduled" && new Date(lesson.starts_at).getTime() >= Date.now()
   ).length;
-  if (count) count.textContent = `${String(upcoming).padStart(2, "0")} TIMER`;
+  if (count) count.textContent = `${String(upcoming)} TIMER`;
 
   document.querySelectorAll("[data-student-view]").forEach((button) => {
     const active = button.dataset.studentView === state.view;
