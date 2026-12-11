@@ -221,7 +221,7 @@ async function loadStudioContext() {
   }
 
   await loadCalendarData();
-  setText("teacherActiveNavCount", String(state.students.length).padStart(2, "0"));
+  setText("teacherActiveNavCount", String(state.students.length));
   const badge = document.querySelector(".preview-pill");
   if (badge) badge.innerHTML = "<i></i> LIVE-STUDIO";
   const sidebarFooter = document.querySelector(".sidebar-footer span:last-child");
@@ -388,7 +388,7 @@ function renderUpcoming() {
   const planned = state.lessons
     .filter((lesson) => lesson.status === "scheduled")
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  setText("upcomingCount", String(planned.length).padStart(2, "0"));
+  setText("upcomingCount", String(planned.length));
   const host = $("upcomingList");
   host.innerHTML = planned.length ? planned.slice(0, 40).map((lesson) => {
     const student = studentFor(lesson.student_profile_id);
