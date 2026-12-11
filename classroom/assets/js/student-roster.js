@@ -84,7 +84,7 @@ function render() {
   setMetric("activeStudentCount", String(students.length));
   setMetric("completedLessonCount", "—");
   setMetric("oneLessonLeftCount", "—");
-  setMetric("teacherActiveNavCount", String(students.length).padStart(2, "0"));
+  setMetric("teacherActiveNavCount", String(students.length));
   if (countLabel) {
     countLabel.textContent = query
       ? `Viser ${filtered.length} av ${students.length} elever`
