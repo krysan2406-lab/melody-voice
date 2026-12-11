@@ -45,6 +45,7 @@ const state = {
   pendingYoutubePlayback: null,
   youtubeSyncTimer: null,
   pianoScrollFrame: 0,
+  pianoPointer: null,
   lastStrokeBroadcastAt: 0,
   resizeObserver: null,
   resizeTimer: null,
@@ -1039,20 +1040,50 @@ function buildPiano() {
       blackNotes.push(button);
     }
 
-    button.addEventListener("pointerdown", (event) => {
-      event.preventDefault();
-      button.setPointerCapture?.(event.pointerId);
-      pianoNoteOn(midi);
-    });
-    const stop = () => pianoNoteOff(midi);
-    button.addEventListener("pointerup", stop);
-    button.addEventListener("pointercancel", stop);
-    button.addEventListener("lostpointercapture", stop);
+
 
     if (isWhite) keyboard.append(button);
   }
 
   for (const button of blackNotes) keyboard.append(button);
+
+  const finishPianoPointer = (event) => {
+    const active = state.pianoPointer;
+    if (!active || active.id !== event.pointerId) return;
+    pianoNoteOff(active.midi);
+    state.pianoPointer = null;
+    if (active.type === "mouse" && viewport.hasPointerCapture?.(event.pointerId)) {
+      viewport.releasePointerCapture(event.pointerId);
+    }
+  };
+  const beginPianoPointer = (event) => {
+    const key = event.target.closest?.(".studio-piano-key");
+    if (!key || !viewport.contains(key) || state.pianoPointer) return;
+    const midi = Number(key.dataset.midi);
+    if (!isValidPianoNote(midi)) return;
+    if (event.pointerType === "mouse") {
+      event.preventDefault();
+      viewport.setPointerCapture?.(event.pointerId);
+    }
+    state.pianoPointer = { id: event.pointerId, midi, type: event.pointerType || "mouse" };
+    pianoNoteOn(midi);
+  };
+  const movePianoPointer = (event) => {
+    const active = state.pianoPointer;
+    if (!active || active.id !== event.pointerId || active.type !== "mouse") return;
+    const key = document.elementFromPoint(event.clientX, event.clientY)?.closest?.(".studio-piano-key");
+    if (!key || !viewport.contains(key)) return;
+    const midi = Number(key.dataset.midi);
+    if (!isValidPianoNote(midi) || midi === active.midi) return;
+    pianoNoteOff(active.midi);
+    active.midi = midi;
+    pianoNoteOn(midi);
+  };
+  keyboard.addEventListener("pointerdown", beginPianoPointer);
+  viewport.addEventListener("pointermove", movePianoPointer);
+  window.addEventListener("pointerup", finishPianoPointer);
+  window.addEventListener("pointercancel", finishPianoPointer);
+
   keyboard.style.setProperty("--piano-white-count", String(whiteNotes.length));
 
   const layoutBlackKeys = () => {
@@ -1088,34 +1119,47 @@ function buildPiano() {
     const previous = $("studio-piano-prev-octave");
     const next = $("studio-piano-next-octave");
     if (label) label.textContent = `${getNoteLabel(whiteNotes[firstIndex].midi)} – ${getNoteLabel(whiteNotes[lastIndex].midi)}`;
+    if (octaveSelect) {
+      const firstMidi = whiteNotes[firstIndex].midi;
+      octaveSelect.value = String(Math.max(1, Math.min(7, Math.floor(firstMidi / 12) - 1)));
+    }
     if (previous) previous.disabled = viewport.scrollLeft <= 2;
     if (next) next.disabled = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2;
   };
 
+  const octaveSelect = $("studio-piano-octave");
+  const scrollToOctave = (octave, behavior = "smooth") => {
+    const targetMidi = Number(octave) * 12 + 12;
+    const targetIndex = whiteNotes.findIndex((item) => item.midi === targetMidi);
+    if (targetIndex < 0) return;
+    viewport.scrollTo({ left: targetIndex * getWhiteWidth(), behavior });
+  };
   const scrollOctave = (direction) => {
     const width = getWhiteWidth();
-    viewport.scrollBy({ left: width * 7 * direction, behavior: "smooth" });
+    const firstIndex = Math.max(0, Math.round(viewport.scrollLeft / width));
+    const currentMidi = whiteNotes[firstIndex]?.midi || 60;
+    const currentOctave = Math.floor(currentMidi / 12) - 1;
+    scrollToOctave(Math.max(1, Math.min(7, currentOctave + direction)));
   };
   $("studio-piano-prev-octave")?.addEventListener("click", () => scrollOctave(-1));
   $("studio-piano-next-octave")?.addEventListener("click", () => scrollOctave(1));
+  octaveSelect?.addEventListener("change", () => scrollToOctave(octaveSelect.value));
+
   viewport.addEventListener("scroll", () => {
-    if (state.pianoScrollFrame) cancelAnimationFrame(state.pianoScrollFrame);
+    if (state.pianoScrollFrame) return;
     state.pianoScrollFrame = requestAnimationFrame(() => {
       state.pianoScrollFrame = 0;
       updateRangeControls();
     });
   }, { passive: true });
 
-  const setInitialRange = () => {
-    const c4Index = whiteNotes.findIndex((item) => item.midi === 60);
-    viewport.scrollLeft = Math.max(0, c4Index) * getWhiteWidth();
-    updateRangeControls();
-  };
+  const setInitialRange = () => scrollToOctave(4, "auto");
   requestAnimationFrame(setInitialRange);
-  window.addEventListener("resize", () => {
+  const pianoResizeObserver = new ResizeObserver(() => {
     layoutBlackKeys();
     updateRangeControls();
-  }, { passive: true });
+  });
+  pianoResizeObserver.observe(viewport);
 }
 
 function attachKeyboardShortcuts() {
