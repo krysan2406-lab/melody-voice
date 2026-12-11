@@ -246,3 +246,14 @@ console.log(`✓ Inline JavaScript syntax: ${summary.inlineScripts} blocks`);
 console.log(`✓ External JavaScript syntax: ${summary.javascript} files`);
 console.log(`✓ Classroom CSS structure: ${summary.css} files`);
 console.log(`✓ Local HTML/CSS/JS/image references: ${summary.localReferences} checked`);
+
+
+// The piano resize handle must resize the actual panel and meeting-video viewport.
+const nativeRoomCss = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'lesson-native-room.css'), 'utf8');
+const nativeRoomJs = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-native-room.js'), 'utf8');
+for (const required of ['--workspace-piano-height', 'height:var(--workspace-piano-height,270px)', 'inset:0 0 calc(66px + var(--workspace-piano-height,270px) + 14px)']) {
+  if (!nativeRoomCss.includes(required)) errors.push(`lesson-native-room.css: missing real piano panel resize rule: ${required}`);
+}
+for (const required of ['surface.style.setProperty("--workspace-piano-height"', 'bounds.bottom - clientY - toolbarReserve', 'splitter.hidden = mode !== "piano"']) {
+  if (!nativeRoomJs.includes(required)) errors.push(`lesson-native-room.js: missing functional piano resize behavior: ${required}`);
+}
