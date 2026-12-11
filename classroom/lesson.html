@@ -183,7 +183,12 @@
               <button type="button" id="studio-piano-audio">AKTIVER PIANOLYD</button>
               <div class="studio-piano-range-controls" aria-label="Velg synlig pianooktav">
                 <button type="button" id="studio-piano-prev-octave" aria-label="Forrige oktav">←</button>
-                <span class="studio-piano-note" id="studio-piano-range-label" aria-live="polite">C4 – B5 · 2 oktaver</span>
+                <label class="studio-piano-octave-label" for="studio-piano-octave">OKTAV</label>
+                <select id="studio-piano-octave" aria-label="Velg startoktav">
+                  <option value="1">C1</option><option value="2">C2</option><option value="3">C3</option>
+                  <option value="4" selected>C4</option><option value="5">C5</option><option value="6">C6</option><option value="7">C7</option>
+                </select>
+                <span class="studio-piano-note" id="studio-piano-range-label" aria-live="polite">C4 – B5</span>
                 <button type="button" id="studio-piano-next-octave" aria-label="Neste oktav">→</button>
               </div>
             </div>
