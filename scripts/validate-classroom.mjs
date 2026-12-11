@@ -167,7 +167,7 @@ for (const required of ['new YT.Player(frame', 'enablejsapi', 'youtube-playback'
   }
 }
 
-for (const required of ['note >= 21 && note <= 108', 'Array.from({ length: 88 }, (_, index) => 21 + index)', 'studio-piano-prev-octave', 'studio-piano-next-octave', 'scrollBy({ left: width * 7 * direction']) {
+for (const required of ['note >= 21 && note <= 108', 'Array.from({ length: 88 }, (_, index) => 21 + index)', 'studio-piano-prev-octave', 'studio-piano-next-octave', 'studio-piano-octave', 'scrollToOctave', 'pointercancel', 'elementFromPoint']) {
   if (!studioToolsSource.includes(required)) {
     errors.push(`classroom/assets/js/lesson-studio-tools.js: missing full piano octave navigation behavior: ${required}`);
   }
