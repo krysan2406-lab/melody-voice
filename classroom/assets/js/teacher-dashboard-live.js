@@ -306,8 +306,8 @@ async function loadTeacherDashboard() {
       students = data || [];
     }
     renderStudentRows(students);
-    setText("teacherStudentCount", String(students.length).padStart(2, "0"));
-    setText("teacherActiveNavCount", String(students.length).padStart(2, "0"));
+    setText("teacherStudentCount", String(students.length));
+    setText("teacherActiveNavCount", String(students.length));
     setText("teacherStudentTableCount", `Viser ${students.length} ${students.length === 1 ? "aktiv elev" : "aktive elever"}`);
     const tableDescription = document.querySelector(".teacher-students-heading > div > p:last-child");
     if (tableDescription) tableDescription.textContent = `Aktive elevkontoer i ${studioName}. Fag, pakker og undervisning vises når disse opplysningene er registrert.`;
@@ -342,7 +342,7 @@ async function loadTeacherDashboard() {
     const renderWeekSummary = () => {
       const plannedCount = weekLessons.filter(lesson => lesson.status === "scheduled").length;
       const completedCount = weekLessons.filter(lesson => lesson.status === "completed").length;
-      setText("teacherWeekLessonCount", String(weekLessons.length).padStart(2, "0"));
+      setText("teacherWeekLessonCount", String(weekLessons.length));
       setText("teacherWeekLessonMeta", `${plannedCount} planlagt · ${completedCount} gjennomført`);
       setText("teacherWeekLessonHint", "Timer i den aktive undervisningsuken.");
     };
@@ -565,9 +565,9 @@ async function loadTeacherDashboard() {
     const activePackages = packages.filter((pkg) => pkg.status === "active" && pkg.payment_status === "paid" && (balances.get(pkg.id) || 0) > 0);
     const endingPackages = activePackages.filter((pkg) => balances.get(pkg.id) === 1);
     renderWeekSummary();
-    setText("teacherActivePackageCount", String(activePackages.length).padStart(2, "0"));
+    setText("teacherActivePackageCount", String(activePackages.length));
     setText("teacherActivePackageMeta", `${activePackages.reduce((total, pkg) => total + (balances.get(pkg.id) || 0), 0)} gjenstående timer`);
-    setText("teacherPackagesEndingCount", String(endingPackages.length).padStart(2, "0"));
+    setText("teacherPackagesEndingCount", String(endingPackages.length));
     setText("teacherPackagesEndingMeta", endingPackages.length
       ? "Elever bør følges opp før neste time."
       : "Ingen betalte pakker med én time igjen.");
