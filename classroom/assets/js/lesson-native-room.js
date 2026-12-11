@@ -179,6 +179,8 @@ async function refreshDevices() {
   fill($("prejoin-microphone"), "audioinput", "Standard mikrofon");
   fill($("native-camera-device"), "videoinput", "Velg kamera");
   fill($("native-microphone-device"), "audioinput", "Velg mikrofon");
+  if ($("prejoin-camera").value && $("native-camera-device").querySelector(`option[value="${CSS.escape($("prejoin-camera").value)}"]`)) $("native-camera-device").value = $("prejoin-camera").value;
+  if ($("prejoin-microphone").value && $("native-microphone-device").querySelector(`option[value="${CSS.escape($("prejoin-microphone").value)}"]`)) $("native-microphone-device").value = $("prejoin-microphone").value;
 }
 
 function stopPreview() {
@@ -481,7 +483,7 @@ function registerConferenceEvents(conference) {
 
 async function createCameraTracks() {
   if (!state.cameraEnabled) return [];
-  const cameraDeviceId = $("prejoin-camera").value || undefined;
+  const cameraDeviceId = $("native-camera-device")?.value || $("prejoin-camera").value || undefined;
   return await window.JitsiMeetJS.createLocalTracks({
     devices: ["video"],
     ...(cameraDeviceId ? { cameraDeviceId } : {}),
@@ -687,7 +689,8 @@ $("native-camera-toggle").addEventListener("click", async () => {
 });
 $("native-camera-device").addEventListener("change", async (event) => {
   try {
-    await switchCameraDevice(event.target.value);
+    if (state.cameraEnabled) await switchCameraDevice(event.target.value);
+    else setStatus("Valgt kamera brukes neste gang kameraet slås på.");
   } catch (error) {
     setStatus("Kunne ikke bytte kamera. Kontroller at enheten er tilgjengelig.", true);
     await refreshDevices().catch(() => {});
@@ -695,7 +698,8 @@ $("native-camera-device").addEventListener("change", async (event) => {
 });
 $("native-microphone-device").addEventListener("change", async (event) => {
   try {
-    await switchMicrophoneDevice(event.target.value);
+    if (state.microphoneEnabled) await switchMicrophoneDevice(event.target.value);
+    else setStatus("Valgt mikrofon brukes neste gang mikrofonen slås på.");
   } catch (error) {
     setStatus("Kunne ikke bytte mikrofon. Kontroller at enheten er tilgjengelig.", true);
     await refreshDevices().catch(() => {});
