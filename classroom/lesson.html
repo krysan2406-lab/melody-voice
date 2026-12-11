@@ -181,9 +181,15 @@
                 <section class="studio-piano-panel" id="studio-piano-panel" role="tabpanel" hidden>
             <div class="studio-piano-actions">
               <button type="button" id="studio-piano-audio">AKTIVER PIANOLYD</button>
-              <span class="studio-piano-note">C4 – B5 · 2 oktaver</span>
+              <div class="studio-piano-range-controls" aria-label="Velg synlig pianooktav">
+                <button type="button" id="studio-piano-prev-octave" aria-label="Forrige oktav">←</button>
+                <span class="studio-piano-note" id="studio-piano-range-label" aria-live="polite">C4 – B5 · 2 oktaver</span>
+                <button type="button" id="studio-piano-next-octave" aria-label="Neste oktav">→</button>
+              </div>
             </div>
-            <div class="studio-piano-keyboard" id="studio-piano-keyboard" aria-label="Interaktivt piano med to oktaver"></div>
+            <div class="studio-piano-keyboard" id="studio-piano-keyboard" role="group" aria-label="88-klavers piano. Rull horisontalt for å utforske alle oktavene.">
+              <div class="studio-piano-keys" id="studio-piano-keys"></div>
+            </div>
             <p class="studio-piano-instructions">Spill ved å trykke på tangentene eller bruk tastene A–J på tastaturet. Aktiver pianolyden for å spille fra din enhet. Lyden sendes automatisk til begge deltakerne.</p>
           </section>
 
