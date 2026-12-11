@@ -6,7 +6,7 @@
 **Authentication decision:** Full accounts for teachers and students (Option B)  
 **Backend decision:** Supabase
 
-This document records the target architecture for moving Classroom from a browser-only prototype to a multi-user SaaS foundation. It does not implement Supabase, change existing page behavior, or migrate demo data.
+This document describes the architecture and current implementation of Classroom. The implementation status in section 11 is authoritative when it differs from the original phase plan below; roadmap sections are retained as design history and future guidance.
 
 The decisions here supersede the earlier first-release note in `README.md` that assumed students would not need accounts.
 
@@ -21,12 +21,11 @@ The decisions here supersede the earlier first-release note in `README.md` that 
 - Enforce access in the database with Row Level Security (RLS), not only with hidden links or frontend checks.
 - Keep the current static HTML/CSS/vanilla-JS frontend and migrate it incrementally.
 
-### Non-goals for this phase
-- No Jitsi/video provider integration.
-- No synchronized piano, shared board, or realtime classroom tools yet.
-- No redesign or broad CSS refactor.
-- No production deployment or merge to `main`.
-- No automatic import of demo records into a live account.
+### Current release boundaries
+- The native JaaS room, synchronized piano, PDF annotations, Realtime Presence, messages, notifications, and private materials are implemented incrementally on `classroom-dev`.
+- Browser end-to-end verification with separate teacher and student accounts is still required; static checks are not proof of live media or cross-account behavior.
+- Do not deploy to production or merge to `main` without explicit approval.
+- Do not automatically import demo records into live accounts.
 
 ## 2. Core tenancy and identity model
 
@@ -145,7 +144,7 @@ Proposed shared modules under `classroom/assets/js/`:
 
 Do not let each HTML page call Supabase independently with custom query logic. Pages should use shared repositories so authorization, error handling, and data shape remain consistent.
 
-The current static site has no Supabase client or migration directory yet. The implementation must choose and pin a Supabase JS v2 delivery method before the first integration. Keep the existing no-build static deployment if practical; introduce a bundler only if the chosen SDK/deployment approach requires it.
+The current frontend uses a shared Supabase JS v2 client in `classroom/assets/js/core/supabase-client.js`, with versioned SQL migrations in `supabase/migrations/`. Keep the existing no-build static deployment unless a concrete feature requires a build step.
 
 ### Demo compatibility and migration
 
