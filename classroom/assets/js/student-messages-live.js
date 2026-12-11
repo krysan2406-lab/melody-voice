@@ -39,7 +39,7 @@ function unreadCount() {
 }
 
 function updateBadges() {
-  const count = String(unreadCount()).padStart(2, "0");
+  const count = String(unreadCount());
   const badge = $("studentMessageNavCount");
   if (badge) {
     badge.textContent = count;
