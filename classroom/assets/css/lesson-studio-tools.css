@@ -342,3 +342,15 @@
     min-height:0!important;overflow:hidden
   }
 }
+
+/* Student-specific score library and in-room PDF upload. */
+.studio-library-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.studio-library-row select{min-width:0}
+.studio-library-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:7px 0 2px}
+.studio-upload-pdf-button{min-height:34px;padding:0 12px;border:1px solid rgba(185,154,114,.5);border-radius:4px;background:#302b24;color:#e7d9c5;font:700 8px Manrope,sans-serif;letter-spacing:.07em;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.studio-upload-pdf-button:hover:not(:disabled){background:#4a3d2d;border-color:#c5a77d;color:#fff}
+.studio-upload-pdf-button:disabled{opacity:.55;cursor:wait}
+#studio-upload-pdf-status{color:#a99a86;font:500 9px/1.5 Manrope,sans-serif}
+#studio-upload-pdf-status[data-state=success]{color:#9eb795}
+#studio-upload-pdf-status[data-state=error]{color:#d58a7d}
+@media(max-width:600px){.studio-library-row{grid-template-columns:minmax(0,1fr)}.studio-library-row>button{min-height:34px}.studio-library-actions{align-items:flex-start;flex-direction:column}}
