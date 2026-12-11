@@ -9,7 +9,7 @@ function renderCount(value) {
       node.removeAttribute("data-count-ready");
       return;
     }
-    node.textContent = String(value).padStart(2, "0");
+    node.textContent = String(value);
     node.dataset.countReady = "true";
   });
 }
