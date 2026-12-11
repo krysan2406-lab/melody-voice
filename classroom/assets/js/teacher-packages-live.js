@@ -30,12 +30,12 @@ function updateSummary() {
   const activePaid = state.packages.filter((pkg) =>
     pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0
   );
-  $("activePackageCount").textContent = String(activePaid.length).padStart(2, "0");
-  $("remainingLessonCount").textContent = String(activePaid.reduce((sum, pkg) => sum + remaining(pkg), 0)).padStart(2, "0");
-  $("renewalPackageCount").textContent = String(activePaid.filter((pkg) => remaining(pkg) === 1).length).padStart(2, "0");
+  $("activePackageCount").textContent = String(activePaid.length);
+  $("remainingLessonCount").textContent = String(activePaid.reduce((sum, pkg) => sum + remaining(pkg), 0));
+  $("renewalPackageCount").textContent = String(activePaid.filter((pkg) => remaining(pkg) === 1).length);
   $("completedPackageCount").textContent = String(state.packages.filter((pkg) =>
     pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0)
-  ).length).padStart(2, "0");
+  ).length);
 }
 
 function renderFilters() {
@@ -142,7 +142,7 @@ function render() {
   }
 
   const navCount = document.getElementById("teacherActiveNavCount");
-  if (navCount) navCount.textContent = String(state.students.length).padStart(2, "0");
+  if (navCount) navCount.textContent = String(state.students.length);
 }
 
 function updateStudentPreview() {
