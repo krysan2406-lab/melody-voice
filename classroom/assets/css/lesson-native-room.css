@@ -805,3 +805,24 @@ body.workspace-fullscreen-active{overflow:hidden!important}
   .workspace-fullscreen-toggle{min-height:29px;padding:0 8px;font-size:7px}
   .workspace-fullscreen-toggle>span:first-child{font-size:15px}
 }
+
+
+/* In-call camera and microphone selection controls. */
+.lesson-tools-toolbar .native-call-controls{flex-wrap:wrap;align-items:center}
+.native-device-picker{
+  display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 7px;
+  border:1px solid rgba(185,154,114,.3);border-radius:3px;background:#292621;color:#cbbba6;
+  font:700 7px Manrope,sans-serif;letter-spacing:.08em
+}
+.native-device-picker span{white-space:nowrap;color:#b99a72}
+.native-device-picker select{
+  width:clamp(105px,12vw,165px);max-width:24vw;min-width:0;height:27px;padding:0 20px 0 6px;
+  border:1px solid rgba(185,154,114,.24);border-radius:2px;background:#211f1b;color:#eee4d5;
+  font:600 8px Manrope,sans-serif;cursor:pointer
+}
+.native-device-picker select:focus-visible{outline:2px solid #b99a72;outline-offset:2px}
+@media(max-width:760px){
+  .lesson-tools-toolbar .native-call-controls{justify-content:flex-end;gap:4px}
+  .native-device-picker{gap:3px;padding:0 4px;font-size:6px}
+  .native-device-picker select{width:100px;max-width:26vw;height:27px;font-size:7px}
+}
