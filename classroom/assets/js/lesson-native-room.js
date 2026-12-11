@@ -177,6 +177,8 @@ async function refreshDevices() {
   };
   fill($("prejoin-camera"), "videoinput", "Standard kamera");
   fill($("prejoin-microphone"), "audioinput", "Standard mikrofon");
+  fill($("native-camera-device"), "videoinput", "Velg kamera");
+  fill($("native-microphone-device"), "audioinput", "Velg mikrofon");
 }
 
 function stopPreview() {
@@ -279,7 +281,7 @@ async function connectMicrophone() {
     state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.025);
     return;
   }
-  const deviceId = $("prejoin-microphone").value;
+  const deviceId = $("native-microphone-device")?.value || $("prejoin-microphone").value;
   const constraints = {
     audio: {
       ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
@@ -293,6 +295,53 @@ async function connectMicrophone() {
   state.microphoneSource = state.audioContext.createMediaStreamSource(state.microphoneStream);
   state.microphoneSource.connect(state.microphoneGain);
   state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.04);
+}
+
+async function switchMicrophoneDevice(deviceId) {
+  if (!state.connected || !state.audioContext || !state.microphoneGain || !deviceId) return;
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    video: false
+  });
+  const nextSource = state.audioContext.createMediaStreamSource(stream);
+  nextSource.connect(state.microphoneGain);
+  const previousSource = state.microphoneSource;
+  const previousStream = state.microphoneStream;
+  state.microphoneSource = nextSource;
+  state.microphoneStream = stream;
+  try { previousSource?.disconnect(); } catch {}
+  previousStream?.getTracks().forEach((track) => track.stop());
+  state.microphoneGain.gain.setTargetAtTime(state.microphoneEnabled ? 1 : 0, state.audioContext.currentTime, 0.025);
+  setStatus("Mikrofonen er byttet.");
+}
+
+async function switchCameraDevice(deviceId) {
+  if (!state.connected || !deviceId) return;
+  const nextTracks = await window.JitsiMeetJS.createLocalTracks({
+    devices: ["video"], cameraDeviceId: deviceId, resolution: "720"
+  });
+  const nextTrack = nextTracks?.[0];
+  if (!nextTrack) throw new Error("Kunne ikke opprette kameraet.");
+  const previousTrack = state.videoTracks[0] || null;
+  try {
+    if (previousTrack) {
+      await state.conference.replaceTrack(previousTrack, nextTrack);
+      state.videoTracks = [nextTrack];
+      state.localTracks = state.localTracks.filter((track) => track !== previousTrack);
+      state.localTracks.push(nextTrack);
+      await previousTrack.dispose();
+    } else {
+      await state.conference.addTrack(nextTrack);
+      state.videoTracks = [nextTrack];
+      state.localTracks.push(nextTrack);
+    }
+    state.cameraEnabled = true;
+    syncCallControls();
+    setStatus("Kameraet er byttet.");
+  } catch (error) {
+    await nextTrack.dispose?.();
+    throw error;
+  }
 }
 
 async function enableMicrophone(enabled) {
@@ -636,6 +685,23 @@ $("native-camera-toggle").addEventListener("click", async () => {
     setStatus("Kunne ikke endre kamerainnstillingen.", true);
   }
 });
+$("native-camera-device").addEventListener("change", async (event) => {
+  try {
+    await switchCameraDevice(event.target.value);
+  } catch (error) {
+    setStatus("Kunne ikke bytte kamera. Kontroller at enheten er tilgjengelig.", true);
+    await refreshDevices().catch(() => {});
+  }
+});
+$("native-microphone-device").addEventListener("change", async (event) => {
+  try {
+    await switchMicrophoneDevice(event.target.value);
+  } catch (error) {
+    setStatus("Kunne ikke bytte mikrofon. Kontroller at enheten er tilgjengelig.", true);
+    await refreshDevices().catch(() => {});
+  }
+});
+navigator.mediaDevices?.addEventListener?.("devicechange", () => refreshDevices().catch(() => {}));
 $("native-leave").addEventListener("click", leaveMeeting);
 
 window.addEventListener("pagehide", () => {
