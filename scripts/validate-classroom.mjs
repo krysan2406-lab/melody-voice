@@ -166,6 +166,13 @@ for (const required of ['new YT.Player(frame', 'enablejsapi', 'youtube-playback'
     errors.push(`classroom/assets/js/lesson-studio-tools.js: missing synchronized YouTube playback behavior: ${required}`);
   }
 }
+
+for (const required of ['note >= 21 && note <= 108', 'Array.from({ length: 88 }, (_, index) => 21 + index)', 'studio-piano-prev-octave', 'studio-piano-next-octave', 'scrollBy({ left: width * 7 * direction']) {
+  if (!studioToolsSource.includes(required)) {
+    errors.push(`classroom/assets/js/lesson-studio-tools.js: missing full piano octave navigation behavior: ${required}`);
+  }
+}
+
 const nativeRoomSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-native-room.js'), 'utf8');
 if (!nativeRoomSource.includes('pianoDestination: state.pianoOutput') || !nativeRoomSource.includes('pianoAudioViaMeeting: true')) {
   errors.push('classroom/assets/js/lesson-native-room.js: piano sound must be mixed into the live meeting audio track');
