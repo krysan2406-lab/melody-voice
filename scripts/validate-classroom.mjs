@@ -270,3 +270,64 @@ for (const required of ['surface.style.setProperty("--workspace-piano-height"', 
 
 if (!lessonHtml.includes("studio-upload-pdf-button") || !lessonHtml.includes("studio-material-select")) errors.push("lesson.html: missing student PDF library controls");
 if (!pianoToolsSource.includes("uploadPdfToStudentLibrary") || !pianoToolsSource.includes("classroom_material_assignments") || !pianoToolsSource.includes("materials-refresh")) errors.push("lesson-studio-tools.js: missing student-specific PDF upload and assignment workflow");
+
+
+// Count badges must show the exact database value (1, 9, 10), never zero-pad it.
+const countDisplayFiles = [
+  'assets/js/student-roster.js',
+  'assets/js/student-message-count.js',
+  'assets/js/teacher-student-count.js',
+  'assets/js/teacher-message-count.js',
+  'assets/js/student-dashboard-notifications.js',
+  'assets/js/student-messages-live.js',
+  'assets/js/teacher-messages-live.js'
+];
+for (const relative of countDisplayFiles) {
+  const file = path.join(CLASSROOM, relative);
+  if (!fs.existsSync(file)) {
+    errors.push(`classroom/${relative}: count display module is missing`);
+    continue;
+  }
+  const source = fs.readFileSync(file, 'utf8');
+  if (/\\.padStart\\s*\\(\\s*2\\s*,\\s*['"]0['"]\\s*\\)/.test(source)) {
+    errors.push(`classroom/${relative}: database-backed counts must not be zero-padded`);
+  }
+}
+
+// Every relative JS import must resolve to a tracked local module.
+for (const file of jsFiles) {
+  const source = fs.readFileSync(file, 'utf8');
+  for (const match of source.matchAll(/(?:from\\s*|import\\s*\\()\\s*['"]([^'"]+)['"]/g)) {
+    const specifier = match[1];
+    if (!specifier.startsWith('.')) continue;
+    const target = path.resolve(path.dirname(file), specifier.split(/[?#]/)[0]);
+    if (!fs.existsSync(target)) {
+      errors.push(`${path.relative(ROOT, file)}: unresolved local JavaScript import: ${specifier}`);
+    }
+  }
+}
+
+// Keep the foreign-key performance fixes represented in version control.
+const fkIndexMigration = path.join(migrationDirectory, '20261211170000_add_missing_foreign_key_indexes.sql');
+if (!fs.existsSync(fkIndexMigration)) {
+  errors.push('supabase/migrations: missing foreign-key index migration');
+} else {
+  const source = fs.readFileSync(fkIndexMigration, 'utf8');
+  const requiredIndexes = [
+    'classroom_materials (reviewed_by)',
+    'classroom_materials (uploaded_by)',
+    'classroom_messages (sender_user_id)',
+    'classroom_messages (student_profile_id)',
+    'lesson_history (actor_user_id)',
+    'lesson_history (student_profile_id)',
+    'lesson_package_ledger (created_by)',
+    'lesson_packages (created_by)',
+    'lesson_packages (student_profile_id)',
+    'lessons (cancelled_by)',
+    'lessons (created_by)',
+    'student_notifications (lesson_id)'
+  ];
+  for (const required of requiredIndexes) {
+    if (!source.includes(required)) errors.push(`foreign-key index migration: missing index for ${required}`);
+  }
+}
