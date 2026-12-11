@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-6">
-  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261211-5">
+  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261211-6">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261211-7">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
@@ -141,14 +141,18 @@
                 </div>
 
                 <section class="studio-score-panel" id="studio-score-panel" role="tabpanel">
-            <div class="studio-file-row">
-              <select id="studio-material-select" aria-label="Velg delt PDF-partitur">
-                <option value="">Velg et delt PDF-partitur …</option>
+            <div class="studio-file-row studio-library-row">
+              <select id="studio-material-select" aria-label="Velg partitur fra elevens materialbibliotek">
+                <option value="">Velg fra elevens materialbibliotek …</option>
               </select>
               <button type="button" id="studio-open-pdf" disabled>ÅPNE ↗</button>
             </div>
+            <div class="studio-library-actions">
+              <button type="button" id="studio-upload-pdf-button" class="studio-upload-pdf-button">＋ LAST OPP NYTT PARTITUR</button>
+              <input id="studio-upload-pdf" type="file" accept="application/pdf,.pdf" hidden>
+              <span id="studio-upload-pdf-status" role="status" aria-live="polite">Velg et eksisterende partitur eller legg til et nytt i elevens bibliotek.</span>
+            </div>
             <div class="studio-material-count" id="studio-material-count">0 PDF</div>
-
             <div class="studio-page-actions">
               <button type="button" id="studio-prev-page" disabled>← FORRIGE</button>
               <span class="studio-page-label" id="studio-page-label">INGEN PARTITUR</span>
