@@ -285,7 +285,7 @@ function renderStudentNotifications() {
   const copy = notificationCopy();
   const unread = state.notifications.filter((item) => !item.read_at);
   panel.hidden = state.notifications.length === 0;
-  if (count) count.textContent = String(unread.length).padStart(2, "0");
+  if (count) count.textContent = String(unread.length);
   if (markAll) {
     markAll.hidden = unread.length === 0;
     markAll.textContent = copy.markAll;
