@@ -200,3 +200,30 @@
 .lesson-workspace-frame[data-mode="piano"] .lesson-studio-panel,
 .lesson-workspace-frame[data-mode="pdf"] .lesson-studio-panel,
 .lesson-workspace-frame[data-mode="link"] .lesson-studio-panel{padding-right:clamp(16px,2vw,28px)}
+
+/* Full 88-key piano with a two-octave viewport and smooth octave navigation. */
+.studio-piano-range-controls{display:flex;align-items:center;gap:8px}
+.studio-piano-range-controls>button{
+  display:inline-flex;align-items:center;justify-content:center;width:30px;height:27px;
+  border:1px solid rgba(166,138,102,.45);border-radius:3px;background:#292621;color:#e9dfd0;
+  font:700 13px Manrope,sans-serif;cursor:pointer;transition:background .18s ease,border-color .18s ease
+}
+.studio-piano-range-controls>button:hover:not(:disabled){background:#40382e;border-color:#b99a70}
+.studio-piano-range-controls>button:disabled{opacity:.3;cursor:not-allowed}
+.studio-piano-keyboard{
+  --piano-white-key-width:clamp(58px,6.8vw,92px);
+  --piano-black-key-width:clamp(20px,2.35vw,32px);
+  display:block;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scrollbar-width:thin;scrollbar-color:#8f7654 #292621;touch-action:pan-x pan-y
+}
+.studio-piano-keys{position:relative;display:flex;width:max-content;min-width:100%;height:100%;background:#2a2824}
+.studio-piano-keys .studio-piano-key-white{flex:0 0 var(--piano-white-key-width);width:var(--piano-white-key-width)}
+.studio-piano-keys .studio-piano-key-black{position:absolute;top:0;height:63%;z-index:3}
+@media(max-width:760px){
+  .studio-piano-keyboard{--piano-white-key-width:48px;--piano-black-key-width:18px}
+  .studio-piano-range-controls{gap:5px}
+  .studio-piano-range-controls>button{width:27px;height:25px}
+}
+@media(max-width:420px){
+  .studio-piano-keyboard{--piano-white-key-width:42px;--piano-black-key-width:16px}
+}
