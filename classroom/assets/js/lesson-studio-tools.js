@@ -1,4 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
+import { createMaterialId, makeMaterialStoragePath, inspectMaterialFile, uploadMaterialFile, explainMaterialError } from "./classroom-materials-common.js";
 import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-3";
 
 const PDFJS_VERSION = "6.5.438";
@@ -499,6 +500,7 @@ async function connectWorkspaceChannel() {
         detail: { mode: payload.mode, modeUpdatedAt: state.modeUpdatedAt }
       }));
     })
+    .on("broadcast", { event: "materials-refresh" }, async () => { try { await loadAvailableMaterials(); } catch (error) { console.warn("Material refresh failed", error); } })
     .on("broadcast", { event: "pdf-open" }, async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId) return;
@@ -622,31 +624,49 @@ async function connectWorkspaceChannel() {
 
 async function loadAvailableMaterials() {
   const select = $("studio-material-select");
-  select.replaceChildren(new Option("Velg et delt PDF-partitur …", ""));
-  const { data, error } = await supabase
-    .from("classroom_materials")
-    .select("id, title, file_name, mime_type, resource_type, storage_path, created_at")
-    .eq("studio_id", state.roomData.studio_id)
-    .eq("mime_type", "application/pdf")
-    .not("storage_path", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (error) throw error;
-  state.materials = data || [];
-  for (const material of state.materials) {
-    const title = material.title || material.file_name || "PDF";
-    const file = material.file_name ? ` · ${material.file_name}` : "";
-    select.add(new Option(title + file, material.id));
-  }
-  $("studio-material-count").textContent = `${state.materials.length} PDF`;
-  if (!state.materials.length) {
-    $("studio-empty-message").textContent = state.role === "teacher"
-      ? "Legg PDF-partitur inn i Lærerens materiell og del det med eleven. Deretter vises det her."
-      : "Læreren må dele et PDF-partitur med deg før det vises her.";
-  }
+  select.replaceChildren(new Option("Velg fra elevens materialbibliotek …", ""));
+  const studentProfileId = state.roomData?.student_profile_id;
+  if (!studentProfileId) { state.materials = []; $("studio-material-count").textContent = "0 PDF"; $("studio-empty-message").textContent = "Kunne ikke finne elevens materialbibliotek for denne timen."; return; }
+  const results = await Promise.all([
+    supabase.from("classroom_materials").select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, file_name, mime_type, resource_type, storage_path, external_url, is_published, share_with_all, created_at").eq("studio_id", state.roomData.studio_id).eq("mime_type", "application/pdf").not("storage_path", "is", null).order("created_at", { ascending: false }).limit(200),
+    supabase.from("classroom_material_assignments").select("material_id, student_profile_id").eq("studio_id", state.roomData.studio_id).eq("student_profile_id", studentProfileId).limit(500)
+  ]);
+  if (results[0].error) throw results[0].error;
+  if (results[1].error) throw results[1].error;
+  const assignedIds = new Set((results[1].data || []).map((row) => row.material_id));
+  state.materials = (results[0].data || []).filter((material) => state.role === "teacher" ? (material.uploader_role === "student" ? material.student_profile_id === studentProfileId : material.share_with_all || assignedIds.has(material.id)) : (material.uploader_role === "student" ? material.student_profile_id === studentProfileId : material.is_published && (material.share_with_all || assignedIds.has(material.id))));
+  for (const material of state.materials) select.add(new Option(material.title || material.file_name || "PDF", material.id));
+  $("studio-material-count").textContent = state.materials.length + " PDF";
+  if (!state.materials.length) $("studio-empty-message").textContent = state.role === "teacher" ? "I dette elevbiblioteket finnes det ingen PDF-partiturer ennå. Last opp et nytt partitur her, så lagres det automatisk på elevens materialside." : "Læreren har ikke delt noen PDF-partiturer med deg ennå.";
 }
 
+async function uploadPdfToStudentLibrary(file) {
+  if (state.role !== "teacher") throw new Error("Bare læreren kan legge til nye partiturer fra undervisningsrommet.");
+  const studentProfileId = state.roomData?.student_profile_id;
+  if (!studentProfileId) throw new Error("Kunne ikke finne elevprofilen for denne timen.");
+  const details = inspectMaterialFile(file);
+  if (details.mimeType !== "application/pdf") throw new Error("Velg en PDF-fil.");
+  const materialId = createMaterialId();
+  const storagePath = makeMaterialStoragePath(state.roomData.studio_id, materialId, details);
+  const subject = String(state.roomData.subject || "").toLowerCase().includes("piano") ? "piano" : "voice";
+  const item = { id: materialId, studio_id: state.roomData.studio_id, student_profile_id: null, uploaded_by: state.userId, uploader_role: "teacher", title: file.name.replace(/\.pdf$/i, "") || "Nytt partitur", description: "Lagt til fra undervisningsrommet.", subject, category: "Noter og partiturer", resource_type: "document", file_name: file.name, mime_type: "application/pdf", file_size_bytes: file.size, storage_path: storagePath, external_url: null, is_published: false, share_with_all: false };
+  let rowCreated = false;
+  try {
+    const inserted = await supabase.from("classroom_materials").insert(item); if (inserted.error) throw inserted.error; rowCreated = true;
+    await uploadMaterialFile(file, storagePath);
+    const assigned = await supabase.from("classroom_material_assignments").insert([{ studio_id: state.roomData.studio_id, material_id: materialId, student_profile_id: studentProfileId }]); if (assigned.error) throw assigned.error;
+    const published = await supabase.from("classroom_materials").update({ is_published: true, updated_at: new Date().toISOString() }).eq("id", materialId).eq("studio_id", state.roomData.studio_id); if (published.error) throw published.error;
+  } catch (error) {
+    if (rowCreated) { await supabase.from("classroom_material_assignments").delete().eq("material_id", materialId).eq("studio_id", state.roomData.studio_id); await supabase.storage.from(MATERIAL_BUCKET).remove([storagePath]).catch(() => {}); await supabase.from("classroom_materials").delete().eq("id", materialId).eq("studio_id", state.roomData.studio_id); }
+    throw error;
+  }
+  await loadAvailableMaterials();
+  const saved = state.materials.find((material) => material.id === materialId);
+  if (!saved) throw new Error("Partituret ble lagret, men kunne ikke vises i elevens bibliotek.");
+  $("studio-material-select").value = materialId;
+  await broadcast("materials-refresh", { userId: state.userId });
+  await openMaterial(saved);
+}
 async function openMaterial(material, { announce = true, pageNumber = 1 } = {}) {
   if (!material?.storage_path) throw new Error("Denne ressursen har ingen PDF-fil.");
   setStatus("Åpner partituret …");
@@ -1317,6 +1337,20 @@ function attachEvents() {
   $("studio-material-select").addEventListener("change", () => {
     const material = state.materials.find((item) => item.id === $("studio-material-select").value);
     $("studio-open-pdf").disabled = !material;
+  });
+  const uploadButton = $("studio-upload-pdf-button");
+  const uploadInput = $("studio-upload-pdf");
+  const uploadStatus = $("studio-upload-pdf-status");
+  uploadButton?.addEventListener("click", () => uploadInput?.click());
+  uploadInput?.addEventListener("change", async () => {
+    const file = uploadInput.files?.[0];
+    if (!file) return;
+    uploadButton.disabled = true;
+    uploadStatus.textContent = "Laster opp og deler partituret …";
+    uploadStatus.dataset.state = "loading";
+    try { await uploadPdfToStudentLibrary(file); uploadStatus.textContent = "Partituret er lagret i elevens materialbibliotek og åpnet for begge."; uploadStatus.dataset.state = "success"; }
+    catch (error) { uploadStatus.textContent = explainMaterialError(error); uploadStatus.dataset.state = "error"; setStatus("Kunne ikke legge til partituret i elevens bibliotek.", "error"); }
+    finally { uploadButton.disabled = false; uploadInput.value = ""; }
   });
 
   $("studio-link-form").addEventListener("submit", async (event) => {
