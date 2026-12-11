@@ -280,7 +280,11 @@ const countDisplayFiles = [
   'assets/js/teacher-message-count.js',
   'assets/js/student-dashboard-notifications.js',
   'assets/js/student-messages-live.js',
-  'assets/js/teacher-messages-live.js'
+  'assets/js/teacher-messages-live.js',
+  'assets/js/teacher-calendar-live.js',
+  'assets/js/student-calendar-live.js',
+  'assets/js/teacher-packages-live.js',
+  'assets/js/teacher-dashboard-live.js'
 ];
 for (const relative of countDisplayFiles) {
   const file = path.join(CLASSROOM, relative);
@@ -289,7 +293,10 @@ for (const relative of countDisplayFiles) {
     continue;
   }
   const source = fs.readFileSync(file, 'utf8');
-  if (/\.padStart\s*\(\s*2\s*,\s*['"]0['"]\s*\)/.test(source)) {
+  const paddedCountLine = source.split('\\n').find(line =>
+    line.includes('.padStart') && /(?:Count|count|unread|upcoming|students\\.length|weekLessons\\.length|activePackages|endingPackages|activePaid)/.test(line)
+  );
+  if (paddedCountLine) {
     errors.push(`classroom/${relative}: database-backed counts must not be zero-padded`);
   }
 }
