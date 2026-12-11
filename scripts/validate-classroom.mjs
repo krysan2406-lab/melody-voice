@@ -119,7 +119,7 @@ for (const required of ['workspace-fullscreen-toggle', 'requestFullscreen', 'ful
   }
 }
 for (const required of ['workspace-minimize-toggle', 'workspace-close-toggle']) {
-  if (!lessonHtml.includes(`id="${required}"`)) errors.push(`classroom/lesson.html: missing window control: ${required}`);
+  if (!fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8').includes(`id="${required}"`)) errors.push(`classroom/lesson.html: missing window control: ${required}`);
 }
 for (const required of ['is-minimized', 'leaveMeeting()', 'workspace-close-toggle']) {
   if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: missing window control behavior: ${required}`);
