@@ -969,3 +969,37 @@ body.workspace-fullscreen-active{overflow:hidden!important}
     height:58px!important;min-height:58px!important
   }
 }
+
+
+/* Desktop-style window controls for the shared lesson workspace. */
+.workspace-window-controls{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.workspace-window-control{
+  display:grid;place-items:center;width:32px;height:29px;padding:0;
+  border:1px solid rgba(221,202,172,.24);border-radius:4px;
+  background:rgba(255,255,255,.035);color:#d8cbb9;
+  font:400 18px/1 Manrope,sans-serif;cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s
+}
+.workspace-window-control:hover{background:rgba(255,255,255,.1);border-color:#b99a72;color:#fff}
+.workspace-window-control.is-close:hover{background:#a5483d;border-color:#c86c5d;color:#fff}
+.workspace-callbar .workspace-fullscreen-toggle{min-height:29px}
+.lesson-workspace-frame.is-minimized{
+  height:auto!important;min-height:0!important;max-height:48px!important;
+  flex:0 0 48px!important;overflow:hidden!important;border-radius:7px
+}
+.lesson-workspace-frame.is-minimized .lesson-workspace-stage{
+  display:block!important;flex:0 0 46px!important;min-height:46px!important;height:46px!important
+}
+.lesson-workspace-frame.is-minimized .workspace-callbar{
+  min-height:46px!important;height:46px!important;border:0!important
+}
+.lesson-workspace-frame.is-minimized .workspace-main-surface,
+.lesson-workspace-frame.is-minimized .workspace-mode-tabs{display:none!important}
+.lesson-workspace-frame.is-closed{display:none!important}
+@media(max-width:600px){
+  .workspace-window-controls{gap:3px}
+  .workspace-window-control{width:29px;height:28px}
+  .workspace-callbar{gap:6px;padding:5px 8px}
+  .workspace-callbar .workspace-fullscreen-label{display:none}
+  .workspace-callbar .workspace-fullscreen-toggle{width:30px;padding:0}
+}
