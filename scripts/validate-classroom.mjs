@@ -132,15 +132,15 @@ if (!nativeRoomForSplitter.includes('initializeWorkspaceSplitter') || !nativeRoo
 if (!pianoStylesSource.includes('.workspace-splitter') || !pianoStylesSource.includes('inset:var(--workspace-video-height,48%) 0 0')) {
   errors.push('classroom/assets/css/lesson-studio-tools.css: missing responsive video/workspace splitter layout');
 }
-if (!lessonHtml.includes('id="studio-piano-size"') || !lessonHtml.includes('id="studio-piano-size-value"')) {
-  errors.push('classroom/lesson.html: missing adjustable piano size control');
+if (lessonHtml.includes('id="studio-piano-size"') || lessonHtml.includes('STØRRELSE')) {
+  errors.push('classroom/lesson.html: obsolete duplicate piano size slider must be removed');
 }
-if (!pianoToolsSource.includes('applyPianoSize') || !pianoToolsSource.includes('--piano-keyboard-height')) {
-  errors.push('classroom/assets/js/lesson-studio-tools.js: missing piano size control behavior');
+if (pianoToolsSource.includes('applyPianoSize') || pianoToolsSource.includes('--piano-keyboard-height')) {
+  errors.push('classroom/assets/js/lesson-studio-tools.js: obsolete independent piano sizing logic must be removed');
 }
-for (const required of ['.studio-piano-size-control', 'max-height:min(34vh,230px)', 'overflow-y:auto']) {
+for (const required of ['max-height:min(34vh,230px)', 'overflow-y:auto']) {
   if (!pianoStylesSource.includes(required)) {
-    errors.push(`classroom/assets/css/lesson-studio-tools.css: missing responsive piano sizing rule: ${required}`);
+    errors.push(`classroom/assets/css/lesson-studio-tools.css: missing responsive piano layout rule: ${required}`);
   }
 }
 
