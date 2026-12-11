@@ -614,3 +614,7 @@
   .lesson-modal-card{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:22px 18px}
   .lesson-modal-card form{padding-right:3px}
 }
+
+
+/* Center the join-room label inside its full button area. */
+#teacherJoinLesson{display:inline-flex;align-items:center;justify-content:center;text-align:center;}
