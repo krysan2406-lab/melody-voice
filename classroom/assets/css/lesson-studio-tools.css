@@ -283,3 +283,45 @@
   .studio-piano-size-control input{flex:1;width:auto;max-width:150px}
   .studio-piano-keyboard{max-height:min(32vh,190px)}
 }
+
+
+/* Draggable horizontal divider between the live video and shared lesson tools. */
+@media(min-width:761px){
+  .lesson-workspace-frame[data-mode="piano"] .lesson-studio-panel,
+  .lesson-workspace-frame[data-mode="pdf"] .lesson-studio-panel,
+  .lesson-workspace-frame[data-mode="link"] .lesson-studio-panel{
+    inset:var(--workspace-video-height,48%) 0 0!important;
+    min-height:0;overflow:hidden
+  }
+  .lesson-workspace-frame[data-mode="piano"] .lesson-studio-panel .studio-piano-panel,
+  .lesson-workspace-frame[data-mode="pdf"] .lesson-studio-panel .studio-score-panel,
+  .lesson-workspace-frame[data-mode="link"] .lesson-studio-panel .studio-link-panel{
+    min-height:0
+  }
+  .workspace-splitter{
+    position:absolute;z-index:30;top:var(--workspace-video-height,48%);left:0;right:0;
+    display:flex;align-items:center;justify-content:center;height:14px;
+    transform:translateY(-50%);border:0;background:transparent;cursor:row-resize;
+    touch-action:none;user-select:none
+  }
+  .workspace-splitter[hidden]{display:none!important}
+  .workspace-splitter::before{
+    position:absolute;inset:5px 0;background:rgba(185,154,112,.18);
+    content:"";transition:background .18s ease
+  }
+  .workspace-splitter-grip{
+    position:relative;z-index:1;width:54px;height:5px;border:1px solid rgba(185,154,112,.75);
+    border-radius:99px;background:#b99a70;box-shadow:0 1px 5px rgba(0,0,0,.22);
+    transition:width .18s ease,height .18s ease,background .18s ease
+  }
+  .workspace-splitter:hover::before,.workspace-splitter:focus-visible::before{background:rgba(185,154,112,.4)}
+  .workspace-splitter:hover .workspace-splitter-grip,
+  .workspace-splitter:focus-visible .workspace-splitter-grip{width:76px;height:7px;background:#d1b184}
+  .workspace-splitter:focus-visible{outline:2px solid #d1b184;outline-offset:2px}
+}
+@media(max-width:760px){
+  .workspace-splitter{display:none!important}
+  .lesson-workspace-frame[data-mode="piano"] .lesson-studio-panel,
+  .lesson-workspace-frame[data-mode="pdf"] .lesson-studio-panel,
+  .lesson-workspace-frame[data-mode="link"] .lesson-studio-panel{inset:0!important}
+}
