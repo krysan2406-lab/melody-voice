@@ -1385,6 +1385,8 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
   state.lessonId = lessonId;
   state.roomData = roomData;
   state.role = roomData?.role;
+  const uploadPdfButton = $("studio-upload-pdf-button");
+  if (uploadPdfButton) uploadPdfButton.hidden = state.role !== "teacher";
   state.audioContext = audioContext;
   state.pianoDestination = pianoDestination;
   state.pianoAudioViaMeeting = pianoAudioViaMeeting;
