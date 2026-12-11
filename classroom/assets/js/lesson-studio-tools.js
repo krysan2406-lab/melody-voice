@@ -1139,17 +1139,6 @@ function buildPiano() {
   };
 
   const octaveSelect = $("studio-piano-octave");
-  const pianoSizeControl = $("studio-piano-size");
-  const pianoSizeValue = $("studio-piano-size-value");
-  const applyPianoSize = () => {
-    if (!pianoSizeControl) return;
-    const height = Math.max(120, Math.min(320, Number(pianoSizeControl.value) || 240));
-    viewport.style.setProperty("--piano-keyboard-height", `${height}px`);
-    if (pianoSizeValue) pianoSizeValue.textContent = `${height} px`;
-    pianoSizeControl.setAttribute("aria-valuetext", `${height} piksler`);
-  };
-  pianoSizeControl?.addEventListener("input", applyPianoSize);
-  applyPianoSize();
   const scrollToOctave = (octave, behavior = "smooth") => {
     const targetMidi = Number(octave) * 12 + 12;
     const targetIndex = whiteNotes.findIndex((item) => item.midi === targetMidi);
