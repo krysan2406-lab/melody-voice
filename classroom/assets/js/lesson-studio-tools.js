@@ -505,11 +505,12 @@ async function connectWorkspaceChannel() {
       const payload = channelPayload(message);
       if (payload.userId === state.userId) return;
       window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
-      const material = state.materials.find((item) => item.id === payload.materialId);
+      let material = state.materials.find((item) => item.id === payload.materialId);
       if (!material) {
-        setStatus("Læreren åpnet en fil, men den er ikke delt med denne elevkontoen.", "warning");
-        return;
+        await loadAvailableMaterials();
+        material = state.materials.find((item) => item.id === payload.materialId);
       }
+      if (!material) { setStatus("Partituret er ikke delt med denne elevkontoen.", "warning"); return; }
       try {
         await openMaterial(material, { announce: false, pageNumber: payload.pageNumber || 1 });
       } catch (error) {
