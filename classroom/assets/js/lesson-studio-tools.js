@@ -44,6 +44,7 @@ const state = {
   youtubeSuppressUntil: 0,
   pendingYoutubePlayback: null,
   youtubeSyncTimer: null,
+  pianoScrollFrame: 0,
   lastStrokeBroadcastAt: 0,
   resizeObserver: null,
   resizeTimer: null,
@@ -296,7 +297,7 @@ async function initializeYouTubePlayer(frame, videoId) {
 
 function isValidPianoNote(value) {
   const note = Number(value);
-  return Number.isInteger(note) && note >= 60 && note <= 83;
+  return Number.isInteger(note) && note >= 21 && note <= 108;
 }
 
 function clearRemoteNotesForUser(userId) {
@@ -899,7 +900,7 @@ async function ensureAudio() {
         pianoLibraryPromise = import("https://esm.sh/smplr@1.3.0");
       }
       const { SplendidGrandPiano, CacheStorage } = await pianoLibraryPromise;
-      const notes = Array.from({ length: 24 }, (_, index) => 60 + index);
+      const notes = Array.from({ length: 88 }, (_, index) => 21 + index);
       const sampleStorage = typeof caches !== "undefined" ? CacheStorage() : undefined;
       state.pianoInstrument = SplendidGrandPiano(state.audioContext, {
         destination: state.pianoDestination || state.audioContext.destination,
@@ -998,36 +999,46 @@ async function pianoNoteOff(midi, announce = true) {
 }
 
 function buildPiano() {
-  const keyboard = $("studio-piano-keyboard");
+  const viewport = $("studio-piano-keyboard");
+  const keyboard = $("studio-piano-keys");
+  if (!viewport || !keyboard) return;
+
   keyboard.replaceChildren();
   const whiteSemitones = new Set([0, 2, 4, 5, 7, 9, 11]);
-  const notes = [];
+  const noteNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+  const whiteNotes = [];
+  const blackNotes = [];
   let whiteIndex = 0;
-  const whiteCount = 14;
 
-  for (let midi = 60; midi <= 83; midi += 1) {
+  for (let midi = 21; midi <= 108; midi += 1) {
     const semitone = midi % 12;
     const isWhite = whiteSemitones.has(semitone);
-    const names = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
     const octave = Math.floor(midi / 12) - 1;
     const button = document.createElement("button");
     button.type = "button";
-    button.className = isWhite ? "studio-piano-key studio-piano-key-white" : "studio-piano-key studio-piano-key-black";
+    button.className = isWhite
+      ? "studio-piano-key studio-piano-key-white"
+      : "studio-piano-key studio-piano-key-black";
     button.dataset.midi = String(midi);
-    button.setAttribute("aria-label", `${names[semitone]} ${octave}`);
-    button.title = `${names[semitone]} ${octave}`;
+    button.setAttribute("aria-label", `${noteNames[semitone]} ${octave}`);
+    button.title = `${noteNames[semitone]} ${octave}`;
+
     if (isWhite) {
-      button.style.flex = "1 1 0";
+      button.style.flex = "0 0 var(--piano-white-key-width)";
       if (semitone === 0) {
         const label = document.createElement("span");
         label.textContent = `C${octave}`;
         button.append(label);
       }
+      whiteNotes.push({ midi, button });
       whiteIndex += 1;
     } else {
-      const boundary = whiteIndex / whiteCount * 100;
-      button.style.left = `calc(${boundary}% - 12px)`;
+      const blackWidth = "var(--piano-black-key-width)";
+      button.style.left = `calc(${whiteIndex} * var(--piano-white-key-width) - var(--piano-black-key-width) / 2)`;
+      button.style.width = blackWidth;
+      blackNotes.push(button);
     }
+
     button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       button.setPointerCapture?.(event.pointerId);
@@ -1037,12 +1048,55 @@ function buildPiano() {
     button.addEventListener("pointerup", stop);
     button.addEventListener("pointercancel", stop);
     button.addEventListener("lostpointercapture", stop);
-    notes.push(button);
+
     if (isWhite) keyboard.append(button);
   }
-  for (const button of notes.filter((item) => item.classList.contains("studio-piano-key-black"))) {
-    keyboard.append(button);
-  }
+
+  for (const button of blackNotes) keyboard.append(button);
+  keyboard.style.setProperty("--piano-white-count", String(whiteNotes.length));
+
+  const getWhiteWidth = () => {
+    const firstWhite = whiteNotes[0]?.button;
+    return firstWhite?.getBoundingClientRect().width || 1;
+  };
+  const getNoteLabel = (midi) => {
+    const note = Number(midi);
+    return `${noteNames[note % 12]}${Math.floor(note / 12) - 1}`;
+  };
+  const updateRangeControls = () => {
+    const width = getWhiteWidth();
+    const firstIndex = Math.max(0, Math.min(whiteNotes.length - 1, Math.floor(viewport.scrollLeft / width)));
+    const visibleCount = Math.max(1, Math.ceil(viewport.clientWidth / width));
+    const lastIndex = Math.min(whiteNotes.length - 1, firstIndex + visibleCount - 1);
+    const label = $("studio-piano-range-label");
+    const previous = $("studio-piano-prev-octave");
+    const next = $("studio-piano-next-octave");
+    if (label) label.textContent = `${getNoteLabel(whiteNotes[firstIndex].midi)} – ${getNoteLabel(whiteNotes[lastIndex].midi)}`;
+    if (previous) previous.disabled = viewport.scrollLeft <= 2;
+    if (next) next.disabled = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2;
+  };
+
+  const scrollOctave = (direction) => {
+    const width = getWhiteWidth();
+    viewport.scrollBy({ left: width * 7 * direction, behavior: "smooth" });
+  };
+  $("studio-piano-prev-octave")?.addEventListener("click", () => scrollOctave(-1));
+  $("studio-piano-next-octave")?.addEventListener("click", () => scrollOctave(1));
+  viewport.addEventListener("scroll", () => {
+    if (state.pianoScrollFrame) cancelAnimationFrame(state.pianoScrollFrame);
+    state.pianoScrollFrame = requestAnimationFrame(() => {
+      state.pianoScrollFrame = 0;
+      updateRangeControls();
+    });
+  }, { passive: true });
+
+  const setInitialRange = () => {
+    const c4Index = whiteNotes.findIndex((item) => item.midi === 60);
+    viewport.scrollLeft = Math.max(0, c4Index) * getWhiteWidth();
+    updateRangeControls();
+  };
+  requestAnimationFrame(setInitialRange);
+  window.addEventListener("resize", updateRangeControls, { passive: true });
 }
 
 function attachKeyboardShortcuts() {
