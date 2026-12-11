@@ -289,7 +289,7 @@ for (const relative of countDisplayFiles) {
     continue;
   }
   const source = fs.readFileSync(file, 'utf8');
-  if (/\\.padStart\\s*\\(\\s*2\\s*,\\s*['"]0['"]\\s*\\)/.test(source)) {
+  if (/\.padStart\s*\(\s*2\s*,\s*['"]0['"]\s*\)/.test(source)) {
     errors.push(`classroom/${relative}: database-backed counts must not be zero-padded`);
   }
 }
@@ -297,7 +297,7 @@ for (const relative of countDisplayFiles) {
 // Every relative JS import must resolve to a tracked local module.
 for (const file of jsFiles) {
   const source = fs.readFileSync(file, 'utf8');
-  for (const match of source.matchAll(/(?:from\\s*|import\\s*\\()\\s*['"]([^'"]+)['"]/g)) {
+  for (const match of source.matchAll(/(?:from\s*|import\s*\()\s*['"]([^'"]+)['"]/g)) {
     const specifier = match[1];
     if (!specifier.startsWith('.')) continue;
     const target = path.resolve(path.dirname(file), specifier.split(/[?#]/)[0]);
