@@ -118,6 +118,15 @@ for (const required of ['workspace-fullscreen-toggle', 'requestFullscreen', 'ful
     errors.push(`classroom/assets/js/lesson-native-room.js: missing full workspace fullscreen behavior: ${required}`);
   }
 }
+for (const required of ['workspace-minimize-toggle', 'workspace-close-toggle']) {
+  if (!lessonHtml.includes(`id="${required}"`)) errors.push(`classroom/lesson.html: missing window control: ${required}`);
+}
+for (const required of ['is-minimized', 'leaveMeeting()', 'workspace-close-toggle']) {
+  if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: missing window control behavior: ${required}`);
+}
+for (const required of ['.lesson-workspace-frame.is-minimized', '.workspace-window-control.is-close:hover']) {
+  if (!fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'lesson-native-room.css'), 'utf8').includes(required)) errors.push(`lesson-native-room.css: missing window control style: ${required}`);
+}
 
 const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
 const pianoToolsSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
