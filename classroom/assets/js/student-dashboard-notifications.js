@@ -27,7 +27,7 @@ function render(rows) {
   }
 
   const unread = rows.filter((row) => !row.read_at).length;
-  if (count) count.textContent = String(unread).padStart(2, "0");
+  if (count) count.textContent = String(unread);
   panel.hidden = false;
 
   for (const item of rows) {
