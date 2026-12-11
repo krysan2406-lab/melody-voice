@@ -8,7 +8,7 @@ let pending = false;
 
 function renderCount(value) {
   nodes().forEach((node) => {
-    node.textContent = String(value).padStart(2, "0");
+    node.textContent = String(value);
     node.dataset.countReady = "true";
   });
 }
