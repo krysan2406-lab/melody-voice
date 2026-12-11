@@ -266,3 +266,7 @@ for (const required of ['grid-template-rows:minmax(120px,1fr) 14px var(--workspa
 for (const required of ['surface.style.setProperty("--workspace-piano-height"', 'bounds.bottom - toolbarHeight() - panelTop', 'splitter.hidden = mode !== "piano"']) {
   if (!nativeRoomJs.includes(required)) errors.push(`lesson-native-room.js: missing functional piano resize behavior: ${required}`);
 }
+
+
+if (!lessonHtml.includes("studio-upload-pdf-button") || !lessonHtml.includes("studio-material-select")) errors.push("lesson.html: missing student PDF library controls");
+if (!pianoToolsSource.includes("uploadPdfToStudentLibrary") || !pianoToolsSource.includes("classroom_material_assignments") || !pianoToolsSource.includes("materials-refresh")) errors.push("lesson-studio-tools.js: missing student-specific PDF upload and assignment workflow");
