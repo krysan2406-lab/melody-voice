@@ -1055,6 +1055,22 @@ function buildPiano() {
   for (const button of blackNotes) keyboard.append(button);
   keyboard.style.setProperty("--piano-white-count", String(whiteNotes.length));
 
+  const layoutBlackKeys = () => {
+    const whiteWidth = parseFloat(getComputedStyle(viewport).getPropertyValue("--piano-white-key-width")) || 76;
+    const blackWidth = parseFloat(getComputedStyle(viewport).getPropertyValue("--piano-black-key-width")) || 26;
+    for (const button of blackNotes) {
+      const index = Number(button.dataset.whiteBoundary || 0);
+      button.style.left = `${index * whiteWidth - blackWidth / 2}px`;
+      button.style.width = `${blackWidth}px`;
+    }
+  };
+  blackNotes.forEach((button) => {
+    const midi = Number(button.dataset.midi);
+    const precedingWhiteCount = whiteNotes.filter((item) => item.midi < midi).length;
+    button.dataset.whiteBoundary = String(precedingWhiteCount);
+  });
+  layoutBlackKeys();
+
   const getWhiteWidth = () => {
     const firstWhite = whiteNotes[0]?.button;
     return firstWhite?.getBoundingClientRect().width || 1;
@@ -1096,7 +1112,10 @@ function buildPiano() {
     updateRangeControls();
   };
   requestAnimationFrame(setInitialRange);
-  window.addEventListener("resize", updateRangeControls, { passive: true });
+  window.addEventListener("resize", () => {
+    layoutBlackKeys();
+    updateRangeControls();
+  }, { passive: true });
 }
 
 function attachKeyboardShortcuts() {
