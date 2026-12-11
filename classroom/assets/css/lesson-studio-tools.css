@@ -242,3 +242,44 @@
   .studio-piano-octave-label{display:none}
   .studio-piano-range-controls select{min-height:25px}
 }
+
+
+/* Adjustable piano height with safe wrapping and scroll fallback on compact screens. */
+.studio-piano-panel{
+  justify-content:flex-start;gap:clamp(8px,1.8vh,16px);
+  padding:clamp(8px,2vh,20px) 0;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:contain
+}
+.studio-piano-actions{flex-wrap:wrap;row-gap:8px;min-width:0}
+.studio-piano-range-controls{min-width:0;max-width:100%;flex-wrap:wrap;row-gap:7px}
+.studio-piano-size-control{
+  display:inline-flex;align-items:center;gap:7px;min-width:0;margin-left:4px;
+  color:#9b896f;font:700 7px Manrope,sans-serif;letter-spacing:.09em;white-space:nowrap
+}
+.studio-piano-size-control input{
+  width:clamp(76px,10vw,126px);min-width:64px;height:20px;margin:0;
+  accent-color:#a68a66;cursor:pointer
+}
+.studio-piano-size-control output{
+  min-width:34px;color:#8c7f6d;font:600 8px Manrope,sans-serif;
+  letter-spacing:0;text-align:right
+}
+.studio-piano-keyboard{
+  height:var(--piano-keyboard-height,240px);min-height:100px;
+  max-height:min(42vh,320px);flex:0 1 auto;flex-shrink:1
+}
+.studio-piano-instructions{flex:0 0 auto}
+@media(max-width:760px){
+  .studio-piano-actions{align-items:flex-start}
+  .studio-piano-range-controls{justify-content:flex-start}
+  .studio-piano-size-control{gap:5px;margin-left:0}
+  .studio-piano-size-control input{width:clamp(72px,21vw,112px);min-width:60px}
+  .studio-piano-keyboard{max-height:min(34vh,230px)}
+}
+@media(max-width:420px){
+  .studio-piano-actions{column-gap:8px}
+  .studio-piano-range-controls{column-gap:4px}
+  .studio-piano-size-control{width:100%;padding-left:2px}
+  .studio-piano-size-control input{flex:1;width:auto;max-width:150px}
+  .studio-piano-keyboard{max-height:min(32vh,190px)}
+}
