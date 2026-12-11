@@ -105,6 +105,14 @@ for (const file of cssFiles) {
 const lessonEntryPath = path.join(CLASSROOM, 'lesson.html');
 const lessonEntrySource = fs.readFileSync(lessonEntryPath, 'utf8');
 const nativeRoomSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-native-room.js'), 'utf8');
+for (const required of ['native-camera-device', 'native-microphone-device', 'switchCameraDevice', 'switchMicrophoneDevice']) {
+  if (!nativeRoomSource.includes(required)) {
+    errors.push(`classroom/assets/js/lesson-native-room.js: missing in-call device selection behavior: ${required}`);
+  }
+}
+if (!nativeRoomSource.includes('state.conference.replaceTrack(')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: camera switching must replace the active conference track');
+}
 for (const required of ['workspace-fullscreen-toggle', 'requestFullscreen', 'fullscreenchange', 'is-fullscreen']) {
   if (!nativeRoomSource.includes(required)) {
     errors.push(`classroom/assets/js/lesson-native-room.js: missing full workspace fullscreen behavior: ${required}`);
