@@ -115,18 +115,20 @@ function initializeWorkspaceSplitter() {
   const surface = $("jitsi-container");
   if (!splitter || !surface) return;
 
-  const toolbarReserve = 66;
-  const splitterHalf = 7;
-  const minPanelHeight = 190;
-  const minVideoHeight = 150;
-  let panelHeight = 270;
+  const isCompact = () => window.matchMedia("(max-width: 760px)").matches;
+  const toolbarHeight = () => isCompact() ? 56 : 66;
+  const splitterHeight = 14;
+  const minPanelHeight = () => isCompact() ? 180 : 190;
+  const minVideoHeight = () => isCompact() ? 120 : 150;
+  let panelHeight = isCompact() ? 210 : 270;
   let dragPointerId = null;
 
   const limits = () => {
     const available = surface.getBoundingClientRect().height;
+    const min = minPanelHeight();
     return {
-      min: minPanelHeight,
-      max: Math.max(minPanelHeight, available - toolbarReserve - minVideoHeight)
+      min,
+      max: Math.max(min, available - toolbarHeight() - splitterHeight - minVideoHeight())
     };
   };
   const applyPanelHeight = (value) => {
@@ -136,13 +138,13 @@ function initializeWorkspaceSplitter() {
     splitter.setAttribute("aria-valuemin", String(range.min));
     splitter.setAttribute("aria-valuemax", String(range.max));
     splitter.setAttribute("aria-valuenow", String(panelHeight));
-    splitter.setAttribute("aria-valuetext", `${panelHeight} пикселів висота піаніно`);
+    splitter.setAttribute("aria-valuetext", `${panelHeight} px piano height`);
   };
   const updateFromPointer = (clientY) => {
     const bounds = surface.getBoundingClientRect();
     if (!bounds.height) return;
-    const nextHeight = bounds.bottom - clientY - toolbarReserve + splitterHalf;
-    applyPanelHeight(nextHeight);
+    const panelTop = clientY + splitterHeight / 2;
+    applyPanelHeight(bounds.bottom - toolbarHeight() - panelTop);
   };
 
   splitter.addEventListener("pointerdown", (event) => {
