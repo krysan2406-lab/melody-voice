@@ -826,3 +826,63 @@ body.workspace-fullscreen-active{overflow:hidden!important}
   .native-device-picker{gap:3px;padding:0 4px;font-size:6px}
   .native-device-picker select{width:100px;max-width:26vw;height:27px;font-size:7px}
 }
+
+
+/* Final piano-resize behavior: the handle is anchored to the piano panel itself. */
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid{
+  inset:0 0 calc(66px + var(--workspace-piano-height,270px) + 14px) 0!important;
+  height:auto!important;max-height:none!important;overflow:hidden!important;
+  transition:inset .08s ease-out
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.lesson-studio-panel[data-panel="piano"]{
+  top:auto!important;bottom:66px!important;left:50%!important;right:auto!important;
+  width:min(1120px,calc(100% - 36px))!important;
+  height:var(--workspace-piano-height,270px)!important;
+  min-height:190px!important;max-height:none!important;
+  transform:translateX(-50%)!important;
+  transition:height .08s ease-out
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter{
+  position:absolute!important;z-index:10!important;
+  display:flex!important;align-items:center;justify-content:center;
+  left:50%!important;right:auto!important;
+  bottom:calc(66px + var(--workspace-piano-height,270px) - 7px)!important;
+  width:min(1120px,calc(100% - 36px))!important;height:14px!important;
+  padding:0!important;margin:0!important;
+  transform:translateX(-50%)!important;
+  border:0!important;background:transparent!important;
+  cursor:row-resize!important;touch-action:none!important;user-select:none
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter[hidden]{
+  display:none!important
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter::before{
+  position:absolute;inset:5px 0;background:rgba(185,154,112,.22);content:"";
+  transition:background .18s ease
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter-grip{
+  position:relative;z-index:1;width:58px;height:5px;
+  border:1px solid rgba(185,154,112,.85);border-radius:99px;
+  background:#b99a70;box-shadow:0 1px 5px rgba(0,0,0,.28);
+  transition:width .18s ease,height .18s ease
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter:hover::before,
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter:focus-visible::before{
+  background:rgba(185,154,112,.5)
+}
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter:hover .workspace-splitter-grip,
+.lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter:focus-visible .workspace-splitter-grip{
+  width:82px;height:7px
+}
+@media(max-width:760px){
+  .lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.native-meeting-grid{
+    inset:0 0 calc(56px + var(--workspace-piano-height,220px) + 12px) 0!important
+  }
+  .lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.lesson-studio-panel[data-panel="piano"]{
+    bottom:56px!important;width:calc(100% - 16px)!important;
+    height:var(--workspace-piano-height,220px)!important;min-height:180px!important
+  }
+  .lesson-workspace-frame[data-mode="piano"] .workspace-main-surface .video-stage .jitsi-container>.workspace-splitter{
+    display:none!important
+  }
+}
