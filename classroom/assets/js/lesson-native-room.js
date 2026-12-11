@@ -118,6 +118,8 @@ function setWorkspaceMode(mode, announce = true) {
   frame.dataset.mode = mode;
   panel.dataset.panel = mode;
   panel.hidden = mode === "video";
+  const splitter = $("workspace-splitter");
+  if (splitter) splitter.hidden = mode === "video";
   const videoStage = document.querySelector(".video-stage");
   if (videoStage) videoStage.hidden = false;
   $("studio-score-panel").hidden = mode !== "pdf";
@@ -129,7 +131,58 @@ function setWorkspaceMode(mode, announce = true) {
     pdf: "Noter og partitur.",
     link: "Eksterne ressurser."
   })[mode] || "Musikkrommet.";
-  document.querySelectorAll("[data-room-mode]").forEach((button) => {
+  function initializeWorkspaceSplitter() {
+  const splitter = $("workspace-splitter");
+  const frame = $("lesson-workspace-frame");
+  const surface = $("jitsi-container");
+  if (!splitter || !frame || !surface) return;
+
+  let splitPercent = 48;
+  let dragPointerId = null;
+  const applySplit = (value) => {
+    splitPercent = Math.max(22, Math.min(72, Math.round(value)));
+    frame.style.setProperty("--workspace-video-height", `${splitPercent}%`);
+    splitter.setAttribute("aria-valuenow", String(splitPercent));
+  };
+  const updateFromPointer = (clientY) => {
+    const bounds = surface.getBoundingClientRect();
+    if (!bounds.height) return;
+    applySplit(((clientY - bounds.top) / bounds.height) * 100);
+  };
+
+  splitter.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    dragPointerId = event.pointerId;
+    splitter.setPointerCapture?.(event.pointerId);
+    updateFromPointer(event.clientY);
+    event.preventDefault();
+  });
+  splitter.addEventListener("pointermove", (event) => {
+    if (dragPointerId !== event.pointerId) return;
+    updateFromPointer(event.clientY);
+  });
+  const finishDrag = (event) => {
+    if (dragPointerId !== event.pointerId) return;
+    dragPointerId = null;
+    if (splitter.hasPointerCapture?.(event.pointerId)) splitter.releasePointerCapture(event.pointerId);
+  };
+  splitter.addEventListener("pointerup", finishDrag);
+  splitter.addEventListener("pointercancel", finishDrag);
+  splitter.addEventListener("lostpointercapture", () => { dragPointerId = null; });
+  splitter.addEventListener("keydown", (event) => {
+    let next = splitPercent;
+    if (event.key === "ArrowUp" || event.key === "ArrowLeft") next -= 2;
+    else if (event.key === "ArrowDown" || event.key === "ArrowRight") next += 2;
+    else if (event.key === "Home") next = 22;
+    else if (event.key === "End") next = 72;
+    else return;
+    event.preventDefault();
+    applySplit(next);
+  });
+  applySplit(splitPercent);
+}
+
+document.querySelectorAll("[data-room-mode]").forEach((button) => {
     const active = button.dataset.roomMode === mode;
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
@@ -146,6 +199,8 @@ window.addEventListener("lesson-workspace-mode", (event) => {
   setWorkspaceMode(mode, false);
   state.studioTools?.syncModePresence?.(mode, event.detail?.modeUpdatedAt);
 });
+
+initializeWorkspaceSplitter();
 
 function syncPrejoinControls() {
   $("prejoin-camera-toggle").setAttribute("aria-pressed", String(state.cameraEnabled));
