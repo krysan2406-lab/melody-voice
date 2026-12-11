@@ -293,8 +293,8 @@ for (const relative of countDisplayFiles) {
     continue;
   }
   const source = fs.readFileSync(file, 'utf8');
-  const paddedCountLine = source.split('\\n').find(line =>
-    line.includes('.padStart') && /(?:Count|count|unread|upcoming|students\\.length|weekLessons\\.length|activePackages|endingPackages|activePaid)/.test(line)
+  const paddedCountLine = source.split('\n').find(line =>
+    line.includes('.padStart') && /(?:Count|count|unread|upcoming|students\.length|weekLessons\.length|activePackages|endingPackages|activePaid)/.test(line)
   );
   if (paddedCountLine) {
     errors.push(`classroom/${relative}: database-backed counts must not be zero-padded`);
