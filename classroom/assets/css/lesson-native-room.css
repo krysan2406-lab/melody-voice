@@ -773,3 +773,35 @@
     min-height:120px!important;
   }
 }
+
+
+/* Fullscreen mode for the complete live classroom workspace. */
+.workspace-callbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.workspace-fullscreen-toggle{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;
+  min-height:30px;padding:0 11px;border:1px solid rgba(185,154,114,.48);border-radius:3px;
+  background:#292621;color:#e8ddcd;font:700 8px Manrope,sans-serif;letter-spacing:.09em;
+  cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease
+}
+.workspace-fullscreen-toggle:hover{background:#40382e;border-color:#b99a72;color:#fff}
+.workspace-fullscreen-toggle>span:first-child{font-size:17px;line-height:1}
+.lesson-workspace-frame:fullscreen,
+.lesson-workspace-frame.is-fullscreen{
+  position:fixed!important;inset:0!important;z-index:99999!important;
+  display:flex!important;flex-direction:column!important;width:100vw!important;height:100vh!important;
+  height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#211f1b!important;box-shadow:none!important;overflow:hidden!important
+}
+.lesson-workspace-frame:fullscreen .lesson-workspace-stage,
+.lesson-workspace-frame.is-fullscreen .lesson-workspace-stage{
+  flex:1 1 auto!important;width:100%!important;height:auto!important;min-height:0!important
+}
+.lesson-workspace-frame:fullscreen .workspace-main-surface,
+.lesson-workspace-frame.is-fullscreen .workspace-main-surface{min-height:0!important}
+body.workspace-fullscreen-active{overflow:hidden!important}
+@media(max-width:760px){
+  .workspace-callbar{align-items:center;flex-direction:row!important}
+  .workspace-fullscreen-toggle{min-height:29px;padding:0 8px;font-size:7px}
+  .workspace-fullscreen-toggle>span:first-child{font-size:15px}
+}
