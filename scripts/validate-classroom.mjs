@@ -180,7 +180,6 @@ for (const required of ['note >= 21 && note <= 108', 'Array.from({ length: 88 },
   }
 }
 
-const nativeRoomSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-native-room.js'), 'utf8');
 if (!nativeRoomSource.includes('pianoDestination: state.pianoOutput') || !nativeRoomSource.includes('pianoAudioViaMeeting: true')) {
   errors.push('classroom/assets/js/lesson-native-room.js: piano sound must be mixed into the live meeting audio track');
 }
