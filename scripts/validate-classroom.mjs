@@ -119,6 +119,21 @@ for (const required of ['workspace-fullscreen-toggle', 'requestFullscreen', 'ful
   }
 }
 
+const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
+const pianoToolsSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
+const pianoStylesSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'lesson-studio-tools.css'), 'utf8');
+if (!lessonHtml.includes('id="studio-piano-size"') || !lessonHtml.includes('id="studio-piano-size-value"')) {
+  errors.push('classroom/lesson.html: missing adjustable piano size control');
+}
+if (!pianoToolsSource.includes('applyPianoSize') || !pianoToolsSource.includes('--piano-keyboard-height')) {
+  errors.push('classroom/assets/js/lesson-studio-tools.js: missing piano size control behavior');
+}
+for (const required of ['.studio-piano-size-control', 'max-height:min(34vh,230px)', 'overflow-y:auto']) {
+  if (!pianoStylesSource.includes(required)) {
+    errors.push(`classroom/assets/css/lesson-studio-tools.css: missing responsive piano sizing rule: ${required}`);
+  }
+}
+
 if (!lessonEntrySource.includes('lesson-native-room.js')) {
   errors.push('classroom/lesson.html: canonical lesson route must load lesson-native-room.js');
 }
