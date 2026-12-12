@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261212-3";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261212-4";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
@@ -198,8 +198,9 @@ function initializeWorkspaceSplitter() {
 }
 
 function canUseWorkspaceModes() {
-  if (!state.connected) return false;
-  return state.roomData?.role === "teacher" || state.teacherPresent;
+  return state.connected &&
+    state.roomData?.role === "teacher" &&
+    state.studioTools?.isRealtimeConnected?.() === true;
 }
 
 function syncWorkspaceModeControls() {
@@ -213,7 +214,8 @@ function syncWorkspaceModeControls() {
   if (layoutToggle) {
     const teacher = state.roomData?.role === "teacher";
     layoutToggle.hidden = !teacher;
-    layoutToggle.disabled = !state.connected || !state.studioTools;
+    layoutToggle.disabled = !state.connected ||
+      state.studioTools?.isRealtimeConnected?.() !== true;
     layoutToggle.setAttribute("aria-disabled", String(layoutToggle.disabled));
   }
 }
@@ -332,6 +334,10 @@ window.addEventListener("lesson-workspace-layout", (event) => {
 
 window.addEventListener("lesson-teacher-presence", (event) => {
   state.teacherPresent = event.detail?.present === true;
+  syncWorkspaceModeControls();
+});
+
+window.addEventListener("lesson-workspace-sync-status", () => {
   syncWorkspaceModeControls();
 });
 
