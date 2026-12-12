@@ -42,6 +42,40 @@ const state = {
   tiles: new Map()
 };
 
+let lessonInitializationPromise = null;
+
+function getRoleDashboardPath(role) {
+  if (role === "teacher") return "./teacher-dashboard.html";
+  if (role === "student") return "./dashboard.html";
+  return null;
+}
+
+async function navigateToRoleDashboard(event) {
+  event.preventDefault();
+  const link = event.currentTarget;
+
+  if (!state.roomData?.role && lessonInitializationPromise) {
+    await lessonInitializationPromise;
+  }
+
+  const destination = getRoleDashboardPath(state.roomData?.role);
+  if (!destination) {
+    setStatus("Kunne ikke bekrefte kontorollen. Oppdater siden og prøv igjen.", "error");
+    return;
+  }
+
+  link.href = destination;
+  window.location.assign(destination);
+}
+
+for (const linkId of ["lessonHomeLink", "lessonExitLink"]) {
+  const link = $(linkId);
+  if (!link) continue;
+  link.href = "#role-pending";
+  link.setAttribute("aria-disabled", "true");
+  link.addEventListener("click", navigateToRoleDashboard);
+}
+
 function isWorkspaceFullscreen() {
   const frame = $("lesson-workspace-frame");
   return document.fullscreenElement === frame || frame?.classList.contains("is-fullscreen");
@@ -841,12 +875,22 @@ async function startLessonRoom() {
     throw new Error(message);
   }
 
-  const homeRoute = data.role === "teacher" ? "./teacher-dashboard.html" : "./dashboard.html";
-  $("lessonHomeLink").href = homeRoute;
-  $("lessonExitLink").href = homeRoute;
-  $("lessonHomeLink").dataset.roleReady = "true";
-  $("lessonExitLink").dataset.roleReady = "true";
+  const homeRoute = getRoleDashboardPath(data.role);
+  if (!homeRoute) {
+    throw new Error("Could not verify whether this lesson belongs to a teacher or student account.");
+  }
+
   state.roomData = data;
+  for (const linkId of ["lessonHomeLink", "lessonExitLink"]) {
+    const link = $(linkId);
+    if (!link) continue;
+    link.href = homeRoute;
+    link.removeAttribute("aria-disabled");
+    link.dataset.roleReady = "true";
+    link.setAttribute("aria-label", data.role === "teacher"
+      ? "Gå tilbake til lærerens oversikt"
+      : "Gå tilbake til elevens oversikt");
+  }
 
   if ($("lesson-session-detail")) {
     const duration = Number(data.duration_minutes);
@@ -934,7 +978,8 @@ window.addEventListener("pagehide", () => {
   cleanupAudioGraph();
 }, { once: true });
 
-startLessonRoom().catch((error) => {
+lessonInitializationPromise = startLessonRoom().catch((error) => {
   console.error("Native lesson initialization failed", { message: error?.message || "Unknown error" });
   showError(error?.message || "Kunne ikke klargjøre undervisningsrommet.");
+  return null;
 });
