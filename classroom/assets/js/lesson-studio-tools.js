@@ -7,8 +7,14 @@ const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
 const WORKSPACE_LAYOUT_IDS = new Set([
-  "video", "video-notes", "video-piano", "notes-piano", "video-notes-piano"
+  "video", "video-notes", "video-piano", "notes-piano", "video-notes-piano", "video-materials"
 ]);
+const WORKSPACE_MODE_LAYOUTS = {
+  video: "video",
+  piano: "video-piano",
+  pdf: "video-notes",
+  link: "video-materials"
+};
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -526,14 +532,14 @@ async function connectWorkspaceChannel() {
     })
     .on("broadcast", { event: "workspace-mode" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || payload.role !== "teacher" ||
-          !["video", "piano", "pdf", "link"].includes(payload.mode)) return;
-      state.currentMode = payload.mode;
-      state.modeUpdatedAt = Number(payload.modeUpdatedAt) || Date.now();
-      state.currentLayout = null;
-      state.layoutUpdatedAt = 0;
-      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", {
-        detail: { mode: payload.mode, modeUpdatedAt: state.modeUpdatedAt }
+      const layout = WORKSPACE_MODE_LAYOUTS[payload.mode];
+      if (payload.userId === state.userId || payload.role !== "teacher" || !layout) return;
+      state.currentLayout = layout;
+      state.layoutUpdatedAt = Number(payload.modeUpdatedAt) || Date.now();
+      state.currentMode = null;
+      state.modeUpdatedAt = 0;
+      window.dispatchEvent(new CustomEvent("lesson-workspace-layout", {
+        detail: { layout, layoutUpdatedAt: state.layoutUpdatedAt }
       }));
     })
     .on("broadcast", { event: "workspace-layout" }, (message) => {
@@ -1468,32 +1474,34 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
   }
   return {
     broadcastMode(mode) {
-      if (state.role !== "teacher" || !["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
-      state.currentMode = mode;
-      state.modeUpdatedAt = Date.now();
-      state.currentLayout = null;
-      state.layoutUpdatedAt = 0;
+      const layout = WORKSPACE_MODE_LAYOUTS[mode];
+      if (state.role !== "teacher" || !layout) return Promise.resolve();
+      state.currentLayout = layout;
+      state.layoutUpdatedAt = Date.now();
+      state.currentMode = null;
+      state.modeUpdatedAt = 0;
       return Promise.all([
-        broadcast("workspace-mode", {
-          mode,
-          modeUpdatedAt: state.modeUpdatedAt,
+        broadcast("workspace-layout", {
+          layout,
+          layoutUpdatedAt: state.layoutUpdatedAt,
           userId: state.userId,
           role: state.role
         }),
         trackWorkspacePresence()
       ]).catch((error) => {
-        console.warn("Lesson mode presence update failed", { message: error?.message || "Unknown error" });
+        console.warn("Lesson tool layout update failed", { message: error?.message || "Unknown error" });
         setStatus("Verktøyet ble åpnet, men synkronisering av romstatus feilet.", "warning");
       });
     },
     syncModePresence(mode, modeUpdatedAt = 0) {
-      if (!["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
-      state.currentMode = mode;
-      state.modeUpdatedAt = Math.max(state.modeUpdatedAt, Number(modeUpdatedAt) || Date.now());
-      state.currentLayout = null;
-      state.layoutUpdatedAt = 0;
+      const layout = WORKSPACE_MODE_LAYOUTS[mode];
+      if (!layout) return Promise.resolve();
+      state.currentLayout = layout;
+      state.layoutUpdatedAt = Math.max(state.layoutUpdatedAt, Number(modeUpdatedAt) || Date.now());
+      state.currentMode = null;
+      state.modeUpdatedAt = 0;
       return trackWorkspacePresence().catch((error) => {
-        console.warn("Lesson mode presence sync failed", { message: error?.message || "Unknown error" });
+        console.warn("Lesson tool layout presence sync failed", { message: error?.message || "Unknown error" });
       });
     },
     broadcastLayout(layout) {
