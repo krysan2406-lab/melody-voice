@@ -5,11 +5,18 @@ const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
 const WORKSPACE_LAYOUTS = {
-  video: { video: true, notes: false, piano: false, label: "Kun video" },
-  "video-notes": { video: true, notes: true, piano: false, label: "Video + noter" },
-  "video-piano": { video: true, notes: false, piano: true, label: "Video + piano" },
-  "notes-piano": { video: true, notes: true, piano: true, label: "Noter + piano" },
-  "video-notes-piano": { video: true, notes: true, piano: true, label: "Video + noter + piano" }
+  video: { video: true, notes: false, piano: false, materials: false, label: "Kun video" },
+  "video-notes": { video: true, notes: true, piano: false, materials: false, label: "Video + noter" },
+  "video-piano": { video: true, notes: false, piano: true, materials: false, label: "Video + piano" },
+  "notes-piano": { video: true, notes: true, piano: true, materials: false, label: "Noter + piano" },
+  "video-notes-piano": { video: true, notes: true, piano: true, materials: false, label: "Video + noter + piano" },
+  "video-materials": { video: true, notes: false, piano: false, materials: true, label: "Video + materiell" }
+};
+const WORKSPACE_MODE_LAYOUTS = {
+  video: "video",
+  piano: "video-piano",
+  pdf: "video-notes",
+  link: "video-materials"
 };
 
 const state = {
@@ -239,7 +246,7 @@ function setWorkspaceLayout(layout, announce = true) {
   frame.dataset.mode = layout === "video" ? "video" : "layout";
   container.dataset.layout = layout;
   panel.dataset.panel = layout;
-  panel.hidden = !(config.notes || config.piano);
+  panel.hidden = !(config.notes || config.piano || config.materials);
 
   const videoStage = document.querySelector(".video-stage");
   if (videoStage) videoStage.hidden = false;
@@ -247,7 +254,7 @@ function setWorkspaceLayout(layout, announce = true) {
   if (meetingGrid) meetingGrid.hidden = false;
   $("studio-score-panel").hidden = !config.notes;
   $("studio-piano-panel").hidden = !config.piano;
-  $("studio-link-panel").hidden = true;
+  $("studio-link-panel").hidden = !config.materials;
 
   const splitter = $("workspace-splitter");
   if (splitter) splitter.hidden = true;
@@ -256,7 +263,7 @@ function setWorkspaceLayout(layout, announce = true) {
   if (title) {
     title.textContent = config.notes && config.piano
       ? "Musikkrommet."
-      : config.notes ? "Noter." : config.piano ? "Piano." : "Video.";
+      : config.notes ? "Noter." : config.piano ? "Piano." : config.materials ? "Materiell." : "Video.";
   }
 
   const returnButton = panel.querySelector(".studio-return-video");
@@ -265,7 +272,8 @@ function setWorkspaceLayout(layout, announce = true) {
   document.querySelectorAll(".lesson-toolbar-tool[data-room-mode]").forEach((button) => {
     const active = (button.dataset.roomMode === "video" && config.video) ||
       (button.dataset.roomMode === "pdf" && config.notes) ||
-      (button.dataset.roomMode === "piano" && config.piano);
+      (button.dataset.roomMode === "piano" && config.piano) ||
+      (button.dataset.roomMode === "link" && config.materials);
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
@@ -279,40 +287,10 @@ function setWorkspaceLayout(layout, announce = true) {
 }
 
 function setWorkspaceMode(mode, announce = true) {
-  if (!["video", "piano", "pdf", "link"].includes(mode)) return;
-  const frame = $("lesson-workspace-frame");
-  const panel = $("lesson-studio-workspace");
-  if (!frame || !panel) return;
-  frame.removeAttribute("data-layout");
-  frame.classList.remove("workspace-layout-no-video");
-  $("jitsi-container")?.removeAttribute("data-layout");
-  if ($("meeting-grid")) $("meeting-grid").hidden = false;
-  frame.dataset.mode = mode;
-  panel.dataset.panel = mode;
-  const returnButton = panel.querySelector(".studio-return-video");
-  if (returnButton) returnButton.hidden = false;
-  closeWorkspaceLayoutMenu();
-  syncWorkspaceLayoutSelection("");
-  panel.hidden = mode === "video";
-  const splitter = $("workspace-splitter");
-  if (splitter) splitter.hidden = mode !== "piano";
-  const videoStage = document.querySelector(".video-stage");
-  if (videoStage) videoStage.hidden = false;
-  $("studio-score-panel").hidden = mode !== "pdf";
-  $("studio-piano-panel").hidden = mode !== "piano";
-  $("studio-link-panel").hidden = mode !== "link";
-  const title = $("workspace-panel-title");
-  if (title) title.textContent = ({
-    piano: "Interaktivt piano.",
-    pdf: "Noter.",
-    link: "Eksterne ressurser."
-  })[mode] || "Musikkrommet.";
-  document.querySelectorAll("[data-room-mode]").forEach((button) => {
-    const active = button.dataset.roomMode === mode;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  if (announce && state.roomData?.role === "teacher") state.studioTools?.broadcastMode?.(mode);
+  const layout = WORKSPACE_MODE_LAYOUTS[mode];
+  if (!layout) return false;
+  // Tool buttons change only the lower workspace. The persistent camera row is never reset.
+  return setWorkspaceLayout(layout, announce);
 }
 
 initializeWorkspaceSplitter();
