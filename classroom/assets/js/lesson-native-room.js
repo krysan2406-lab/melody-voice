@@ -237,10 +237,13 @@ function setWorkspaceLayout(layout, announce = true) {
   frame.dataset.layout = layout;
   frame.classList.toggle("workspace-layout-no-video", !config.video);
   frame.dataset.mode = layout === "video" ? "video" : "layout";
-  container.dataset.layout = layout;
+  if (layout === "video") container.removeAttribute("data-layout");
+  else container.dataset.layout = layout;
   panel.dataset.panel = layout;
   panel.hidden = !(config.notes || config.piano);
 
+  const videoStage = document.querySelector(".video-stage");
+  if (videoStage) videoStage.hidden = false;
   if (meetingGrid) meetingGrid.hidden = !config.video;
   $("studio-score-panel").hidden = !config.notes;
   $("studio-piano-panel").hidden = !config.piano;
