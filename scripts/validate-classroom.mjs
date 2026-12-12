@@ -139,9 +139,22 @@ for (const required of [
 for (const required of ['setWorkspaceLayout', 'lesson-workspace-layout', 'broadcastLayout']) {
   if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: missing workspace layout behavior: ${required}`);
 }
+if (!nativeRoomSource.includes('state.roomData?.role === "teacher" &&') ||
+    !nativeRoomSource.includes('state.studioTools?.isRealtimeConnected?.() === true')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: only the teacher may change shared layouts, and only while Realtime is connected');
+}
+if (!nativeRoomSource.includes('lesson-workspace-sync-status')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: toolbar must react to Realtime connection changes');
+}
 const lessonStudioToolsForLayouts = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
-for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role', '"video-materials"', 'WORKSPACE_MODE_LAYOUTS']) {
-  if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing teacher layout synchronization: ${required}`);
+for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role', '"video-materials"', 'WORKSPACE_MODE_LAYOUTS', 'isRealtimeConnected()', 'lesson-workspace-sync-status']) {
+  if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing teacher layout synchronization or connection health: ${required}`);
+}
+for (const required of [
+  '"pdf-open"', '"pdf-page"', '"pdf-stroke"', '"piano-note-on"', '"piano-note-off"',
+  '"resource-link"', '"youtube-playback"', 'presenceState?.()', 'layoutUpdatedAt'
+]) {
+  if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing student collaboration event or late-join state: ${required}`);
 }
 for (const required of [
   '#jitsi-container[data-layout="video-notes"]',
