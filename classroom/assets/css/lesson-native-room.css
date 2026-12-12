@@ -1099,12 +1099,16 @@ body.workspace-fullscreen-active{overflow:hidden!important}
 }
 
 
-/* Correct target: the Notes panel is nested inside .jitsi-container. */
-.jitsi-container>.lesson-studio-panel[data-panel="pdf"]{
+/* Notes panel is a compact overlay inside the actual video container. */
+.lesson-workspace-frame[data-mode="pdf"] .video-stage .jitsi-container{
+  position:relative!important;
+}
+.lesson-workspace-frame[data-mode="pdf"] .video-stage .jitsi-container > #lesson-studio-workspace[data-panel="pdf"]{
   position:absolute!important;
   inset:50% auto auto 50%!important;
   z-index:20!important;
   display:flex!important;
+  box-sizing:border-box!important;
   width:min(820px,calc(100% - 48px))!important;
   height:min(600px,calc(100% - 48px))!important;
   min-width:0!important;min-height:0!important;
@@ -1118,17 +1122,17 @@ body.workspace-fullscreen-active{overflow:hidden!important}
   background:rgba(27,25,22,.97)!important;
   box-shadow:0 18px 54px rgba(0,0,0,.48)!important
 }
-.jitsi-container>.lesson-studio-panel[data-panel="pdf"] .studio-score-panel{
+.lesson-workspace-frame[data-mode="pdf"] .video-stage .jitsi-container > #lesson-studio-workspace[data-panel="pdf"] .studio-score-panel{
   display:flex!important;flex:1 1 auto!important;min-height:0!important
 }
-.jitsi-container>.lesson-studio-panel[data-panel="pdf"] .studio-score-viewport{
+.lesson-workspace-frame[data-mode="pdf"] .video-stage .jitsi-container > #lesson-studio-workspace[data-panel="pdf"] .studio-score-viewport{
   flex:1 1 auto!important;min-height:100px!important
 }
-.jitsi-container>.lesson-studio-panel[data-panel="pdf"][hidden]{
+.lesson-workspace-frame[data-mode="pdf"] .video-stage .jitsi-container > #lesson-studio-workspace[data-panel="pdf"][hidden]{
   display:none!important
 }
 @media(max-width:760px){
-  .jitsi-container>.lesson-studio-panel[data-panel="pdf"]{
+  .lesson-workspace-frame[data-mode="pdf"] .video-stage .jitsi-container > #lesson-studio-workspace[data-panel="pdf"]{
     inset:50% auto auto 50%!important;
     width:calc(100% - 20px)!important;
     height:min(76vh,620px)!important;
