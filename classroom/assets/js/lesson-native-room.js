@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261212-1";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261212-2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
@@ -686,7 +686,9 @@ function registerConferenceEvents(conference) {
     if (videoStage) videoStage.hidden = false;
     $("lesson-studio-workspace").hidden = true;
     $("lesson-workspace-frame")?.removeAttribute("data-layout");
+    $("lesson-workspace-frame")?.classList.remove("workspace-layout-no-video");
     $("jitsi-container")?.removeAttribute("data-layout");
+    closeWorkspaceLayoutMenu();
     setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
