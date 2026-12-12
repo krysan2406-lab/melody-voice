@@ -1430,3 +1430,12 @@ body.workspace-fullscreen-active{overflow:hidden!important}
   }
   .jitsi-container[data-layout="notes-piano"]>#lesson-tools-toolbar{grid-row:2!important;height:56px!important;min-height:56px!important}
 }
+
+
+/* The video stage is the sole child of workspace-main-surface; keep it full-height. */
+.lesson-workspace-frame[data-layout] .workspace-main-surface{
+  grid-template-rows:minmax(0,1fr)!important;min-height:0!important
+}
+.lesson-workspace-frame[data-layout] .workspace-main-surface>.video-stage{
+  grid-column:1!important;grid-row:1!important;min-height:0!important;height:100%!important
+}
