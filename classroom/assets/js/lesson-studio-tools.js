@@ -379,6 +379,11 @@ function reconcileWorkspacePresence() {
     if (!onlineUserIds.has(userId)) clearRemoteUserState(userId);
   }
 
+  const teacherPresent = remotePresences.some((presence) => presence.role === "teacher");
+  window.dispatchEvent(new CustomEvent("lesson-teacher-presence", {
+    detail: { present: teacherPresent }
+  }));
+
   const counterpart = remotePresences.find((presence) =>
     (state.role === "teacher" && presence.role === "student") ||
     (state.role === "student" && presence.role === "teacher")
