@@ -135,8 +135,15 @@ const lessonStudioToolsForLayouts = fs.readFileSync(path.join(CLASSROOM, 'assets
 for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role']) {
   if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing teacher layout synchronization: ${required}`);
 }
-for (const required of ['.jitsi-container[data-layout="video-notes"]', '.jitsi-container[data-layout="video-piano"]', '.jitsi-container[data-layout="notes-piano"]', '.jitsi-container[data-layout="video-notes-piano"]']) {
-  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing workspace layout grid style: ${required}`);
+for (const required of [
+  '#jitsi-container[data-layout="video-notes"]',
+  '#jitsi-container[data-layout="video-piano"]',
+  '#jitsi-container[data-layout="notes-piano"]',
+  '#jitsi-container[data-layout="video-notes-piano"]',
+  '#jitsi-container[data-layout] > #lesson-tools-toolbar',
+  '#lesson-tools-toolbar .workspace-layout-toggle'
+]) {
+  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing high-priority workspace layout/control style: ${required}`);
 }
 
 const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
