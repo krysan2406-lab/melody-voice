@@ -455,6 +455,13 @@
 .lesson-toolbar-tool .tool-icon{font-size:17px;line-height:1}
 .lesson-toolbar-tool:hover{background:rgba(255,255,255,.06);color:#fff}
 .lesson-toolbar-tool.is-active{border-color:rgba(185,154,114,.34);background:rgba(185,154,114,.12);color:#e9c99b}
+.lesson-toolbar-tool:disabled{
+  cursor:not-allowed;opacity:.4;filter:saturate(.35);
+  border-color:transparent;background:transparent;color:#81786c
+}
+.lesson-toolbar-tool:disabled:hover{
+  border-color:transparent;background:transparent;color:#81786c
+}
 .toolbar-spacer{flex:1}
 .lesson-tools-toolbar .native-call-controls{
   display:flex;align-items:center;justify-content:flex-end;gap:6px
