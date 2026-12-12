@@ -1,8 +1,16 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261211-15";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261212-1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
+
+const WORKSPACE_LAYOUTS = {
+  video: { video: true, notes: false, piano: false, label: "Kun video" },
+  "video-notes": { video: true, notes: true, piano: false, label: "Video + noter" },
+  "video-piano": { video: true, notes: false, piano: true, label: "Video + piano" },
+  "notes-piano": { video: false, notes: true, piano: true, label: "Noter + piano" },
+  "video-notes-piano": { video: true, notes: true, piano: true, label: "Video + noter + piano" }
+};
 
 const state = {
   roomData: null,
@@ -193,6 +201,77 @@ function syncWorkspaceModeControls() {
     button.disabled = !enabled;
     button.setAttribute("aria-disabled", String(!enabled));
   });
+
+  const layoutToggle = $("workspace-layout-toggle");
+  if (layoutToggle) {
+    const teacher = state.roomData?.role === "teacher";
+    layoutToggle.hidden = !teacher;
+    layoutToggle.disabled = !state.connected || !state.studioTools;
+    layoutToggle.setAttribute("aria-disabled", String(layoutToggle.disabled));
+  }
+}
+
+function closeWorkspaceLayoutMenu() {
+  const menu = $("workspace-layout-menu");
+  const toggle = $("workspace-layout-toggle");
+  if (menu) menu.hidden = true;
+  if (toggle) toggle.setAttribute("aria-expanded", "false");
+}
+
+function syncWorkspaceLayoutSelection(layout) {
+  document.querySelectorAll("[data-workspace-layout]").forEach((button) => {
+    const selected = button.dataset.workspaceLayout === layout;
+    button.classList.toggle("is-selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function setWorkspaceLayout(layout, announce = true) {
+  const config = WORKSPACE_LAYOUTS[layout];
+  const frame = $("lesson-workspace-frame");
+  const container = $("jitsi-container");
+  const panel = $("lesson-studio-workspace");
+  const meetingGrid = $("meeting-grid");
+  if (!config || !frame || !container || !panel) return false;
+
+  frame.dataset.layout = layout;
+  frame.dataset.mode = layout === "video" ? "video" : "layout";
+  container.dataset.layout = layout;
+  panel.dataset.panel = layout;
+  panel.hidden = !(config.notes || config.piano);
+
+  if (meetingGrid) meetingGrid.hidden = !config.video;
+  $("studio-score-panel").hidden = !config.notes;
+  $("studio-piano-panel").hidden = !config.piano;
+  $("studio-link-panel").hidden = true;
+
+  const splitter = $("workspace-splitter");
+  if (splitter) splitter.hidden = true;
+
+  const title = $("workspace-panel-title");
+  if (title) {
+    title.textContent = config.notes && config.piano
+      ? "Musikkrommet."
+      : config.notes ? "Noter." : config.piano ? "Piano." : "Video.";
+  }
+
+  const returnButton = panel.querySelector(".studio-return-video");
+  if (returnButton) returnButton.hidden = true;
+
+  document.querySelectorAll(".lesson-toolbar-tool[data-room-mode]").forEach((button) => {
+    const active = (button.dataset.roomMode === "video" && config.video) ||
+      (button.dataset.roomMode === "pdf" && config.notes) ||
+      (button.dataset.roomMode === "piano" && config.piano);
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  syncWorkspaceLayoutSelection(layout);
+  closeWorkspaceLayoutMenu();
+  if (announce && state.roomData?.role === "teacher") {
+    state.studioTools?.broadcastLayout?.(layout);
+  }
+  return true;
 }
 
 function setWorkspaceMode(mode, announce = true) {
@@ -200,8 +279,12 @@ function setWorkspaceMode(mode, announce = true) {
   const frame = $("lesson-workspace-frame");
   const panel = $("lesson-studio-workspace");
   if (!frame || !panel) return;
+  frame.removeAttribute("data-layout");
+  $("jitsi-container")?.removeAttribute("data-layout");
   frame.dataset.mode = mode;
   panel.dataset.panel = mode;
+  closeWorkspaceLayoutMenu();
+  syncWorkspaceLayoutSelection("");
   panel.hidden = mode === "video";
   const splitter = $("workspace-splitter");
   if (splitter) splitter.hidden = mode !== "piano";
@@ -221,7 +304,7 @@ function setWorkspaceMode(mode, announce = true) {
     button.classList.toggle("is-active", active);
     button.setAttribute("aria-pressed", String(active));
   });
-  if (announce) state.studioTools?.broadcastMode?.(mode);
+  if (announce && state.roomData?.role === "teacher") state.studioTools?.broadcastMode?.(mode);
 }
 
 initializeWorkspaceSplitter();
@@ -229,10 +312,37 @@ initializeWorkspaceSplitter();
 document.querySelectorAll("[data-room-mode]").forEach((button) => {
   button.addEventListener("click", () => {
     if (!canUseWorkspaceModes()) return;
-    setWorkspaceMode(button.dataset.roomMode);
+    setWorkspaceMode(button.dataset.roomMode, state.roomData?.role === "teacher");
   });
 });
+
+const layoutToggle = $("workspace-layout-toggle");
+const layoutMenu = $("workspace-layout-menu");
+layoutToggle?.addEventListener("click", () => {
+  if (layoutToggle.disabled || state.roomData?.role !== "teacher") return;
+  const opening = layoutMenu?.hidden === true;
+  if (layoutMenu) layoutMenu.hidden = !opening;
+  layoutToggle.setAttribute("aria-expanded", String(opening));
+});
+layoutMenu?.querySelectorAll("[data-workspace-layout]").forEach((button) => {
+  button.addEventListener("click", () => {
+    if (state.roomData?.role !== "teacher" || !state.connected || !state.studioTools) return;
+    setWorkspaceLayout(button.dataset.workspaceLayout, true);
+  });
+});
+document.addEventListener("click", (event) => {
+  if (!event.target.closest?.("#workspace-layout-picker")) closeWorkspaceLayoutMenu();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeWorkspaceLayoutMenu();
+});
 syncWorkspaceModeControls();
+
+window.addEventListener("lesson-workspace-layout", (event) => {
+  const layout = event.detail?.layout;
+  if (!WORKSPACE_LAYOUTS[layout]) return;
+  setWorkspaceLayout(layout, false);
+});
 
 window.addEventListener("lesson-teacher-presence", (event) => {
   state.teacherPresent = event.detail?.present === true;
@@ -541,8 +651,7 @@ function registerConferenceEvents(conference) {
     if (videoStage) videoStage.hidden = false;
     $("meeting-grid").hidden = false;
     $("native-call-controls").hidden = false;
-    $("lesson-studio-workspace").hidden = true;
-    $("lesson-workspace-frame").dataset.mode = "video";
+    setWorkspaceLayout("video", false);
     $("lesson-room-badge").textContent = state.roomData.role === "teacher" ? "LÆRER · LIVE" : "ELEV · LIVE";
     state.joining = false;
     syncCallControls();
@@ -557,6 +666,7 @@ function registerConferenceEvents(conference) {
         pianoDestination: state.pianoOutput,
         pianoAudioViaMeeting: true
       });
+      syncWorkspaceModeControls();
     } catch (error) {
       console.error("Lesson workspace tools failed", { message: error?.message || "Unknown error" });
       $("studio-sync-status").textContent = "VERKTØY UTILGJENGELIGE";
@@ -570,6 +680,8 @@ function registerConferenceEvents(conference) {
     const videoStage = document.querySelector(".video-stage");
     if (videoStage) videoStage.hidden = false;
     $("lesson-studio-workspace").hidden = true;
+    $("lesson-workspace-frame")?.removeAttribute("data-layout");
+    $("jitsi-container")?.removeAttribute("data-layout");
     setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
