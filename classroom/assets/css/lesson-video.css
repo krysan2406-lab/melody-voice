@@ -104,7 +104,8 @@
 .prejoin-preview{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;border:1px solid rgba(194,166,127,.3);border-radius:8px;background:radial-gradient(ellipse at 50% 45%,#4b4134,#171614 70%)}
 .prejoin-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .prejoin-preview-empty{display:flex;flex-direction:column;align-items:center;gap:12px;color:#c8bdad;font-size:10px;letter-spacing:.08em}
-.prejoin-avatar{display:grid;place-items:center;width:76px;height:76px;border:1px solid rgba(194,166,127,.5);border-radius:50%;color:#c5a77d;font:400 38px 'Cormorant Garamond',Georgia,serif}
+.prejoin-preview-empty[hidden]{display:none!important}
+.prejoin-avatar{display:block;width:82px;height:82px;object-fit:contain;border:0;border-radius:50%;filter:brightness(0) saturate(100%) invert(72%) sepia(13%) saturate(818%) hue-rotate(356deg) brightness(88%) contrast(84%);opacity:.92}
 .prejoin-preview-label{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.12);border-radius:3px;background:rgba(20,19,17,.72);color:#e7ddce;font-size:8px;letter-spacing:.12em}
 .prejoin-preview-label i{width:6px;height:6px;border-radius:50%;background:#b89a72}
 .prejoin-device-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
@@ -155,7 +156,7 @@
 .prejoin-preview video{display:block}
 .prejoin-preview video[hidden]{display:none!important}
 .prejoin-preview-empty{gap:10px;color:#d8cbbb;font-size:9px;letter-spacing:.13em;text-transform:uppercase}
-.prejoin-avatar{width:82px;height:82px;border:1px solid rgba(197,167,125,.65);color:#d5b88d;background:rgba(197,167,125,.06);font-size:40px;box-shadow:0 0 0 10px rgba(197,167,125,.035),0 0 42px rgba(197,167,125,.08)}
+.prejoin-avatar{width:82px;height:82px;padding:7px;border:1px solid rgba(197,167,125,.65);background:rgba(197,167,125,.06);box-shadow:0 0 0 10px rgba(197,167,125,.035),0 0 42px rgba(197,167,125,.08)}
 .prejoin-preview-label{left:13px;bottom:13px;border:1px solid rgba(220,203,177,.22);border-radius:2px;background:rgba(25,23,20,.72);font-size:7px}
 .prejoin-device-actions{gap:8px;margin-top:9px}
 .prejoin-device-button{min-height:43px;border:1px solid #d4c8b7;border-radius:2px;background:#fbf9f5;color:#51483d;font-size:9px}
