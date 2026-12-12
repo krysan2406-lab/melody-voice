@@ -141,14 +141,19 @@ for (const required of [
   '#jitsi-container[data-layout="notes-piano"]',
   '#jitsi-container[data-layout="video-notes-piano"]',
   '#jitsi-container[data-layout]>#meeting-grid',
-  'grid-template-rows:minmax(130px,42%) minmax(0,1fr)',
-  '#lesson-tools-toolbar{',
+  'grid-template-rows:minmax(150px,40%) minmax(0,1fr) 60px',
+  '#jitsi-container[data-layout]>#meeting-grid::before',
+  '#jitsi-container[data-layout]>#meeting-grid::after',
+  '#jitsi-container[data-layout]>#lesson-tools-toolbar',
   '#lesson-tools-toolbar .workspace-layout-toggle'
 ]) {
-  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing fixed-camera workspace layout/control style: ${required}`);
+  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing fixed camera/workspace/toolbar grid style: ${required}`);
 }
-if (!nativeRoomSource.includes('"notes-piano": { video: true, notes: true, piano: true')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: every workspace preset must keep the participant camera area enabled');
+if (!nativeRoomSource.includes('container.dataset.layout = layout;')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: all layout presets, including Video only, must activate the common grid');
+}
+if (!nativeRoomSource.includes('tileRole === "teacher" ? "is-teacher" : "is-student"')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: camera tiles must keep stable teacher/student positions');
 }
 if (!nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = false;')) {
   errors.push('classroom/assets/js/lesson-native-room.js: workspace preset must not hide the participant camera area');
