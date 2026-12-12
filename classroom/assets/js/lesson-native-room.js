@@ -80,22 +80,6 @@ $("workspace-fullscreen-toggle")?.addEventListener("click", () => {
   });
 });
 
-const workspaceFrame = $("lesson-workspace-frame");
-const minimizeButton = $("workspace-minimize-toggle");
-minimizeButton?.addEventListener("click", () => {
-  const minimized = workspaceFrame?.classList.toggle("is-minimized") || false;
-  minimizeButton.setAttribute("aria-label", minimized ? "Gjenopprett undervisningsrommet" : "Minimer undervisningsrommet");
-  minimizeButton.setAttribute("title", minimized ? "Gjenopprett" : "Minimer");
-  minimizeButton.textContent = minimized ? "□" : "−";
-});
-
-$("workspace-close-toggle")?.addEventListener("click", async () => {
-  const confirmed = window.confirm("Vil du lukke undervisningsrommet og forlate møtet? Kamera og mikrofon kobles fra.");
-  if (!confirmed) return;
-  await leaveMeeting();
-  workspaceFrame?.classList.add("is-closed");
-  workspaceFrame?.setAttribute("hidden", "");
-});
 document.addEventListener("fullscreenchange", syncWorkspaceFullscreenControl);
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && $("lesson-workspace-frame")?.classList.contains("is-fullscreen")) {
