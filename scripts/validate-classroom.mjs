@@ -482,6 +482,47 @@ for (const selector of ['.student-calendar-panel', '.student-calendar-note', '.s
   }
 }
 
+const teacherDashboardLive = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'teacher-dashboard-live.js'), 'utf8');
+const teacherDashboardLayout = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'teacher-dashboard-layout.js'), 'utf8');
+const studentDashboardScript = fs.readFileSync(path.join(CLASSROOM, 'dashboard.html'), 'utf8');
+const studentCalendarLive = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'student-calendar-live.js'), 'utf8');
+const studentNotificationScript = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'student-dashboard-notifications.js'), 'utf8');
+const teacherDashboardScript = fs.readFileSync(path.join(CLASSROOM, 'teacher-dashboard.html'), 'utf8');
+for (const required of ['teacherCalendarPrev', 'teacherCalendarNext', 'teacherCalendarToday', 'data-calendar-view']) {
+  if (!teacherDashboardLive.includes(required)) errors.push(`teacher-dashboard-live.js: missing teacher calendar button behavior: ${required}`);
+}
+if (!teacherDashboardLayout.includes("addButton.addEventListener('click'")) {
+  errors.push('teacher-dashboard-layout.js: Add widget button must open the widget library');
+}
+if (!teacherDashboardScript.includes("root?.querySelector('.teacher-top-profile')") ||
+    !teacherDashboardScript.includes("trigger.addEventListener('click'")) {
+  errors.push('teacher-dashboard.html: teacher profile menu must have a working toggle');
+}
+if (!teacherDashboardScript.includes('teacherMobileMenu') || !teacherDashboardScript.includes("menuButton?.addEventListener('click'")) {
+  errors.push('teacher-dashboard.html: teacher mobile navigation button must open and close the sidebar');
+}
+if (!fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'preferences.js'), 'utf8').includes("button.addEventListener('click'")) {
+  errors.push('preferences.js: teacher theme buttons must have click handlers');
+}
+for (const required of ['studentCalendarPrev', 'studentCalendarNext', 'studentCalendarToday', 'data-student-view']) {
+  if (!studentCalendarLive.includes(required)) errors.push(`student-calendar-live.js: missing student calendar button behavior: ${required}`);
+}
+for (const required of ['profileMenuButton', 'menuButton?.addEventListener', 'mobileMenu', 'studentNotificationsMarkAllRead']) {
+  if (!studentDashboardScript.includes(required) && !studentNotificationScript.includes(required)) {
+    errors.push(`dashboard.html: missing student dashboard button behavior: ${required}`);
+  }
+}
+if (!studentNotificationScript.includes('studentNotificationsMarkAllRead') ||
+    !studentNotificationScript.includes('addEventListener("click"')) {
+  errors.push('student-dashboard-notifications.js: mark-all-read button must have a click handler');
+}
+
+const teacherStudentStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'teacher-students.css'), 'utf8');
+const studentModalKeyframes = [...teacherStudentStyles.matchAll(/@keyframes\s+student-modal-in\b/g)].length;
+if (studentModalKeyframes !== 1) {
+  errors.push(`teacher-students.css: expected one active student-modal-in keyframe definition, found ${studentModalKeyframes}`);
+}
+
 
 if (errors.length) {
   console.error(errors.map(error => `✗ ${error}`).join('\n'));
