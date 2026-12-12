@@ -21,6 +21,7 @@ const state = {
   previewStream: null,
   studioTools: null,
   connected: false,
+  teacherPresent: false,
   joining: false,
   disposed: false,
   tiles: new Map()
@@ -181,6 +182,19 @@ function initializeWorkspaceSplitter() {
   applyPanelHeight(panelHeight);
 }
 
+function canUseWorkspaceModes() {
+  if (!state.connected) return false;
+  return state.roomData?.role === "teacher" || state.teacherPresent;
+}
+
+function syncWorkspaceModeControls() {
+  const enabled = canUseWorkspaceModes();
+  document.querySelectorAll(".lesson-toolbar-tool[data-room-mode]").forEach((button) => {
+    button.disabled = !enabled;
+    button.setAttribute("aria-disabled", String(!enabled));
+  });
+}
+
 function setWorkspaceMode(mode, announce = true) {
   if (!["video", "piano", "pdf", "link"].includes(mode)) return;
   const frame = $("lesson-workspace-frame");
@@ -213,8 +227,18 @@ function setWorkspaceMode(mode, announce = true) {
 initializeWorkspaceSplitter();
 
 document.querySelectorAll("[data-room-mode]").forEach((button) => {
-  button.addEventListener("click", () => setWorkspaceMode(button.dataset.roomMode));
+  button.addEventListener("click", () => {
+    if (!canUseWorkspaceModes()) return;
+    setWorkspaceMode(button.dataset.roomMode);
+  });
 });
+syncWorkspaceModeControls();
+
+window.addEventListener("lesson-teacher-presence", (event) => {
+  state.teacherPresent = event.detail?.present === true;
+  syncWorkspaceModeControls();
+});
+
 window.addEventListener("lesson-workspace-mode", (event) => {
   const mode = event.detail?.mode;
   if (!["video", "piano", "pdf", "link"].includes(mode)) return;
@@ -509,6 +533,8 @@ function registerConferenceEvents(conference) {
   conference.on(events.TRACK_REMOVED, handleTrackRemoved);
   conference.on(events.CONFERENCE_JOINED, async () => {
     state.connected = true;
+    if (state.roomData?.role === "teacher") state.teacherPresent = true;
+    syncWorkspaceModeControls();
     $("lesson-prejoin").hidden = true;
     $("lesson-room-placeholder").hidden = true;
     const videoStage = document.querySelector(".video-stage");
@@ -539,6 +565,8 @@ function registerConferenceEvents(conference) {
   });
   conference.on(events.CONFERENCE_LEFT, () => {
     state.connected = false;
+    state.teacherPresent = false;
+    syncWorkspaceModeControls();
     const videoStage = document.querySelector(".video-stage");
     if (videoStage) videoStage.hidden = false;
     $("lesson-studio-workspace").hidden = true;
@@ -639,6 +667,8 @@ async function leaveMeeting() {
     cleanupAudioGraph();
     state.conference = null;
     state.connected = false;
+    state.teacherPresent = false;
+    syncWorkspaceModeControls();
     setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
