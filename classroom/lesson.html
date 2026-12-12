@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-6">
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261211-6">
-  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261212-2">
+  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261212-3">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -237,6 +237,29 @@
               </div>
               <div class="native-audio-host" id="native-audio-host" aria-hidden="true"></div>
               <div class="lesson-tools-toolbar" id="lesson-tools-toolbar" aria-label="Инструменты встречи">
+                <div class="workspace-layout-picker" id="workspace-layout-picker">
+                  <button type="button" class="workspace-layout-toggle" id="workspace-layout-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="workspace-layout-menu" disabled>
+                    <span class="workspace-layout-toggle-icon" aria-hidden="true">▦</span><span>OPPSETT</span>
+                  </button>
+                  <div class="workspace-layout-menu" id="workspace-layout-menu" role="group" aria-label="Velg oppsett" hidden>
+                    <p class="workspace-layout-menu-title">Velg oppsett</p>
+                    <button type="button" class="workspace-layout-option is-selected" data-workspace-layout="video" aria-pressed="true">
+                      <span class="workspace-layout-preview" data-preview="video" aria-hidden="true"><i></i></span><span>Kun video</span>
+                    </button>
+                    <button type="button" class="workspace-layout-option" data-workspace-layout="video-notes" aria-pressed="false">
+                      <span class="workspace-layout-preview" data-preview="video-notes" aria-hidden="true"><i></i><i></i></span><span>Video + noter</span>
+                    </button>
+                    <button type="button" class="workspace-layout-option" data-workspace-layout="video-piano" aria-pressed="false">
+                      <span class="workspace-layout-preview" data-preview="video-piano" aria-hidden="true"><i></i><i></i></span><span>Video + piano</span>
+                    </button>
+                    <button type="button" class="workspace-layout-option" data-workspace-layout="notes-piano" aria-pressed="false">
+                      <span class="workspace-layout-preview" data-preview="notes-piano" aria-hidden="true"><i></i><i></i></span><span>Noter + piano</span>
+                    </button>
+                    <button type="button" class="workspace-layout-option workspace-layout-option-wide" data-workspace-layout="video-notes-piano" aria-pressed="false">
+                      <span class="workspace-layout-preview" data-preview="video-notes-piano" aria-hidden="true"><i></i><i></i><i></i></span><span>Video + noter + piano</span>
+                    </button>
+                  </div>
+                </div>
                 <button type="button" class="lesson-toolbar-tool is-active" data-room-mode="video" aria-pressed="true" disabled aria-disabled="true"><span class="tool-icon">◉</span><span>VIDEO</span></button>
                 <button type="button" class="lesson-toolbar-tool" data-room-mode="piano" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon">▥</span><span>PIANO</span></button>
                 <button type="button" class="lesson-toolbar-tool" data-room-mode="pdf" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon">♫</span><span>NOTER</span></button>
@@ -266,6 +289,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261211-10"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261212-1"></script>
 </body>
 </html>
