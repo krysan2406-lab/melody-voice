@@ -140,10 +140,18 @@ for (const required of [
   '#jitsi-container[data-layout="video-piano"]',
   '#jitsi-container[data-layout="notes-piano"]',
   '#jitsi-container[data-layout="video-notes-piano"]',
-  '#jitsi-container[data-layout] > #lesson-tools-toolbar',
+  '#jitsi-container[data-layout]>#meeting-grid',
+  'grid-template-rows:minmax(130px,42%) minmax(0,1fr)',
+  '#lesson-tools-toolbar{',
   '#lesson-tools-toolbar .workspace-layout-toggle'
 ]) {
-  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing high-priority workspace layout/control style: ${required}`);
+  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing fixed-camera workspace layout/control style: ${required}`);
+}
+if (!nativeRoomSource.includes('"notes-piano": { video: true, notes: true, piano: true')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: every workspace preset must keep the participant camera area enabled');
+}
+if (!nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = false;')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: workspace preset must not hide the participant camera area');
 }
 
 const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
