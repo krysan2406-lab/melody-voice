@@ -235,6 +235,7 @@ function setWorkspaceLayout(layout, announce = true) {
   if (!config || !frame || !container || !panel) return false;
 
   frame.dataset.layout = layout;
+  frame.classList.toggle("workspace-layout-no-video", !config.video);
   frame.dataset.mode = layout === "video" ? "video" : "layout";
   container.dataset.layout = layout;
   panel.dataset.panel = layout;
@@ -280,7 +281,9 @@ function setWorkspaceMode(mode, announce = true) {
   const panel = $("lesson-studio-workspace");
   if (!frame || !panel) return;
   frame.removeAttribute("data-layout");
+  frame.classList.remove("workspace-layout-no-video");
   $("jitsi-container")?.removeAttribute("data-layout");
+  if ($("meeting-grid")) $("meeting-grid").hidden = false;
   frame.dataset.mode = mode;
   panel.dataset.panel = mode;
   closeWorkspaceLayoutMenu();
