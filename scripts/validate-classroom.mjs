@@ -159,16 +159,27 @@ if (!nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = false;')) 
   errors.push('classroom/assets/js/lesson-native-room.js: workspace preset must not hide the participant camera area');
 }
 for (const required of [
-  '#lesson-tools-toolbar .workspace-layout-toggle,',
-  '#lesson-tools-toolbar .lesson-toolbar-tool{',
-  'width:56px!important;height:56px!important',
-  '#lesson-tools-toolbar .lesson-toolbar-tool>span:not(.tool-icon)',
-  '#lesson-tools-toolbar .workspace-layout-toggle>span:not(.workspace-layout-toggle-icon)'
+  '.lesson-toolbar-tool{',
+  'flex-direction:column',
+  '.lesson-toolbar-tool .tool-icon{font-size:17px;line-height:1}',
+  '.lesson-tools-toolbar .workspace-layout-toggle{',
+  'background:rgba(185,154,114,.14)!important',
+  'border:1px solid rgba(185,154,114,.38)!important'
 ]) {
-  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing uniform icon-only toolbar style: ${required}`);
+  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing original labeled tool icon style or matching OPPSETT fill: ${required}`);
 }
-for (const required of ['aria-label="Velg oppsett"', 'aria-label="Video"', 'aria-label="Piano"', 'aria-label="Noter"', 'aria-label="Materiell"']) {
-  if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing accessible icon button label: ${required}`);
+for (const required of [
+  'aria-label="Velg oppsett"',
+  'aria-label="Video"',
+  'aria-label="Piano"',
+  'aria-label="Noter"',
+  'aria-label="Materiell"',
+  '<span class="tool-icon">◉</span><span>VIDEO</span>',
+  '<span class="tool-icon">▥</span><span>PIANO</span>',
+  '<span class="tool-icon">♫</span><span>NOTER</span>',
+  '<span class="tool-icon">↗</span><span>MATERIELL</span>'
+]) {
+  if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing labeled tool icon markup: ${required}`);
 }
 
 const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
