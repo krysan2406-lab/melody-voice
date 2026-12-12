@@ -986,3 +986,27 @@ body.workspace-fullscreen-active{overflow:hidden!important}
   .workspace-callbar .workspace-fullscreen-label{display:none}
   .workspace-callbar .workspace-fullscreen-toggle{width:30px;padding:0}
 }
+
+
+/* Keep the Notes workspace compact instead of covering the whole meeting. */
+.jitsi-container>.lesson-studio-panel[data-panel="pdf"]{
+  top:50%!important;right:auto!important;bottom:auto!important;left:50%!important;
+  width:min(980px,calc(100% - 48px))!important;
+  height:clamp(420px,68vh,760px)!important;
+  max-height:calc(100% - 48px)!important;
+  transform:translate(-50%,-50%)!important;
+  padding:12px 16px!important;gap:8px!important;
+}
+.jitsi-container>.lesson-studio-panel[data-panel="pdf"] .studio-score-panel{
+  min-height:0;gap:7px!important
+}
+.jitsi-container>.lesson-studio-panel[data-panel="pdf"] .studio-score-viewport{
+  min-height:120px;flex:1 1 auto
+}
+@media(max-width:760px){
+  .jitsi-container>.lesson-studio-panel[data-panel="pdf"]{
+    width:calc(100% - 20px)!important;
+    height: min(76vh,620px)!important;max-height:calc(100% - 24px)!important;
+    padding:9px 10px!important;gap:6px!important
+  }
+}
