@@ -6,6 +6,9 @@ const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
+const WORKSPACE_LAYOUT_IDS = new Set([
+  "video", "video-notes", "video-piano", "notes-piano", "video-notes-piano"
+]);
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -36,6 +39,8 @@ const state = {
   remoteActiveStrokes: new Map(),
   currentMode: "video",
   modeUpdatedAt: 0,
+  currentLayout: "video",
+  layoutUpdatedAt: 0,
   currentResourceUrl: "",
   currentResourceType: "",
   youtubeVideoId: "",
@@ -397,7 +402,28 @@ function reconcileWorkspacePresence() {
     setStatus("LÆRER OG ELEV ER SYNKRONISERT", "success");
   }
 
-  const modeCandidates = counterpart ? [counterpart] : remotePresences;
+  const latestLayout = state.role === "student" &&
+    counterpart?.role === "teacher" &&
+    WORKSPACE_LAYOUT_IDS.has(counterpart.layout)
+    ? counterpart
+    : null;
+
+  if (latestLayout) {
+    const remoteLayoutTimestamp = Number(latestLayout.layoutUpdatedAt || 0);
+    if (remoteLayoutTimestamp > state.layoutUpdatedAt) {
+      state.currentLayout = latestLayout.layout;
+      state.layoutUpdatedAt = remoteLayoutTimestamp;
+      state.currentMode = null;
+      state.modeUpdatedAt = 0;
+      window.dispatchEvent(new CustomEvent("lesson-workspace-layout", {
+        detail: { layout: latestLayout.layout, layoutUpdatedAt: remoteLayoutTimestamp }
+      }));
+    }
+  }
+
+  const modeCandidates = state.role === "student" && counterpart?.role === "teacher"
+    ? [counterpart]
+    : [];
   const latestMode = modeCandidates
     .filter((presence) => ["video", "piano", "pdf", "link"].includes(presence.mode))
     .sort((a, b) => Number(b.modeUpdatedAt || 0) - Number(a.modeUpdatedAt || 0))[0];
@@ -420,7 +446,9 @@ async function trackWorkspacePresence() {
     userId: state.userId,
     role: state.role,
     mode: state.currentMode,
-    modeUpdatedAt: state.modeUpdatedAt
+    modeUpdatedAt: state.modeUpdatedAt,
+    layout: state.role === "teacher" ? state.currentLayout : null,
+    layoutUpdatedAt: state.role === "teacher" ? state.layoutUpdatedAt : 0
   });
   if (result !== "ok") throw new Error("Could not publish lesson presence.");
 }
@@ -498,18 +526,36 @@ async function connectWorkspaceChannel() {
     })
     .on("broadcast", { event: "workspace-mode" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || !["video", "piano", "pdf", "link"].includes(payload.mode)) return;
+      if (payload.userId === state.userId || payload.role !== "teacher" ||
+          !["video", "piano", "pdf", "link"].includes(payload.mode)) return;
       state.currentMode = payload.mode;
       state.modeUpdatedAt = Number(payload.modeUpdatedAt) || Date.now();
+      state.currentLayout = null;
+      state.layoutUpdatedAt = 0;
       window.dispatchEvent(new CustomEvent("lesson-workspace-mode", {
         detail: { mode: payload.mode, modeUpdatedAt: state.modeUpdatedAt }
+      }));
+    })
+    .on("broadcast", { event: "workspace-layout" }, (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || payload.role !== "teacher" ||
+          !WORKSPACE_LAYOUT_IDS.has(payload.layout)) return;
+      state.currentLayout = payload.layout;
+      state.layoutUpdatedAt = Number(payload.layoutUpdatedAt) || Date.now();
+      state.currentMode = null;
+      state.modeUpdatedAt = 0;
+      window.dispatchEvent(new CustomEvent("lesson-workspace-layout", {
+        detail: { layout: payload.layout, layoutUpdatedAt: state.layoutUpdatedAt }
       }));
     })
     .on("broadcast", { event: "materials-refresh" }, async () => { try { await loadAvailableMaterials(); } catch (error) { console.warn("Material refresh failed", error); } })
     .on("broadcast", { event: "pdf-open" }, async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId) return;
-      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
+      const currentLayoutHasNotes = ["video-notes", "notes-piano", "video-notes-piano"].includes(state.currentLayout);
+      if (!currentLayoutHasNotes) {
+        window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
+      }
       let material = state.materials.find((item) => item.id === payload.materialId);
       if (!material) {
         await loadAvailableMaterials();
@@ -1422,14 +1468,17 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
   }
   return {
     broadcastMode(mode) {
-      if (!["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
+      if (state.role !== "teacher" || !["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
       state.currentMode = mode;
       state.modeUpdatedAt = Date.now();
+      state.currentLayout = null;
+      state.layoutUpdatedAt = 0;
       return Promise.all([
         broadcast("workspace-mode", {
           mode,
           modeUpdatedAt: state.modeUpdatedAt,
-          userId: state.userId
+          userId: state.userId,
+          role: state.role
         }),
         trackWorkspacePresence()
       ]).catch((error) => {
@@ -1441,8 +1490,29 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
       if (!["video", "piano", "pdf", "link"].includes(mode)) return Promise.resolve();
       state.currentMode = mode;
       state.modeUpdatedAt = Math.max(state.modeUpdatedAt, Number(modeUpdatedAt) || Date.now());
+      state.currentLayout = null;
+      state.layoutUpdatedAt = 0;
       return trackWorkspacePresence().catch((error) => {
         console.warn("Lesson mode presence sync failed", { message: error?.message || "Unknown error" });
+      });
+    },
+    broadcastLayout(layout) {
+      if (state.role !== "teacher" || !WORKSPACE_LAYOUT_IDS.has(layout)) return Promise.resolve();
+      state.currentLayout = layout;
+      state.layoutUpdatedAt = Date.now();
+      state.currentMode = null;
+      state.modeUpdatedAt = 0;
+      return Promise.all([
+        broadcast("workspace-layout", {
+          layout,
+          layoutUpdatedAt: state.layoutUpdatedAt,
+          userId: state.userId,
+          role: state.role
+        }),
+        trackWorkspacePresence()
+      ]).catch((error) => {
+        console.warn("Workspace layout sync failed", { message: error?.message || "Unknown error" });
+        setStatus("Oppsettet ble endret lokalt, men kunne ikke synkroniseres.", "warning");
       });
     },
     destroy() {
