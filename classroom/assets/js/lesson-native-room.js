@@ -213,7 +213,7 @@ function setWorkspaceMode(mode, announce = true) {
   const title = $("workspace-panel-title");
   if (title) title.textContent = ({
     piano: "Interaktivt piano.",
-    pdf: "Noter og partitur.",
+    pdf: "Noter.",
     link: "Eksterne ressurser."
   })[mode] || "Musikkrommet.";
   document.querySelectorAll("[data-room-mode]").forEach((button) => {
