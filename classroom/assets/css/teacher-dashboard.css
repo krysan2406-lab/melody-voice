@@ -562,7 +562,7 @@ body.modal-open{overflow:hidden}
 .teacher-calendar-nav,.teacher-calendar-today,.teacher-calendar-view-switch button{
   min-height:31px;border:1px solid var(--line);border-radius:4px;background:#fffdfa;color:#8d7556;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;
 }
-.teacher-calendar-nav{width:32px;font-size:20px;line-height:1}
+.teacher-calendar-nav{display:grid;place-items:center;width:32px;padding:0;font-size:20px;line-height:1}
 .teacher-calendar-today{padding:0 11px;font-size:9px;font-weight:700}
 .teacher-calendar-view-switch{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:5px;background:#f8f5ef}
 .teacher-calendar-view-switch button{min-height:27px;padding:0 13px;border-color:transparent;background:transparent;font-size:9px;font-weight:700}
