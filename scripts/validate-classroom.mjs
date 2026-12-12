@@ -146,6 +146,21 @@ if (!nativeRoomSource.includes('state.roomData?.role === "teacher" &&') ||
 if (!nativeRoomSource.includes('lesson-workspace-sync-status')) {
   errors.push('classroom/assets/js/lesson-native-room.js: toolbar must react to Realtime connection changes');
 }
+for (const required of [
+  'function getRoleDashboardPath(role)',
+  'if (role === "teacher") return "./teacher-dashboard.html"',
+  'if (role === "student") return "./dashboard.html"',
+  'await lessonInitializationPromise',
+  'window.location.assign(destination)'
+]) {
+  if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: missing role-safe lesson return routing: ${required}`);
+}
+for (const id of ['lessonHomeLink', 'lessonExitLink']) {
+  const linkMarkup = lessonWindowMarkup.match(new RegExp(`<a[^>]*id="${id}"[^>]*>`))?.[0] || '';
+  if (!linkMarkup.includes('href="#role-pending"') || !linkMarkup.includes('aria-disabled="true"')) {
+    errors.push(`classroom/lesson.html: #${id} must wait for the verified role instead of routing to the public homepage`);
+  }
+}
 const lessonStudioToolsForLayouts = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
 for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role', '"video-materials"', 'WORKSPACE_MODE_LAYOUTS', 'isRealtimeConnected()', 'lesson-workspace-sync-status']) {
   if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing teacher layout synchronization or connection health: ${required}`);
