@@ -286,6 +286,8 @@ function setWorkspaceMode(mode, announce = true) {
   if ($("meeting-grid")) $("meeting-grid").hidden = false;
   frame.dataset.mode = mode;
   panel.dataset.panel = mode;
+  const returnButton = panel.querySelector(".studio-return-video");
+  if (returnButton) returnButton.hidden = false;
   closeWorkspaceLayoutMenu();
   syncWorkspaceLayoutSelection("");
   panel.hidden = mode === "video";
