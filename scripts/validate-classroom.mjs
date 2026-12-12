@@ -342,8 +342,11 @@ const nativeRoomJs = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesso
 for (const required of ['grid-template-rows:minmax(120px,1fr) 14px var(--workspace-piano-height,270px) 66px', 'grid-row:3!important', 'grid-row:2!important', 'width:100%!important;height:auto!important']) {
   if (!nativeRoomCss.includes(required)) errors.push(`lesson-native-room.css: missing full-width grid piano resize layout: ${required}`);
 }
-for (const required of ['surface.style.setProperty("--workspace-piano-height"', 'bounds.bottom - toolbarHeight() - panelTop', 'splitter.hidden = mode !== "piano"']) {
-  if (!nativeRoomJs.includes(required)) errors.push(`lesson-native-room.js: missing functional piano resize behavior: ${required}`);
+for (const required of ['surface.style.setProperty("--workspace-piano-height"', 'bounds.bottom - toolbarHeight() - panelTop', 'if (splitter) splitter.hidden = true;']) {
+  if (!nativeRoomJs.includes(required)) errors.push(`lesson-native-room.js: missing safe splitter sizing or preset-mode visibility behavior: ${required}`);
+}
+if (!nativeRoomJs.includes('return setWorkspaceLayout(layout, announce);')) {
+  errors.push('lesson-native-room.js: tool buttons must preserve the shared preset grid instead of switching to legacy single-panel modes');
 }
 
 
