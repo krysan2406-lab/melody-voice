@@ -507,14 +507,19 @@ if (!fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'preferences.js'), 'ut
 for (const required of ['studentCalendarPrev', 'studentCalendarNext', 'studentCalendarToday', 'data-student-view']) {
   if (!studentCalendarLive.includes(required)) errors.push(`student-calendar-live.js: missing student calendar button behavior: ${required}`);
 }
-for (const required of ['profileMenuButton', 'menuButton?.addEventListener', 'mobileMenu', 'studentNotificationsMarkAllRead']) {
-  if (!studentDashboardScript.includes(required) && !studentNotificationScript.includes(required)) {
+for (const required of ['profileMenuButton', 'menuButton?.addEventListener', 'mobileMenu']) {
+  if (!studentDashboardScript.includes(required)) {
     errors.push(`dashboard.html: missing student dashboard button behavior: ${required}`);
   }
 }
-if (!studentNotificationScript.includes('studentNotificationsMarkAllRead') ||
-    !studentNotificationScript.includes('addEventListener("click"')) {
-  errors.push('student-dashboard-notifications.js: mark-all-read button must have a click handler');
+if (!studentCalendarLive.includes('#studentNotificationsMarkAllRead') ||
+    !studentCalendarLive.includes('addEventListener("click", markAllStudentNotificationsRead)') ||
+    !studentDashboardScript.includes('id="studentNotificationsMarkAllRead"')) {
+  errors.push('student dashboard: mark-all-read button must be connected to its calendar notification handler');
+}
+if (!studentNotificationScript.includes('action.addEventListener("click"') ||
+    !studentNotificationScript.includes('markRead(item.id, action)')) {
+  errors.push('student-dashboard-notifications.js: per-notification read buttons must have click handlers');
 }
 
 const teacherStudentStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'teacher-students.css'), 'utf8');
