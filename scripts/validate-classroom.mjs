@@ -82,7 +82,11 @@ for (const file of jsFiles) {
   }
 }
 
-const cssFiles = walk(path.join(CLASSROOM, 'assets', 'css')).filter(file => file.endsWith('.css'));
+const cssDirectories = [
+  path.join(ROOT, 'assets', 'css'),
+  path.join(CLASSROOM, 'assets', 'css')
+];
+const cssFiles = cssDirectories.flatMap(directory => walk(directory)).filter(file => file.endsWith('.css'));
 for (const file of cssFiles) {
   summary.css += 1;
   const source = fs.readFileSync(file, 'utf8');
@@ -487,5 +491,5 @@ if (errors.length) {
 console.log(`✓ Classroom HTML: ${summary.html} pages, unique markup IDs`);
 console.log(`✓ Inline JavaScript syntax: ${summary.inlineScripts} blocks`);
 console.log(`✓ External JavaScript syntax: ${summary.javascript} files`);
-console.log(`✓ Classroom CSS structure: ${summary.css} files`);
+console.log(`✓ Project CSS structure: ${summary.css} files`);
 console.log(`✓ Local HTML/CSS/JS/image references: ${summary.localReferences} checked`);
