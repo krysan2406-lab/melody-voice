@@ -140,20 +140,20 @@
 
                 <section class="studio-score-panel" id="studio-score-panel" role="tabpanel">
             <div class="studio-file-row studio-library-row">
-              <select id="studio-material-select" aria-label="Velg partitur fra elevens materialbibliotek">
+              <select id="studio-material-select" aria-label="Velg noter fra elevens materialbibliotek">
                 <option value="">Velg fra elevens materialbibliotek …</option>
               </select>
               <button type="button" id="studio-open-pdf" disabled>ÅPNE ↗</button>
             </div>
             <div class="studio-library-actions">
-              <button type="button" id="studio-upload-pdf-button" class="studio-upload-pdf-button">＋ LAST OPP NYTT PARTITUR</button>
+              <button type="button" id="studio-upload-pdf-button" class="studio-upload-pdf-button">＋ LAST OPP NOTER</button>
               <input id="studio-upload-pdf" type="file" accept="application/pdf,.pdf" hidden>
-              <span id="studio-upload-pdf-status" role="status" aria-live="polite">Velg et eksisterende partitur eller legg til et nytt i elevens bibliotek.</span>
+              <span id="studio-upload-pdf-status" role="status" aria-live="polite">Velg eksisterende noter eller last opp nye noter til elevens bibliotek.</span>
             </div>
             <div class="studio-material-count" id="studio-material-count">0 PDF</div>
             <div class="studio-page-actions">
               <button type="button" id="studio-prev-page" disabled>← FORRIGE</button>
-              <span class="studio-page-label" id="studio-page-label">INGEN PARTITUR</span>
+              <span class="studio-page-label" id="studio-page-label">INGEN NOTER</span>
               <button type="button" id="studio-next-page" disabled>NESTE →</button>
             </div>
 
@@ -174,12 +174,12 @@
 
             <div class="studio-score-viewport" id="studio-pdf-viewport">
               <div class="studio-score-empty" id="studio-score-empty">
-                <strong>Åpne et partitur.</strong>
-                <p id="studio-empty-message">Velg en PDF fra det delte undervisningsmateriellet. Læreren må dele filen med eleven først.</p>
+                <strong>Åpne noter.</strong>
+                <p id="studio-empty-message">Velg noter fra det delte undervisningsmateriellet. Læreren må dele filen med eleven først.</p>
               </div>
               <div class="studio-pdf-page-shell" id="studio-pdf-page-shell" hidden>
-                <canvas id="studio-pdf-canvas" aria-label="PDF-partitur"></canvas>
-                <canvas id="studio-annotation-canvas" data-tool="pen" aria-label="Felles tegneflate over partituret"></canvas>
+                <canvas id="studio-pdf-canvas" aria-label="Noter"></canvas>
+                <canvas id="studio-annotation-canvas" data-tool="pen" aria-label="Felles tegneflate over notene"></canvas>
               </div>
             </div>
             <p class="studio-score-footnote"><strong id="studio-active-file">Ingen fil valgt</strong> · Markeringer lagres og vises hos både lærer og elev.</p>
@@ -240,7 +240,7 @@
               <div class="lesson-tools-toolbar" id="lesson-tools-toolbar" aria-label="Инструменты встречи">
                 <button type="button" class="lesson-toolbar-tool is-active" data-room-mode="video" aria-pressed="true" disabled aria-disabled="true"><span class="tool-icon">◉</span><span>VIDEO</span></button>
                 <button type="button" class="lesson-toolbar-tool" data-room-mode="piano" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon">▥</span><span>PIANO</span></button>
-                <button type="button" class="lesson-toolbar-tool" data-room-mode="pdf" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon">♫</span><span>NOTER / PDF</span></button>
+                <button type="button" class="lesson-toolbar-tool" data-room-mode="pdf" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon">♫</span><span>NOTER</span></button>
                 <button type="button" class="lesson-toolbar-tool" data-room-mode="link" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon">↗</span><span>MATERIELL</span></button>
                 <span class="toolbar-spacer"></span>
                 <div class="native-call-controls" id="native-call-controls" hidden>
