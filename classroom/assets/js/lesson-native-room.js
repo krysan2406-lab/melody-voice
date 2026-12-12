@@ -205,7 +205,7 @@ function canUseWorkspaceModes() {
 
 function syncWorkspaceModeControls() {
   const enabled = canUseWorkspaceModes();
-  document.querySelectorAll(".lesson-toolbar-tool[data-room-mode]").forEach((button) => {
+  document.querySelectorAll("[data-room-mode]").forEach((button) => {
     button.disabled = !enabled;
     button.setAttribute("aria-disabled", String(!enabled));
   });
