@@ -1951,3 +1951,17 @@ body.workspace-fullscreen-active{overflow:hidden!important}
   margin:0!important;padding:0!important;font-size:17px!important;line-height:1!important;
   color:#c9aa7d!important
 }
+
+
+/* Materials tool uses the same fixed cameras and lower workspace as Piano and Notes. */
+#jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:30px minmax(0,1fr)!important
+}
+#jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace>#studio-link-panel{
+  display:flex!important;grid-column:1!important;grid-row:2!important;
+  flex-direction:column!important;min-width:0!important;min-height:0!important;
+  gap:10px!important;overflow:auto!important
+}
+#jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace>#studio-score-panel,
+#jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace>#studio-piano-panel{display:none!important}
