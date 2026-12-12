@@ -1439,3 +1439,9 @@ body.workspace-fullscreen-active{overflow:hidden!important}
 .lesson-workspace-frame[data-layout] .workspace-main-surface>.video-stage{
   grid-column:1!important;grid-row:1!important;min-height:0!important;height:100%!important
 }
+
+@media(max-width:760px){
+  .workspace-layout-menu{
+    position:fixed;left:12px;bottom:74px
+  }
+}
