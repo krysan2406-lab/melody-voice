@@ -395,10 +395,16 @@ function reconcileWorkspacePresence() {
     detail: { present: teacherPresent }
   }));
 
-  const counterpart = remotePresences.find((presence) =>
-    (state.role === "teacher" && presence.role === "student") ||
-    (state.role === "student" && presence.role === "teacher")
-  );
+  const counterpart = remotePresences
+    .filter((presence) =>
+      (state.role === "teacher" && presence.role === "student") ||
+      (state.role === "student" && presence.role === "teacher")
+    )
+    .sort((a, b) =>
+      Math.max(Number(a.layoutUpdatedAt) || 0, Number(a.modeUpdatedAt) || 0) -
+      Math.max(Number(b.layoutUpdatedAt) || 0, Number(b.modeUpdatedAt) || 0)
+    )
+    .at(-1) || null;
   if (!counterpart) {
     setStatus(
       state.role === "teacher" ? "SANNTID TILKOBLET · VENTER PÅ ELEV" : "SANNTID TILKOBLET · VENTER PÅ LÆRER",
@@ -640,6 +646,11 @@ async function connectWorkspaceChannel() {
     const fallback = window.setTimeout(() => {
       if (settled) return;
       settled = true;
+      state.connected = false;
+      state.channelStatus = "TIMED_OUT";
+      window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
+        detail: { connected: false, status: state.channelStatus }
+      }));
       setStatus("Sanntid er ikke tilgjengelig akkurat nå. PDF og piano fungerer lokalt.", "warning");
       resolve(false);
     }, 12000);
@@ -648,6 +659,9 @@ async function connectWorkspaceChannel() {
       if (status === "SUBSCRIBED") {
         state.connected = true;
         state.channelStatus = status;
+        window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
+          detail: { connected: true, status }
+        }));
         trackWorkspacePresence()
           .then(async () => {
             reconcileWorkspacePresence();
@@ -668,6 +682,9 @@ async function connectWorkspaceChannel() {
       } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
         state.connected = false;
         state.channelStatus = status;
+        window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
+          detail: { connected: false, status }
+        }));
         clearAllRemoteWorkspaceState();
         setStatus(error?.message || "Mistet sanntidstilkoblingen.", "warning");
         if (!settled) {
@@ -1473,6 +1490,9 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
     setStatus("Piano og PDF fungerer, men sanntid mellom deltakerne er ikke tilkoblet.", "warning");
   }
   return {
+    isRealtimeConnected() {
+      return state.connected && state.channelStatus === "SUBSCRIBED" && !state.destroyed;
+    },
     broadcastMode(mode) {
       const layout = WORKSPACE_MODE_LAYOUTS[mode];
       if (state.role !== "teacher" || !layout) return Promise.resolve();
