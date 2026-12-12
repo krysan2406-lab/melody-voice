@@ -158,6 +158,18 @@ if (!nativeRoomSource.includes('tileRole === "teacher" ? "is-teacher" : "is-stud
 if (!nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = false;')) {
   errors.push('classroom/assets/js/lesson-native-room.js: workspace preset must not hide the participant camera area');
 }
+for (const required of [
+  '#lesson-tools-toolbar .workspace-layout-toggle,',
+  '#lesson-tools-toolbar .lesson-toolbar-tool{',
+  'width:56px!important;height:56px!important',
+  '#lesson-tools-toolbar .lesson-toolbar-tool>span:not(.tool-icon)',
+  '#lesson-tools-toolbar .workspace-layout-toggle>span:not(.workspace-layout-toggle-icon)'
+]) {
+  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing uniform icon-only toolbar style: ${required}`);
+}
+for (const required of ['aria-label="Velg oppsett"', 'aria-label="Video"', 'aria-label="Piano"', 'aria-label="Noter"', 'aria-label="Materiell"']) {
+  if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing accessible icon button label: ${required}`);
+}
 
 const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
 const pianoToolsSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
