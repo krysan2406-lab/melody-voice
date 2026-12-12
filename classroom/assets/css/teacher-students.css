@@ -49,7 +49,6 @@
 .student-admin-modal[hidden],.student-delete-modal[hidden]{display:none}
 .student-admin-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(24,22,19,.62);backdrop-filter:blur(5px);cursor:pointer}
 .student-admin-card,.student-delete-card{position:relative;width:min(100%,510px);max-height:min(90vh,800px);overflow:auto;padding:30px;border:1px solid var(--line);border-radius:7px;background:var(--white);box-shadow:0 24px 80px rgba(0,0,0,.2);animation:student-modal-in .24s ease both}
-@keyframes student-modal-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 .student-admin-close{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:transparent;font-size:20px;cursor:pointer}
 .student-admin-card h2,.student-delete-card h2{margin:7px 0;color:var(--ink);font:500 34px/1.05 'Cormorant Garamond',Georgia,serif}
 .student-modal-intro,.student-delete-card>p:not(.eyebrow){margin:0 0 22px;color:var(--muted);font-size:12px;line-height:1.7}
