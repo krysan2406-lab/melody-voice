@@ -336,18 +336,6 @@ if (!presenceMigrationPath) {
   }
 }
 
-if (errors.length) {
-  console.error(errors.map(error => `✗ ${error}`).join('\n'));
-  process.exit(1);
-}
-
-console.log(`✓ Classroom HTML: ${summary.html} pages, unique markup IDs`);
-console.log(`✓ Inline JavaScript syntax: ${summary.inlineScripts} blocks`);
-console.log(`✓ External JavaScript syntax: ${summary.javascript} files`);
-console.log(`✓ Classroom CSS structure: ${summary.css} files`);
-console.log(`✓ Local HTML/CSS/JS/image references: ${summary.localReferences} checked`);
-
-
 // Piano resize must use a real full-width grid split with the handle directly attached to the piano panel.
 const nativeRoomCss = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'lesson-native-room.css'), 'utf8');
 const nativeRoomJs = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-native-room.js'), 'utf8');
@@ -429,3 +417,72 @@ if (!fs.existsSync(fkIndexMigration)) {
     if (!source.includes(required)) errors.push(`foreign-key index migration: missing index for ${required}`);
   }
 }
+
+
+/* Dashboard route, button-label and reduced-motion regression checks. */
+const teacherNavigationPages = [
+  'teacher-dashboard.html',
+  'teacher-calendar.html',
+  'teacher-materials.html',
+  'teacher-messages.html',
+  'teacher-packages.html',
+  'teacher-settings.html',
+  'teacher-students.html',
+  'teacher-subscription.html'
+];
+for (const page of teacherNavigationPages) {
+  const source = fs.readFileSync(path.join(CLASSROOM, page), 'utf8');
+  if (source.includes('Згорнути меню') || source.includes('Розгорнути меню')) {
+    errors.push(`classroom/${page}: Norwegian teacher navigation must not contain Ukrainian sidebar labels`);
+  }
+  if (!source.includes('Skjul meny') || !source.includes('Vis meny')) {
+    errors.push(`classroom/${page}: missing Norwegian collapsed/expanded sidebar labels`);
+  }
+}
+
+const teacherDashboardMarkup = fs.readFileSync(path.join(CLASSROOM, 'teacher-dashboard.html'), 'utf8');
+if (!teacherDashboardMarkup.includes('href="./teacher-students.html"')) {
+  errors.push('classroom/teacher-dashboard.html: Students navigation must use the relative teacher-students route');
+}
+if (teacherDashboardMarkup.includes('href="/classroom/teacher-students.html"')) {
+  errors.push('classroom/teacher-dashboard.html: remove the root-absolute Students route to preserve subpath-safe navigation');
+}
+
+const teacherDashboardStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'teacher-dashboard.css'), 'utf8');
+if (!teacherDashboardStyles.includes('.teacher-calendar-nav{display:grid;place-items:center;')) {
+  errors.push('teacher-dashboard.css: teacher calendar arrow buttons must center their icon glyphs');
+}
+const teacherCalendarStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'teacher-calendar.css'), 'utf8');
+if (teacherCalendarStyles.includes(':root[data-theme="dark"] :root[data-theme="dark"] .calendar-event')) {
+  errors.push('teacher-calendar.css: duplicated :root selector makes the dark-mode calendar event rule unreachable');
+}
+for (const required of [
+  '.calendar-month-control>button{display:grid;place-items:center;',
+  '.date-picker-header button{display:grid;place-items:center;',
+  '.lesson-modal-close{position:absolute;top:12px;right:14px;display:grid;place-items:center;'
+]) {
+  if (!teacherCalendarStyles.includes(required)) errors.push(`teacher-calendar.css: missing centered calendar control style: ${required}`);
+}
+if (!teacherCalendarStyles.includes(':root[data-theme="dark"] .calendar-event{')) {
+  errors.push('teacher-calendar.css: dark-mode calendar events need a reachable theme selector');
+}
+
+const studentCalendarStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'student-calendar.css'), 'utf8');
+const reducedMotionRule = studentCalendarStyles.match(/@media\s*\(prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{([^}]+)\}/)?.[1] || '';
+for (const selector of ['.student-calendar-panel', '.student-calendar-note', '.student-reschedule-dialog', '.student-reschedule-card']) {
+  if (!reducedMotionRule.includes(selector)) {
+    errors.push(`student-calendar.css: reduced-motion rule must disable the ${selector} animation`);
+  }
+}
+
+
+if (errors.length) {
+  console.error(errors.map(error => `✗ ${error}`).join('\n'));
+  process.exit(1);
+}
+
+console.log(`✓ Classroom HTML: ${summary.html} pages, unique markup IDs`);
+console.log(`✓ Inline JavaScript syntax: ${summary.inlineScripts} blocks`);
+console.log(`✓ External JavaScript syntax: ${summary.javascript} files`);
+console.log(`✓ Classroom CSS structure: ${summary.css} files`);
+console.log(`✓ Local HTML/CSS/JS/image references: ${summary.localReferences} checked`);
