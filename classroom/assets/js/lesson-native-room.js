@@ -8,7 +8,7 @@ const WORKSPACE_LAYOUTS = {
   video: { video: true, notes: false, piano: false, label: "Kun video" },
   "video-notes": { video: true, notes: true, piano: false, label: "Video + noter" },
   "video-piano": { video: true, notes: false, piano: true, label: "Video + piano" },
-  "notes-piano": { video: false, notes: true, piano: true, label: "Noter + piano" },
+  "notes-piano": { video: true, notes: true, piano: true, label: "Noter + piano" },
   "video-notes-piano": { video: true, notes: true, piano: true, label: "Video + noter + piano" }
 };
 
@@ -235,16 +235,16 @@ function setWorkspaceLayout(layout, announce = true) {
   if (!config || !frame || !container || !panel) return false;
 
   frame.dataset.layout = layout;
-  frame.classList.toggle("workspace-layout-no-video", !config.video);
+  frame.classList.remove("workspace-layout-no-video");
   frame.dataset.mode = layout === "video" ? "video" : "layout";
-  if (layout === "video") container.removeAttribute("data-layout");
-  else container.dataset.layout = layout;
+  container.dataset.layout = layout;
   panel.dataset.panel = layout;
   panel.hidden = !(config.notes || config.piano);
 
   const videoStage = document.querySelector(".video-stage");
   if (videoStage) videoStage.hidden = false;
-  if (meetingGrid) meetingGrid.hidden = !config.video;
+  // The camera zone is persistent in every preset, including Notes + Piano.
+  if (meetingGrid) meetingGrid.hidden = false;
   $("studio-score-panel").hidden = !config.notes;
   $("studio-piano-panel").hidden = !config.piano;
   $("studio-link-panel").hidden = true;
