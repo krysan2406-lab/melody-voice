@@ -129,8 +129,7 @@
               <aside class="lesson-studio-panel" id="lesson-studio-workspace" hidden aria-label="Felles musikkverktøy">
                 <div class="lesson-studio-head">
                   <div>
-                    <p class="eyebrow">MELODY VOICE · LIVE WORKSPACE</p>
-                    <h2 id="workspace-panel-title">Musikkrommet.</h2>
+                    <h2 id="workspace-panel-title">Noter.</h2>
                   </div>
                   <div class="studio-header-actions">
                     <span class="studio-sync-status" id="studio-sync-status" data-state="info">KOBLER TIL …</span>
@@ -148,7 +147,7 @@
             <div class="studio-library-actions">
               <button type="button" id="studio-upload-pdf-button" class="studio-upload-pdf-button">＋ LAST OPP NOTER</button>
               <input id="studio-upload-pdf" type="file" accept="application/pdf,.pdf" hidden>
-              <span id="studio-upload-pdf-status" role="status" aria-live="polite">Velg eksisterende noter eller last opp nye noter til elevens bibliotek.</span>
+              <span id="studio-upload-pdf-status" class="studio-upload-status" role="status" aria-live="polite"></span>
             </div>
             <div class="studio-material-count" id="studio-material-count">0 PDF</div>
             <div class="studio-page-actions">
@@ -175,14 +174,14 @@
             <div class="studio-score-viewport" id="studio-pdf-viewport">
               <div class="studio-score-empty" id="studio-score-empty">
                 <strong>Åpne noter.</strong>
-                <p id="studio-empty-message">Velg noter fra det delte undervisningsmateriellet. Læreren må dele filen med eleven først.</p>
+                <p id="studio-empty-message">Velg noter fra biblioteket.</p>
               </div>
               <div class="studio-pdf-page-shell" id="studio-pdf-page-shell" hidden>
                 <canvas id="studio-pdf-canvas" aria-label="Noter"></canvas>
                 <canvas id="studio-annotation-canvas" data-tool="pen" aria-label="Felles tegneflate over notene"></canvas>
               </div>
             </div>
-            <p class="studio-score-footnote"><strong id="studio-active-file">Ingen fil valgt</strong> · Markeringer lagres og vises hos både lærer og elev.</p>
+            <p class="studio-score-footnote"><strong id="studio-active-file">Ingen fil valgt</strong></p>
           </section>
 
           
