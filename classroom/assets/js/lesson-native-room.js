@@ -578,7 +578,13 @@ function createVideoTile(participantId, isLocal, displayName) {
   const key = isLocal ? "local" : String(participantId || "remote");
   if (state.tiles.has(key)) return state.tiles.get(key);
   const tile = document.createElement("article");
-  tile.className = "native-video-tile" + (isLocal ? " is-local" : "");
+  const localRole = state.roomData?.role === "student" ? "student" : "teacher";
+  const tileRole = isLocal ? localRole : (localRole === "teacher" ? "student" : "teacher");
+  tile.className = [
+    "native-video-tile",
+    isLocal ? "is-local" : "",
+    tileRole === "teacher" ? "is-teacher" : "is-student"
+  ].filter(Boolean).join(" ");
   const video = document.createElement("video");
   video.autoplay = true;
   video.playsInline = true;
