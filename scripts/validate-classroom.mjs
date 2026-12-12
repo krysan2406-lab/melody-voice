@@ -118,14 +118,25 @@ for (const required of ['workspace-fullscreen-toggle', 'requestFullscreen', 'ful
     errors.push(`classroom/assets/js/lesson-native-room.js: missing full workspace fullscreen behavior: ${required}`);
   }
 }
-for (const required of ['workspace-minimize-toggle', 'workspace-close-toggle']) {
-  if (!fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8').includes(`id="${required}"`)) errors.push(`classroom/lesson.html: missing window control: ${required}`);
+const lessonWindowMarkup = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
+const lessonRoomStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'lesson-native-room.css'), 'utf8');
+for (const legacyControl of ['workspace-minimize-toggle', 'workspace-close-toggle']) {
+  if (lessonWindowMarkup.includes(`id="${legacyControl}"`) || nativeRoomSource.includes(legacyControl) || lessonRoomStyles.includes(legacyControl)) {
+    errors.push(`Meetroom must not expose the removed minimize/close control: ${legacyControl}`);
+  }
 }
-for (const required of ['is-minimized', 'leaveMeeting()', 'workspace-close-toggle']) {
-  if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: missing window control behavior: ${required}`);
+for (const required of ['workspace-layout-toggle', 'workspace-layout-menu', 'video-notes', 'video-piano', 'notes-piano', 'video-notes-piano']) {
+  if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing workspace layout preset UI: ${required}`);
 }
-for (const required of ['.lesson-workspace-frame.is-minimized', '.workspace-window-control.is-close:hover']) {
-  if (!fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'lesson-native-room.css'), 'utf8').includes(required)) errors.push(`lesson-native-room.css: missing window control style: ${required}`);
+for (const required of ['setWorkspaceLayout', 'lesson-workspace-layout', 'broadcastLayout']) {
+  if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: missing workspace layout behavior: ${required}`);
+}
+const lessonStudioToolsForLayouts = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
+for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role']) {
+  if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing teacher layout synchronization: ${required}`);
+}
+for (const required of ['.jitsi-container[data-layout="video-notes"]', '.jitsi-container[data-layout="video-piano"]', '.jitsi-container[data-layout="notes-piano"]', '.jitsi-container[data-layout="video-notes-piano"]']) {
+  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing workspace layout grid style: ${required}`);
 }
 
 const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
