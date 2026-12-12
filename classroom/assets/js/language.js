@@ -4,6 +4,13 @@
 
   const dictionaries = {
   "no": {
+    "OPPSETT": "OPPSETT",
+    "Velg oppsett": "Velg oppsett",
+    "Kun video": "Kun video",
+    "Video + noter": "Video + noter",
+    "Video + piano": "Video + piano",
+    "Noter + piano": "Noter + piano",
+    "Video + noter + piano": "Video + noter + piano",
     "KONFIGURER DITT ARBEIDSOMRÅDE": "KONFIGURER DITT ARBEIDSOMRÅDE",
     "Samle profil, undervisning, booking, regler og kontovalg på ett sted.": "Samle profil, undervisning, booking, regler og kontovalg på ett sted.",
     "Demonstrasjonsinnstillinger": "Demonstrasjonsinnstillinger",
@@ -48,6 +55,13 @@
     "timer": "timer"
   },
   "uk": {
+    "OPPSETT": "МАКЕТ",
+    "Velg oppsett": "Виберіть макет",
+    "Kun video": "Лише відео",
+    "Video + noter": "Відео + ноти",
+    "Video + piano": "Відео + піаніно",
+    "Noter + piano": "Ноти + піаніно",
+    "Video + noter + piano": "Відео + ноти + піаніно",
     "LÆRINGSBIBLIOTEK": "НАВЧАЛЬНА БІБЛІОТЕКА",
     "Samle, organiser og del ressurser med elevene dine — for både vokal og piano.": "Збирайте, впорядковуйте та діліться матеріалами з учнями — для вокалу й піаніно.",
     "Legg til materiell": "Додати матеріал", "Alle ressurser": "Усі матеріали", "I ditt bibliotek": "У вашій бібліотеці",
@@ -601,6 +615,13 @@
 
   },
   "ru": {
+    "OPPSETT": "РАСКЛАДКА",
+    "Velg oppsett": "Выберите раскладку",
+    "Kun video": "Только видео",
+    "Video + noter": "Видео + ноты",
+    "Video + piano": "Видео + пианино",
+    "Noter + piano": "Ноты + пианино",
+    "Video + noter + piano": "Видео + ноты + пианино",
     "LÆRINGSBIBLIOTEK": "УЧЕБНАЯ БИБЛИОТЕКА",
     "Samle, organiser og del ressurser med elevene dine — for både vokal og piano.": "Собирайте, упорядочивайте и делитесь материалами с учениками — для вокала и пианино.",
     "Legg til materiell": "Добавить материал", "Alle ressurser": "Все материалы", "I ditt bibliotek": "В вашей библиотеке",
