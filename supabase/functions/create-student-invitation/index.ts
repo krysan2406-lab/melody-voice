@@ -57,12 +57,24 @@ Deno.serve(async (req: Request) => {
   const { data: { user }, error: userError } = await caller.auth.getUser();
   if (userError || !user) return json({ error: "Unauthorized" }, 401);
 
-  let body: { studio_id?: string; email?: string };
+  let body: { studio_id?: string; email?: string; subjects?: string[] };
   try { body = await req.json(); } catch { return json({ error: "Invalid request body" }, 400); }
   const studioId = body.studio_id?.trim();
   const email = body.email?.trim().toLowerCase();
+  const requestedSubjects = body.subjects;
+  const validSubjects = Array.isArray(requestedSubjects)
+    && requestedSubjects.length >= 1
+    && requestedSubjects.length <= 2
+    && new Set(requestedSubjects).size === requestedSubjects.length
+    && requestedSubjects.every((subject) => subject === "voice" || subject === "piano");
+  const subjects = validSubjects
+    ? ["voice", "piano"].filter((subject) => requestedSubjects.includes(subject))
+    : [];
   if (!studioId || !email || email.length > 320 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json({ error: "Enter a valid student email address" }, 400);
+  }
+  if (!validSubjects) {
+    return json({ error: "Choose Vokal, Piano or both teaching subjects" }, 400);
   }
 
   const admin = createClient(supabaseUrl, serviceKey, {
@@ -72,11 +84,15 @@ Deno.serve(async (req: Request) => {
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
   const { data: invitationId, error: createError } = await admin.rpc("create_student_invitation", {
     p_studio_id: studioId, p_invited_email: email, p_token: token,
-    p_invited_by: user.id, p_expires_at: expiresAt,
+    p_invited_by: user.id, p_expires_at: expiresAt, p_subjects: subjects,
   });
   if (createError || !invitationId) {
     const isForbidden = createError?.code === "42501";
     const isLimited = createError?.message?.toLowerCase().includes("rate limit");
+    console.error("Student invitation record creation failed", {
+      code: createError?.code ?? null,
+      message: createError?.message?.slice(0, 500) ?? "No invitation ID returned",
+    });
     return json({ error: isForbidden ? "You do not have permission to invite students to this studio."
       : isLimited ? "Too many invitations. Please try again later." : "Could not create the invitation." },
       isForbidden ? 403 : isLimited ? 429 : 400);
@@ -86,6 +102,7 @@ Deno.serve(async (req: Request) => {
   const safeUrl = escapeHtml(invitationUrl);
   const safeEmail = escapeHtml(email);
   let mailResponse: Response;
+  let resendErrorBody = "";
   try {
     mailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -101,11 +118,31 @@ Deno.serve(async (req: Request) => {
         </div>`,
       }),
     });
-  } catch {
+    if (!mailResponse.ok) {
+      resendErrorBody = (await mailResponse.text()).slice(0, 1000);
+      console.error("Resend rejected student invitation email", {
+        status: mailResponse.status,
+        response: resendErrorBody,
+      });
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("Resend request failed before receiving a response", {
+      error: message.slice(0, 500),
+    });
     mailResponse = new Response(null, { status: 502 });
   }
+
   if (!mailResponse.ok) {
-    await admin.rpc("revoke_student_invitation", { p_invitation_id: invitationId, p_invited_by: user.id });
+    const { error: revokeError } = await admin.rpc("revoke_student_invitation", {
+      p_invitation_id: invitationId, p_invited_by: user.id,
+    });
+    if (revokeError) {
+      console.error("Failed to revoke invitation after email delivery failure", {
+        code: revokeError.code ?? null,
+        message: revokeError.message?.slice(0, 500) ?? null,
+      });
+    }
     return json({ error: "The invitation could not be emailed. Please try again later." }, 502);
   }
   return json({ success: true, expires_at: expiresAt });
