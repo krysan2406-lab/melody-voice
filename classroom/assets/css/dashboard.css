@@ -836,10 +836,10 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
 .nav-count#teacherActiveNavCount:not([data-count-ready="true"]){color:transparent}
 
 
-/* Teacher compact sidebar: center and enlarge the logo while keeping the toggle at the edge. */
+/* Teacher expanded sidebar: center and enlarge the logo while keeping the toggle at the edge. */
 @media(min-width:721px){
-  .teacher-app-shell.sidebar-is-collapsed .sidebar-brand,
-  html.teacher-sidebar-compact .teacher-app-shell .sidebar-brand{
+  .teacher-app-shell.sidebar-is-expanded .sidebar-brand,
+  html.teacher-sidebar-expanded .teacher-app-shell .sidebar-brand{
     position:relative;
     display:flex;
     align-items:center;
@@ -849,8 +849,8 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
     min-height:148px;
     padding:0 0 18px;
   }
-  .teacher-app-shell.sidebar-is-collapsed .sidebar-brand .brand-mark,
-  html.teacher-sidebar-compact .teacher-app-shell .sidebar-brand .brand-mark{
+  .teacher-app-shell.sidebar-is-expanded .sidebar-brand .brand-mark,
+  html.teacher-sidebar-expanded .teacher-app-shell .sidebar-brand .brand-mark{
     position:absolute;
     top:50%;
     left:50%;
@@ -863,16 +863,16 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
     margin:0;
     transform:translate(-50%,-50%);
   }
-  .teacher-app-shell.sidebar-is-collapsed .sidebar-brand .brand-mark img,
-  html.teacher-sidebar-compact .teacher-app-shell .sidebar-brand .brand-mark img{
+  .teacher-app-shell.sidebar-is-expanded .sidebar-brand .brand-mark img,
+  html.teacher-sidebar-expanded .teacher-app-shell .sidebar-brand .brand-mark img{
     display:block;
     width:116px;
     height:116px;
     max-width:none;
     object-fit:contain;
   }
-  .teacher-app-shell.sidebar-is-collapsed .sidebar-brand .sidebar-collapse-toggle,
-  html.teacher-sidebar-compact .teacher-app-shell .sidebar-brand .sidebar-collapse-toggle{
+  .teacher-app-shell.sidebar-is-expanded .sidebar-brand .sidebar-collapse-toggle,
+  html.teacher-sidebar-expanded .teacher-app-shell .sidebar-brand .sidebar-collapse-toggle{
     position:absolute;
     top:50%;
     right:8px;
