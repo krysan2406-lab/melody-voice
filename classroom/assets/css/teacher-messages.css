@@ -82,3 +82,54 @@
 @media(prefers-reduced-motion:reduce){
   .messages-workspace,.messages-inbox,.messages-inbox-head,.messages-inbox-head>div,.messages-search,.messages-thread-list,.messages-thread,.messages-thread-copy,.messages-thread-meta,.student-contact-status,.student-inbox-note,.messages-inbox-toggle{transition:none!important}
 }
+
+
+/* Teacher inbox compact state: remove hidden flex children from layout so the
+   selected student's avatar is genuinely centered in the narrow rail. */
+@media(min-width:651px){
+  .messages-workspace.is-inbox-collapsed{
+    grid-template-columns:68px minmax(0,1fr) !important;
+  }
+  .messages-workspace.is-inbox-collapsed .messages-thread-list{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    width:100%;
+    min-width:0;
+  }
+  .messages-workspace.is-inbox-collapsed .messages-thread.is-selected{
+    display:flex;
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    justify-content:center;
+    align-items:center;
+    gap:0;
+    padding:12px 0;
+  }
+  .messages-workspace.is-inbox-collapsed .messages-thread.is-selected .messages-person-avatar{
+    display:grid;
+    box-sizing:border-box;
+    flex:0 0 38px;
+    width:38px;
+    min-width:38px;
+    height:38px;
+    margin:0 auto;
+    transform:none;
+  }
+  .messages-workspace.is-inbox-collapsed .messages-thread.is-selected .messages-thread-copy,
+  .messages-workspace.is-inbox-collapsed .messages-thread.is-selected .messages-thread-meta{
+    flex:0 0 0;
+    width:0;
+    min-width:0;
+    max-width:0;
+    max-height:0;
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    opacity:0;
+    visibility:hidden;
+    transform:translateX(-6px);
+    pointer-events:none;
+  }
+}
