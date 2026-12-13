@@ -467,6 +467,17 @@ for (const page of teacherNavigationPages) {
   if (!source.includes('Skjul meny') || !source.includes('Vis meny')) {
     errors.push(`classroom/${page}: missing Norwegian collapsed/expanded sidebar labels`);
   }
+  const materialLinkIndex = source.indexOf('href="./teacher-materials.html"');
+  const materialLinkStart = materialLinkIndex >= 0 ? source.lastIndexOf('<a', materialLinkIndex) : -1;
+  const materialLinkEnd = materialLinkIndex >= 0 ? source.indexOf('</a>', materialLinkIndex) : -1;
+  const materialLink = materialLinkStart >= 0 && materialLinkEnd >= 0
+    ? source.slice(materialLinkStart, materialLinkEnd + 4)
+    : '';
+  const materialIcon = materialLink.match(/<svg[\\s\\S]*?<\\/svg>/)?.[0] || '';
+  if (!materialIcon.includes('M4 17.5A2.5 2.5 0 0 1 6.5 15H20') ||
+      !materialIcon.includes('M8 7h8m-8 4h7')) {
+    errors.push(`classroom/${page}: Materiell must use the complete, consistent book icon`);
+  }
 }
 
 const teacherDashboardMarkup = fs.readFileSync(path.join(CLASSROOM, 'teacher-dashboard.html'), 'utf8');
