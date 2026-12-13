@@ -42,8 +42,6 @@
 .students-empty{padding:35px 12px;color:var(--muted);font-size:13px;text-align:center}
 .students-list-footer{display:flex;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
 .students-list-footer span:last-child{color:var(--bronze);font-weight:700;letter-spacing:.12em}
-.students-demo-note{display:flex;align-items:flex-start;gap:9px;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
-.students-demo-note>span{color:var(--bronze)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .student-admin-modal,.student-delete-modal{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px}
 .student-admin-modal[hidden],.student-delete-modal[hidden]{display:none}
@@ -70,7 +68,7 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .student-admin-card input,:root[data-theme="dark"] .student-admin-card select{background:#25221e}
 @media(min-width:1600px){.students-page-content{max-width:1900px;padding-top:38px}.students-list-panel{padding:28px 30px}.students-table td{padding:18px 13px;font-size:13px}.student-identity strong{font-size:15px}.student-identity small{font-size:11px}.student-duration{font-size:12px}.student-progress strong{font-size:15px}.students-summary-card{padding:21px 23px}.students-summary-card strong{font-size:39px}}
 @media(max-width:900px){.students-page-content{padding:24px 18px}.students-table{min-width:780px}.students-list-heading{align-items:flex-start;flex-direction:column}.students-search{width:100%}}
-@media(max-width:620px){.students-page-content{padding:20px 13px}.students-welcome{align-items:stretch;flex-direction:column;gap:15px}.students-welcome h1{font-size:38px}.students-welcome p:last-child{font-size:12px}.students-add-button{align-self:flex-start}.students-summary{grid-template-columns:1fr 1fr;gap:8px}.students-summary-card{padding:12px}.students-summary-card>span{font-size:8px;line-height:1.5}.students-summary-card strong{font-size:29px}.students-summary-card small{font-size:9px}.students-list-panel{padding:16px 12px}.students-list-heading h2{font-size:26px}.students-list-heading p:last-child{font-size:11px}.students-table{min-width:720px}.students-table th{font-size:9px}.students-table td{padding:12px 8px}.students-list-footer{font-size:9px}.student-admin-card,.student-delete-card{padding:25px 19px}.student-form-grid{grid-template-columns:1fr}.student-modal-actions{flex-wrap:wrap}.students-demo-note{font-size:10px}}
+@media(max-width:620px){.students-page-content{padding:20px 13px}.students-welcome{align-items:stretch;flex-direction:column;gap:15px}.students-welcome h1{font-size:38px}.students-welcome p:last-child{font-size:12px}.students-add-button{align-self:flex-start}.students-summary{grid-template-columns:1fr 1fr;gap:8px}.students-summary-card{padding:12px}.students-summary-card>span{font-size:8px;line-height:1.5}.students-summary-card strong{font-size:29px}.students-summary-card small{font-size:9px}.students-list-panel{padding:16px 12px}.students-list-heading h2{font-size:26px}.students-list-heading p:last-child{font-size:11px}.students-table{min-width:720px}.students-table th{font-size:9px}.students-table td{padding:12px 8px}.students-list-footer{font-size:9px}.student-admin-card,.student-delete-card{padding:25px 19px}.student-form-grid{grid-template-columns:1fr}.student-modal-actions{flex-wrap:wrap}}
 @media(max-width:370px){.students-summary{grid-template-columns:1fr}.students-welcome h1{font-size:34px}.students-list-footer{flex-direction:column}}
 
 .students-summary-card{position:relative;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
@@ -224,7 +222,6 @@ body.modal-open{overflow:hidden}
 .student-roster-joined{display:block;margin-top:4px;color:#93897c;font-size:10px}
 .student-row-readonly{color:#a69b8c;font-size:12px}
 .live-student-state{padding:18px 16px;margin:0;color:#7e766b;font-size:13px;line-height:1.6}
-.students-demo-note{color:#82796d}
 
 
 /* Live student profile editor */
