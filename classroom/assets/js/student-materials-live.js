@@ -3,7 +3,7 @@ import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 import {
   createMaterialId, makeMaterialStoragePath, inspectMaterialFile,
   uploadMaterialFile, downloadMaterialFile, formatMaterialSize,
-  materialTypeLabel, materialIcon, explainMaterialError
+  materialTypeLabel, materialIcon, isYouTubeUrl, explainMaterialError
 } from "./classroom-materials-common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -39,16 +39,16 @@ function render() {
     const subject = item.subject === "piano" ? "Piano" : item.subject === "voice" ? "Vokal" : "Musikk";
     const type = materialTypeLabel(item.resource_type);
     const body = `
-      <span class="student-shared-icon ${item.subject === "piano" ? "piano" : "voice"}">${materialIcon(item.resource_type, item.subject)}</span>
+      <span class="student-shared-icon ${item.subject === "piano" ? "piano" : "voice"}">${materialIcon(item.resource_type, item.subject, item.external_url)}</span>
       <span class="student-shared-copy">
         <small>${subject} · ${esc(type)}${item.category ? " · " + esc(item.category) : ""}</small>
         <strong>${esc(item.title)}</strong>
         <span>${esc(item.description || item.file_name || "Delt av læreren din")}</span>
       </span>
-      <span class="student-shared-open">${item.storage_path ? "Last ned ↓" : "Åpne ↗"}</span>`;
+      <span class="student-shared-open">${item.storage_path ? "Last ned ↓" : (isYouTubeUrl(item.external_url) ? "Se YouTube-video ↗" : "Åpne lenke ↗")}</span>`;
     return item.storage_path
       ? `<button type="button" class="student-shared-material student-shared-material-button" data-student-material-download="${item.id}">${body}</button>`
-      : `<a class="student-shared-material" href="${esc(item.external_url)}" target="_blank" rel="noopener noreferrer">${body}</a>`;
+      : `<a class="student-shared-material" href="${esc(item.external_url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${body}</a>`;
   }).join("");
   feed.hidden = teacherItems.length === 0;
   empty.hidden = teacherItems.length > 0;
