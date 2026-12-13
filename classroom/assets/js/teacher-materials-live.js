@@ -197,6 +197,7 @@ function visibleTeacherMaterials() {
     return Number.isFinite(value) ? value : 0;
   };
   const sizeValue = (item) => {
+    if (item.file_size_bytes === null || item.file_size_bytes === undefined || item.file_size_bytes === "") return null;
     const value = Number(item.file_size_bytes);
     return Number.isFinite(value) && value >= 0 ? value : null;
   };
