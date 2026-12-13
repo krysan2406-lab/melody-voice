@@ -479,6 +479,35 @@ for (const page of teacherNavigationPages) {
   if (!materialIconHasBookDetails) {
     errors.push(`classroom/${page}: Materiell must use the complete, consistent book icon`);
   }
+  const messagesLinkIndex = source.indexOf('href="./teacher-messages.html"');
+  const messagesLinkStart = messagesLinkIndex >= 0 ? source.lastIndexOf('<a', messagesLinkIndex) : -1;
+  const messagesLinkEnd = messagesLinkIndex >= 0 ? source.indexOf('</a>', messagesLinkIndex) : -1;
+  const messagesLink = messagesLinkStart >= 0 && messagesLinkEnd >= 0
+    ? source.slice(messagesLinkStart, messagesLinkEnd + 4)
+    : '';
+  if (!messagesLink.includes('<path d="M8 9h8M8 13h5">') ||
+      !messagesLink.includes('id="teacherMessageNavCount" data-count-ready="false">…')) {
+    errors.push(`classroom/${page}: Meldinger icon or loading-safe unread badge is inconsistent`);
+  }
+  const settingsLinkIndex = source.indexOf('href="./teacher-settings.html"');
+  const settingsLinkStart = settingsLinkIndex >= 0 ? source.lastIndexOf('<a', settingsLinkIndex) : -1;
+  const settingsLinkEnd = settingsLinkIndex >= 0 ? source.indexOf('</a>', settingsLinkIndex) : -1;
+  const settingsLink = settingsLinkStart >= 0 && settingsLinkEnd >= 0
+    ? source.slice(settingsLinkStart, settingsLinkEnd + 4)
+    : '';
+  if (!settingsLink.includes('<circle cx="12" cy="12" r="3">') ||
+      settingsLink.includes('transform="translate(-1 -1) scale(1.08)"')) {
+    errors.push(`classroom/${page}: Innstillinger gear must remain centered without SVG translation`);
+  }
+  const logoutLinkIndex = source.indexOf('data-classroom-logout');
+  const logoutLinkStart = logoutLinkIndex >= 0 ? source.lastIndexOf('<a', logoutLinkIndex) : -1;
+  const logoutLinkEnd = logoutLinkIndex >= 0 ? source.indexOf('</a>', logoutLinkIndex) : -1;
+  const logoutLink = logoutLinkStart >= 0 && logoutLinkEnd >= 0
+    ? source.slice(logoutLinkStart, logoutLinkEnd + 4)
+    : '';
+  if (!logoutLink.includes('<path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6">')) {
+    errors.push(`classroom/${page}: Logg ut must use the complete, consistent logout icon and handler`);
+  }
 }
 
 const teacherDashboardMarkup = fs.readFileSync(path.join(CLASSROOM, 'teacher-dashboard.html'), 'utf8');
