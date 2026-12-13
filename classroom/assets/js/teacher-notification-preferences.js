@@ -5,7 +5,9 @@ const status = document.getElementById("teacherEmailNotificationStatus");
 
 function show(message, error = false) {
   if (!status) return;
-  status.textContent = message;
+  status.textContent = window.classroomTranslateText
+    ? window.classroomTranslateText(message)
+    : message;
   status.dataset.error = error ? "true" : "false";
 }
 
