@@ -126,18 +126,13 @@
             </section>
 
             <section class="settings-card" id="notifications">
-              <div class="settings-card-heading"><div><p class="eyebrow">HOLD DEG OPPDATERT</p><h2>Varsler</h2><p>Velg hvilke påminnelser du vil ha i den ferdige Classroom-løsningen.</p></div><span class="settings-card-icon">♧</span></div>
+              <div class="settings-card-heading"><div><p class="eyebrow">HOLD DEG OPPDATERT</p><h2>Varsler</h2><p>Velg hvordan du vil få beskjed når læreren kontakter deg.</p></div><span class="settings-card-icon">♧</span></div>
               <label class="setting-toggle">
-                <span><strong>Påminnelse før undervisning</strong><small>En påminnelse før neste sangtime.</small></span>
-                <input type="checkbox" data-pref-key="lessonReminder" checked>
+                <span><strong>Nye meldinger på e-post</strong><small>Få hele meldingen fra læreren på e-post med en lenke til Classroom.</small></span>
+                <input id="studentEmailMessagesEnabled" type="checkbox" checked disabled>
                 <span class="toggle-ui"></span>
               </label>
-              <label class="setting-toggle">
-                <span><strong>Nye meldinger fra læreren</strong><small>Få beskjed når læreren sender en melding.</small></span>
-                <input type="checkbox" data-pref-key="messageNotice" checked>
-                <span class="toggle-ui"></span>
-              </label>
-              <p class="settings-footnote">Dette er foreløpig bare lagrede demovalg. E-post og push-varsler er ikke koblet til.</p>
+              <p class="settings-footnote" id="studentEmailNotificationStatus" role="status" aria-live="polite">Laster varslingsvalg fra kontoen…</p>
             </section>
 
             <section class="settings-card" id="language">
@@ -202,6 +197,7 @@
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-3"></script>
+  <script type="module" src="./assets/js/student-notification-preferences.js?v=20261213-1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261209-4"></script>
 </body>
