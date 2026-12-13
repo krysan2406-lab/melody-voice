@@ -204,3 +204,28 @@
 @media(prefers-reduced-motion:reduce){
   .messages-workspace,.messages-inbox,.messages-inbox-head,.messages-inbox-head>div,.messages-search,.messages-thread-list,.messages-thread,.messages-thread-copy,.messages-thread-meta,.student-contact-status,.student-inbox-note,.messages-inbox-toggle{transition:none!important}
 }
+
+
+/* Keep the teacher avatar fully inside its tile in the collapsed inbox. */
+@media(min-width:651px){
+  .messages-workspace.is-inbox-collapsed .student-teacher-contact{
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    justify-content:center;
+    gap:0;
+    padding-right:0;
+    padding-left:0;
+  }
+  .messages-workspace.is-inbox-collapsed .student-teacher-contact .teacher-avatar{
+    position:relative;
+    inset:auto;
+    display:grid;
+    flex:0 0 38px;
+    width:38px;
+    min-width:38px;
+    height:38px;
+    margin:0 auto;
+    transform:none;
+  }
+}
