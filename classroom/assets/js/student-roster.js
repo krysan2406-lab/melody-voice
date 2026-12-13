@@ -39,9 +39,17 @@ function setMetric(id, value) {
 }
 
 function studentName(student) {
-  return student.preferred_name?.trim()
-    || student.email?.split("@")[0]
-    || "Elev";
+  return student.preferred_name?.trim() || "Elev";
+}
+
+function studentSubjectTags(student) {
+  const subjects = Array.isArray(student.subjects) ? student.subjects : [];
+  const tags = ["voice", "piano"].filter((subject) => subjects.includes(subject));
+  if (!tags.length) return '<span class="student-subject-tag">Fag ikke registrert</span>';
+  return tags.map((subject) => subject === "voice"
+    ? '<span class="student-subject-tag is-voice">Vokal</span>'
+    : '<span class="student-subject-tag is-piano">Piano</span>'
+  ).join("");
 }
 
 function render() {
@@ -65,7 +73,7 @@ function render() {
           <span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(student.email || "E-post ikke registrert")}</small></span>
         </div>
       </td>
-      <td><span class="student-subject-tag">Ikke registrert</span></td>
+      <td><div class="student-subject-tags">${studentSubjectTags(student)}</div></td>
       <td><span class="student-duration">—</span></td>
       <td><span class="student-progress"><strong>—</strong><small>Ingen historikk ennå</small></span></td>
       <td class="student-next-lesson">Ikke planlagt</td>
@@ -167,7 +175,7 @@ async function saveStudentProfile(event) {
       .eq("id", editingStudent.id)
       .eq("studio_id", currentStudioId)
       .eq("studio_member_id", editingStudent.studio_member_id)
-      .select("id, studio_member_id, preferred_name, email, phone, parent_contact, created_at, updated_at")
+      .select("id, studio_member_id, preferred_name, email, phone, parent_contact, subjects, created_at, updated_at")
       .single();
 
     if (error) throw error;
@@ -231,7 +239,7 @@ async function loadTeacherRoster() {
     if (activeMemberIds.length) {
       const { data: profiles, error: profileError } = await supabase
         .from("student_profiles")
-        .select("id, preferred_name, email, phone, parent_contact, created_at, studio_member_id")
+        .select("id, preferred_name, email, phone, parent_contact, subjects, created_at, studio_member_id")
         .eq("studio_id", currentStudioId)
         .in("studio_member_id", activeMemberIds)
         .order("created_at", { ascending: false });
