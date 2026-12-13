@@ -143,9 +143,9 @@
 .messages-thread-copy,.messages-thread-meta,.student-contact-status,.student-inbox-note{transition:opacity .18s ease,transform .22s ease}
 .messages-workspace.is-inbox-collapsed{grid-template-columns:68px minmax(0,1fr)}
 .messages-workspace.is-inbox-collapsed .messages-inbox{align-items:stretch}
-.messages-workspace.is-inbox-collapsed .messages-inbox-head{justify-content:center;padding:16px 8px 14px}
-.messages-workspace.is-inbox-collapsed .messages-inbox-head>div,.messages-workspace.is-inbox-collapsed .messages-search{visibility:hidden;opacity:0;transform:translateX(-8px);pointer-events:none}
-.messages-workspace.is-inbox-collapsed .messages-thread-list{justify-items:center;overflow:visible}
+.messages-workspace.is-inbox-collapsed .messages-inbox-head{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:58px;height:58px;padding:8px;flex:0 0 58px}
+.messages-workspace.is-inbox-collapsed .messages-inbox-head>div{display:none}.messages-workspace.is-inbox-collapsed .messages-search{display:none}
+.messages-workspace.is-inbox-collapsed .messages-thread-list{justify-items:center;overflow:visible;min-height:0}
 .messages-workspace.is-inbox-collapsed .messages-thread:not(.is-selected){display:none}
 .messages-workspace.is-inbox-collapsed .messages-thread.is-selected{justify-content:center;width:100%;padding:12px 5px;border-top:1px solid #eee8de;border-right:0;border-bottom:0;border-left:0;background:transparent;box-shadow:none}
 .messages-workspace.is-inbox-collapsed .messages-thread-copy,.messages-workspace.is-inbox-collapsed .messages-thread-meta{display:none}
