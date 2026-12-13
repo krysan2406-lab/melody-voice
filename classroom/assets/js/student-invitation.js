@@ -1,39 +1,122 @@
 import { supabase } from "./core/supabase-client.js";
+
 (() => {
-  const modal=document.getElementById("studentInviteModal");
-  const open=document.getElementById("openStudentInvite");
-  const form=document.getElementById("studentInviteForm");
-  const email=document.getElementById("studentInviteEmail");
-  const feedback=document.getElementById("studentInviteFeedback");
-  const submit=document.getElementById("sendStudentInvite");
-  if(!modal||!open||!form)return;
-  const close=()=>{modal.hidden=true;document.body.classList.remove("modal-open");};
-  open.addEventListener("click",()=>{modal.hidden=false;document.body.classList.add("modal-open");feedback.textContent="";email.focus();});
-  modal.querySelectorAll("[data-close-invite]").forEach(button=>button.addEventListener("click",close));
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close();});
-  form.addEventListener("submit",async event=>{
+  const modal = document.getElementById("studentInviteModal");
+  const open = document.getElementById("openStudentInvite");
+  const form = document.getElementById("studentInviteForm");
+  const email = document.getElementById("studentInviteEmail");
+  const feedback = document.getElementById("studentInviteFeedback");
+  const submit = document.getElementById("sendStudentInvite");
+  const subjectInputs = [...form?.querySelectorAll('input[name="subjects"]') || []];
+
+  if (!modal || !open || !form || !subjectInputs.length) return;
+
+  let studioId = null;
+  let availableSubjects = [];
+
+  const close = () => {
+    modal.hidden = true;
+    document.body.classList.remove("modal-open");
+  };
+
+  async function loadInvitationContext() {
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session) throw new Error("Logg inn med lærerkontoen din før du inviterer elever.");
+
+    const { data: members, error: memberError } = await supabase.from("studio_members")
+      .select("studio_id, role, status")
+      .eq("user_id", session.user.id)
+      .eq("status", "active");
+    if (memberError) throw memberError;
+
+    const membership = (members || []).find((item) => ["owner", "teacher"].includes(item.role));
+    if (!membership) {
+      throw new Error("Kontoen din er ikke koblet til et lærerstudio ennå. Opprett studioet først.");
+    }
+
+    const { data: studio, error: studioError } = await supabase.from("studios")
+      .select("teaching_subjects")
+      .eq("id", membership.studio_id)
+      .single();
+    if (studioError) throw studioError;
+
+    const enabled = Array.isArray(studio?.teaching_subjects)
+      ? ["voice", "piano"].filter((subject) => studio.teaching_subjects.includes(subject))
+      : [];
+    if (!enabled.length) {
+      throw new Error("Dette studioet har ennå ikke registrert undervisningsfag.");
+    }
+
+    studioId = membership.studio_id;
+    availableSubjects = enabled;
+
+    subjectInputs.forEach((input) => {
+      const option = input.closest("[data-subject-option]");
+      const isEnabled = availableSubjects.includes(input.value);
+      if (option) option.hidden = !isEnabled;
+      input.disabled = !isEnabled;
+      input.checked = false;
+    });
+  }
+
+  open.addEventListener("click", async () => {
+    modal.hidden = false;
+    document.body.classList.add("modal-open");
+    form.reset();
+    feedback.textContent = "Henter fagene som er aktivert i studioet …";
+    submit.disabled = true;
+    studioId = null;
+    availableSubjects = [];
+
+    try {
+      await loadInvitationContext();
+      feedback.textContent = "";
+    } catch (error) {
+      feedback.textContent = error?.message || "Kunne ikke hente studioets undervisningsfag.";
+    } finally {
+      submit.disabled = false;
+      email.focus();
+    }
+  });
+
+  modal.querySelectorAll("[data-close-invite]").forEach((button) => button.addEventListener("click", close));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.hidden) close();
+  });
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const address=email.value.trim().toLowerCase();
-    if(!address)return;
-    submit.disabled=true;feedback.textContent="Sender invitasjonen …";
-    try{
-      const {data:{session},error:sessionError}=await supabase.auth.getSession();
-      if(sessionError)throw sessionError;
-      if(!session){throw new Error("Logg inn med lærerkontoen din før du inviterer elever.");}
-      const {data:members,error:memberError}=await supabase.from("studio_members")
-        .select("studio_id,role,status").eq("user_id",session.user.id).eq("status","active");
-      if(memberError)throw memberError;
-      const studio=(members||[]).find(item=>["owner","teacher"].includes(item.role));
-      if(!studio)throw new Error("Kontoen din er ikke koblet til et lærerstudio ennå. Opprett studioet først.");
-      const {data,error}=await supabase.functions.invoke("create-student-invitation",{
-        body:{studio_id:studio.studio_id,email:address}
+    const address = email.value.trim().toLowerCase();
+    const subjects = ["voice", "piano"].filter((subject) =>
+      subjectInputs.some((input) => input.value === subject && input.checked && !input.disabled)
+    );
+
+    if (!address) return;
+    if (!studioId || !availableSubjects.length) {
+      feedback.textContent = "Studioets undervisningsfag er ikke lastet. Lukk vinduet og åpne invitasjonen på nytt.";
+      return;
+    }
+    if (!subjects.length) {
+      feedback.textContent = "Velg Vokal, Piano eller begge fag før du sender invitasjonen.";
+      return;
+    }
+
+    submit.disabled = true;
+    feedback.textContent = "Sender invitasjonen …";
+    try {
+      const { data, error } = await supabase.functions.invoke("create-student-invitation", {
+        body: { studio_id: studioId, email: address, subjects }
       });
-      if(error)throw error;
-      if(data?.error)throw new Error(data.error);
-      feedback.textContent="Invitasjonen er sendt. Eleven kan opprette konto eller logge inn med denne e-postadressen.";
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      feedback.textContent = "Invitasjonen er sendt. Undervisningsfagene lagres på elevprofilen når eleven aktiverer kontoen.";
       form.reset();
-    }catch(error){
-      feedback.textContent=error.message||"Kunne ikke sende invitasjonen. Prøv igjen.";
-    }finally{submit.disabled=false;}
+    } catch (error) {
+      feedback.textContent = error?.message || "Kunne ikke sende invitasjonen. Prøv igjen.";
+    } finally {
+      submit.disabled = false;
+    }
   });
 })();
