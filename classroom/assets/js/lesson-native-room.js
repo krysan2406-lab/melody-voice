@@ -149,8 +149,7 @@ function setStatus(message, isError = false) {
   const node = $("lesson-room-status");
   if (node) node.textContent = message;
   if (isError) {
-    const badge = $("lesson-room-badge");
-    if (badge) badge.textContent = "TILKOBLING FEILET";
+
   }
 }
 
@@ -684,7 +683,6 @@ function registerConferenceEvents(conference) {
     $("meeting-grid").hidden = false;
     $("native-call-controls").hidden = false;
     setWorkspaceLayout("video", false);
-    $("lesson-room-badge").textContent = state.roomData.role === "teacher" ? "LÆRER · LIVE" : "ELEV · LIVE";
     state.joining = false;
     syncCallControls();
     await refreshDevices().catch(() => {});
