@@ -426,6 +426,17 @@ if (!fs.existsSync(fkIndexMigration)) {
 }
 
 
+/* Keep the student invite CTA aligned with the shared teacher-studio button system. */
+const studentRosterMarkup = fs.readFileSync(path.join(CLASSROOM, 'teacher-students.html'), 'utf8');
+const studentInviteStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'student-invitations.css'), 'utf8');
+if (!studentRosterMarkup.includes('<button class="teacher-primary-button" type="button" id="openStudentInvite">')) {
+  errors.push('teacher-students.html: Invite student action must use the shared teacher-primary-button');
+}
+if (!studentInviteStyles.includes('.students-welcome-actions .teacher-primary-button') ||
+    studentInviteStyles.includes('.students-welcome-actions .teacher-secondary-button')) {
+  errors.push('student-invitations.css: Invite student CTA must not use the custom pill/secondary button styling');
+}
+
 /* Dashboard route, button-label and reduced-motion regression checks. */
 const teacherNavigationPages = [
   'teacher-dashboard.html',
