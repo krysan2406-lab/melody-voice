@@ -659,7 +659,8 @@ async function connectWorkspaceChannel() {
       broadcast("resource-link", {
         url: state.currentResourceUrl,
         userId: state.userId,
-        role: state.role
+        role: state.role,
+        materialId: state.activeMaterial?.resource_type === "link" ? state.activeMaterial.id : null
       });
       window.setTimeout(publishYoutubePlayback, 900);
     })
@@ -668,7 +669,15 @@ async function connectWorkspaceChannel() {
       if (payload.userId === state.userId || !payload.url) return;
       window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
       state.youtubePlaybackOwner = payload.userId || null;
-      applyResourceLink(payload.url, { announce: false, sourceUserId: payload.userId || null });
+      if (payload.materialId) {
+        state.activeMaterial = state.materials.find((item) => item.id === payload.materialId) || null;
+        renderRoomMaterialLibrary();
+      }
+      applyResourceLink(payload.url, {
+        announce: false,
+        sourceUserId: payload.userId || null,
+        materialId: payload.materialId || null
+      });
     })
     .on("presence", { event: "sync" }, reconcileWorkspacePresence)
     .on("presence", { event: "join" }, reconcileWorkspacePresence)
@@ -1003,7 +1012,7 @@ async function openRoomMaterial(material, { announce = true } = {}) {
   if (material.resource_type === "link" && material.external_url) {
     clearStoredMaterialPreview();
     window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
-    return applyResourceLink(material.external_url, { announce });
+    return applyResourceLink(material.external_url, { announce, materialId: material.id });
   }
 
   if (material.storage_path && ["audio", "video", "image"].includes(material.resource_type)) {
@@ -1605,7 +1614,7 @@ function attachKeyboardShortcuts() {
   };
 }
 
-async function applyResourceLink(value, { announce = true, sourceUserId = null } = {}) {
+async function applyResourceLink(value, { announce = true, sourceUserId = null, materialId = null } = {}) {
   clearStoredMaterialPreview();
   let resource;
   try {
@@ -1647,7 +1656,7 @@ async function applyResourceLink(value, { announce = true, sourceUserId = null }
     $("studio-link-status").textContent = "Laster YouTube-video og klargjør synkronisering …";
 
     if (announce) {
-      await broadcast("resource-link", { url, userId: state.userId, role: state.role });
+      await broadcast("resource-link", { url, userId: state.userId, role: state.role, materialId });
     }
 
     try {
