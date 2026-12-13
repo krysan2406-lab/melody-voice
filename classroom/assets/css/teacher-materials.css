@@ -11,7 +11,7 @@
 .materials-demo-note p{flex:1;margin:0;color:var(--muted);font-size:10px;line-height:1.65}
 .materials-demo-note strong{color:var(--ink)}
 .materials-demo-note b{color:var(--bronze-dark);font-size:8px;letter-spacing:.12em}
-.materials-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.materials-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:17px}
 .materials-stats article{display:grid;gap:7px;padding:16px 18px;border:1px solid var(--line);border-radius:4px;background:var(--white)}
 .materials-stats article span{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.12em}
 .materials-stats article strong{color:var(--ink);font:500 31px 'Cormorant Garamond',Georgia,serif}
