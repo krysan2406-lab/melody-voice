@@ -137,3 +137,16 @@
 
 /* Message composer has a fixed height; disable manual textarea resizing. */
 .messages-compose textarea{resize:none;}
+
+
+/* Shared message send button — use the site's charcoal brand color. */
+.messages-compose button{
+  border-color:#292722;
+  color:#fff;
+  background:#292722;
+}
+.messages-compose button:hover{
+  border-color:#403d36;
+  background:#403d36;
+}
+.messages-compose button b{display:none;}
