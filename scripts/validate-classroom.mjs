@@ -427,13 +427,13 @@ if (!fs.existsSync(fkIndexMigration)) {
 
 
 /* Public student administration must not expose internal demo/Supabase implementation notes. */
-const studentRosterMarkup = fs.readFileSync(path.join(CLASSROOM, 'teacher-students.html'), 'utf8');
-const studentRosterStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'teacher-students.css'), 'utf8');
-if (studentRosterMarkup.includes('students-demo-note') ||
-    /Elevlisten viser aktive kontoer som er knyttet til dette studioet|Undervisningsfag, pakker og timehistorikk blir synlige/.test(studentRosterMarkup)) {
+const publicStudentRosterMarkup = fs.readFileSync(path.join(CLASSROOM, 'teacher-students.html'), 'utf8');
+const publicStudentRosterStyles = fs.readFileSync(path.join(CLASSROOM, 'assets', 'css', 'teacher-students.css'), 'utf8');
+if (publicStudentRosterMarkup.includes('students-demo-note') ||
+    /Elevlisten viser aktive kontoer som er knyttet til dette studioet|Undervisningsfag, pakker og timehistorikk blir synlige/.test(publicStudentRosterMarkup)) {
   errors.push('teacher-students.html: remove internal demo and unfinished-module explanation from the public student page');
 }
-if (studentRosterStyles.includes('.students-demo-note')) {
+if (publicStudentRosterStyles.includes('.students-demo-note')) {
   errors.push('teacher-students.css: remove unused internal demo-note styles');
 }
 
