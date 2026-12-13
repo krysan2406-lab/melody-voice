@@ -593,6 +593,31 @@ if (!emailDispatchMigration.includes('x-classroom-email-hook-secret') ||
     emailDispatchMigration.includes('classroom_message_email_anon_key')) {
   errors.push('classroom email dispatch migration: invoke the worker using only the private Vault hook token');
 }
+
+const emailConsolidationPath = path.join(ROOT, 'supabase', 'migrations', '20261213170000_consolidate_classroom_message_email_notifications.sql');
+const emailConsolidation = fs.existsSync(emailConsolidationPath) ? fs.readFileSync(emailConsolidationPath, 'utf8') : '';
+for (const required of [
+  'drop trigger if exists classroom_messages_enqueue_email',
+  'drop table if exists public.classroom_message_email_outbox',
+  'student_member.invited_by',
+  'assigned_staff.user_id = v_student_invited_by',
+  'classroom-message-email-dispatch'
+]) {
+  if (!emailConsolidation.includes(required)) {
+    errors.push(`classroom email consolidation migration: missing duplicate prevention or assigned-teacher routing: ${required}`);
+  }
+}
+if (fs.existsSync(path.join(ROOT, 'supabase', 'functions', 'send-classroom-message-email', 'index.ts'))) {
+  errors.push('supabase/functions: remove the superseded singular classroom email endpoint source; use send-classroom-message-emails only');
+}
+if (!emailWorker.includes('Idempotency-Key') ||
+    !emailWorker.includes('message_body') ||
+    !emailWorker.includes('white-space:pre-wrap')) {
+  errors.push('send-classroom-message-emails: preserve full message body and provider idempotency');
+}
+if (!emailConsolidation.includes('if (v_student_invited_by is null or staff.user_id = v_student_invited_by)')) {
+  errors.push('classroom email consolidation migration: student messages must notify the assigned active teacher first');
+}
 if (!studentMessagesLive.includes('.from("classroom_messages").insert') ||
     !teacherMessagesLive.includes('.from("classroom_messages").insert')) {
   errors.push('classroom messages: both student and teacher must continue writing to the same database message table');
