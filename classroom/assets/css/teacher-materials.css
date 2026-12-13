@@ -217,3 +217,55 @@
 .materials-profile-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.materials-student-results{grid-template-columns:1fr}}
 @media(max-width:560px){.materials-profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Materials are presented as a chronological, top-to-bottom list. */
+.materials-card-grid{
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+}
+.material-library-card{
+  display:grid;
+  grid-template-columns:minmax(150px,190px) minmax(0,1fr);
+  align-items:stretch;
+  min-width:0;
+}
+.material-card-art{
+  min-height:176px;
+  height:100%;
+}
+.material-library-copy{
+  display:grid;
+  align-content:center;
+  gap:5px;
+  min-width:0;
+  padding:17px 21px;
+}
+.material-library-copy h3{
+  margin:3px 0 0;
+}
+.material-library-copy>p{
+  min-height:0;
+  overflow-wrap:anywhere;
+}
+.material-assignment{
+  margin-top:7px;
+}
+.material-card-actions{
+  margin-top:9px;
+}
+.material-file-meta{
+  overflow-wrap:anywhere;
+}
+@media(max-width:620px){
+  .material-library-card{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .material-card-art{
+    min-height:88px;
+    height:auto;
+  }
+  .material-library-copy{
+    padding:14px;
+  }
+}
