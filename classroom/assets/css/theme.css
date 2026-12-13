@@ -84,3 +84,8 @@
 :root[data-theme="dark"] .lesson-workspace-frame{border-color:var(--line)}
 :root[data-theme="dark"] .workspace-callbar{border-color:var(--line);background:#211f1c}
 :root[data-theme="dark"] .workspace-call-status{color:#c4b9aa}
+
+/* Use the light logo artwork when the lesson room is in dark mode. */
+:root[data-theme="dark"] .topbar .brand img{
+  filter:brightness(0) invert(1);
+}
