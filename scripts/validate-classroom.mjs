@@ -615,7 +615,7 @@ if (!emailWorker.includes('Idempotency-Key') ||
     !emailWorker.includes('white-space:pre-wrap')) {
   errors.push('send-classroom-message-emails: preserve full message body and provider idempotency');
 }
-if (!emailConsolidation.includes('if (v_student_invited_by is null or staff.user_id = v_student_invited_by)')) {
+if (!emailConsolidation.includes('(v_student_invited_by is null or staff.user_id = v_student_invited_by)')) {
   errors.push('classroom email consolidation migration: student messages must notify the assigned active teacher first');
 }
 if (!studentMessagesLive.includes('.from("classroom_messages").insert') ||
