@@ -269,3 +269,91 @@
     padding:14px;
   }
 }
+
+
+/* Compact materials rows — keep the one-column list while reducing scroll height. */
+.materials-card-grid{
+  gap:8px;
+}
+.material-library-card{
+  grid-template-columns:minmax(104px,128px) minmax(0,1fr);
+}
+.material-card-art{
+  min-height:118px;
+}
+.material-card-art>span{
+  font-size:43px;
+}
+.material-card-art small{
+  top:9px;
+  left:11px;
+  font-size:7px;
+}
+.material-card-art i{
+  right:10px;
+  bottom:9px;
+  font-size:7px;
+}
+.material-library-copy{
+  gap:3px;
+  padding:10px 16px;
+}
+.material-card-meta{
+  font-size:7px;
+}
+.material-card-meta b{
+  font-size:7px;
+}
+.material-library-copy h3{
+  margin:1px 0 0;
+  font-size:20px;
+  line-height:1.15;
+}
+.material-library-copy>p{
+  line-height:1.4;
+  font-size:9px;
+}
+.material-assignment{
+  margin-top:4px;
+  padding-top:6px;
+  font-size:8px;
+  line-height:1.4;
+}
+.material-card-actions{
+  gap:8px;
+  margin-top:5px;
+}
+.material-card-actions a,
+.material-card-actions button{
+  font-size:8px;
+}
+.material-file-meta{
+  margin-top:3px;
+  font-size:7px;
+  line-height:1.35;
+}
+@media(max-width:620px){
+  .materials-card-grid{
+    gap:9px;
+  }
+  .material-card-art{
+    min-height:64px;
+  }
+  .material-card-art>span{
+    font-size:34px;
+  }
+  .material-card-art small{
+    top:7px;
+    left:9px;
+  }
+  .material-card-art i{
+    right:9px;
+    bottom:7px;
+  }
+  .material-library-copy{
+    padding:11px 12px;
+  }
+  .material-library-copy h3{
+    font-size:19px;
+  }
+}
