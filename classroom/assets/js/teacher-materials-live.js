@@ -435,7 +435,7 @@ async function initialize() {
     const memberIds = (members || []).map((member) => member.id);
     if (memberIds.length) {
       const { data: students, error: studentsError } = await supabase.from("student_profiles")
-        .select("id, studio_member_id, preferred_name, email, subjects")
+        .select("id, studio_member_id, preferred_name, subjects")
         .eq("studio_id", state.studioId).in("studio_member_id", memberIds)
         .order("preferred_name", { ascending: true });
       if (studentsError) throw studentsError;
