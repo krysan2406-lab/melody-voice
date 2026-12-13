@@ -9,7 +9,7 @@ begin
     and (tg_op = 'INSERT' or old.email_messages_enabled is distinct from new.email_messages_enabled) then
     update private.classroom_message_email_outbox
        set status = 'failed',
-           locked_until = null,
+           locked_at = null,
            last_error = 'Recipient disabled message email notifications.'
      where recipient_user_id = new.user_id
        and status in ('pending', 'processing');
