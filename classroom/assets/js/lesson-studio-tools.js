@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { createMaterialId, makeMaterialStoragePath, inspectMaterialFile, uploadMaterialFile, explainMaterialError } from "./classroom-materials-common.js";
+import { createMaterialId, makeMaterialStoragePath, inspectMaterialFile, uploadMaterialFile, downloadMaterialFile, formatMaterialSize, materialTypeLabel, materialIcon, explainMaterialError } from "./classroom-materials-common.js";
 import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-3";
 
 const PDFJS_VERSION = "6.5.438";
@@ -26,6 +26,10 @@ const state = {
   connected: false,
   materials: [],
   activeMaterial: null,
+  activeFileUrl: "",
+  activeMediaId: null,
+  mediaLastBroadcastAt: 0,
+  materialRefreshTimer: 0,
   pdf: null,
   pageNumber: 1,
   renderTask: null,
@@ -560,7 +564,32 @@ async function connectWorkspaceChannel() {
         detail: { layout: payload.layout, layoutUpdatedAt: state.layoutUpdatedAt }
       }));
     })
-    .on("broadcast", { event: "materials-refresh" }, async () => { try { await loadAvailableMaterials(); } catch (error) { console.warn("Material refresh failed", error); } })
+    .on("broadcast", { event: "materials-refresh" }, scheduleMaterialRefresh)
+    .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
+    .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
+    .on("broadcast", { event: "material-file-open" }, async (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || payload.role !== "teacher") return;
+      let material = state.materials.find((item) => item.id === payload.materialId);
+      if (!material) {
+        await loadAvailableMaterials();
+        material = state.materials.find((item) => item.id === payload.materialId);
+      }
+      if (!material) { setStatus("Denne filen er ikke tilgjengelig for elevkontoen.", "warning"); return; }
+      try { await openStoredMaterialPreview(material, { announce: false }); }
+      catch (error) { console.warn("Could not open shared lesson media", error); setStatus("Kunne ikke åpne den delte filen.", "error"); }
+    })
+    .on("broadcast", { event: "material-media-state" }, async (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId || payload.role !== "teacher") return;
+      await applyRemoteMaterialMediaState(payload);
+    })
+    .on("broadcast", { event: "material-media-ready" }, async (message) => {
+      const payload = channelPayload(message);
+      if (state.role !== "teacher" || payload.userId === state.userId || payload.role !== "student" ||
+          payload.materialId !== state.activeMediaId) return;
+      await broadcastMaterialMediaState();
+    })
     .on("broadcast", { event: "pdf-open" }, async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId) return;
@@ -651,7 +680,7 @@ async function connectWorkspaceChannel() {
       window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
         detail: { connected: false, status: state.channelStatus }
       }));
-      setStatus("Sanntid er ikke tilgjengelig akkurat nå. PDF og piano fungerer lokalt.", "warning");
+      setStatus("Sanntid er ikke tilgjengelig akkurat nå. Materiallisten kan oppdateres manuelt ved å laste inn rommet på nytt.", "warning");
       resolve(false);
     }, 12000);
 
@@ -662,6 +691,9 @@ async function connectWorkspaceChannel() {
         window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
           detail: { connected: true, status }
         }));
+        loadAvailableMaterials().catch((error) => {
+          console.warn("Lesson material refresh after realtime connection failed", { message: error?.message || "Unknown error" });
+        });
         trackWorkspacePresence()
           .then(async () => {
             reconcileWorkspacePresence();
@@ -697,22 +729,290 @@ async function connectWorkspaceChannel() {
   });
 }
 
+function escapeMaterialHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function isPdfMaterial(material) {
+  return Boolean(material?.storage_path) && (
+    material.mime_type === "application/pdf" || /\.pdf$/i.test(material.file_name || "")
+  );
+}
+
+function materialSubjectLabel(material) {
+  return material.subject === "piano" ? "Piano" : material.subject === "voice" ? "Vokal" : "Musikk";
+}
+
+function materialDateLabel(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleDateString("no-NO", { day: "numeric", month: "short" });
+}
+
+function renderRoomMaterialLibrary() {
+  const host = $("studio-material-library-list");
+  const empty = $("studio-material-library-empty");
+  const count = $("studio-library-count");
+  if (!host || !empty || !count) return;
+
+  count.textContent = state.materials.length + " RESSURSER";
+  empty.hidden = state.materials.length > 0;
+
+  host.innerHTML = state.materials.map((material) => {
+    const fromStudent = material.uploader_role === "student";
+    const isPdf = isPdfMaterial(material);
+    const isLink = material.resource_type === "link" && Boolean(material.external_url);
+    const isPreviewable = isPdf || isLink || ["audio", "video", "image"].includes(material.resource_type);
+    const typeLabel = materialTypeLabel(material.resource_type);
+    const sizeLabel = Number(material.file_size_bytes) > 0
+      ? formatMaterialSize(material.file_size_bytes)
+      : (isLink ? "Ekstern lenke" : "Fil");
+    const statusLabel = fromStudent
+      ? (material.reviewed_at ? "GJENNOMGÅTT" : "NY INNSENDING")
+      : (material.is_published ? "PUBLISERT" : "UTKAST");
+    const originLabel = fromStudent ? "Elevens innsending" : "Delt av lærer";
+    const active = state.activeMaterial?.id === material.id;
+    return `
+      <button type="button" class="studio-material-item${active ? " is-active" : ""}"
+        role="listitem" data-room-material-open="${escapeMaterialHtml(material.id)}"
+        aria-current="${active ? "true" : "false"}">
+        <span class="studio-material-item-icon">${materialIcon(material.resource_type, material.subject, material.external_url)}</span>
+        <span class="studio-material-item-copy">
+          <strong>${escapeMaterialHtml(material.title || material.file_name || "Uten tittel")}</strong>
+          <small>${escapeMaterialHtml(materialSubjectLabel(material))} · ${escapeMaterialHtml(typeLabel)} · ${escapeMaterialHtml(sizeLabel)} · ${escapeMaterialHtml(materialDateLabel(material.created_at))}</small>
+        </span>
+        <span class="studio-material-item-side">
+          <small>${escapeMaterialHtml(statusLabel)}</small>
+          <b>${isPreviewable ? "ÅPNE" : "LAST NED"}</b>
+          <em>${escapeMaterialHtml(originLabel)}</em>
+        </span>
+      </button>`;
+  }).join("");
+}
+
+async function fetchAllMaterialRows(buildQuery, pageSize = 500) {
+  const rows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await buildQuery().range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return rows;
+}
+
 async function loadAvailableMaterials() {
   const select = $("studio-material-select");
-  select.replaceChildren(new Option("Velg fra elevens materialbibliotek …", ""));
+  select.replaceChildren(new Option("Velg noter fra elevens materialbibliotek …", ""));
   const studentProfileId = state.roomData?.student_profile_id;
-  if (!studentProfileId) { state.materials = []; $("studio-material-count").textContent = "0 NOTER"; $("studio-empty-message").textContent = "Kunne ikke finne elevens materialbibliotek for denne timen."; return; }
-  const results = await Promise.all([
-    supabase.from("classroom_materials").select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, file_name, mime_type, resource_type, storage_path, external_url, is_published, share_with_all, created_at").eq("studio_id", state.roomData.studio_id).eq("mime_type", "application/pdf").not("storage_path", "is", null).order("created_at", { ascending: false }).limit(200),
-    supabase.from("classroom_material_assignments").select("material_id, student_profile_id").eq("studio_id", state.roomData.studio_id).eq("student_profile_id", studentProfileId).limit(500)
+  const studioId = state.roomData?.studio_id;
+  if (!studentProfileId || !studioId) {
+    state.materials = [];
+    $("studio-material-count").textContent = "0 PDF";
+    $("studio-empty-message").textContent = "Kunne ikke finne elevens materialbibliotek for denne timen.";
+    renderRoomMaterialLibrary();
+    return;
+  }
+
+  const [allMaterials, assignmentRows] = await Promise.all([
+    fetchAllMaterialRows(() => supabase.from("classroom_materials")
+      .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, file_name, mime_type, file_size_bytes, resource_type, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
+      .eq("studio_id", studioId)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true }), 500),
+    fetchAllMaterialRows(() => supabase.from("classroom_material_assignments")
+      .select("material_id, student_profile_id")
+      .eq("studio_id", studioId)
+      .eq("student_profile_id", studentProfileId)
+      .order("material_id", { ascending: true }), 500)
   ]);
-  if (results[0].error) throw results[0].error;
-  if (results[1].error) throw results[1].error;
-  const assignedIds = new Set((results[1].data || []).map((row) => row.material_id));
-  state.materials = (results[0].data || []).filter((material) => state.role === "teacher" ? (material.uploader_role === "student" ? material.student_profile_id === studentProfileId : material.share_with_all || assignedIds.has(material.id)) : (material.uploader_role === "student" ? material.student_profile_id === studentProfileId : material.is_published && (material.share_with_all || assignedIds.has(material.id))));
-  for (const material of state.materials) select.add(new Option(material.title || material.file_name || "Noter", material.id));
-  $("studio-material-count").textContent = state.materials.length + " NOTER";
-  if (!state.materials.length) $("studio-empty-message").textContent = state.role === "teacher" ? "Det finnes ingen noter i elevens bibliotek ennå. Last opp noter her, så blir de automatisk tilgjengelige på elevens materialsiden." : "Læreren har ikke delt noter med deg ennå.";
+
+  const assignedIds = new Set(assignmentRows.map((row) => row.material_id));
+  state.materials = allMaterials.filter((material) => state.role === "teacher"
+    ? (material.uploader_role === "student"
+      ? material.student_profile_id === studentProfileId
+      : material.share_with_all || assignedIds.has(material.id))
+    : (material.uploader_role === "student"
+      ? material.student_profile_id === studentProfileId
+      : material.is_published && (material.share_with_all || assignedIds.has(material.id)))
+  ).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  const pdfMaterials = state.materials.filter(isPdfMaterial);
+  for (const material of pdfMaterials) {
+    select.add(new Option(material.title || material.file_name || "Noter", material.id));
+  }
+  $("studio-material-count").textContent = pdfMaterials.length + " PDF";
+  if (!pdfMaterials.length) {
+    $("studio-empty-message").textContent = state.role === "teacher"
+      ? "Det finnes ingen PDF-noter i elevens bibliotek ennå. Alle filtypene vises i Materiell."
+      : "Læreren har ikke delt PDF-noter med deg ennå. Se alle tilgjengelige ressurser under Materiell.";
+  }
+  renderRoomMaterialLibrary();
+
+  if (state.activeMaterial?.id) {
+    state.activeMaterial = state.materials.find((item) => item.id === state.activeMaterial.id) || null;
+  }
+}
+
+function scheduleMaterialRefresh() {
+  window.clearTimeout(state.materialRefreshTimer);
+  state.materialRefreshTimer = window.setTimeout(() => {
+    loadAvailableMaterials().catch((error) => {
+      console.warn("Lesson material library refresh failed", { message: error?.message || "Unknown error" });
+    });
+  }, 180);
+}
+
+function clearStoredMaterialPreview() {
+  if (state.activeFileUrl) URL.revokeObjectURL(state.activeFileUrl);
+  state.activeFileUrl = "";
+  state.activeMediaId = null;
+  state.mediaLastBroadcastAt = 0;
+  const wrap = $("studio-material-preview-wrap");
+  const content = $("studio-material-preview-content");
+  if (wrap) wrap.hidden = true;
+  if (content) content.replaceChildren();
+}
+
+async function broadcastMaterialMediaState() {
+  if (state.role !== "teacher" || !state.activeMediaId || !state.channel) return;
+  const media = $("studio-material-preview-content")?.querySelector("audio,video");
+  if (!media) return;
+  await broadcast("material-media-state", {
+    materialId: state.activeMediaId,
+    currentTime: Number(media.currentTime) || 0,
+    paused: Boolean(media.paused),
+    userId: state.userId,
+    role: state.role
+  });
+}
+
+function attachMaterialMediaSync(media, materialId) {
+  if (state.role !== "teacher") {
+    media.controls = false;
+    return;
+  }
+  media.controls = true;
+  const publish = () => {
+    if (state.activeMediaId !== materialId) return;
+    broadcastMaterialMediaState().catch(() => {});
+  };
+  media.addEventListener("play", publish);
+  media.addEventListener("pause", publish);
+  media.addEventListener("seeked", publish);
+  media.addEventListener("timeupdate", () => {
+    const now = Date.now();
+    if (now - state.mediaLastBroadcastAt < 1400) return;
+    state.mediaLastBroadcastAt = now;
+    publish();
+  });
+}
+
+async function applyRemoteMaterialMediaState(payload) {
+  if (payload.userId === state.userId || payload.materialId !== state.activeMediaId) return;
+  const media = $("studio-material-preview-content")?.querySelector("audio,video");
+  if (!media) return;
+  const currentTime = Math.max(0, Number(payload.currentTime) || 0);
+  if (Number.isFinite(currentTime) && Math.abs(media.currentTime - currentTime) > 1.25) {
+    try { media.currentTime = currentTime; } catch { /* Metadata may not be ready yet. */ }
+  }
+  if (payload.paused) {
+    if (!media.paused) media.pause();
+  } else if (media.paused) {
+    await media.play().catch(() => {
+      const status = $("studio-link-status");
+      if (status) status.textContent = "Trykk på avspilling for å aktivere lyd i nettleseren.";
+    });
+  }
+}
+
+async function openStoredMaterialPreview(material, { announce = true } = {}) {
+  if (!material?.storage_path) throw new Error("Denne ressursen har ingen lagret fil.");
+  const type = material.resource_type;
+  if (!["audio", "video", "image"].includes(type)) {
+    await downloadMaterialFile(material.storage_path, material.file_name || material.title || "Melody-Voice-material");
+    setStatus("Filen er lastet ned.", "success");
+    return true;
+  }
+
+  setStatus("Henter ressursen fra elevens bibliotek …");
+  const { data: file, error } = await supabase.storage.from(MATERIAL_BUCKET).download(material.storage_path);
+  if (error) throw error;
+  if (!file) throw new Error("Filen ble ikke funnet i elevens bibliotek.");
+
+  clearStoredMaterialPreview();
+  clearYouTubePlayer();
+  $("studio-link-frame-wrap").hidden = true;
+  $("studio-link-empty").hidden = true;
+
+  const url = URL.createObjectURL(file);
+  state.activeFileUrl = url;
+  state.activeMediaId = material.id;
+  state.activeMaterial = material;
+  $("studio-material-preview-title").textContent = material.title || material.file_name || "Undervisningsmateriell";
+  $("studio-material-preview-type").textContent = materialTypeLabel(type);
+  const content = $("studio-material-preview-content");
+  content.replaceChildren();
+
+  let preview;
+  if (type === "image") {
+    preview = document.createElement("img");
+    preview.alt = material.title || material.file_name || "Undervisningsbilde";
+    preview.src = url;
+  } else {
+    preview = document.createElement(type === "audio" ? "audio" : "video");
+    preview.preload = "metadata";
+    preview.playsInline = true;
+    preview.src = url;
+    attachMaterialMediaSync(preview, material.id);
+  }
+  content.append(preview);
+  $("studio-material-preview-wrap").hidden = false;
+
+  if (announce && state.role === "teacher") {
+    await broadcast("material-file-open", { materialId: material.id, userId: state.userId, role: state.role });
+  } else if (!announce && state.role === "student") {
+    await broadcast("material-media-ready", { materialId: material.id, userId: state.userId, role: state.role });
+  }
+  setStatus("Ressursen er åpnet i undervisningsrommet.", "success");
+  return true;
+}
+
+async function openRoomMaterial(material, { announce = true } = {}) {
+  if (!material) return false;
+  state.activeMaterial = material;
+
+  if (isPdfMaterial(material)) {
+    clearStoredMaterialPreview();
+    window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
+    $("studio-material-select").value = material.id;
+    await openMaterial(material, { announce });
+    return true;
+  }
+
+  if (material.resource_type === "link" && material.external_url) {
+    clearStoredMaterialPreview();
+    window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+    return applyResourceLink(material.external_url, { announce });
+  }
+
+  if (material.storage_path && ["audio", "video", "image"].includes(material.resource_type)) {
+    window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+    return openStoredMaterialPreview(material, { announce });
+  }
+
+  if (material.storage_path) {
+    await downloadMaterialFile(material.storage_path, material.file_name || material.title || "Melody-Voice-material");
+    setStatus("Filen er lastet ned til enheten din.", "success");
+    return true;
+  }
+
+  setStatus("Denne ressursen har ingen tilgjengelig fil eller lenke.", "warning");
+  return false;
 }
 
 async function uploadPdfToStudentLibrary(file) {
@@ -744,6 +1044,8 @@ async function uploadPdfToStudentLibrary(file) {
 }
 async function openMaterial(material, { announce = true, pageNumber = 1 } = {}) {
   if (!material?.storage_path) throw new Error("Denne ressursen har ingen PDF-fil.");
+  clearStoredMaterialPreview();
+  clearYouTubePlayer();
   setStatus("Åpner noter …");
   $("studio-score-empty").hidden = true;
   $("studio-pdf-page-shell").hidden = true;
@@ -1298,6 +1600,7 @@ function attachKeyboardShortcuts() {
 }
 
 async function applyResourceLink(value, { announce = true, sourceUserId = null } = {}) {
+  clearStoredMaterialPreview();
   let resource;
   try {
     resource = resolveResourceEmbed(value);
@@ -1409,6 +1712,18 @@ function attachEvents() {
 
   $("studio-piano-audio").addEventListener("click", () => { ensureAudio(); });
 
+  $("studio-material-library-list")?.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-room-material-open]");
+    if (!button) return;
+    const material = state.materials.find((item) => item.id === button.dataset.roomMaterialOpen);
+    if (!material) return;
+    try {
+      await openRoomMaterial(material);
+    } catch (error) {
+      console.error("Could not open lesson library item", { message: error?.message || "Unknown error" });
+      setStatus("Kunne ikke åpne ressursen. Kontroller at du har tilgang.", "error");
+    }
+  });
   $("studio-material-select").addEventListener("change", () => {
     const material = state.materials.find((item) => item.id === $("studio-material-select").value);
     $("studio-open-pdf").disabled = !material;
@@ -1558,6 +1873,8 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
       state.remoteVisualNotes.clear();
       state.pianoAudioViaMeeting = false;
       clearYouTubePlayer();
+      clearStoredMaterialPreview();
+      window.clearTimeout(state.materialRefreshTimer);
       state.pianoInstrument?.dispose?.();
       if (state.ownsAudioContext) state.audioContext?.close?.().catch(() => {});
       state.audioContext = null;
