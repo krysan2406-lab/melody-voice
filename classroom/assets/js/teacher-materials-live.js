@@ -2,7 +2,7 @@ import { supabase } from "./core/supabase-client.js?v=20261209-2";
 import {
   createMaterialId, makeMaterialStoragePath, inspectMaterialFile,
   uploadMaterialFile, downloadMaterialFile, removeMaterialFile,
-  formatMaterialSize, materialTypeLabel, materialIcon, explainMaterialError
+  formatMaterialSize, materialTypeLabel, materialIcon, isYouTubeUrl, explainMaterialError
 } from "./classroom-materials-common.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,14 +17,59 @@ const CATEGORIES = {
 };
 const TYPE_MAP = {
   pdf: "document", audio: "audio", video: "video", sheet: "sheet_music",
-  link: "link", exercise: "exercise", midi: "midi"
+  link: "link", exercise: "exercise", midi: "midi", image: "image", archive: "archive"
 };
+const RESOURCE_TYPES = [
+  { value: "pdf", label: "PDF / dokument", resource: "document" },
+  { value: "audio", label: "Lyd / opptak", resource: "audio" },
+  { value: "video", label: "Video", resource: "video" },
+  { value: "sheet", label: "Noter", resource: "sheet_music" },
+  { value: "link", label: "YouTube / lenke", resource: "link" },
+  { value: "exercise", label: "Øvelse / oppgave", resource: "exercise" },
+  { value: "midi", label: "MIDI", resource: "midi" },
+  { value: "image", label: "Bilde", resource: "image" },
+  { value: "archive", label: "ZIP / arkiv", resource: "archive" }
+];
 const ACCEPT = ".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.aiff,.aif,.opus,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp,.heic,.svg,.musicxml,.xml,.mxl,.mscz,.mscx,.sib,.mus,.musx,.ly,.abc,.gp,.gp3,.gp4,.gp5,.gp6,.gp7,.gp8,.mid,.midi,.zip,.rar,.7z";
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
+}
+function setResourceType(value) {
+  const select = $("materialType");
+  if (!select || !RESOURCE_TYPES.some((item) => item.value === value)) return;
+  select.value = value;
+  document.querySelectorAll("[data-resource-choice]").forEach((button) => {
+    const active = button.dataset.resourceChoice === value;
+    button.classList.toggle("is-selected", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  const isLink = value === "link";
+  $("materialFileField").hidden = isLink;
+  $("materialUrlField").hidden = !isLink;
+  $("materialUrlInput").required = isLink;
+  if (isLink) {
+    $("materialFileInput").value = "";
+    state.selectedFile = null;
+    fileDisplay(null);
+  } else {
+    $("materialUrlInput").value = "";
+  }
+}
+function renderResourceTypeChoices() {
+  $("materialTypeChoices").innerHTML = RESOURCE_TYPES.map((item) => `
+    <button type="button" class="material-type-choice" data-resource-choice="${item.value}" aria-pressed="${item.value === "pdf"}">
+      <span class="material-type-choice-icon">${materialIcon(item.resource, "")}</span>
+      <span>${esc(item.label)}</span>
+    </button>`).join("");
+  $("materialTypeChoices").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-resource-choice]");
+    if (button) setResourceType(button.dataset.resourceChoice);
+  });
+  setResourceType("pdf");
 }
 function studentName(student) {
   return student?.preferred_name?.trim() || "Elev";
@@ -177,7 +222,7 @@ function renderMaterials() {
     const downloadButton = item.storage_path
       ? `<button type="button" data-download-material="${item.id}">Last ned fil ↓</button>`
       : item.external_url
-        ? `<a href="${esc(item.external_url)}" target="_blank" rel="noopener noreferrer">Åpne ressurs ↗</a>`
+        ? `<a href="${esc(item.external_url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${isYouTubeUrl(item.external_url) ? "Se YouTube-video ↗" : "Åpne lenke ↗"}</a>`
         : '<span class="no-file">Ingen fil</span>';
     const statusLabel = fromStudent
       ? (item.reviewed_at ? "GJENNOMGÅTT" : "NY INNSENDING")
@@ -191,7 +236,7 @@ function renderMaterials() {
     return `
       <article class="material-library-card ${fromStudent ? "is-student-submission" : "is-teacher-resource"}">
         <div class="material-card-art ${item.subject === "piano" ? "art-piano" : "art-voice"}">
-          <span>${materialIcon(item.resource_type, item.subject)}</span><small>${subject}</small><i>${esc(item.category || materialTypeLabel(item.resource_type))}</i>
+          <span>${materialIcon(item.resource_type, item.subject, item.external_url)}</span><small>${subject}</small><i>${esc(item.category || materialTypeLabel(item.resource_type))}</i>
         </div>
         <div class="material-library-copy">
           <div class="material-card-meta"><span>${esc(materialTypeLabel(item.resource_type))}</span><b class="${fromStudent ? (item.reviewed_at ? "published" : "draft") : (item.is_published ? "published" : "draft")}">${statusLabel}</b></div>
@@ -317,6 +362,7 @@ function openModal(studentId = state.selectedStudentId) {
   form.reset();
   state.selectedFile = null;
   fileDisplay(null);
+  setResourceType("pdf");
   setFeedback("");
   renderStudentPicker(student.id);
   const registeredSubjects = studentSubjects(student);
@@ -332,6 +378,7 @@ function closeModal() {
   $("materialForm").reset();
   state.selectedFile = null;
   fileDisplay(null);
+  setResourceType("pdf");
   setFeedback("");
 }
 async function submitMaterial(event) {
@@ -339,25 +386,38 @@ async function submitMaterial(event) {
   const form = $("materialForm");
   const data = new FormData(form);
   const url = String(data.get("url") || "").trim();
+  const selectedType = String(data.get("type") || "pdf");
   const studentId = state.selectedStudentId;
   const student = state.students.find((entry) => entry.id === studentId);
   const file = state.selectedFile;
   let details = null;
+  let externalUrl = null;
 
   if (!student) { setFeedback("Velg én elev før du lagrer materiell.", true); return; }
-  if (url) {
-    try { const parsed = new URL(url); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error(); }
-    catch { setFeedback("Bruk en gyldig lenke som starter med https://", true); return; }
+  if (selectedType === "link") {
+    if (!url) { setFeedback("Lim inn YouTube-lenken eller en ekstern HTTPS-adresse.", true); return; }
+    if (file) { setFeedback("Fjern filen før du lagrer en ekstern lenke.", true); return; }
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) throw new Error();
+      externalUrl = parsed.href;
+    } catch {
+      setFeedback("Bruk en gyldig HTTPS-lenke. YouTube-lenker som youtube.com og youtu.be støttes.", true);
+      return;
+    }
+  } else {
+    if (!file) { setFeedback("Last opp en fil eller velg YouTube / lenke som type ressurs.", true); return; }
+    try { details = inspectMaterialFile(file); }
+    catch (error) { setFeedback(error.message, true); return; }
   }
-  if (!file && !url) { setFeedback("Last opp en fil eller legg til en ekstern lenke før du lagrer.", true); return; }
-  try { if (file) details = inspectMaterialFile(file); }
-  catch (error) { setFeedback(error.message, true); return; }
 
   const materialId = createMaterialId();
   const storagePath = file ? makeMaterialStoragePath(state.studioId, materialId, details) : null;
-  const selectedType = String(data.get("type") || "pdf");
-  let resourceType = file ? (["audio", "video", "midi", "sheet_music", "archive"].includes(details.resourceType) ? details.resourceType : (TYPE_MAP[selectedType] || details.resourceType)) : "link";
+  let resourceType = selectedType === "link"
+    ? "link"
+    : (details.resourceType || TYPE_MAP[selectedType] || "document");
   if (file && selectedType === "exercise" && details.resourceType === "document") resourceType = "exercise";
+  if (file && selectedType === "sheet" && details.resourceType === "document") resourceType = "sheet_music";
   const item = {
     id: materialId, studio_id: state.studioId, student_profile_id: null,
     uploaded_by: state.user.id, uploader_role: "teacher",
@@ -370,7 +430,7 @@ async function submitMaterial(event) {
     mime_type: details?.mimeType || null,
     file_size_bytes: file?.size || null,
     storage_path: storagePath,
-    external_url: url || null,
+    external_url: externalUrl,
     is_published: false,
     share_with_all: false
   };
@@ -484,6 +544,7 @@ $("emptyAddMaterial").addEventListener("click", () => openModal());
 $("closeMaterialModal").addEventListener("click", closeModal);
 $("cancelMaterialModal").addEventListener("click", closeModal);
 $("materialForm").addEventListener("submit", submitMaterial);
+renderResourceTypeChoices();
 $("studentSearch").addEventListener("input", renderStudentSearch);
 $("studentSearchResults").addEventListener("click", (event) => {
   const button = event.target.closest("[data-select-student]");
@@ -508,12 +569,27 @@ document.querySelectorAll("[data-subject-choice]").forEach((button) =>
 const dropzone = $("materialDropzone"), fileInput = $("materialFileInput"), modal = $("materialModal");
 function acceptFile(file) {
   if (!file) return;
-  try { inspectMaterialFile(file); }
+  if ($("materialType").value === "link") {
+    setFeedback("For en YouTube-lenke trenger du ikke å laste opp en fil.", true);
+    return;
+  }
+  let details;
+  try { details = inspectMaterialFile(file); }
   catch (error) { setFeedback(error.message, true); return; }
   const transfer = new DataTransfer();
   transfer.items.add(file);
   fileInput.files = transfer.files;
   fileDisplay(file);
+
+  if (details.resourceType === "document") {
+    if (!["exercise", "sheet"].includes($("materialType").value)) setResourceType("pdf");
+  } else {
+    const detectedOption = {
+      audio: "audio", video: "video", sheet_music: "sheet",
+      midi: "midi", image: "image", archive: "archive"
+    }[details.resourceType];
+    if (detectedOption) setResourceType(detectedOption);
+  }
   setFeedback("");
 }
 dropzone.addEventListener("click", () => fileInput.click());
