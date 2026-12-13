@@ -27,7 +27,18 @@ function esc(value) {
   })[char]);
 }
 function studentName(student) {
-  return student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
+  return student?.preferred_name?.trim() || "Elev";
+}
+function studentSubjects(student) {
+  const stored = Array.isArray(student?.subjects) ? student.subjects : [];
+  return ["voice", "piano"].filter((subject) => stored.includes(subject));
+}
+function studentSubjectsLabel(student) {
+  const subjects = studentSubjects(student);
+  if (subjects.length === 2) return "Vokal og piano";
+  if (subjects[0] === "voice") return "Vokal";
+  if (subjects[0] === "piano") return "Piano";
+  return "Fag ikke registrert";
 }
 function setFeedback(message, isError = false) {
   const node = $("materialFeedback");
@@ -62,7 +73,7 @@ function setSubject(subject) {
 function renderStudentSearch() {
   const query = $("studentSearch").value.trim().toLocaleLowerCase("no");
   const matches = state.students.filter((student) =>
-    `${studentName(student)} ${student.email || ""}`.toLocaleLowerCase("no").includes(query)
+    `${studentName(student)} ${studentSubjectsLabel(student)}`.toLocaleLowerCase("no").includes(query)
   );
   const host = $("studentSearchResults");
   host.innerHTML = matches.length ? matches.map((student) => {
@@ -70,7 +81,7 @@ function renderStudentSearch() {
     return `
       <button type="button" role="option" aria-selected="${selected}" data-select-student="${student.id}">
         <span class="student-result-avatar">${esc(studentName(student).charAt(0).toLocaleUpperCase("no"))}</span>
-        <span><strong>${esc(studentName(student))}</strong><small>${esc(student.email || "")}</small></span>
+        <span><strong>${esc(studentName(student))}</strong><small>${esc(studentSubjectsLabel(student))}</small></span>
         <i>${selected ? "Valgt" : "Åpne elev"}</i>
       </button>`;
   }).join("") : '<p class="picker-empty">Ingen elever funnet.</p>';
@@ -95,12 +106,12 @@ function renderSelectedStudent(student) {
   panel.innerHTML = `
     <div class="materials-profile-main">
       <span class="materials-profile-avatar">${esc(studentName(student).charAt(0).toLocaleUpperCase("no"))}</span>
-      <div><p class="eyebrow">ELEVENS MATERIALLIBRARY</p><h3>${esc(studentName(student))}</h3><p>${esc(student.email || "E-post ikke registrert")}</p></div>
+      <div><p class="eyebrow">ELEVENS MATERIALLIBRARY</p><h3>${esc(studentName(student))}</h3><p>${esc(studentSubjectsLabel(student))}</p></div>
     </div>
     <div class="materials-profile-stats">
       <div><span>RESSURSER</span><strong>${assignedCount}</strong><small>Fra både elev og lærer</small></div>
       <div><span>NYE INNSENDINGER</span><strong>${state.materials.filter((item) => item.uploader_role === "student" && item.student_profile_id === student.id && !item.reviewed_at).length}</strong><small>Venter på gjennomgang</small></div>
-      <div><span>FAGOMRÅDER</span><strong>Vokal / piano</strong><small>Filtreres i biblioteket</small></div>
+      <div><span>UNDERVISNINGSFAG</span><strong>${esc(studentSubjectsLabel(student))}</strong><small>Registrert på elevprofilen</small></div>
     </div>
     <button class="materials-primary-btn" id="addMaterialForStudent" type="button"><span>＋</span> Legg til materiell</button>`;
   $("addMaterialForStudent").addEventListener("click", () => openModal(student.id));
@@ -308,7 +319,8 @@ function openModal(studentId = state.selectedStudentId) {
   fileDisplay(null);
   setFeedback("");
   renderStudentPicker(student.id);
-  setSubject(student.subject === "piano" ? "piano" : "voice");
+  const registeredSubjects = studentSubjects(student);
+  setSubject(registeredSubjects.includes("voice") ? "voice" : registeredSubjects.includes("piano") ? "piano" : "voice");
   $("materialModalTitle").textContent = "Legg til materiell for " + studentName(student);
   $("materialModal").hidden = false;
   document.body.classList.add("modal-open");
@@ -423,7 +435,7 @@ async function initialize() {
     const memberIds = (members || []).map((member) => member.id);
     if (memberIds.length) {
       const { data: students, error: studentsError } = await supabase.from("student_profiles")
-        .select("id, studio_member_id, preferred_name, email")
+        .select("id, studio_member_id, preferred_name, email, subjects")
         .eq("studio_id", state.studioId).in("studio_member_id", memberIds)
         .order("preferred_name", { ascending: true });
       if (studentsError) throw studentsError;
