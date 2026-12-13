@@ -1324,3 +1324,71 @@ body.modal-open{overflow:hidden}
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* Dark theme refinement for dashboard calendar and student inbox preview. */
+:root[data-theme="dark"] .teacher-calendar-overview{
+  border-color:var(--line);
+  background:linear-gradient(145deg,#2b2823 0%,#25221e 100%);
+}
+:root[data-theme="dark"] .teacher-calendar-nav,
+:root[data-theme="dark"] .teacher-calendar-today,
+:root[data-theme="dark"] .teacher-calendar-view-switch{
+  border-color:#51483b;
+  background:#211f1b;
+  color:#d6c4a9;
+}
+:root[data-theme="dark"] .teacher-calendar-view-switch button{color:#c0b4a3}
+:root[data-theme="dark"] .teacher-calendar-view-switch button.is-active{
+  border-color:#786447;
+  background:#44392b;
+  color:#f0e4d2;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .teacher-calendar-weekdays span{color:#a99d8d}
+:root[data-theme="dark"] .teacher-calendar-day{
+  border-color:#484137;
+  background:#332f29;
+  color:#e8dfd2;
+}
+:root[data-theme="dark"] .teacher-calendar-day:hover{
+  border-color:#9b805d;
+  background:#40382e;
+}
+:root[data-theme="dark"] .teacher-calendar-day.is-outside{
+  border-color:transparent;
+  background:transparent;
+  color:#8e8579;
+}
+:root[data-theme="dark"] .teacher-calendar-day.is-today{
+  border-color:#b89a72;
+}
+:root[data-theme="dark"] .teacher-calendar-day.is-selected{
+  border-color:#b89a72;
+  background:#514332;
+  box-shadow:inset 0 0 0 1px rgba(197,167,125,.16);
+}
+:root[data-theme="dark"] .teacher-calendar-day.is-selected .teacher-calendar-day-number{color:#f5e8d5}
+:root[data-theme="dark"] .teacher-calendar-day-meta{color:#d0b58d}
+:root[data-theme="dark"] .teacher-calendar-day-meta i{background:#c1a27a}
+:root[data-theme="dark"] .teacher-calendar-selection{border-color:var(--line)}
+:root[data-theme="dark"] .teacher-calendar-selection-heading>span{color:#c1a27a}
+:root[data-theme="dark"] .teacher-inbox-fixed>.teacher-inbox-preview{
+  border-color:var(--line);
+  background:linear-gradient(145deg,#2b2823 0%,#25221e 100%);
+}
+:root[data-theme="dark"] .teacher-live-empty{
+  border-color:rgba(197,167,125,.22);
+  background:linear-gradient(145deg,rgba(68,58,45,.92),rgba(43,39,33,.94));
+}
+:root[data-theme="dark"] .teacher-live-empty-mark{
+  border-color:rgba(197,167,125,.42);
+  background:rgba(197,167,125,.08);
+  color:#d2b58c;
+}
+:root[data-theme="dark"] .teacher-live-empty strong{color:#f0e7dc}
+:root[data-theme="dark"] .teacher-live-empty p{color:#bfb4a5}
+:root[data-theme="dark"] .teacher-inbox-row{border-color:var(--line)}
+:root[data-theme="dark"] .teacher-inbox-copy strong{color:#eee5d9}
+:root[data-theme="dark"] .teacher-inbox-copy small,
+:root[data-theme="dark"] .teacher-inbox-row time{color:#b9afa1}
