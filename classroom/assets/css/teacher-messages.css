@@ -6,3 +6,23 @@
 .messages-compose>small[data-error="true"]{color:#a24e3d}
 .messages-compose>small:not([data-error="true"]){color:#9a8f81}
 .messages-demo-footnote{margin-top:12px}
+
+
+/* Collapsible conversation inbox — shared teacher/student behavior */
+.messages-inbox-toggle{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;color:#9b7c54;background:transparent;cursor:pointer;transition:background .2s,border-color .2s,color .2s,transform .25s}
+.messages-inbox-toggle:hover{border-color:#b89a73;color:#806344;background:#f4eee5}
+.messages-inbox-toggle svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.messages-workspace.is-inbox-collapsed{grid-template-columns:68px minmax(0,1fr)}
+.messages-workspace.is-inbox-collapsed .messages-inbox{align-items:stretch}
+.messages-workspace.is-inbox-collapsed .messages-inbox-head{justify-content:center;padding:16px 8px 14px}
+.messages-workspace.is-inbox-collapsed .messages-inbox-head>div,.messages-workspace.is-inbox-collapsed .messages-search{display:none}
+.messages-workspace.is-inbox-collapsed .messages-inbox-toggle{transform:rotate(180deg)}
+.messages-workspace.is-inbox-collapsed .messages-thread-list{justify-items:center;overflow:visible}
+.messages-workspace.is-inbox-collapsed .messages-thread:not(.is-selected){display:none}
+.messages-workspace.is-inbox-collapsed .messages-thread.is-selected{justify-content:center;width:100%;padding:12px 5px;border-top:1px solid #eee8de;border-right:0;border-bottom:0;border-left:0;background:transparent;box-shadow:none}
+.messages-workspace.is-inbox-collapsed .messages-thread-copy,.messages-workspace.is-inbox-collapsed .messages-thread-meta{display:none}
+.messages-workspace.is-inbox-collapsed .messages-thread.is-selected .messages-person-avatar{width:38px;height:38px;flex-basis:38px}
+.messages-workspace.is-inbox-collapsed .student-teacher-contact{justify-content:center;padding:12px 5px}
+.messages-workspace.is-inbox-collapsed .student-contact-status,.messages-workspace.is-inbox-collapsed .student-inbox-note{display:none}
+@media(max-width:650px){.messages-inbox-toggle{display:none}.messages-workspace.is-inbox-collapsed{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.messages-inbox-toggle{transition:none}}
