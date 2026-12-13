@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
-  <link rel="stylesheet" href="./assets/css/teacher-messages.css?v=20261209-1">
+  <link rel="stylesheet" href="./assets/css/teacher-messages.css?v=20261213-2">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
 </head><body>
@@ -102,8 +102,8 @@
         </div>
       </header>
 <div class="messages-page-content">
-<section class="messages-welcome"><div><p class="eyebrow">KOMMUNIKASJON</p><h1>Meldinger</h1><p>Hold kontakten med elevene dine på ett sted.</p></div><span class="messages-secure-note"><i></i> Privat lærerrom</span></section>
-<section class="messages-workspace"><aside class="messages-inbox"><div class="messages-inbox-head"><div><p class="eyebrow">INNBOKS</p><h2>Samtaler</h2></div><span class="messages-count" id="teacherUnreadCount">00</span></div><label class="messages-search"><span>⌕</span><input id="teacherMessageSearch" type="search" placeholder="Søk etter elev..."></label><div class="messages-thread-list" id="teacherThreadList"></div></aside>
+<section class="messages-welcome"><div><p class="eyebrow">KOMMUNIKASJON</p><h1>Meldinger</h1><p>Hold kontakten med elevene dine på ett sted.</p></div></section>
+<section class="messages-workspace"><aside class="messages-inbox"><div class="messages-inbox-head"><div><p class="eyebrow">INNBOKS</p><h2>Samtaler</h2></div><button class="messages-inbox-toggle" type="button" data-inbox-toggle aria-expanded="true" aria-controls="teacherThreadList" aria-label="Skjul innboks" title="Skjul innboks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div><label class="messages-search"><span>⌕</span><input id="teacherMessageSearch" type="search" placeholder="Søk etter elev..."></label><div class="messages-thread-list" id="teacherThreadList"></div></aside>
 <section class="messages-chat" aria-label="Samtale"><div class="messages-chat-empty" id="teacherChatEmpty"><span class="messages-empty-icon">✉</span><h2>Velg en samtale</h2><p>Velg en elev fra listen for å lese og svare på meldinger.</p></div><div class="messages-chat-active" id="teacherChatActive" hidden><header class="messages-chat-header"><span class="messages-person-avatar" id="teacherChatAvatar">E</span><div><strong id="teacherChatName">Elev</strong><small id="teacherChatMeta">Elev · Vokal</small></div><span class="messages-online-label" id="teacherMessageSyncStatus">Kobler til Supabase…</span></header><div class="messages-chat-feed" id="teacherChatFeed" aria-live="polite"></div><form class="messages-compose" id="teacherMessageForm"><textarea id="teacherMessageInput" rows="1" maxlength="2000" placeholder="Skriv en melding..." required></textarea><button type="submit"><span>Send</span><b>↗</b></button><small id="teacherMessageFeedback" role="status" aria-live="polite">Meldingen vises i elevens Classroom-konto.</small></form></div></section></section>
 <p class="messages-demo-footnote">Meldinger lagres sikkert og synkroniseres mellom lærer- og elevkontoen.</p></div></main>
   </div>
@@ -113,7 +113,8 @@
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261211-1"></script>
-  <script type="module" src="./assets/js/teacher-messages-live.js?v=20261211-1"></script>
+  <script src="./assets/js/messages-inbox-collapse.js?v=20261213-1" defer></script>
+  <script type="module" src="./assets/js/teacher-messages-live.js?v=20261213-2"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
 </body>
 </html>
