@@ -369,3 +369,23 @@
     transition: none !important;
   }
 }
+
+/* Compact shared light/dark appearance control */
+.lesson-theme-toggle{
+  display:inline-flex;align-items:center;gap:3px;padding:3px;
+  border:1px solid var(--line);border-radius:4px;background:var(--paper)
+}
+.lesson-theme-toggle button{
+  display:grid;place-items:center;width:28px;height:26px;padding:0;
+  border:0;border-radius:3px;color:var(--muted);background:transparent;
+  cursor:pointer;font:500 16px/1 Manrope,sans-serif;
+  transition:color .2s ease,background .2s ease
+}
+.lesson-theme-toggle button[aria-pressed="true"]{
+  color:#fffaf2;background:var(--bronze-dark)
+}
+.lesson-theme-toggle button:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+@media(max-width:620px){
+  .lesson-header-actions{gap:8px}
+  .lesson-theme-toggle button{width:25px;height:25px}
+}
