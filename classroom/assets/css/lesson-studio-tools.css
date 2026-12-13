@@ -354,3 +354,37 @@
 #studio-upload-pdf-status[data-state=success]{color:#9eb795}
 #studio-upload-pdf-status[data-state=error]{color:#d58a7d}
 @media(max-width:600px){.studio-library-row{grid-template-columns:minmax(0,1fr)}.studio-library-row>button{min-height:34px}.studio-library-actions{align-items:flex-start;flex-direction:column}}
+
+/* Live lesson materials library: all resources assigned to the current student. */
+.studio-material-library{display:grid;gap:8px;min-width:0}
+.studio-material-library-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#8a7a65;font-size:8px;font-weight:700;letter-spacing:.12em}
+.studio-material-library-head span:last-child{color:#a19380;font-size:7px;font-weight:500}
+.studio-material-library-list{display:grid;gap:6px;max-height:min(34vh,310px);min-height:0;overflow:auto;padding:1px 4px 1px 1px;overscroll-behavior:contain}
+.studio-material-library-list:empty{display:none}
+.studio-material-item{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-width:0;min-height:57px;padding:8px 10px;border:1px solid #e3dacd;border-radius:4px;background:rgba(255,253,250,.84);color:#4b4338;text-align:left;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s}
+.studio-material-item:hover{border-color:#b99a72;background:#fffdfa;transform:translateY(-1px)}
+.studio-material-item.is-active{border-color:#a68a66;background:#f2eadf;box-shadow:inset 0 0 0 1px rgba(166,138,102,.13)}
+.studio-material-item-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(166,138,102,.2);border-radius:4px;color:#9b805e;background:#f5efe6;line-height:0}
+.studio-material-item-icon svg{display:block;width:22px;height:22px}
+.studio-material-item-copy{display:grid;gap:4px;min-width:0}
+.studio-material-item-copy strong{overflow:hidden;color:#39342d;font:500 17px/1.1 'Cormorant Garamond',Georgia,serif;text-overflow:ellipsis;white-space:nowrap}
+.studio-material-item-copy small{overflow:hidden;color:#8b8174;font-size:8px;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+.studio-material-item-side{display:grid;justify-items:end;gap:4px}
+.studio-material-item-side small{color:#8c806f;font-size:7px;font-weight:700;letter-spacing:.07em;white-space:nowrap}
+.studio-material-item-side b{color:#756044;font-size:7px;letter-spacing:.1em}
+.studio-material-item-side em{color:#a09382;font-size:7px;font-style:normal;white-space:nowrap}
+.studio-material-library-empty{margin:0;padding:17px 12px;border:1px dashed #d8cbbb;border-radius:4px;color:#8c806e;font-size:9px;text-align:center}
+.studio-material-library-empty[hidden]{display:none!important}
+.studio-material-preview{display:grid;gap:8px;padding:12px;border:1px solid #ded4c6;border-radius:4px;background:rgba(255,253,250,.8)}
+.studio-material-preview[hidden]{display:none!important}
+.studio-material-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studio-material-preview-head strong{overflow:hidden;color:#493e31;font:500 18px 'Cormorant Garamond',Georgia,serif;text-overflow:ellipsis;white-space:nowrap}
+.studio-material-preview-head span{color:#8f806d;font-size:8px;letter-spacing:.08em}
+.studio-material-preview-content{display:grid;place-items:center;min-height:0;overflow:hidden;border-radius:3px;background:#211f1b}
+.studio-material-preview-content video,.studio-material-preview-content img{display:block;width:100%;max-height:min(48vh,440px);object-fit:contain;background:#211f1b}
+.studio-material-preview-content audio{display:block;width:min(100%,620px);margin:18px auto}
+.studio-link-manual{padding:9px 11px;border:1px solid #e0d6c8;border-radius:4px;background:rgba(255,253,250,.65)}
+.studio-link-manual summary{color:#7d6b54;font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.studio-link-manual .studio-link-form{margin-top:10px}
+@media(max-width:620px){.studio-material-library-list{max-height:32vh}.studio-material-item{grid-template-columns:31px minmax(0,1fr) auto;gap:7px;padding:7px}.studio-material-item-icon{width:30px;height:30px}.studio-material-item-icon svg{width:19px;height:19px}.studio-material-item-copy strong{font-size:15px}.studio-material-item-copy small{font-size:7px}.studio-material-item-side em{display:none}}
+@media(prefers-reduced-motion:reduce){.studio-material-item{transition:none}}
