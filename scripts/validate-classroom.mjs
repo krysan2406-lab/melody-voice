@@ -550,6 +550,53 @@ if (studentModalKeyframes !== 1) {
   errors.push(`teacher-students.css: expected one active student-modal-in keyframe definition, found ${studentModalKeyframes}`);
 }
 
+/* Transactional email notifications for classroom messages. */
+const emailWorkerPath = path.join(ROOT, 'supabase', 'functions', 'send-classroom-message-emails', 'index.ts');
+const emailMigrationPath = path.join(ROOT, 'supabase', 'migrations', '20261213150000_add_classroom_message_email_notifications.sql');
+const emailDispatchMigrationPath = path.join(ROOT, 'supabase', 'migrations', '20261213151000_use_vault_token_for_classroom_email_dispatch.sql');
+const emailWorker = fs.existsSync(emailWorkerPath) ? fs.readFileSync(emailWorkerPath, 'utf8') : '';
+const emailMigration = fs.existsSync(emailMigrationPath) ? fs.readFileSync(emailMigrationPath, 'utf8') : '';
+const emailDispatchMigration = fs.existsSync(emailDispatchMigrationPath) ? fs.readFileSync(emailDispatchMigrationPath, 'utf8') : '';
+const studentMessagesLive = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'student-messages-live.js'), 'utf8');
+const teacherMessagesLive = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'teacher-messages-live.js'), 'utf8');
+for (const required of [
+  'classroom_message_email_outbox',
+  'classroom_messages_enqueue_email_notifications',
+  'after insert on public.classroom_messages',
+  "member.role in ('owner', 'teacher')",
+  'public.claim_classroom_message_email_outbox',
+  'vault.decrypted_secrets'
+]) {
+  if (!emailMigration.toLowerCase().includes(required.toLowerCase())) {
+    errors.push(`classroom email migration: missing secure outbox/recipient dispatch behavior: ${required}`);
+  }
+}
+for (const required of [
+  'x-classroom-email-hook-secret',
+  'verify_classroom_message_email_hook_secret',
+  'claim_classroom_message_email_outbox',
+  'RESEND_API_KEY',
+  'RESEND_FROM_EMAIL',
+  'APP_BASE_URL',
+  'Idempotency-Key',
+  'text: email.text',
+  'white-space:pre-wrap',
+  'student-messages.html',
+  'teacher-messages.html?student='
+]) {
+  if (!emailWorker.includes(required)) errors.push(`send-classroom-message-emails: missing secure/full-message email behavior: ${required}`);
+}
+if (emailWorker.includes('Authorization")') || emailWorker.includes('student_profiles.email')) {
+  errors.push('send-classroom-message-emails: do not trust browser-provided recipient identity or require a public API key when using the Vault hook token');
+}
+if (!emailDispatchMigration.includes('x-classroom-email-hook-secret') ||
+    emailDispatchMigration.includes('classroom_message_email_anon_key')) {
+  errors.push('classroom email dispatch migration: invoke the worker using only the private Vault hook token');
+}
+if (!studentMessagesLive.includes('.from("classroom_messages").insert') ||
+    !teacherMessagesLive.includes('.from("classroom_messages").insert')) {
+  errors.push('classroom messages: both student and teacher must continue writing to the same database message table');
+}
 
 if (errors.length) {
   console.error(errors.map(error => `✗ ${error}`).join('\n'));
