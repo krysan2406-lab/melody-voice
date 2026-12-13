@@ -67,3 +67,20 @@
 :root[data-theme="dark"] .package-lesson small{color:#a99f92}
 :root[data-theme="dark"] .package-lesson.is-complete{border-color:#786143;background:#403729}
 :root[data-theme="dark"] .package-lesson.is-complete b,:root[data-theme="dark"] .package-lesson.is-complete small{color:#e0c79f}
+
+/* Lesson room page chrome follows the shared classroom appearance preference. */
+:root[data-theme="dark"] .page-shell{color:var(--ink)}
+:root[data-theme="dark"] .topbar{border-color:var(--line);background:rgba(33,31,28,.94)}
+:root[data-theme="dark"] .topbar-note{color:var(--ink)}
+:root[data-theme="dark"] .preview-status{color:#c6b9a7}
+:root[data-theme="dark"] .lesson-welcome h1{color:var(--ink)}
+:root[data-theme="dark"] .lesson-welcome-copy,
+:root[data-theme="dark"] .lesson-session-meta{color:var(--muted)}
+:root[data-theme="dark"] .lesson-logout-link{border-color:var(--line);color:var(--bronze);background:#25221e}
+:root[data-theme="dark"] .lesson-logout-link:hover{background:#39342c}
+:root[data-theme="dark"] .lesson-theme-toggle{border-color:var(--line);background:#25221e}
+:root[data-theme="dark"] .lesson-theme-toggle button{color:var(--muted)}
+:root[data-theme="dark"] .lesson-theme-toggle button[aria-pressed="true"]{color:#211f1c;background:var(--bronze)}
+:root[data-theme="dark"] .lesson-workspace-frame{border-color:var(--line)}
+:root[data-theme="dark"] .workspace-callbar{border-color:var(--line);background:#211f1c}
+:root[data-theme="dark"] .workspace-call-status{color:#c4b9aa}
