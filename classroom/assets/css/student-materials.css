@@ -55,3 +55,20 @@
 .student-submission-open{flex:0 0 auto;padding:6px 9px;border:1px solid var(--line);border-radius:3px;color:var(--bronze-dark);background:transparent;font:700 8px Manrope,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
 .student-submission-open:hover{border-color:var(--bronze);background:var(--paper)}
 .student-submission-open:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+
+
+/* Fine-line material type icons in the student resource library. */
+.student-shared-icon,
+.student-submission-icon{
+  line-height:0;
+}
+.student-shared-icon svg{
+  display:block;
+  width:26px;
+  height:26px;
+}
+.student-submission-icon svg{
+  display:block;
+  width:18px;
+  height:18px;
+}
