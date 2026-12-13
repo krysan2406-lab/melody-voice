@@ -4,7 +4,7 @@
   const toggle = inbox?.querySelector("[data-inbox-toggle]");
   if (!workspace || !inbox || !toggle) return;
 
-  const storageKey = document.body.classList.contains("student-page")
+  const storageKey = Boolean(document.getElementById("studentTeacherContact"))
     ? "melodyVoiceStudentMessagesInboxCollapsedV1"
     : "melodyVoiceTeacherMessagesInboxCollapsedV1";
   const desktop = () => window.matchMedia("(min-width: 651px)").matches;
