@@ -576,8 +576,13 @@ async function connectWorkspaceChannel() {
         material = state.materials.find((item) => item.id === payload.materialId);
       }
       if (!material) { setStatus("Denne filen er ikke tilgjengelig for elevkontoen.", "warning"); return; }
-      try { await openStoredMaterialPreview(material, { announce: false }); }
-      catch (error) { console.warn("Could not open shared lesson media", error); setStatus("Kunne ikke åpne den delte filen.", "error"); }
+      try {
+        window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+        await openStoredMaterialPreview(material, { announce: false });
+      } catch (error) {
+        console.warn("Could not open shared lesson media", error);
+        setStatus("Kunne ikke åpne den delte filen.", "error");
+      }
     })
     .on("broadcast", { event: "material-media-state" }, async (message) => {
       const payload = channelPayload(message);
@@ -985,6 +990,7 @@ async function openStoredMaterialPreview(material, { announce = true } = {}) {
 async function openRoomMaterial(material, { announce = true } = {}) {
   if (!material) return false;
   state.activeMaterial = material;
+  renderRoomMaterialLibrary();
 
   if (isPdfMaterial(material)) {
     clearStoredMaterialPreview();
