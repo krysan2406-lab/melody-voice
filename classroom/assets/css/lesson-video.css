@@ -453,3 +453,11 @@
 }
 :root[data-theme="dark"] .prejoin-secure-note{color:#b9afa2}
 :root[data-theme="dark"] .prejoin-secure-note span{color:#c5a77d}
+
+
+/* Balance the pre-join composition vertically within the room frame. */
+@media(min-width:701px){
+  .lesson-prejoin{
+    padding:clamp(22px,3.2vw,42px) clamp(22px,3.2vw,42px) clamp(82px,10vh,104px);
+  }
+}
