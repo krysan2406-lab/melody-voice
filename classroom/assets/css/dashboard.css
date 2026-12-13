@@ -834,3 +834,49 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
 
 /* Keep the student-count badge stable while the live Supabase value loads. */
 .nav-count#teacherActiveNavCount:not([data-count-ready="true"]){color:transparent}
+
+
+/* Teacher compact sidebar: center and enlarge the logo while keeping the toggle at the edge. */
+@media(min-width:721px){
+  .teacher-app-shell.sidebar-is-collapsed .sidebar-brand,
+  html.teacher-sidebar-compact .teacher-app-shell .sidebar-brand{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap:nowrap;
+    width:100%;
+    min-height:148px;
+    padding:0 0 18px;
+  }
+  .teacher-app-shell.sidebar-is-collapsed .sidebar-brand .brand-mark,
+  html.teacher-sidebar-compact .teacher-app-shell .sidebar-brand .brand-mark{
+    position:absolute;
+    top:50%;
+    left:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:116px;
+    height:116px;
+    flex:0 0 116px;
+    margin:0;
+    transform:translate(-50%,-50%);
+  }
+  .teacher-app-shell.sidebar-is-collapsed .sidebar-brand .brand-mark img,
+  html.teacher-sidebar-compact .teacher-app-shell .sidebar-brand .brand-mark img{
+    display:block;
+    width:116px;
+    height:116px;
+    max-width:none;
+    object-fit:contain;
+  }
+  .teacher-app-shell.sidebar-is-collapsed .sidebar-brand .sidebar-collapse-toggle,
+  html.teacher-sidebar-compact .teacher-app-shell .sidebar-brand .sidebar-collapse-toggle{
+    position:absolute;
+    top:50%;
+    right:8px;
+    margin:0;
+    transform:translateY(-50%);
+  }
+}
