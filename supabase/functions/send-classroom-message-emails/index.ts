@@ -212,9 +212,6 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Application URL must use HTTPS." }, 500);
   }
 
-  const authorization = req.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) return json({ error: "Unauthorized" }, 401);
-
   const hookSecret = req.headers.get("x-classroom-email-hook-secret");
   if (!hookSecret) return json({ error: "Unauthorized" }, 401);
 
