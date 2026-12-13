@@ -134,6 +134,29 @@ function visibleTeacherMaterials() {
     ].join(" ").toLocaleLowerCase("no").includes(search);
   }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 }
+function renderMaterialStats() {
+  const activeStudentIds = new Set(state.students.map((student) => student.id));
+  const assignedMaterialIds = new Set(
+    state.assignments
+      .filter((assignment) => activeStudentIds.has(assignment.student_profile_id))
+      .map((assignment) => assignment.material_id)
+  );
+  const sharedWithStudents = state.materials.filter((item) =>
+    item.uploader_role === "teacher" &&
+    item.is_published &&
+    activeStudentIds.size > 0 &&
+    (item.share_with_all || assignedMaterialIds.has(item.id))
+  ).length;
+  const pendingSubmissions = state.materials.filter((item) =>
+    item.uploader_role === "student" && !item.reviewed_at
+  ).length;
+
+  // Keep counts numeric and unpadded (1, not 01).
+  $("totalMaterials").textContent = String(state.materials.length);
+  $("assignedMaterials").textContent = String(sharedWithStudents);
+  $("pendingSubmissions").textContent = String(pendingSubmissions);
+}
+
 function renderMaterials() {
   const grid = $("materialsGrid"), empty = $("materialsEmpty");
   const list = visibleTeacherMaterials();
@@ -176,11 +199,7 @@ function renderMaterials() {
     empty.querySelector("h3").textContent = "Ingen materiell ennå";
     empty.querySelector("p").textContent = "Materialer som du deler med denne eleven, og filer eleven selv sender inn, vises samlet her.";
   }
-  $("totalMaterials").textContent = String(state.materials.length).padStart(2, "0");
-  $("publishedMaterials").textContent = String(state.materials.filter((item) => item.uploader_role === "teacher" && item.is_published).length).padStart(2, "0");
-  $("assignedMaterials").textContent = String(state.materials.filter((item) =>
-    item.uploader_role === "student" || state.assignments.some((assignment) => assignment.material_id === item.id)
-  ).length).padStart(2, "0");
+  renderMaterialStats();
   grid.querySelectorAll("[data-download-material]").forEach((button) => button.addEventListener("click", () => download(button.dataset.downloadMaterial)));
   grid.querySelectorAll("[data-toggle-material]").forEach((button) => button.addEventListener("click", () => togglePublished(button.dataset.toggleMaterial)));
   grid.querySelectorAll("[data-mark-reviewed]").forEach((button) => button.addEventListener("click", () => markReviewed(button.dataset.markReviewed)));
@@ -228,6 +247,18 @@ async function deleteMaterial(id) {
     setFeedback(explainMaterialError(error), true);
   }
 }
+async function fetchAllRows(buildQuery, pageSize) {
+  const rows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await buildQuery().range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return rows;
+}
+
 async function loadMaterials() {
   if (state.loading) {
     state.refreshPending = true;
@@ -237,18 +268,20 @@ async function loadMaterials() {
   try {
     do {
       state.refreshPending = false;
-      const [materialsResult, assignmentResult] = await Promise.all([
-        supabase.from("classroom_materials")
+      const [materials, assignments] = await Promise.all([
+        fetchAllRows(() => supabase.from("classroom_materials")
           .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, resource_type, file_name, mime_type, file_size_bytes, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
-          .eq("studio_id", state.studioId).order("created_at", { ascending: false }).limit(500),
-        supabase.from("classroom_material_assignments")
+          .eq("studio_id", state.studioId)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true }), 500),
+        fetchAllRows(() => supabase.from("classroom_material_assignments")
           .select("studio_id, material_id, student_profile_id")
-          .eq("studio_id", state.studioId).limit(2000)
+          .eq("studio_id", state.studioId)
+          .order("material_id", { ascending: true })
+          .order("student_profile_id", { ascending: true }), 1000)
       ]);
-      if (materialsResult.error) throw materialsResult.error;
-      if (assignmentResult.error) throw assignmentResult.error;
-      state.materials = materialsResult.data || [];
-      state.assignments = assignmentResult.data || [];
+      state.materials = materials;
+      state.assignments = assignments;
       const selected = state.students.find((student) => student.id === state.selectedStudentId);
       renderSelectedStudent(selected || null);
       renderMaterials();
