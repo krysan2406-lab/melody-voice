@@ -177,8 +177,10 @@ function visibleTeacherMaterials() {
   const search = $("materialSearch").value.trim().toLocaleLowerCase("no");
   const subject = $("subjectFilter").value;
   const status = $("statusFilter").value;
+  const sort = $("materialSort")?.value || "newest";
   if (!state.selectedStudentId) return [];
-  return state.materials.filter((item) => {
+
+  const filtered = state.materials.filter((item) => {
     if (!isVisibleInStudentDossier(item, state.selectedStudentId)) return false;
     if (subject !== "all" && item.subject !== subject) return false;
     if (status === "student" && item.uploader_role !== "student") return false;
@@ -188,7 +190,37 @@ function visibleTeacherMaterials() {
       item.title, item.description, item.category, item.subject,
       item.file_name, item.uploader_role, materialTypeLabel(item.resource_type)
     ].join(" ").toLocaleLowerCase("no").includes(search);
-  }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  });
+
+  const dateValue = (item) => {
+    const value = Date.parse(item.created_at || "");
+    return Number.isFinite(value) ? value : 0;
+  };
+  const sizeValue = (item) => {
+    const value = Number(item.file_size_bytes);
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  };
+
+  return filtered.sort((a, b) => {
+    if (sort === "oldest") return dateValue(a) - dateValue(b) || String(a.id).localeCompare(String(b.id));
+    if (sort === "size-desc" || sort === "size-asc") {
+      const aSize = sizeValue(a), bSize = sizeValue(b);
+      // External links have no file size and stay at the bottom for both size orders.
+      if (aSize === null && bSize !== null) return 1;
+      if (bSize === null && aSize !== null) return -1;
+      if (aSize !== null && bSize !== null && aSize !== bSize) {
+        return sort === "size-desc" ? bSize - aSize : aSize - bSize;
+      }
+      return dateValue(b) - dateValue(a);
+    }
+    if (sort === "title-asc" || sort === "title-desc") {
+      const result = String(a.title || a.file_name || "").localeCompare(
+        String(b.title || b.file_name || ""), "no", { sensitivity: "base" }
+      );
+      return sort === "title-desc" ? -result : result;
+    }
+    return dateValue(b) - dateValue(a) || String(a.id).localeCompare(String(b.id));
+  });
 }
 function renderMaterialStats() {
   const activeStudentIds = new Set(state.students.map((student) => student.id));
@@ -554,12 +586,13 @@ $("studentSearchResults").addEventListener("click", (event) => {
   $("materialSearch").disabled = false;
   $("subjectFilter").disabled = false;
   $("statusFilter").disabled = false;
+  $("materialSort").disabled = false;
   renderStudentSearch();
   const selected = state.students.find((student) => student.id === state.selectedStudentId);
   renderSelectedStudent(selected);
   renderMaterials();
 });
-["materialSearch", "subjectFilter", "statusFilter"].forEach((id) =>
+["materialSearch", "subjectFilter", "statusFilter", "materialSort"].forEach((id) =>
   $(id).addEventListener(id === "materialSearch" ? "input" : "change", renderMaterials)
 );
 document.querySelectorAll("[data-subject-choice]").forEach((button) =>
