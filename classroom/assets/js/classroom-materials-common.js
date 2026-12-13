@@ -103,7 +103,7 @@ export function formatMaterialSize(bytes) {
 
 export function materialTypeLabel(type) {
   return ({
-    document: "Dokument",
+    document: "PDF / dokument",
     sheet_music: "Noter / partiturer",
     audio: "Lyd / opptak",
     video: "Video",
@@ -111,18 +111,43 @@ export function materialTypeLabel(type) {
     midi: "MIDI",
     archive: "ZIP / arkiv",
     exercise: "Øvelse / oppgave",
-    link: "Ekstern lenke",
+    link: "YouTube / ekstern lenke",
     other: "Annet"
   })[type] || "Ressurs";
 }
 
-export function materialIcon(type, subject) {
-  if (type === "audio" || type === "midi") return "♫";
-  if (type === "video") return "▷";
-  if (type === "image") return "▧";
-  if (type === "sheet_music" || subject === "piano") return "♬";
-  if (type === "archive") return "▣";
-  return "▤";
+export function isYouTubeUrl(value) {
+  try {
+    const url = new URL(String(value || ""));
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase().replace(/\\.$/, "");
+    return host === "youtu.be"
+      || host === "youtube.com"
+      || host.endsWith(".youtube.com")
+      || host === "youtube-nocookie.com"
+      || host.endsWith(".youtube-nocookie.com");
+  } catch {
+    return false;
+  }
+}
+
+const MATERIAL_ICONS = {
+  document: '<path d="M14 5.5h13l7 7V42H14z"/><path d="M27 5.5V13h7M19 21h10M19 27h10M19 33h10"/>',
+  audio: '<path d="M8 20v8M14 14v20M20 9v30M26 16v16M32 11v26M38 20v8"/>',
+  video: '<rect x="6.5" y="11" width="35" height="26" rx="4"/><path d="m21 18 11 6-11 6z" fill="currentColor" stroke="none"/>',
+  sheet_music: '<path d="M7 13h34M7 19h34M7 25h34M7 31h34M7 37h34"/><path d="M29 10v18M38 7v18"/><ellipse cx="26" cy="30" rx="4" ry="3" fill="currentColor" stroke="none"/><ellipse cx="35" cy="27" rx="4" ry="3" fill="currentColor" stroke="none"/>',
+  link: '<path d="M19 29 15 33a7 7 0 0 1-10-10l8-8a7 7 0 0 1 10 0"/><path d="m29 19 4-4a7 7 0 0 1 10 10l-8 8a7 7 0 0 1-10 0"/><path d="m16 32 16-16"/>',
+  exercise: '<rect x="10" y="7" width="28" height="35" rx="3"/><path d="M18 17h13M18 25h13M18 33h8"/><path d="m14 24 2 2 4-5"/>',
+  midi: '<rect x="5.5" y="13" width="37" height="23" rx="2"/><path d="M13 13v13M20 13v13M27 13v13M34 13v13M13 26h7M27 26h7M20 26v10M34 26v10"/><path d="M13 13v7h4v-7M27 13v7h4v-7"/>',
+  archive: '<path d="M7 15h34v26H7z"/><path d="M5 8h38v7H5zM19 21h10v5H19zM19 31h10"/>',
+  image: '<rect x="6" y="8" width="36" height="32" rx="3"/><circle cx="17" cy="19" r="3"/><path d="m9 35 11-11 7 7 5-5 7 9"/>',
+  other: '<path d="m24 5 3.5 13.5L41 22l-13.5 3.5L24 39l-3.5-13.5L7 22l13.5-3.5z"/><path d="m37 31 1.5 5.5L44 38l-5.5 1.5L37 45l-1.5-5.5L30 38l5.5-1.5z"/>'
+};
+
+export function materialIcon(type, subject, externalUrl = "") {
+  const iconType = type === "link" && isYouTubeUrl(externalUrl) ? "video" : type;
+  const icon = MATERIAL_ICONS[iconType] || MATERIAL_ICONS.other;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`;
 }
 
 export async function uploadMaterialFile(file, storagePath, onProgress = () => {}) {
