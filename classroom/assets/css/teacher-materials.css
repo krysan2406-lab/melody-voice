@@ -447,3 +447,8 @@
 @media(prefers-reduced-motion:reduce){
   .material-type-choice{transition:none}
 }
+
+
+/* The library sort selector shares the toolbar language and spacing. */
+.materials-tools #materialSort{min-width:142px}
+@media(max-width:720px){.materials-tools #materialSort{min-width:0}}
