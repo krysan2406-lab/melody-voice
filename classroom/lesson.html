@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-6">
-  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261211-6">
+  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261213-1">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261212-12">
   <script src="./assets/js/language.js?v=20261212-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
@@ -206,30 +206,48 @@
             <p class="studio-piano-instructions">Spill ved å trykke på tangentene eller bruk tastene A–J på tastaturet. Aktiver pianolyden for å spille fra din enhet. Lyden sendes automatisk til begge deltakerne.</p>
           </section>
 
-                <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Eksternt undervisningsmateriale">
+                <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Elevens undervisningsmateriell">
                   <div class="studio-link-intro">
-                    <p class="eyebrow">EKSTERNT MATERIALE</p>
-                    <h3>Åpne en ressurs.</h3>
-                    <p>Del en nettside, et interaktivt øvingsverktøy eller en video med eleven. YouTube-avspilling synkroniseres mellom lærer og elev når videoen tillater innebygging.</p>
+                    <p class="eyebrow">ELEVENS MATERIALLBIBLIOTEK</p>
+                    <h3>Alle delte ressurser.</h3>
+                    <p>Her finner du alt læreren har delt og elevens egne innsendinger. Listen oppdateres automatisk når biblioteket endres. Velg en ressurs for å åpne den i undervisningsrommet.</p>
                   </div>
-                  <form class="studio-link-form" id="studio-link-form">
-                    <label for="studio-link-url">NETTADRESSE</label>
-                    <div class="studio-file-row">
-                      <input id="studio-link-url" type="url" inputmode="url" autocomplete="url" placeholder="https:// …" required>
-                      <button type="submit">ÅPNE ↗</button>
+                  <section class="studio-material-library" aria-label="Alle tilgjengelige materialer">
+                    <div class="studio-material-library-head">
+                      <span id="studio-library-count">0 RESSURSER</span>
+                      <span>NYESTE FØRST</span>
                     </div>
-                    <div class="studio-link-actions">
-                      <span id="studio-link-status" role="status" aria-live="polite">Bare sikre HTTPS-lenker støttes.</span>
-                      <button type="button" id="studio-link-new-tab" disabled>ÅPNE I NY FANE ↗</button>
+                    <div class="studio-material-library-list" id="studio-material-library-list" role="list"></div>
+                    <p class="studio-material-library-empty" id="studio-material-library-empty">Det finnes ingen ressurser i elevens bibliotek ennå.</p>
+                  </section>
+                  <section class="studio-material-preview" id="studio-material-preview-wrap" hidden aria-live="polite">
+                    <div class="studio-material-preview-head">
+                      <strong id="studio-material-preview-title"></strong>
+                      <span id="studio-material-preview-type"></span>
                     </div>
-                  </form>
+                    <div class="studio-material-preview-content" id="studio-material-preview-content"></div>
+                  </section>
+                  <details class="studio-link-manual">
+                    <summary>Åpne en annen nettressurs</summary>
+                    <form class="studio-link-form" id="studio-link-form">
+                      <label for="studio-link-url">NETTADRESSE</label>
+                      <div class="studio-file-row">
+                        <input id="studio-link-url" type="url" inputmode="url" autocomplete="url" placeholder="https:// …" required>
+                        <button type="submit">ÅPNE ↗</button>
+                      </div>
+                      <div class="studio-link-actions">
+                        <span id="studio-link-status" role="status" aria-live="polite">Bare sikre HTTPS-lenker støttes.</span>
+                        <button type="button" id="studio-link-new-tab" disabled>ÅPNE I NY FANE ↗</button>
+                      </div>
+                    </form>
+                  </details>
                   <div class="studio-link-frame-wrap" id="studio-link-frame-wrap" hidden>
                     <iframe id="studio-resource-frame" title="Ekstern undervisningsressurs" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation" allowfullscreen></iframe>
                   </div>
                   <div class="studio-link-empty" id="studio-link-empty">
                     <span>↗</span>
-                    <strong>Din eksterne ressurs vises her.</strong>
-                    <small>Noen nettsider tillater ikke visning inne i andre tjenester. Da kan du åpne lenken i en ny fane.</small>
+                    <strong>Ekstern ressurs vises her.</strong>
+                    <small>YouTube og andre HTTPS-lenker kan åpnes her når nettstedet tillater innebygging. Ellers kan de åpnes i en ny fane.</small>
                   </div>
                 </section>
               </aside>
@@ -290,6 +308,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261212-10"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261213-1"></script>
 </body>
 </html>
