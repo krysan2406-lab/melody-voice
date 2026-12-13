@@ -389,3 +389,67 @@
   .lesson-header-actions{gap:8px}
   .lesson-theme-toggle button{width:25px;height:25px}
 }
+
+
+/* Dark appearance: keep the pre-join surface inside the same charcoal studio. */
+:root[data-theme="dark"] .lesson-prejoin{
+  color:#eee7dc;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(177,146,105,.16),transparent 42%),
+    radial-gradient(ellipse at 88% 100%,rgba(120,94,65,.09),transparent 38%),
+    linear-gradient(145deg,#292722 0%,#211f1b 58%,#1b1916 100%);
+}
+:root[data-theme="dark"] .prejoin-copy .eyebrow{color:#c5a77d}
+:root[data-theme="dark"] .prejoin-copy h2{color:#f4eee5}
+:root[data-theme="dark"] .prejoin-copy h2 em{color:#c5a77d}
+:root[data-theme="dark"] .prejoin-description{color:#bfb4a5}
+:root[data-theme="dark"] .prejoin-preview{
+  border-color:rgba(197,167,125,.38);
+  background:
+    radial-gradient(circle at 50% 44%,rgba(166,138,102,.2),transparent 30%),
+    linear-gradient(145deg,#38332d,#1f1d19 75%);
+  box-shadow:0 14px 34px rgba(0,0,0,.24);
+}
+:root[data-theme="dark"] .prejoin-device-button{
+  border-color:rgba(197,167,125,.36);
+  background:rgba(255,255,255,.035);
+  color:#e9e0d3;
+}
+:root[data-theme="dark"] .prejoin-device-button:hover,
+:root[data-theme="dark"] .prejoin-device-button[aria-pressed="true"]{
+  border-color:#b89a72;
+  background:rgba(184,154,114,.16);
+  color:#fff7eb;
+}
+:root[data-theme="dark"] .prejoin-control-icon{stroke:#c5a77d}
+:root[data-theme="dark"] .prejoin-field{color:#c5a77d}
+:root[data-theme="dark"] .prejoin-field input,
+:root[data-theme="dark"] .prejoin-field select{
+  border-color:rgba(197,167,125,.34);
+  background:#171614;
+  color:#f2ece3;
+  box-shadow:none;
+}
+:root[data-theme="dark"] .prejoin-field input:focus,
+:root[data-theme="dark"] .prejoin-field select:focus{
+  border-color:#c5a77d;
+  box-shadow:0 0 0 2px rgba(197,167,125,.14);
+}
+:root[data-theme="dark"] .prejoin-hint{color:#bfb4a5}
+:root[data-theme="dark"] .prejoin-join-button{
+  border-color:#c5a77d;
+  background:linear-gradient(110deg,#c5a77d,#a98a62);
+  color:#211f1b;
+}
+:root[data-theme="dark"] .prejoin-join-button:hover:not(:disabled){
+  border-color:#e0c79f;
+  background:linear-gradient(110deg,#d8bd94,#b99a72);
+  color:#211f1b;
+}
+:root[data-theme="dark"] .prejoin-join-button:disabled{
+  border-color:#6c6254;
+  background:#51483d;
+  color:#c7bcad;
+}
+:root[data-theme="dark"] .prejoin-secure-note{color:#b9afa2}
+:root[data-theme="dark"] .prejoin-secure-note span{color:#c5a77d}
