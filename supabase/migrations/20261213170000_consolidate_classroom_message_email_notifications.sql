@@ -1,6 +1,10 @@
 -- Consolidate message email delivery onto the Vault-authenticated private outbox.
 -- Remove the parallel public outbox/dispatcher to prevent duplicate emails.
 
+-- Keep pg_net outside the exposed public schema.
+drop extension if exists pg_net;
+create extension pg_net with schema extensions;
+
 drop trigger if exists classroom_messages_enqueue_email on public.classroom_messages;
 drop function if exists private.enqueue_classroom_message_email();
 drop function if exists private.request_classroom_message_email(uuid, text);
