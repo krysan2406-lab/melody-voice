@@ -690,10 +690,10 @@ async function connectWorkspaceChannel() {
       if (payload.userId === state.userId || !payload.url) return;
       window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
       state.youtubePlaybackOwner = payload.userId || null;
-      if (payload.materialId) {
-        state.activeMaterial = state.materials.find((item) => item.id === payload.materialId) || null;
-        renderRoomMaterialLibrary();
-      }
+      state.activeMaterial = payload.materialId
+        ? (state.materials.find((item) => item.id === payload.materialId) || null)
+        : null;
+      renderRoomMaterialLibrary();
       applyResourceLink(payload.url, {
         announce: false,
         sourceUserId: payload.userId || null,
@@ -1635,6 +1635,12 @@ function attachKeyboardShortcuts() {
 
 async function applyResourceLink(value, { announce = true, sourceUserId = null, materialId = null } = {}) {
   clearStoredMaterialPreview();
+  if (materialId) {
+    state.activeMaterial = state.materials.find((item) => item.id === materialId) || null;
+  } else if (announce) {
+    state.activeMaterial = null;
+  }
+  renderRoomMaterialLibrary();
   let resource;
   try {
     resource = resolveResourceEmbed(value);
