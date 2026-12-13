@@ -250,3 +250,6 @@ body.modal-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .student-edit-button,.student-profile-edit-avatar{transition:none!important}
 }
+
+.student-subject-tags{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.student-subject-tags .student-subject-tag{white-space:nowrap}
