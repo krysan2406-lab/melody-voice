@@ -133,3 +133,7 @@
     pointer-events:none;
   }
 }
+
+
+/* Message composer has a fixed height; disable manual textarea resizing. */
+.messages-compose textarea{resize:none;}
