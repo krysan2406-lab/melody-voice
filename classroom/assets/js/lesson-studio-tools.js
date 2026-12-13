@@ -569,7 +569,7 @@ async function connectWorkspaceChannel() {
     .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
     .on("broadcast", { event: "material-file-open" }, async (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || payload.role !== "teacher") return;
+      if (payload.userId === state.userId || !["teacher", "student"].includes(payload.role)) return;
       let material = state.materials.find((item) => item.id === payload.materialId);
       if (!material) {
         await loadAvailableMaterials();
@@ -978,9 +978,9 @@ async function openStoredMaterialPreview(material, { announce = true } = {}) {
   content.append(preview);
   $("studio-material-preview-wrap").hidden = false;
 
-  if (announce && state.role === "teacher") {
+  if (announce) {
     await broadcast("material-file-open", { materialId: material.id, userId: state.userId, role: state.role });
-  } else if (!announce && state.role === "student") {
+  } else if (state.role === "student") {
     await broadcast("material-media-ready", { materialId: material.id, userId: state.userId, role: state.role });
   }
   setStatus("Ressursen er åpnet i undervisningsrommet.", "success");
