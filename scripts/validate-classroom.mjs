@@ -473,9 +473,10 @@ for (const page of teacherNavigationPages) {
   const materialLink = materialLinkStart >= 0 && materialLinkEnd >= 0
     ? source.slice(materialLinkStart, materialLinkEnd + 4)
     : '';
-  const materialIcon = materialLink.match(/<svg[\\s\\S]*?<\\/svg>/)?.[0] || '';
-  if (!materialIcon.includes('M4 17.5A2.5 2.5 0 0 1 6.5 15H20') ||
-      !materialIcon.includes('M8 7h8m-8 4h7')) {
+  const materialIconHasBookDetails =
+    materialLink.includes('<path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20') &&
+    materialLink.includes('<path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h7">');
+  if (!materialIconHasBookDetails) {
     errors.push(`classroom/${page}: Materiell must use the complete, consistent book icon`);
   }
 }
