@@ -20,10 +20,10 @@ Requires a signed-in teacher/owner JWT.
 
 JSON body:
 ```json
-{ "studio_id": "UUID", "email": "student@example.com" }
+{ "studio_id": "UUID", "email": "student@example.com", "subjects": ["voice"] }
 ```
 
-The function checks the caller's JWT, asks the database to verify active staff membership, creates a random 256-bit token, stores only its SHA-256 digest, then sends an email. Pending invitations for the same email/studio are revoked before a new one is created. If email delivery fails, the newly created invitation is revoked.
+The function checks the caller's JWT, validates one or both requested teaching subjects, asks the database to verify active staff membership and that the studio offers those subjects, creates a random 256-bit token, stores only its SHA-256 digest plus the subject selection, then sends an email. When the student accepts, the selected subjects are copied to `student_profiles.subjects`. Pending invitations for the same email/studio are revoked before a new one is created. If email delivery fails, the newly created invitation is revoked.
 
 ## Accepting
 
