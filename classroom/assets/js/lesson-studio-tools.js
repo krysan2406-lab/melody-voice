@@ -194,6 +194,27 @@ function clearYouTubePlayer() {
   state.youtubeSuppressUntil = 0;
 }
 
+function clearExternalResourceState() {
+  clearYouTubePlayer();
+  state.currentResourceUrl = "";
+  state.currentResourceType = "";
+  state.youtubePlaybackOwner = null;
+  const frame = $("studio-resource-frame");
+  if (frame) {
+    frame.onload = null;
+    frame.onerror = null;
+    frame.removeAttribute("src");
+  }
+  const frameWrap = $("studio-link-frame-wrap");
+  if (frameWrap) frameWrap.hidden = true;
+  const empty = $("studio-link-empty");
+  if (empty) empty.hidden = true;
+  const newTab = $("studio-link-new-tab");
+  if (newTab) newTab.disabled = true;
+  const status = $("studio-link-status");
+  if (status) status.textContent = "Velg en ressurs fra biblioteket eller åpne en ekstern lenke.";
+}
+
 function youtubePlayerState() {
   try { return state.youtubePlayer?.getPlayerState?.() ?? -1; }
   catch { return -1; }
@@ -959,9 +980,7 @@ async function openStoredMaterialPreview(material, { announce = true } = {}) {
   if (!file) throw new Error("Filen ble ikke funnet i elevens bibliotek.");
 
   clearStoredMaterialPreview();
-  clearYouTubePlayer();
-  $("studio-link-frame-wrap").hidden = true;
-  $("studio-link-empty").hidden = true;
+  clearExternalResourceState();
 
   const url = URL.createObjectURL(file);
   state.activeFileUrl = url;
@@ -1060,7 +1079,7 @@ async function uploadPdfToStudentLibrary(file) {
 async function openMaterial(material, { announce = true, pageNumber = 1 } = {}) {
   if (!material?.storage_path) throw new Error("Denne ressursen har ingen PDF-fil.");
   clearStoredMaterialPreview();
-  clearYouTubePlayer();
+  clearExternalResourceState();
   setStatus("Åpner noter …");
   $("studio-score-empty").hidden = true;
   $("studio-pdf-page-shell").hidden = true;
