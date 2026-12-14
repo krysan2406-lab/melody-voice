@@ -589,14 +589,27 @@ async function switchCameraDevice(deviceId) {
 }
 
 async function enableMicrophone(enabled) {
-  if (!state.audioContext || !state.microphoneGain) return;
+  if (!state.audioContext || !state.microphoneGain || !state.mixedAudioTrack) {
+    throw new Error("Lydforbindelsen er ikke klar ennå. Prøv igjen om et øyeblikk.");
+  }
+
+  if (state.audioContext.state === "suspended") {
+    await state.audioContext.resume();
+  }
+
   if (enabled) {
     await connectMicrophone();
+    state.microphoneStream?.getAudioTracks().forEach((track) => {
+      track.enabled = true;
+    });
+    state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.04);
   } else {
     state.microphoneGain.gain.setTargetAtTime(0, state.audioContext.currentTime, 0.025);
   }
+
   state.microphoneEnabled = enabled;
   syncCallControls();
+  setStatus(enabled ? "Mikrofonen er slått på." : "Mikrofonen er slått av.");
 }
 
 function createVideoTile(participantId, isLocal, displayName) {
@@ -737,14 +750,16 @@ function registerConferenceEvents(conference) {
   });
 }
 
-async function createCameraTracks() {
-  if (!state.cameraEnabled) return [];
+async function createCameraTracks(force = false) {
+  if (!state.cameraEnabled && !force) return [];
   const cameraDeviceId = $("native-camera-device")?.value || $("prejoin-camera").value || undefined;
-  return await window.JitsiMeetJS.createLocalTracks({
+  const tracks = await window.JitsiMeetJS.createLocalTracks({
     devices: ["video"],
     ...(cameraDeviceId ? { cameraDeviceId } : {}),
     resolution: "720"
   });
+  if (!tracks?.length) throw new Error("Kameraet opprettet ingen videostrøm.");
+  return tracks;
 }
 
 async function joinMeeting() {
@@ -927,32 +942,51 @@ $("prejoin-microphone").addEventListener("change", () => { if (state.microphoneE
 $("prejoin-join").addEventListener("click", joinMeeting);
 
 $("native-mic-toggle").addEventListener("click", async () => {
+  const button = $("native-mic-toggle");
+  if (button.disabled || !state.connected) return;
+  button.disabled = true;
   try {
     await enableMicrophone(!state.microphoneEnabled);
   } catch (error) {
-    setStatus("Kunne ikke få tilgang til mikrofonen.", true);
+    console.error("Microphone toggle failed", { name: error?.name, message: error?.message });
+    setStatus(error?.name === "NotAllowedError"
+      ? "Nettleseren blokkerte mikrofontilgang. Kontroller tillatelsene."
+      : (error?.message || "Kunne ikke endre mikrofoninnstillingen."), true);
+  } finally {
+    button.disabled = false;
   }
 });
 $("native-camera-toggle").addEventListener("click", async () => {
+  const button = $("native-camera-toggle");
+  if (button.disabled || !state.connected || !state.conference) return;
+  button.disabled = true;
   try {
     if (state.cameraEnabled) {
       for (const track of state.videoTracks) await track.mute();
       state.cameraEnabled = false;
+      setStatus("Kameraet er slått av.");
     } else {
       if (!state.videoTracks.length) {
-        const tracks = await createCameraTracks();
+        const tracks = await createCameraTracks(true);
         for (const track of tracks) {
+          await state.conference.addTrack(track);
           state.videoTracks.push(track);
           state.localTracks.push(track);
-          await state.conference.addTrack(track);
         }
+      } else {
+        for (const track of state.videoTracks) await track.unmute();
       }
-      for (const track of state.videoTracks) await track.unmute();
       state.cameraEnabled = true;
+      setStatus("Kameraet er slått på.");
     }
     syncCallControls();
   } catch (error) {
-    setStatus("Kunne ikke endre kamerainnstillingen.", true);
+    console.error("Camera toggle failed", { name: error?.name, message: error?.message });
+    setStatus(error?.name === "NotAllowedError"
+      ? "Nettleseren blokkerte kameratilgang. Kontroller tillatelsene."
+      : (error?.message || "Kunne ikke endre kamerainnstillingen."), true);
+  } finally {
+    button.disabled = false;
   }
 });
 $("native-camera-device").addEventListener("change", async (event) => {
