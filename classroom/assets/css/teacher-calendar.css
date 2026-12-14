@@ -783,3 +783,36 @@
     font-size:8px;
   }
 }
+
+
+/* Dark theme: lesson topic/title field must match the studio form, not the light input preset. */
+:root[data-theme="dark"] .lesson-topic-field input{
+  border-color:rgba(197,167,125,.30);
+  border-radius:5px;
+  color:#eee6da;
+  background:linear-gradient(145deg,#211f1c 0%,#26231f 100%);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.18);
+  color-scheme:dark;
+  transition:border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+:root[data-theme="dark"] .lesson-topic-field input::placeholder{
+  color:#8f877b;
+  opacity:1;
+}
+:root[data-theme="dark"] .lesson-topic-field input:hover{
+  border-color:rgba(197,167,125,.48);
+  background:#24211d;
+}
+:root[data-theme="dark"] .lesson-topic-field input:focus{
+  outline:0;
+  border-color:#b99a70;
+  background:#211f1c;
+  box-shadow:0 0 0 3px rgba(185,154,112,.13),inset 0 1px 3px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .lesson-topic-field input:-webkit-autofill,
+:root[data-theme="dark"] .lesson-topic-field input:-webkit-autofill:hover,
+:root[data-theme="dark"] .lesson-topic-field input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#eee6da;
+  -webkit-box-shadow:0 0 0 1000px #24211d inset;
+  caret-color:#eee6da;
+}
