@@ -7,14 +7,22 @@ const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
 const WORKSPACE_LAYOUT_IDS = new Set([
-  "video", "video-notes", "video-piano", "notes-piano", "video-materials"
+  "video", "notes", "piano", "materials", "video-notes", "video-piano", "notes-piano"
 ]);
 const WORKSPACE_MODE_LAYOUTS = {
   video: "video",
-  piano: "video-piano",
-  pdf: "video-notes",
-  link: "video-materials"
+  piano: "piano",
+  pdf: "notes",
+  link: "materials"
 };
+
+function hasNotesPane(layout = state.currentLayout) {
+  return ["notes", "video-notes", "notes-piano"].includes(layout);
+}
+
+function hasVideoResourcePane(layout = state.currentLayout) {
+  return ["video-notes", "video-piano"].includes(layout);
+}
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -439,9 +447,7 @@ function reconcileWorkspacePresence() {
     setStatus("LÆRER OG ELEV ER SYNKRONISERT", "success");
   }
 
-  const latestLayout = state.role === "student" &&
-    counterpart?.role === "teacher" &&
-    WORKSPACE_LAYOUT_IDS.has(counterpart.layout)
+  const latestLayout = counterpart && WORKSPACE_LAYOUT_IDS.has(counterpart.layout)
     ? counterpart
     : null;
 
@@ -458,9 +464,7 @@ function reconcileWorkspacePresence() {
     }
   }
 
-  const modeCandidates = state.role === "student" && counterpart?.role === "teacher"
-    ? [counterpart]
-    : [];
+  const modeCandidates = counterpart ? [counterpart] : [];
   const latestMode = modeCandidates
     .filter((presence) => ["video", "piano", "pdf", "link"].includes(presence.mode))
     .sort((a, b) => Number(b.modeUpdatedAt || 0) - Number(a.modeUpdatedAt || 0))[0];
@@ -484,8 +488,8 @@ async function trackWorkspacePresence() {
     role: state.role,
     mode: state.currentMode,
     modeUpdatedAt: state.modeUpdatedAt,
-    layout: state.role === "teacher" ? state.currentLayout : null,
-    layoutUpdatedAt: state.role === "teacher" ? state.layoutUpdatedAt : 0
+    layout: state.currentLayout,
+    layoutUpdatedAt: state.layoutUpdatedAt
   });
   if (result !== "ok") throw new Error("Could not publish lesson presence.");
 }
@@ -564,7 +568,7 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "workspace-mode" }, (message) => {
       const payload = channelPayload(message);
       const layout = WORKSPACE_MODE_LAYOUTS[payload.mode];
-      if (payload.userId === state.userId || payload.role !== "teacher" || !layout) return;
+      if (payload.userId === state.userId || !["teacher", "student"].includes(payload.role) || !layout) return;
       state.currentLayout = layout;
       state.layoutUpdatedAt = Number(payload.modeUpdatedAt) || Date.now();
       state.currentMode = null;
@@ -575,7 +579,7 @@ async function connectWorkspaceChannel() {
     })
     .on("broadcast", { event: "workspace-layout" }, (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || payload.role !== "teacher" ||
+      if (payload.userId === state.userId || !["teacher", "student"].includes(payload.role) ||
           !WORKSPACE_LAYOUT_IDS.has(payload.layout)) return;
       state.currentLayout = payload.layout;
       state.layoutUpdatedAt = Number(payload.layoutUpdatedAt) || Date.now();
@@ -598,7 +602,9 @@ async function connectWorkspaceChannel() {
       }
       if (!material) { setStatus("Denne filen er ikke tilgjengelig for elevkontoen.", "warning"); return; }
       try {
-        window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+        if (!hasVideoResourcePane()) {
+          window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+        }
         await openStoredMaterialPreview(material, { announce: false });
       } catch (error) {
         console.warn("Could not open shared lesson media", error);
@@ -619,8 +625,7 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "pdf-open" }, async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId) return;
-      const currentLayoutHasNotes = ["video-notes", "notes-piano"].includes(state.currentLayout);
-      if (!currentLayoutHasNotes) {
+      if (!hasNotesPane()) {
         window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
       }
       let material = state.materials.find((item) => item.id === payload.materialId);
@@ -688,7 +693,9 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "resource-link" }, (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !payload.url) return;
-      window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+      if (!hasVideoResourcePane()) {
+        window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+      }
       state.youtubePlaybackOwner = payload.userId || null;
       state.activeMaterial = payload.materialId
         ? (state.materials.find((item) => item.id === payload.materialId) || null)
@@ -1022,7 +1029,7 @@ async function openRoomMaterial(material, { announce = true } = {}) {
 
   if (isPdfMaterial(material)) {
     clearStoredMaterialPreview();
-    window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
+    if (!hasNotesPane()) window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
     $("studio-material-select").value = material.id;
     await openMaterial(material, { announce });
     return true;
@@ -1030,12 +1037,12 @@ async function openRoomMaterial(material, { announce = true } = {}) {
 
   if (material.resource_type === "link" && material.external_url) {
     clearStoredMaterialPreview();
-    window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+    if (!hasVideoResourcePane()) window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
     return applyResourceLink(material.external_url, { announce, materialId: material.id });
   }
 
   if (material.storage_path && ["audio", "video", "image"].includes(material.resource_type)) {
-    window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+    if (!hasVideoResourcePane()) window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
     return openStoredMaterialPreview(material, { announce });
   }
 
@@ -1810,10 +1817,11 @@ function watchViewerResize() {
   state.resizeObserver.observe(host);
 }
 
-export async function initializeLessonStudioTools({ lessonId, roomData, audioContext = null, pianoDestination = null, pianoAudioViaMeeting = false }) {
+export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video-notes", audioContext = null, pianoDestination = null, pianoAudioViaMeeting = false }) {
   state.lessonId = lessonId;
   state.roomData = roomData;
   state.role = roomData?.role;
+  state.currentLayout = WORKSPACE_LAYOUT_IDS.has(initialLayout) ? initialLayout : "video-notes";
   const uploadPdfButton = $("studio-upload-pdf-button");
   if (uploadPdfButton) uploadPdfButton.hidden = state.role !== "teacher";
   state.audioContext = audioContext;
@@ -1850,7 +1858,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
     },
     broadcastMode(mode) {
       const layout = WORKSPACE_MODE_LAYOUTS[mode];
-      if (state.role !== "teacher" || !layout) return Promise.resolve();
+      if (!["teacher", "student"].includes(state.role) || !layout) return Promise.resolve();
       state.currentLayout = layout;
       state.layoutUpdatedAt = Date.now();
       state.currentMode = null;
@@ -1880,7 +1888,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, audioCon
       });
     },
     broadcastLayout(layout) {
-      if (state.role !== "teacher" || !WORKSPACE_LAYOUT_IDS.has(layout)) return Promise.resolve();
+      if (!["teacher", "student"].includes(state.role) || !WORKSPACE_LAYOUT_IDS.has(layout)) return Promise.resolve();
       state.currentLayout = layout;
       state.layoutUpdatedAt = Date.now();
       state.currentMode = null;
