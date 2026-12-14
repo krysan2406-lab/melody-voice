@@ -8,7 +8,7 @@ const WORKSPACE_LAYOUTS = {
   video: { video: true, notes: false, piano: false, materials: false, label: "Kun video" },
   "video-notes": { video: true, notes: true, piano: false, materials: false, label: "Video + noter" },
   "video-piano": { video: true, notes: false, piano: true, materials: false, label: "Video + piano" },
-  "notes-piano": { video: false, notes: true, piano: true, materials: false, label: "Noter + piano" },
+  "notes-piano": { video: true, notes: true, piano: true, materials: false, label: "Noter + piano" },
   "video-notes-piano": { video: true, notes: true, piano: true, materials: false, label: "Video + noter + piano" },
   "video-materials": { video: true, notes: false, piano: false, materials: true, label: "Video + materiell" }
 };
