@@ -585,6 +585,13 @@ for (const selector of ['.student-calendar-panel', '.student-calendar-note', '.s
   }
 }
 
+const teacherStatIcons = [...teacherDashboardMarkup.matchAll(/<span class="stat-icon" aria-hidden="true">([\\s\\S]*?)<\\/span>/g)].map(match => match[1]);
+if (teacherStatIcons.length !== 4 || teacherStatIcons.some(icon => !icon.includes('<svg') || !icon.includes('fill="none"') || !icon.includes('stroke='))) {
+  errors.push('teacher-dashboard.html: all four statistic icons must use unfilled monoline SVGs');
+}
+if (teacherDashboardMarkup.includes('class="teacher-stat-trend"')) {
+  errors.push('teacher-dashboard.html: remove the redundant arrow from the active students statistic');
+}
 const teacherDashboardLive = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'teacher-dashboard-live.js'), 'utf8');
 const teacherDashboardLayout = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'teacher-dashboard-layout.js'), 'utf8');
 const studentDashboardScript = fs.readFileSync(path.join(CLASSROOM, 'dashboard.html'), 'utf8');
