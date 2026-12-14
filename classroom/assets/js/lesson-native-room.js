@@ -1,16 +1,18 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261213-2";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261214-1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
 const WORKSPACE_LAYOUTS = {
-  video: { video: true, notes: false, piano: false, materials: false, label: "Kun video" },
-  "video-notes": { video: true, notes: true, piano: false, materials: false, label: "Video + noter" },
-  "video-piano": { video: true, notes: false, piano: true, materials: false, label: "Video + piano" },
-  "notes-piano": { video: true, notes: true, piano: true, materials: false, label: "Noter + piano" },
-  "video-notes-piano": { video: true, notes: true, piano: true, materials: false, label: "Video + noter + piano" },
-  "video-materials": { video: true, notes: false, piano: false, materials: true, label: "Video + materiell" }
+  // The camera pair is permanent in every layout. "resource" is the lower-left
+  // video/URL pane; notes and piano occupy the lower-right/left panes as selected.
+  video: { video: true, resource: false, notes: false, piano: false, materials: false, label: "Video" },
+  "video-notes": { video: true, resource: true, notes: true, piano: false, materials: false, label: "Video + noter" },
+  "video-piano": { video: true, resource: true, notes: false, piano: true, materials: false, label: "Video + piano" },
+  "notes-piano": { video: true, resource: false, notes: true, piano: true, materials: false, label: "Noter + piano" },
+  // The materials toolbar can still open the library, but it is not a layout preset.
+  "video-materials": { video: true, resource: false, notes: false, piano: false, materials: true, label: "Materiell" }
 };
 const WORKSPACE_MODE_LAYOUTS = {
   video: "video",
@@ -276,34 +278,32 @@ function setWorkspaceLayout(layout, announce = true) {
   const meetingGrid = $("meeting-grid");
   if (!config || !frame || !container || !panel) return false;
 
-  const showVideo = config.video === true;
-
+  // The live teacher/student camera row is permanent for every workspace preset.
   frame.dataset.layout = layout;
-  frame.dataset.videoVisible = String(showVideo);
-  frame.classList.toggle("workspace-layout-no-video", !showVideo);
-  frame.dataset.mode = showVideo ? "video" : "layout";
+  frame.dataset.videoVisible = "true";
+  frame.classList.remove("workspace-layout-no-video");
+  frame.dataset.mode = layout === "video" ? "video" : "layout";
   container.dataset.layout = layout;
-  container.dataset.videoVisible = String(showVideo);
+  container.dataset.videoVisible = "true";
   panel.dataset.panel = layout;
-  panel.hidden = !(config.notes || config.piano || config.materials);
+  panel.hidden = !(config.resource || config.notes || config.piano || config.materials);
 
-  // Video presets always reserve and show their own camera row.
-  // The dedicated Notes + Piano preset intentionally hides that row.
   const videoStage = document.querySelector(".video-stage");
   if (videoStage) videoStage.hidden = false;
-  if (meetingGrid) meetingGrid.hidden = !showVideo;
+  if (meetingGrid) meetingGrid.hidden = false;
   $("studio-score-panel").hidden = !config.notes;
   $("studio-piano-panel").hidden = !config.piano;
-  $("studio-link-panel").hidden = !config.materials;
+  $("studio-link-panel").hidden = !(config.resource || config.materials);
 
   const splitter = $("workspace-splitter");
   if (splitter) splitter.hidden = true;
 
   const title = $("workspace-panel-title");
   if (title) {
-    title.textContent = config.notes && config.piano
+    title.textContent = (config.notes && config.piano) ||
+      (config.resource && (config.notes || config.piano))
       ? "Musikkrommet."
-      : config.notes ? "Noter." : config.piano ? "Piano." : config.materials ? "Materiell." : "Video.";
+      : config.notes ? "Noter." : config.piano ? "Piano." : (config.resource || config.materials) ? "Video." : "Video.";
   }
 
   const returnButton = panel.querySelector(".studio-return-video");
@@ -708,7 +708,7 @@ function registerConferenceEvents(conference) {
     if (videoStage) videoStage.hidden = false;
     $("meeting-grid").hidden = false;
     $("native-call-controls").hidden = false;
-    setWorkspaceLayout("video", false);
+    setWorkspaceLayout("video-notes", false);
     state.joining = false;
     syncCallControls();
     await refreshDevices().catch(() => {});
