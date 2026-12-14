@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261213-4">
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261213-2">
-  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261214-9">
+  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261214-10">
   <script src="./assets/js/language.js?v=20261212-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -203,9 +203,9 @@
             <p class="studio-piano-instructions">Spill ved å trykke på tangentene eller bruk tastene A–J på tastaturet. Aktiver pianolyden for å spille fra din enhet. Lyden sendes automatisk til begge deltakerne.</p>
           </section>
 
-                <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Elevens undervisningsmateriell">
+                <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Video og eksterne undervisningsressurser">
                   <div class="studio-link-intro">
-                    <p class="eyebrow">ELEVENS MATERIALLBIBLIOTEK</p>
+                    <p class="eyebrow">VIDEO OG RESSURSER</p>
                   </div>
                   <section class="studio-material-library" aria-label="Alle tilgjengelige materialer">
                     <div class="studio-material-library-head">
@@ -222,18 +222,18 @@
                     </div>
                     <div class="studio-material-preview-content" id="studio-material-preview-content"></div>
                   </section>
-                  <details class="studio-link-manual">
-                    <summary>Åpne en annen nettressurs</summary>
+                  <details class="studio-link-manual" open>
+                    <summary>Lim inn videolenke eller nettressurs</summary>
                     <form class="studio-link-form" id="studio-link-form">
-                      <label for="studio-link-url">NETTADRESSE</label>
+                      <label for="studio-link-url">YOUTUBE ELLER VIDEO-URL</label>
                       <div class="studio-file-row">
-                        <input id="studio-link-url" type="url" inputmode="url" autocomplete="url" placeholder="https:// …" required>
-                        <button type="submit">ÅPNE ↗</button>
+                        <input id="studio-link-url" type="url" inputmode="url" autocomplete="url" placeholder="Lim inn videolenke …" required>
+                        <button type="submit">VIS VIDEO ↗</button>
                       </div>
                     </form>
                   </details>
                   <div class="studio-link-actions">
-                    <span id="studio-link-status" role="status" aria-live="polite">Velg en lagret lenke eller åpne en ekstern ressurs.</span>
+                    <span id="studio-link-status" role="status" aria-live="polite">Velg en ressurs fra biblioteket eller lim inn en videolenke.</span>
                     <button type="button" id="studio-link-new-tab" disabled>ÅPNE I NY FANE ↗</button>
                   </div>
                   <div class="studio-link-frame-wrap" id="studio-link-frame-wrap" hidden>
@@ -241,7 +241,7 @@
                   </div>
                   <div class="studio-link-empty" id="studio-link-empty" hidden>
                     <span>↗</span>
-                    <strong>Ekstern ressurs vises her.</strong>
+                    <strong>Videoen vises her.</strong>
                     <small>YouTube og andre HTTPS-lenker kan åpnes her når nettstedet tillater innebygging. Ellers kan de åpnes i en ny fane.</small>
                   </div>
                 </section>
@@ -257,23 +257,14 @@
                   </button>
                   <div class="workspace-layout-menu" id="workspace-layout-menu" role="group" aria-label="Velg oppsett" hidden>
                     <p class="workspace-layout-menu-title">Velg oppsett</p>
-                    <button type="button" class="workspace-layout-option is-selected" data-workspace-layout="video" aria-pressed="true">
-                      <span class="workspace-layout-preview" data-preview="video" aria-hidden="true"><i></i><i></i><i></i></span><span>Kun video</span>
-                    </button>
-                    <button type="button" class="workspace-layout-option" data-workspace-layout="video-notes" aria-pressed="false">
-                      <span class="workspace-layout-preview" data-preview="video-notes" aria-hidden="true"><i></i><i></i><i></i></span><span>Video + noter</span>
+                    <button type="button" class="workspace-layout-option is-selected" data-workspace-layout="video-notes" aria-pressed="true">
+                      <span class="workspace-layout-preview" data-preview="video-notes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Video + noter</span>
                     </button>
                     <button type="button" class="workspace-layout-option" data-workspace-layout="video-piano" aria-pressed="false">
-                      <span class="workspace-layout-preview" data-preview="video-piano" aria-hidden="true"><i></i><i></i><i></i></span><span>Video + piano</span>
+                      <span class="workspace-layout-preview" data-preview="video-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Video + piano</span>
                     </button>
                     <button type="button" class="workspace-layout-option" data-workspace-layout="notes-piano" aria-pressed="false">
                       <span class="workspace-layout-preview" data-preview="notes-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Noter + piano</span>
-                    </button>
-                    <button type="button" class="workspace-layout-option workspace-layout-option-wide" data-workspace-layout="video-notes-piano" aria-pressed="false">
-                      <span class="workspace-layout-preview" data-preview="video-notes-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Video + noter + piano</span>
-                    </button>
-                    <button type="button" class="workspace-layout-option" data-workspace-layout="video-materials" aria-pressed="false">
-                      <span class="workspace-layout-preview" data-preview="video-materials" aria-hidden="true"><i></i><i></i><i></i></span><span>Video + materiell</span>
                     </button>
                   </div>
                 </div>
@@ -310,6 +301,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261214-5"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261214-6"></script>
 </body>
 </html>
