@@ -8,7 +8,7 @@ const WORKSPACE_LAYOUTS = {
   video: { video: true, notes: false, piano: false, materials: false, label: "Kun video" },
   "video-notes": { video: true, notes: true, piano: false, materials: false, label: "Video + noter" },
   "video-piano": { video: true, notes: false, piano: true, materials: false, label: "Video + piano" },
-  "notes-piano": { video: true, notes: true, piano: true, materials: false, label: "Noter + piano" },
+  "notes-piano": { video: false, notes: true, piano: true, materials: false, label: "Noter + piano" },
   "video-notes-piano": { video: true, notes: true, piano: true, materials: false, label: "Video + noter + piano" },
   "video-materials": { video: true, notes: false, piano: false, materials: true, label: "Video + materiell" }
 };
@@ -276,17 +276,22 @@ function setWorkspaceLayout(layout, announce = true) {
   const meetingGrid = $("meeting-grid");
   if (!config || !frame || !container || !panel) return false;
 
+  const showVideo = config.video === true;
+
   frame.dataset.layout = layout;
-  frame.classList.remove("workspace-layout-no-video");
-  frame.dataset.mode = layout === "video" ? "video" : "layout";
+  frame.dataset.videoVisible = String(showVideo);
+  frame.classList.toggle("workspace-layout-no-video", !showVideo);
+  frame.dataset.mode = showVideo ? "video" : "layout";
   container.dataset.layout = layout;
+  container.dataset.videoVisible = String(showVideo);
   panel.dataset.panel = layout;
   panel.hidden = !(config.notes || config.piano || config.materials);
 
+  // Video presets always reserve and show their own camera row.
+  // The dedicated Notes + Piano preset intentionally hides that row.
   const videoStage = document.querySelector(".video-stage");
   if (videoStage) videoStage.hidden = false;
-  // The camera zone is persistent in every preset, including Notes + Piano.
-  if (meetingGrid) meetingGrid.hidden = false;
+  if (meetingGrid) meetingGrid.hidden = !showVideo;
   $("studio-score-panel").hidden = !config.notes;
   $("studio-piano-panel").hidden = !config.piano;
   $("studio-link-panel").hidden = !config.materials;
