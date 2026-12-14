@@ -618,3 +618,168 @@
 
 /* Center the join-room label inside its full button area. */
 #teacherJoinLesson{display:inline-flex;align-items:center;justify-content:center;text-align:center;}
+
+
+/* Dark theme refinement: planned and unregistered lessons as compact studio cards. */
+:root[data-theme="dark"] .upcoming-panel{
+  border-color:rgba(197,167,125,.22);
+  background:linear-gradient(145deg,#2b2823 0%,#25221e 100%);
+}
+:root[data-theme="dark"] .upcoming-row{
+  position:relative;
+  display:grid;
+  grid-template-columns:82px minmax(180px,1fr) minmax(112px,auto) auto;
+  align-items:center;
+  gap:20px;
+  min-height:104px;
+  margin-top:10px;
+  padding:17px 18px;
+  border:1px solid rgba(197,167,125,.22);
+  border-left:2px solid rgba(184,154,114,.72);
+  border-radius:7px;
+  background:linear-gradient(115deg,#302c26 0%,#292621 100%);
+  box-shadow:0 5px 16px rgba(0,0,0,.10);
+  transition:border-color .2s ease,background .2s ease,transform .2s ease;
+}
+:root[data-theme="dark"] .upcoming-row:first-child{margin-top:0}
+:root[data-theme="dark"] .upcoming-row:hover{
+  border-color:rgba(197,167,125,.46);
+  background:linear-gradient(115deg,#393329 0%,#302b24 100%);
+  transform:translateY(-1px);
+}
+:root[data-theme="dark"] .upcoming-date{
+  gap:5px;
+  padding-right:14px;
+  border-right:1px solid rgba(197,167,125,.16);
+}
+:root[data-theme="dark"] .upcoming-date strong{
+  color:#e9dfd1;
+  font-size:13px;
+  font-weight:600;
+}
+:root[data-theme="dark"] .upcoming-date span{
+  color:#c5a77d;
+  font-size:12px;
+  letter-spacing:.02em;
+}
+:root[data-theme="dark"] .upcoming-info{gap:4px}
+:root[data-theme="dark"] .upcoming-info strong{
+  color:#f0e7dc;
+  font-size:14px;
+  font-weight:600;
+}
+:root[data-theme="dark"] .upcoming-info span{
+  color:#c1b5a5;
+  font-size:11px;
+}
+:root[data-theme="dark"] .upcoming-info small{
+  color:#9f9485;
+  font-size:10px;
+}
+:root[data-theme="dark"] .upcoming-package-balance{
+  min-width:0;
+  padding:0 14px;
+  border-left:1px solid rgba(197,167,125,.14);
+  color:#d2b58c;
+  font-size:11px;
+}
+:root[data-theme="dark"] .upcoming-package-balance strong{color:#d7bd98;font-weight:600}
+:root[data-theme="dark"] .upcoming-package-balance small{
+  color:#a99d8d;
+  font-size:9px;
+}
+:root[data-theme="dark"] .upcoming-action-group{
+  justify-content:flex-end;
+  gap:6px;
+}
+:root[data-theme="dark"] .upcoming-action-group button{
+  min-height:34px;
+  padding:0 12px;
+  border:1px solid rgba(197,167,125,.32);
+  border-radius:4px;
+  background:#292621;
+  color:#d6c4a9;
+  font-size:9px;
+  font-weight:600;
+  transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+:root[data-theme="dark"] .upcoming-action-group button:hover:not(:disabled){
+  border-color:#b89a72;
+  background:#40372b;
+  color:#f1e7d9;
+}
+:root[data-theme="dark"] .upcoming-action-group button[data-complete-lesson]{
+  border-color:rgba(184,154,114,.58);
+  background:rgba(184,154,114,.15);
+  color:#e1c59f;
+}
+:root[data-theme="dark"] .upcoming-action-group button[data-complete-lesson]:hover:not(:disabled){
+  background:rgba(184,154,114,.25);
+}
+:root[data-theme="dark"] .upcoming-action-group button:disabled{
+  border-color:rgba(197,167,125,.12);
+  background:rgba(255,255,255,.025);
+  color:#82796d;
+  cursor:not-allowed;
+  opacity:.7;
+}
+:root[data-theme="dark"] .upcoming-row.is-overdue{
+  border-left-color:#b78a65;
+  background:linear-gradient(115deg,#342c25 0%,#292621 100%);
+}
+:root[data-theme="dark"] .upcoming-overdue-label{
+  color:#d0a078;
+  font-size:8px;
+  letter-spacing:.08em;
+}
+:root[data-theme="dark"] .upcoming-row.is-cancelled{
+  border-left-color:#a96f67;
+  background:linear-gradient(115deg,#342a28 0%,#292321 100%);
+}
+:root[data-theme="dark"] .upcoming-row.is-completed{
+  border-left-color:#849477;
+  background:linear-gradient(115deg,#2d322a 0%,#292621 100%);
+}
+:root[data-theme="dark"] .upcoming-cancelled-status{
+  color:#c49a91;
+}
+@media(max-width:900px){
+  :root[data-theme="dark"] .upcoming-row{
+    grid-template-columns:70px minmax(140px,1fr) minmax(90px,auto);
+    gap:12px;
+  }
+  :root[data-theme="dark"] .upcoming-action-group{
+    grid-column:2/-1;
+    justify-content:flex-start;
+    padding-top:4px;
+  }
+}
+@media(max-width:600px){
+  :root[data-theme="dark"] .upcoming-row{
+    grid-template-columns:58px minmax(0,1fr);
+    gap:10px;
+    min-height:0;
+    padding:13px;
+  }
+  :root[data-theme="dark"] .upcoming-date{padding-right:9px}
+  :root[data-theme="dark"] .upcoming-date strong{font-size:11px}
+  :root[data-theme="dark"] .upcoming-date span{font-size:10px}
+  :root[data-theme="dark"] .upcoming-info strong{font-size:12px}
+  :root[data-theme="dark"] .upcoming-info span{font-size:10px}
+  :root[data-theme="dark"] .upcoming-package-balance{
+    grid-column:2;
+    padding:7px 0 0;
+    border-left:0;
+    border-top:1px solid rgba(197,167,125,.14);
+  }
+  :root[data-theme="dark"] .upcoming-action-group{
+    grid-column:2;
+    flex-wrap:wrap;
+    gap:5px;
+  }
+  :root[data-theme="dark"] .upcoming-action-group button{
+    min-height:32px;
+    padding:0 9px;
+    font-size:8px;
+  }
+}
