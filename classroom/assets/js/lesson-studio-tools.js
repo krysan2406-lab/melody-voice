@@ -7,7 +7,7 @@ const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
 const WORKSPACE_LAYOUT_IDS = new Set([
-  "video", "video-notes", "video-piano", "notes-piano", "video-notes-piano", "video-materials"
+  "video", "video-notes", "video-piano", "notes-piano", "video-materials"
 ]);
 const WORKSPACE_MODE_LAYOUTS = {
   video: "video",
@@ -619,7 +619,7 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "pdf-open" }, async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId) return;
-      const currentLayoutHasNotes = ["video-notes", "notes-piano", "video-notes-piano"].includes(state.currentLayout);
+      const currentLayoutHasNotes = ["video-notes", "notes-piano"].includes(state.currentLayout);
       if (!currentLayoutHasNotes) {
         window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
       }
