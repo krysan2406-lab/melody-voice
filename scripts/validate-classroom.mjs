@@ -204,8 +204,9 @@ if (!nativeRoomSource.includes('container.dataset.layout = layout;')) {
 if (!nativeRoomSource.includes('tileRole === "teacher" ? "is-teacher" : "is-student"')) {
   errors.push('classroom/assets/js/lesson-native-room.js: camera tiles must keep stable teacher/student positions');
 }
-if (!nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = false;')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: workspace preset must not hide the participant camera area');
+if (!nativeRoomSource.includes('const showVideo = config.video === true;') ||
+    !nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = !showVideo;')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: camera visibility must follow the selected workspace preset');
 }
 for (const required of [
   '.lesson-toolbar-tool{',
