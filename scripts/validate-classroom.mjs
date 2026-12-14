@@ -151,18 +151,19 @@ if (nativeRoomSource.includes('"video-notes-piano"')) {
 }
 for (const required of [
   'video: "video"',
-  'piano: "video-piano"',
-  'pdf: "video-notes"',
-  'link: "video-materials"'
+  'piano: "piano"',
+  'pdf: "notes"',
+  'link: "materials"'
 ]) {
   if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: tool selection must preserve the fixed camera layout: ${required}`);
 }
 for (const required of ['setWorkspaceLayout', 'lesson-workspace-layout', 'broadcastLayout']) {
   if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: missing workspace layout behavior: ${required}`);
 }
-if (!nativeRoomSource.includes('state.roomData?.role === "teacher" &&') ||
+if (!nativeRoomSource.includes('[ "teacher", "student" ]') && 
+    !nativeRoomSource.includes('["teacher", "student"].includes(state.roomData?.role)') ||
     !nativeRoomSource.includes('state.studioTools?.isRealtimeConnected?.() === true')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: only the teacher may change shared layouts, and only while Realtime is connected');
+  errors.push('classroom/assets/js/lesson-native-room.js: both participants must be able to change shared layouts while Realtime is connected');
 }
 if (!nativeRoomSource.includes('lesson-workspace-sync-status')) {
   errors.push('classroom/assets/js/lesson-native-room.js: toolbar must react to Realtime connection changes');
@@ -183,7 +184,7 @@ for (const id of ['lessonHomeLink', 'lessonExitLink']) {
   }
 }
 const lessonStudioToolsForLayouts = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
-for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role', '"video-materials"', 'WORKSPACE_MODE_LAYOUTS', 'isRealtimeConnected()', 'lesson-workspace-sync-status']) {
+for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role', '"materials"', 'WORKSPACE_MODE_LAYOUTS', 'isRealtimeConnected()', 'lesson-workspace-sync-status']) {
   if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing teacher layout synchronization or connection health: ${required}`);
 }
 for (const required of [
@@ -202,6 +203,12 @@ for (const required of [
   '#jitsi-container[data-layout="video-piano"]>#lesson-studio-workspace>#studio-piano-panel',
   '#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-score-panel',
   '#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-piano-panel',
+  '#jitsi-container[data-layout="notes"]',
+  '#jitsi-container[data-layout="piano"]',
+  '#jitsi-container[data-layout="materials"]',
+  '#jitsi-container[data-layout="notes"]>#lesson-studio-workspace>#studio-score-panel',
+  '#jitsi-container[data-layout="piano"]>#lesson-studio-workspace>#studio-piano-panel',
+  '#jitsi-container[data-layout="materials"]>#lesson-studio-workspace>#studio-link-panel',
   '#jitsi-container[data-layout="notes-piano"]>#meeting-grid',
   '#jitsi-container[data-layout]>#meeting-grid',
   'grid-template-rows:minmax(150px,40%) minmax(0,1fr) 60px',
