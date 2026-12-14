@@ -1965,3 +1965,43 @@ body.workspace-fullscreen-active{overflow:hidden!important}
 }
 #jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace>#studio-score-panel,
 #jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace>#studio-piano-panel{display:none!important}
+
+
+/* Consistent refined outline icon family for the lesson toolbar. */
+.lesson-tools-toolbar .workspace-layout-toggle-icon,
+.lesson-tools-toolbar .lesson-toolbar-tool .tool-icon{
+  display:grid;
+  place-items:center;
+  line-height:0;
+}
+.lesson-tools-toolbar .workspace-layout-toggle-icon svg{
+  display:block;
+  width:19px;
+  height:19px;
+  stroke:currentColor;
+  stroke-width:1.55;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.lesson-tools-toolbar .lesson-toolbar-tool .tool-icon svg{
+  display:block;
+  width:27px;
+  height:27px;
+  stroke:currentColor;
+  stroke-width:1.55;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .22s ease,opacity .22s ease;
+}
+.lesson-tools-toolbar .lesson-toolbar-tool:hover .tool-icon svg{
+  transform:translateY(-1px);
+}
+.lesson-tools-toolbar .lesson-toolbar-tool.is-active .tool-icon svg{
+  stroke-width:1.7;
+}
+@media(max-width:600px){
+  .lesson-tools-toolbar .lesson-toolbar-tool .tool-icon svg{
+    width:23px;
+    height:23px;
+  }
+}
