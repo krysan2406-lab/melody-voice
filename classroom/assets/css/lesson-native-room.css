@@ -2423,3 +2423,113 @@ body.workspace-fullscreen-active{overflow:hidden!important}
   outline:2px solid #c5a276!important;
   outline-offset:2px!important;
 }
+
+
+/* Canonical preset geometry: camera row, active workspace row, toolbar row.
+   This intentionally supersedes older overlapping grid definitions above. */
+#jitsi-container[data-layout="video-notes"],
+#jitsi-container[data-layout="video-piano"],
+#jitsi-container[data-layout="video-notes-piano"],
+#jitsi-container[data-layout="video-materials"]{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(140px,38%) minmax(0,1fr) 70px!important;
+  align-content:stretch!important;
+  align-items:stretch!important;
+  gap:8px!important;
+  padding:8px!important;
+}
+#jitsi-container[data-layout="video-notes"]>#meeting-grid,
+#jitsi-container[data-layout="video-piano"]>#meeting-grid,
+#jitsi-container[data-layout="video-notes-piano"]>#meeting-grid,
+#jitsi-container[data-layout="video-materials"]>#meeting-grid{
+  grid-column:1!important;
+  grid-row:1!important;
+  display:grid!important;
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+}
+#jitsi-container[data-layout="video-notes"]>#lesson-studio-workspace,
+#jitsi-container[data-layout="video-piano"]>#lesson-studio-workspace,
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace,
+#jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace{
+  grid-column:1!important;
+  grid-row:2!important;
+  display:grid!important;
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+}
+#jitsi-container[data-layout="video-notes"]>#lesson-tools-toolbar,
+#jitsi-container[data-layout="video-piano"]>#lesson-tools-toolbar,
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-tools-toolbar,
+#jitsi-container[data-layout="video-materials"]>#lesson-tools-toolbar{
+  grid-column:1!important;
+  grid-row:3!important;
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+  overflow:visible!important;
+}
+
+/* Notes + Piano is the focused, no-video preset: tools above, toolbar below. */
+#jitsi-container[data-layout="notes-piano"]{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) 70px!important;
+  gap:8px!important;
+  padding:8px!important;
+}
+#jitsi-container[data-layout="notes-piano"]>#meeting-grid{display:none!important}
+#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace{
+  grid-column:1!important;
+  grid-row:1!important;
+  display:grid!important;
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+}
+#jitsi-container[data-layout="notes-piano"]>#lesson-tools-toolbar{
+  grid-column:1!important;
+  grid-row:2!important;
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+}
+
+/* Keep all multi-panel presets usable on smaller screens. */
+@media(max-width:760px){
+  #jitsi-container[data-layout="video-notes"],
+  #jitsi-container[data-layout="video-piano"],
+  #jitsi-container[data-layout="video-notes-piano"],
+  #jitsi-container[data-layout="video-materials"]{
+    grid-template-rows:minmax(110px,34%) minmax(0,1fr) 62px!important;
+    gap:5px!important;
+    padding:5px!important;
+  }
+  #jitsi-container[data-layout="video-notes"]>#lesson-tools-toolbar,
+  #jitsi-container[data-layout="video-piano"]>#lesson-tools-toolbar,
+  #jitsi-container[data-layout="video-notes-piano"]>#lesson-tools-toolbar,
+  #jitsi-container[data-layout="video-materials"]>#lesson-tools-toolbar,
+  #jitsi-container[data-layout="notes-piano"]>#lesson-tools-toolbar{
+    height:62px!important;
+    min-height:62px!important;
+    max-height:62px!important;
+  }
+  #jitsi-container[data-layout="notes-piano"]{
+    grid-template-rows:minmax(0,1fr) 62px!important;
+  }
+}
