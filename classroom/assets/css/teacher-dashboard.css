@@ -1392,3 +1392,35 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .teacher-inbox-copy strong{color:#eee5d9}
 :root[data-theme="dark"] .teacher-inbox-copy small,
 :root[data-theme="dark"] .teacher-inbox-row time{color:#b9afa1}
+
+
+/* Dark theme: selected-day lesson rows follow the charcoal and warm-gold palette. */
+:root[data-theme="dark"] .teacher-calendar-lesson{
+  border-color:rgba(197,167,125,.24);
+  background:linear-gradient(110deg,#302c26 0%,#292621 100%);
+  box-shadow:inset 3px 0 0 rgba(184,154,114,.58);
+}
+:root[data-theme="dark"] .teacher-calendar-lesson:hover{
+  border-color:rgba(197,167,125,.52);
+  background:linear-gradient(110deg,#3a3329 0%,#302b24 100%);
+}
+:root[data-theme="dark"] .teacher-calendar-lesson time{
+  color:#d0b58d;
+}
+:root[data-theme="dark"] .teacher-calendar-lesson-dot{
+  background:#c2a078;
+  box-shadow:0 0 0 3px rgba(194,160,120,.10);
+}
+:root[data-theme="dark"] .teacher-calendar-lesson-dot.is-piano{
+  background:#aaa0bd;
+  box-shadow:0 0 0 3px rgba(170,160,189,.10);
+}
+:root[data-theme="dark"] .teacher-calendar-lesson-copy strong{
+  color:#f0e7dc;
+}
+:root[data-theme="dark"] .teacher-calendar-lesson-copy small{
+  color:#b9afa1;
+}
+:root[data-theme="dark"] .teacher-calendar-lesson-duration{
+  color:#c2a078;
+}
