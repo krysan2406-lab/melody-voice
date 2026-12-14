@@ -585,7 +585,7 @@ for (const selector of ['.student-calendar-panel', '.student-calendar-note', '.s
   }
 }
 
-const teacherStatIcons = [...teacherDashboardMarkup.matchAll(/<span class="stat-icon" aria-hidden="true">([\\s\\S]*?)<\\/span>/g)].map(match => match[1]);
+const teacherStatIcons = [...teacherDashboardMarkup.matchAll(/<span class="stat-icon" aria-hidden="true">([\s\S]*?)<\/span>/g)].map(match => match[1]);
 if (teacherStatIcons.length !== 4 || teacherStatIcons.some(icon => !icon.includes('<svg') || !icon.includes('fill="none"') || !icon.includes('stroke='))) {
   errors.push('teacher-dashboard.html: all four statistic icons must use unfilled monoline SVGs');
 }
