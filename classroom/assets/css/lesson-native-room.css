@@ -2649,3 +2649,54 @@ body.workspace-fullscreen-active{overflow:hidden!important}
     max-height:110px!important;
   }
 }
+
+/* Explicit camera visibility contract for presets.
+   The combined Video + Notes + Piano preset must never collapse to the no-video layout. */
+#jitsi-container[data-video-visible="true"]{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(140px,38%) minmax(0,1fr) 70px!important;
+}
+#jitsi-container[data-video-visible="true"]>#meeting-grid,
+#jitsi-container[data-video-visible="true"]>#meeting-grid[hidden]{
+  display:grid!important;
+  position:relative!important;
+  grid-column:1!important;
+  grid-row:1!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+#jitsi-container[data-video-visible="true"]>#lesson-studio-workspace{
+  grid-column:1!important;
+  grid-row:2!important;
+  min-height:0!important;
+}
+#jitsi-container[data-video-visible="true"]>#lesson-tools-toolbar{
+  grid-column:1!important;
+  grid-row:3!important;
+}
+#jitsi-container[data-video-visible="false"]>#meeting-grid{
+  display:none!important;
+}
+#jitsi-container[data-video-visible="false"]{
+  grid-template-rows:minmax(0,1fr) 70px!important;
+}
+#jitsi-container[data-video-visible="false"]>#lesson-studio-workspace{
+  grid-column:1!important;
+  grid-row:1!important;
+}
+#jitsi-container[data-video-visible="false"]>#lesson-tools-toolbar{
+  grid-column:1!important;
+  grid-row:2!important;
+}
+@media(max-width:760px){
+  #jitsi-container[data-video-visible="true"]{
+    grid-template-rows:minmax(110px,34%) minmax(0,1fr) 62px!important;
+  }
+  #jitsi-container[data-video-visible="false"]{
+    grid-template-rows:minmax(0,1fr) 62px!important;
+  }
+}
