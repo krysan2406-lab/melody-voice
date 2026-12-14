@@ -1,24 +1,25 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261214-1";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261214-2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
 const WORKSPACE_LAYOUTS = {
-  // The camera pair is permanent in every layout. "resource" is the lower-left
-  // video/URL pane; notes and piano occupy the lower-right/left panes as selected.
+  // Every state keeps the teacher/student camera row. Solo tools and templates
+  // are separate states so toolbar buttons can always exit a combined template.
   video: { video: true, resource: false, notes: false, piano: false, materials: false, label: "Video" },
+  notes: { video: true, resource: false, notes: true, piano: false, materials: false, label: "Noter" },
+  piano: { video: true, resource: false, notes: false, piano: true, materials: false, label: "Piano" },
+  materials: { video: true, resource: false, notes: false, piano: false, materials: true, label: "Materiell" },
   "video-notes": { video: true, resource: true, notes: true, piano: false, materials: false, label: "Video + noter" },
   "video-piano": { video: true, resource: true, notes: false, piano: true, materials: false, label: "Video + piano" },
-  "notes-piano": { video: true, resource: false, notes: true, piano: true, materials: false, label: "Noter + piano" },
-  // The materials toolbar can still open the library, but it is not a layout preset.
-  "video-materials": { video: true, resource: false, notes: false, piano: false, materials: true, label: "Materiell" }
+  "notes-piano": { video: true, resource: false, notes: true, piano: true, materials: false, label: "Noter + piano" }
 };
 const WORKSPACE_MODE_LAYOUTS = {
   video: "video",
-  piano: "video-piano",
-  pdf: "video-notes",
-  link: "video-materials"
+  piano: "piano",
+  pdf: "notes",
+  link: "materials"
 };
 
 const state = {
@@ -234,7 +235,7 @@ function initializeWorkspaceSplitter() {
 
 function canUseWorkspaceModes() {
   return state.connected &&
-    state.roomData?.role === "teacher" &&
+    ["teacher", "student"].includes(state.roomData?.role) &&
     state.studioTools?.isRealtimeConnected?.() === true;
 }
 
@@ -247,8 +248,8 @@ function syncWorkspaceModeControls() {
 
   const layoutToggle = $("workspace-layout-toggle");
   if (layoutToggle) {
-    const teacher = state.roomData?.role === "teacher";
-    layoutToggle.hidden = !teacher;
+    const participant = ["teacher", "student"].includes(state.roomData?.role);
+    layoutToggle.hidden = !participant;
     layoutToggle.disabled = !state.connected ||
       state.studioTools?.isRealtimeConnected?.() !== true;
     layoutToggle.setAttribute("aria-disabled", String(layoutToggle.disabled));
@@ -310,7 +311,7 @@ function setWorkspaceLayout(layout, announce = true) {
   if (returnButton) returnButton.hidden = true;
 
   document.querySelectorAll(".lesson-toolbar-tool[data-room-mode]").forEach((button) => {
-    const active = (button.dataset.roomMode === "video" && config.video) ||
+    const active = (button.dataset.roomMode === "video" && layout === "video") ||
       (button.dataset.roomMode === "pdf" && config.notes) ||
       (button.dataset.roomMode === "piano" && config.piano) ||
       (button.dataset.roomMode === "link" && config.materials);
@@ -320,7 +321,7 @@ function setWorkspaceLayout(layout, announce = true) {
 
   syncWorkspaceLayoutSelection(layout);
   closeWorkspaceLayoutMenu();
-  if (announce && state.roomData?.role === "teacher") {
+  if (announce && ["teacher", "student"].includes(state.roomData?.role)) {
     state.studioTools?.broadcastLayout?.(layout);
   }
   return true;
@@ -338,21 +339,21 @@ initializeWorkspaceSplitter();
 document.querySelectorAll("[data-room-mode]").forEach((button) => {
   button.addEventListener("click", () => {
     if (!canUseWorkspaceModes()) return;
-    setWorkspaceMode(button.dataset.roomMode, state.roomData?.role === "teacher");
+    setWorkspaceMode(button.dataset.roomMode, true);
   });
 });
 
 const layoutToggle = $("workspace-layout-toggle");
 const layoutMenu = $("workspace-layout-menu");
 layoutToggle?.addEventListener("click", () => {
-  if (layoutToggle.disabled || state.roomData?.role !== "teacher") return;
+  if (layoutToggle.disabled || !["teacher", "student"].includes(state.roomData?.role)) return;
   const opening = layoutMenu?.hidden === true;
   if (layoutMenu) layoutMenu.hidden = !opening;
   layoutToggle.setAttribute("aria-expanded", String(opening));
 });
 layoutMenu?.querySelectorAll("[data-workspace-layout]").forEach((button) => {
   button.addEventListener("click", () => {
-    if (state.roomData?.role !== "teacher" || !state.connected || !state.studioTools) return;
+    if (!["teacher", "student"].includes(state.roomData?.role) || !state.connected || !state.studioTools) return;
     setWorkspaceLayout(button.dataset.workspaceLayout, true);
   });
 });
@@ -718,6 +719,7 @@ function registerConferenceEvents(conference) {
       state.studioTools = await initializeLessonStudioTools({
         lessonId,
         roomData: state.roomData,
+        initialLayout: $("jitsi-container")?.dataset.layout || "video-notes",
         audioContext: state.audioContext,
         pianoDestination: state.pianoOutput,
         pianoAudioViaMeeting: true
