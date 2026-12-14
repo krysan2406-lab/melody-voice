@@ -1424,3 +1424,23 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .teacher-calendar-lesson-duration{
   color:#c2a078;
 }
+
+
+/* Dark theme: replace the pale subscription action with a restrained bronze surface. */
+:root[data-theme="dark"] .teacher-plan-fixed .teacher-plan-manage-link,
+:root[data-theme="dark"] .teacher-dashboard-overview-side .teacher-plan-manage-link{
+  border-color:rgba(197,167,125,.42);
+  background:linear-gradient(110deg,rgba(184,154,114,.16),rgba(184,154,114,.09));
+  color:#d7bd98;
+  box-shadow:inset 0 1px 0 rgba(255,245,225,.035);
+}
+:root[data-theme="dark"] .teacher-plan-fixed .teacher-plan-manage-link:hover,
+:root[data-theme="dark"] .teacher-dashboard-overview-side .teacher-plan-manage-link:hover{
+  border-color:#b89a72;
+  background:linear-gradient(110deg,rgba(184,154,114,.25),rgba(184,154,114,.16));
+  color:#f1e7d9;
+}
+:root[data-theme="dark"] .teacher-plan-fixed .teacher-plan-validity strong,
+:root[data-theme="dark"] .teacher-dashboard-overview-side .teacher-plan-validity strong{
+  color:#c4a47a;
+}
