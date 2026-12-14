@@ -1565,3 +1565,55 @@ body.modal-open{overflow:hidden}
     gap:10px!important;
   }
 }
+
+
+/* Move calendar live/sync status into the former full-calendar link position. */
+.teacher-calendar-overview-head .teacher-calendar-header-sync{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  align-self:flex-start!important;
+  justify-content:flex-end!important;
+  margin:3px 0 0 auto!important;
+  padding:0!important;
+  white-space:nowrap!important;
+  font-size:9px!important;
+  letter-spacing:.09em!important;
+}
+.teacher-calendar-overview-head .teacher-calendar-header-sync i{
+  width:7px!important;
+  height:7px!important;
+  flex:0 0 7px!important;
+}
+.teacher-calendar-toolbar-actions{
+  justify-content:flex-end!important;
+}
+@media(max-width:720px){
+  .teacher-dashboard-calendar-column .teacher-calendar-overview-head{
+    flex-direction:row!important;
+    align-items:flex-start!important;
+    justify-content:space-between!important;
+    gap:10px!important;
+  }
+  .teacher-calendar-overview-head .teacher-calendar-header-sync{
+    margin:4px 0 0 auto!important;
+    max-width:42%!important;
+    white-space:normal!important;
+    text-align:right!important;
+    font-size:7px!important;
+    line-height:1.45!important;
+  }
+  .teacher-calendar-toolbar-actions{
+    width:100%!important;
+    justify-content:flex-end!important;
+  }
+}
+@media(max-width:420px){
+  .teacher-dashboard-calendar-column .teacher-calendar-overview-head{
+    gap:6px!important;
+  }
+  .teacher-calendar-overview-head .teacher-calendar-header-sync{
+    max-width:38%!important;
+    font-size:6px!important;
+    letter-spacing:.05em!important;
+  }
+}
