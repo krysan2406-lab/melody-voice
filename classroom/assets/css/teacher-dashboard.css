@@ -1509,3 +1509,59 @@ body.modal-open{overflow:hidden}
 .teacher-stat-grid .stat-foot .teacher-stat-trend{
   display:none;
 }
+
+
+/* Teacher inbox: title-led header and a genuinely centered empty state. */
+.teacher-inbox-preview>.panel-heading{
+  margin:0 0 12px!important;
+  padding:0!important;
+}
+.teacher-inbox-preview>.panel-heading .eyebrow{
+  display:none!important;
+}
+.teacher-inbox-preview>.panel-heading h2{
+  margin:0!important;
+}
+.teacher-inbox-preview>.teacher-inbox-list{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  min-width:0!important;
+  min-height:0!important;
+}
+.teacher-inbox-preview>.teacher-inbox-list>.teacher-live-empty-compact{
+  display:flex!important;
+  flex:1 1 auto!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+  padding:26px 24px!important;
+  text-align:center!important;
+  gap:12px!important;
+}
+.teacher-inbox-preview>.teacher-inbox-list>.teacher-live-empty-compact .teacher-live-empty-mark{
+  flex:0 0 44px!important;
+  width:44px!important;
+  height:44px!important;
+  margin:0 auto!important;
+}
+.teacher-inbox-preview>.teacher-inbox-list>.teacher-live-empty-compact strong{
+  max-width:100%!important;
+  margin:0!important;
+  text-align:center!important;
+}
+.teacher-inbox-preview>.teacher-inbox-list>.teacher-live-empty-compact p{
+  max-width:420px!important;
+  margin:0 auto!important;
+  text-align:center!important;
+}
+@media(max-width:560px){
+  .teacher-inbox-preview>.teacher-inbox-list>.teacher-live-empty-compact{
+    padding:22px 16px!important;
+    gap:10px!important;
+  }
+}
