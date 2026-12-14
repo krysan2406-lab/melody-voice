@@ -2533,3 +2533,119 @@ body.workspace-fullscreen-active{overflow:hidden!important}
     grid-template-rows:minmax(0,1fr) 62px!important;
   }
 }
+
+
+/* Video + Notes + Piano: split the lower workspace into two side-by-side tools.
+   Notes stay on the left; piano is always visible on the right. */
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace{
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
+  grid-template-rows:30px minmax(0,1fr)!important;
+}
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace>.lesson-studio-head{
+  grid-column:1/-1!important;
+  grid-row:1!important;
+}
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace>#studio-score-panel{
+  display:flex!important;
+  grid-column:1!important;
+  grid-row:2!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  padding:0 12px 0 0!important;
+  border:0!important;
+  border-right:1px solid rgba(221,202,172,.14)!important;
+  overflow:hidden!important;
+}
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace>#studio-piano-panel{
+  display:flex!important;
+  grid-column:2!important;
+  grid-row:2!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:8px!important;
+  padding:0 0 0 12px!important;
+  border:0!important;
+  overflow:hidden!important;
+}
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace .studio-score-viewport{
+  min-width:0!important;
+  min-height:0!important;
+  flex:1 1 auto!important;
+  overflow:auto!important;
+}
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace .studio-piano-actions{
+  flex:0 0 auto!important;
+  flex-wrap:wrap!important;
+}
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace .studio-piano-keyboard{
+  width:100%!important;
+  height:clamp(110px,19vh,190px)!important;
+  min-height:90px!important;
+  max-height:190px!important;
+  flex:1 1 auto!important;
+  overflow-x:auto!important;
+}
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace .studio-piano-instructions{
+  flex:0 0 auto!important;
+  margin:0!important;
+  font-size:8px!important;
+  line-height:1.35!important;
+}
+/* The no-video Notes + Piano layout uses the same left/right arrangement. */
+#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace{
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
+  grid-template-rows:30px minmax(0,1fr)!important;
+}
+#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-score-panel{
+  grid-column:1!important;
+  grid-row:2!important;
+  display:flex!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:0 12px 0 0!important;
+  border:0!important;
+  border-right:1px solid rgba(221,202,172,.14)!important;
+}
+#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-piano-panel{
+  grid-column:2!important;
+  grid-row:2!important;
+  display:flex!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:0 0 0 12px!important;
+  border:0!important;
+  border-left:0!important;
+}
+@media(max-width:760px){
+  /* A narrow screen stacks the tools to keep both usable without squeezing. */
+  #jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace,
+  #jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:26px minmax(0,1fr) minmax(100px,.8fr)!important;
+  }
+  #jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace>#studio-score-panel,
+  #jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-score-panel{
+    grid-column:1!important;
+    grid-row:2!important;
+    padding:0 0 8px!important;
+    border:0!important;
+    border-bottom:1px solid rgba(221,202,172,.14)!important;
+  }
+  #jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace>#studio-piano-panel,
+  #jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-piano-panel{
+    grid-column:1!important;
+    grid-row:3!important;
+    padding:8px 0 0!important;
+    border:0!important;
+  }
+  #jitsi-container[data-layout="video-notes-piano"]>#lesson-studio-workspace .studio-piano-keyboard,
+  #jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace .studio-piano-keyboard{
+    height:clamp(72px,12vh,110px)!important;
+    min-height:62px!important;
+    max-height:110px!important;
+  }
+}
