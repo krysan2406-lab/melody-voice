@@ -129,14 +129,25 @@ for (const legacyControl of ['workspace-minimize-toggle', 'workspace-close-toggl
     errors.push(`Meetroom must not expose the removed minimize/close control: ${legacyControl}`);
   }
 }
-for (const required of ['workspace-layout-toggle', 'workspace-layout-menu', 'video-notes', 'video-piano', 'notes-piano', 'video-notes-piano']) {
+for (const required of ['workspace-layout-toggle', 'workspace-layout-menu', 'data-workspace-layout="video-notes"', 'data-workspace-layout="video-piano"', 'data-workspace-layout="notes-piano"']) {
   if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing workspace layout preset UI: ${required}`);
 }
-if (!nativeRoomSource.includes('"video-notes-piano": { video: true, notes: true, piano: true, materials: false')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: Video + Notes + Piano preset must retain the camera row');
+for (const removed of ['data-workspace-layout="video"', 'data-workspace-layout="video-notes-piano"', 'data-workspace-layout="video-materials"']) {
+  if (lessonWindowMarkup.includes(removed)) errors.push(`classroom/lesson.html: obsolete layout option must be removed: ${removed}`);
 }
-if (!nativeRoomSource.includes('"notes-piano": { video: true, notes: true, piano: true, materials: false')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: Notes + Piano preset must keep the persistent camera row');
+const visiblePresetIds = [...lessonWindowMarkup.matchAll(/data-workspace-layout="([^"]+)"/g)].map(match => match[1]);
+if (visiblePresetIds.join(',') !== 'video-notes,video-piano,notes-piano') {
+  errors.push(`classroom/lesson.html: expected exactly three ordered layout presets, found: ${visiblePresetIds.join(',')}`);
+}
+for (const required of [
+  '"video-notes": { video: true, resource: true, notes: true, piano: false',
+  '"video-piano": { video: true, resource: true, notes: false, piano: true',
+  '"notes-piano": { video: true, resource: false, notes: true, piano: true'
+]) {
+  if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: incorrect two-pane preset configuration: ${required}`);
+}
+if (nativeRoomSource.includes('"video-notes-piano"')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: obsolete Video + Notes + Piano layout must be removed');
 }
 for (const required of [
   'video: "video"',
@@ -185,10 +196,13 @@ for (const required of [
   '#jitsi-container[data-layout="video-notes"]',
   '#jitsi-container[data-layout="video-piano"]',
   '#jitsi-container[data-layout="notes-piano"]',
-  '#jitsi-container[data-layout="video-notes-piano"]',
-  '#jitsi-container[data-video-visible="true"]>#meeting-grid',
-  '#jitsi-container[data-video-visible="false"]>#meeting-grid',
-  '#jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace>#studio-link-panel',
+  '#jitsi-container[data-layout="video-notes"]>#lesson-studio-workspace>#studio-link-panel',
+  '#jitsi-container[data-layout="video-piano"]>#lesson-studio-workspace>#studio-link-panel',
+  '#jitsi-container[data-layout="video-notes"]>#lesson-studio-workspace>#studio-score-panel',
+  '#jitsi-container[data-layout="video-piano"]>#lesson-studio-workspace>#studio-piano-panel',
+  '#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-score-panel',
+  '#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-piano-panel',
+  '#jitsi-container[data-layout="notes-piano"]>#meeting-grid',
   '#jitsi-container[data-layout]>#meeting-grid',
   'grid-template-rows:minmax(150px,40%) minmax(0,1fr) 60px',
   '#jitsi-container[data-layout]>#meeting-grid::before',
@@ -204,9 +218,9 @@ if (!nativeRoomSource.includes('container.dataset.layout = layout;')) {
 if (!nativeRoomSource.includes('tileRole === "teacher" ? "is-teacher" : "is-student"')) {
   errors.push('classroom/assets/js/lesson-native-room.js: camera tiles must keep stable teacher/student positions');
 }
-if (!nativeRoomSource.includes('const showVideo = config.video === true;') ||
-    !nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = !showVideo;')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: camera visibility must follow the selected workspace preset');
+if (!nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = false;') ||
+    !nativeRoomSource.includes('container.dataset.videoVisible = "true";')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: teacher/student cameras must remain visible in every workspace preset');
 }
 for (const required of [
   '.lesson-toolbar-tool{',
