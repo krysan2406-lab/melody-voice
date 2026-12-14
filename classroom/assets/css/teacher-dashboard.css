@@ -1486,3 +1486,26 @@ body.modal-open{overflow:hidden}
   background:rgba(197,167,125,.14);
   color:#e1c59f;
 }
+
+
+/* Enforce true outline-only SVGs: neutralize inherited/default SVG fills. */
+.teacher-stat-grid .stat-icon svg,
+.teacher-stat-grid .stat-icon svg *{
+  fill:none!important;
+  stroke:currentColor!important;
+}
+.teacher-stat-grid .stat-icon svg{
+  width:19px;
+  height:19px;
+  overflow:visible;
+  color:#987b55;
+  stroke-width:1.45!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+:root[data-theme="dark"] .teacher-stat-grid .stat-icon svg{
+  color:#c7a77a;
+}
+.teacher-stat-grid .stat-foot .teacher-stat-trend{
+  display:none;
+}
