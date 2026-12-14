@@ -214,13 +214,23 @@ for (const required of [
   'aria-label="Video"',
   'aria-label="Piano"',
   'aria-label="Noter"',
-  'aria-label="Materiell"',
-  '<span class="tool-icon">◉</span><span>VIDEO</span>',
-  '<span class="tool-icon">▥</span><span>PIANO</span>',
-  '<span class="tool-icon">♫</span><span>NOTER</span>',
-  '<span class="tool-icon">↗</span><span>MATERIELL</span>'
+  'aria-label="Materiell"'
 ]) {
   if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing labeled tool icon markup: ${required}`);
+}
+for (const [ariaLabel, visibleLabel] of [
+  ['Video', 'VIDEO'],
+  ['Piano', 'PIANO'],
+  ['Noter', 'NOTER'],
+  ['Materiell', 'MATERIELL']
+]) {
+  const buttonMarkup = lessonWindowMarkup.match(
+    new RegExp(`<button\\b(?=[^>]*aria-label="${ariaLabel}")[^>]*>[\\s\\S]*?<\\/button>`)
+  )?.[0] || '';
+  if (!/<span class="tool-icon" aria-hidden="true"><svg\\b/.test(buttonMarkup) ||
+      !buttonMarkup.includes(`<span>${visibleLabel}</span>`)) {
+    errors.push(`classroom/lesson.html: ${visibleLabel} must have a labeled SVG tool icon`);
+  }
 }
 
 const lessonHtml = fs.readFileSync(path.join(CLASSROOM, 'lesson.html'), 'utf8');
