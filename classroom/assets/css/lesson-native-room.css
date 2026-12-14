@@ -2372,3 +2372,54 @@ body.workspace-fullscreen-active{overflow:hidden!important}
     width:82px!important;min-width:68px!important;max-width:82px!important;
   }
 }
+
+
+/* Icon-only in-call media controls. The slash appears only while a device is off. */
+#lesson-tools-toolbar>.native-call-controls>button.native-media-toggle{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 36px!important;
+  width:36px!important;
+  min-width:36px!important;
+  max-width:36px!important;
+  height:36px!important;
+  min-height:36px!important;
+  max-height:36px!important;
+  padding:0!important;
+  border:1px solid rgba(185,154,114,.34)!important;
+  border-radius:6px!important;
+  background:rgba(185,154,114,.08)!important;
+  color:#d7c5aa!important;
+  cursor:pointer!important;
+  transition:background .18s ease,border-color .18s ease,color .18s ease!important;
+}
+#lesson-tools-toolbar>.native-call-controls>button.native-media-toggle:hover{
+  border-color:rgba(205,174,132,.72)!important;
+  background:rgba(185,154,114,.17)!important;
+  color:#f0dfc4!important;
+}
+#lesson-tools-toolbar>.native-call-controls>button.native-media-toggle svg{
+  display:block!important;
+  width:19px!important;
+  height:19px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.65!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+#lesson-tools-toolbar>.native-call-controls>button.native-media-toggle .media-toggle-slash{
+  display:none!important;
+}
+#lesson-tools-toolbar>.native-call-controls>button.native-media-toggle.is-muted{
+  border-color:rgba(196,119,98,.48)!important;
+  background:rgba(130,61,49,.16)!important;
+  color:#d99b89!important;
+}
+#lesson-tools-toolbar>.native-call-controls>button.native-media-toggle.is-muted .media-toggle-slash{
+  display:block!important;
+}
+#lesson-tools-toolbar>.native-call-controls>button.native-media-toggle:focus-visible{
+  outline:2px solid #c5a276!important;
+  outline-offset:2px!important;
+}
