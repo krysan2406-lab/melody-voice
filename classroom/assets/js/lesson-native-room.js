@@ -391,10 +391,18 @@ function syncPrejoinControls() {
 function syncCallControls() {
   const mic = $("native-mic-toggle");
   const camera = $("native-camera-toggle");
-  mic.textContent = state.microphoneEnabled ? "SLÅ AV MIKROFON" : "SLÅ PÅ MIKROFON";
+  const micLabel = state.microphoneEnabled ? "Slå av mikrofon" : "Slå på mikrofon";
+  const cameraLabel = state.cameraEnabled ? "Slå av kamera" : "Slå på kamera";
+
+  mic.classList.toggle("is-muted", !state.microphoneEnabled);
   mic.setAttribute("aria-pressed", String(state.microphoneEnabled));
-  camera.textContent = state.cameraEnabled ? "SLÅ AV KAMERA" : "SLÅ PÅ KAMERA";
+  mic.setAttribute("aria-label", micLabel);
+  mic.title = micLabel;
+
+  camera.classList.toggle("is-muted", !state.cameraEnabled);
   camera.setAttribute("aria-pressed", String(state.cameraEnabled));
+  camera.setAttribute("aria-label", cameraLabel);
+  camera.title = cameraLabel;
 }
 
 async function refreshDevices() {
