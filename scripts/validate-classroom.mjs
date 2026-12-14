@@ -227,7 +227,7 @@ for (const [ariaLabel, visibleLabel] of [
   const buttonMarkup = lessonWindowMarkup.match(
     new RegExp(`<button\\b(?=[^>]*aria-label="${ariaLabel}")[^>]*>[\\s\\S]*?<\\/button>`)
   )?.[0] || '';
-  if (!/<span class="tool-icon" aria-hidden="true"><svg\\b/.test(buttonMarkup) ||
+  if (!buttonMarkup.includes('<span class="tool-icon" aria-hidden="true"><svg viewBox=') ||
       !buttonMarkup.includes(`<span>${visibleLabel}</span>`)) {
     errors.push(`classroom/lesson.html: ${visibleLabel} must have a labeled SVG tool icon`);
   }
