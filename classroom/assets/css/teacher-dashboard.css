@@ -1444,3 +1444,45 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .teacher-dashboard-overview-side .teacher-plan-validity strong{
   color:#c4a47a;
 }
+
+
+/* Teacher dashboard statistics: refined monoline icon family. */
+.teacher-stat-grid .stat-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  border:1px solid rgba(166,138,102,.28);
+  border-radius:50%;
+  background:rgba(255,255,255,.22);
+  color:#987b55;
+  transition:color .22s ease,border-color .22s ease,background .22s ease,transform .22s ease;
+}
+.teacher-stat-grid .stat-icon svg{
+  display:block;
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.45;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.teacher-stat-card-link:hover .stat-icon{
+  border-color:rgba(166,138,102,.5);
+  background:rgba(185,154,114,.10);
+  color:#806744;
+  transform:translateY(-1px);
+}
+:root[data-theme="dark"] .teacher-stat-grid .stat-icon{
+  border-color:rgba(197,167,125,.34);
+  background:rgba(197,167,125,.07);
+  color:#c7a77a;
+}
+:root[data-theme="dark"] .teacher-stat-card-link:hover .stat-icon{
+  border-color:rgba(197,167,125,.58);
+  background:rgba(197,167,125,.14);
+  color:#e1c59f;
+}
