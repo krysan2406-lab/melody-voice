@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261213-4">
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261213-2">
-  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261214-4">
+  <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261214-5">
   <script src="./assets/js/language.js?v=20261212-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=20261209-2">
@@ -280,8 +280,12 @@
                 <button type="button" class="lesson-toolbar-tool" data-room-mode="link" aria-label="Materiell" title="Materiell" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7.5h9.5a2 2 0 0 1 2 2V19H5a2 2 0 0 1-2-2V7.5Z"/><path d="M8 4.5h10.5a2 2 0 0 1 2 2V16"/><path d="M7 11h6M7 14.5h6"/></svg></span><span>MATERIELL</span></button>
                 <span class="toolbar-spacer"></span>
                 <div class="native-call-controls" id="native-call-controls" hidden>
-                  <button type="button" id="native-mic-toggle" aria-pressed="true">SLÅ AV MIKROFON</button>
-                  <button type="button" id="native-camera-toggle" aria-pressed="true">SLÅ AV KAMERA</button>
+                  <button type="button" id="native-mic-toggle" class="native-media-toggle" aria-label="Slå av mikrofon" title="Slå av mikrofon" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/><path class="media-toggle-slash" d="M4 4 20 20"/></svg>
+                  </button>
+                  <button type="button" id="native-camera-toggle" class="native-media-toggle" aria-label="Slå av kamera" title="Slå av kamera" aria-pressed="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 10 6-3v10l-6-3"/><path class="media-toggle-slash" d="M4 4 20 20"/></svg>
+                  </button>
                   <label class="native-device-picker"><span>KAMERA</span><select id="native-camera-device" aria-label="Velg kamera"></select></label>
                   <label class="native-device-picker"><span>MIKROFON</span><select id="native-microphone-device" aria-label="Velg mikrofon"></select></label>
                   <button type="button" id="native-leave" class="is-danger">FORLAT MØTET</button>
@@ -303,6 +307,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261213-1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261214-2"></script>
 </body>
 </html>
