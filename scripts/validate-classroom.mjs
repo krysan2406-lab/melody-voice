@@ -132,6 +132,12 @@ for (const legacyControl of ['workspace-minimize-toggle', 'workspace-close-toggl
 for (const required of ['workspace-layout-toggle', 'workspace-layout-menu', 'video-notes', 'video-piano', 'notes-piano', 'video-notes-piano']) {
   if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing workspace layout preset UI: ${required}`);
 }
+if (!nativeRoomSource.includes('"video-notes-piano": { video: true, notes: true, piano: true, materials: false')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: Video + Notes + Piano preset must retain the camera row');
+}
+if (!nativeRoomSource.includes('"notes-piano": { video: false, notes: true, piano: true, materials: false')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: Notes + Piano preset must be the explicit no-video layout');
+}
 for (const required of [
   'video: "video"',
   'piano: "video-piano"',
@@ -180,6 +186,8 @@ for (const required of [
   '#jitsi-container[data-layout="video-piano"]',
   '#jitsi-container[data-layout="notes-piano"]',
   '#jitsi-container[data-layout="video-notes-piano"]',
+  '#jitsi-container[data-video-visible="true"]>#meeting-grid',
+  '#jitsi-container[data-video-visible="false"]>#meeting-grid',
   '#jitsi-container[data-layout="video-materials"]>#lesson-studio-workspace>#studio-link-panel',
   '#jitsi-container[data-layout]>#meeting-grid',
   'grid-template-rows:minmax(150px,40%) minmax(0,1fr) 60px',
