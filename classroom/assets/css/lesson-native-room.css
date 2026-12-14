@@ -2005,3 +2005,118 @@ body.workspace-fullscreen-active{overflow:hidden!important}
     height:23px;
   }
 }
+
+
+/* One consistent toolbar tile system: preset + all lesson tools share geometry. */
+#lesson-tools-toolbar{
+  --lesson-tool-tile-width:86px;
+  --lesson-tool-tile-height:78px;
+  --lesson-tool-icon-size:30px;
+  gap:8px!important;
+  align-items:center!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker{
+  display:flex!important;
+  flex:0 0 var(--lesson-tool-tile-width)!important;
+  width:var(--lesson-tool-tile-width)!important;
+  height:var(--lesson-tool-tile-height)!important;
+  align-items:stretch!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle,
+#lesson-tools-toolbar>.lesson-toolbar-tool{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex:0 0 var(--lesson-tool-tile-width)!important;
+  width:var(--lesson-tool-tile-width)!important;
+  min-width:var(--lesson-tool-tile-width)!important;
+  max-width:var(--lesson-tool-tile-width)!important;
+  height:var(--lesson-tool-tile-height)!important;
+  min-height:var(--lesson-tool-tile-height)!important;
+  max-height:var(--lesson-tool-tile-height)!important;
+  padding:8px 5px!important;
+  margin:0!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  border:1px solid rgba(185,154,114,.22)!important;
+  border-radius:7px!important;
+  background:rgba(255,255,255,.025)!important;
+  color:#cdbfae!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle{
+  font:700 7px/1 Manrope,sans-serif!important;
+  letter-spacing:.07em!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle .workspace-layout-toggle-icon,
+#lesson-tools-toolbar>.lesson-toolbar-tool .tool-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 var(--lesson-tool-icon-size)!important;
+  width:var(--lesson-tool-icon-size)!important;
+  min-width:var(--lesson-tool-icon-size)!important;
+  max-width:var(--lesson-tool-icon-size)!important;
+  height:var(--lesson-tool-icon-size)!important;
+  min-height:var(--lesson-tool-icon-size)!important;
+  max-height:var(--lesson-tool-icon-size)!important;
+  margin:0!important;
+  padding:0!important;
+  line-height:0!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle .workspace-layout-toggle-icon svg,
+#lesson-tools-toolbar>.lesson-toolbar-tool .tool-icon svg{
+  display:block!important;
+  width:26px!important;
+  height:26px!important;
+  max-width:26px!important;
+  max-height:26px!important;
+  stroke:currentColor!important;
+  stroke-width:1.55!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle:hover:not(:disabled),
+#lesson-tools-toolbar>.lesson-toolbar-tool:hover:not(:disabled){
+  border-color:rgba(185,154,114,.52)!important;
+  background:rgba(185,154,114,.08)!important;
+  color:#e9c99b!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle:disabled{
+  opacity:1!important;
+  cursor:pointer!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle.is-active,
+#lesson-tools-toolbar>.lesson-toolbar-tool.is-active{
+  border-color:rgba(185,154,114,.62)!important;
+  background:rgba(185,154,114,.14)!important;
+  color:#e9c99b!important;
+}
+#lesson-tools-toolbar>.lesson-toolbar-tool:disabled:not(.is-active){
+  opacity:.68!important;
+  filter:none!important;
+  background:rgba(255,255,255,.018)!important;
+  border-color:rgba(185,154,114,.16)!important;
+}
+#lesson-tools-toolbar>.lesson-toolbar-tool:disabled:hover{
+  transform:none!important;
+}
+@media(max-width:760px){
+  #lesson-tools-toolbar{
+    --lesson-tool-tile-width:68px;
+    --lesson-tool-tile-height:62px;
+    --lesson-tool-icon-size:25px;
+    gap:5px!important;
+  }
+  #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle,
+  #lesson-tools-toolbar>.lesson-toolbar-tool{
+    gap:5px!important;
+    padding:5px 3px!important;
+    font-size:6px!important;
+  }
+  #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle .workspace-layout-toggle-icon svg,
+  #lesson-tools-toolbar>.lesson-toolbar-tool .tool-icon svg{
+    width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;
+  }
+}
