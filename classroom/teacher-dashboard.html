@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261213-3">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261214-3">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261214-4">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-6" defer></script>
@@ -171,15 +171,15 @@
         <section class="stat-grid teacher-stat-grid" aria-label="Lærerens oversikt">
           <a class="stat-card stat-card-feature teacher-search-item teacher-stat-card-link" href="./teacher-students.html" data-search="aktive elever studentliste" aria-label="Åpne elevlisten">
             <div class="stat-top"><span>AKTIVE ELEVER</span><span class="stat-icon" aria-hidden="true">
-               <svg viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="7.5" r="3"/><path d="M3.5 20c.35-3.45 2.55-5.3 5.5-5.3s5.15 1.85 5.5 5.3"/><path d="M15.1 5.2a2.8 2.8 0 0 1 0 5.45M16 14.5c2.45.45 3.95 2.2 4.4 4.8"/></svg>
+               <svg viewBox="0 0 24 24" fill="none" stroke="#987b55" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="8.5" cy="7.5" r="2.7" fill="none"/><path d="M3.2 19.5c.3-3.2 2.35-5 5.3-5s5 1.8 5.3 5" fill="none"/><path d="M15.1 5.1a2.7 2.7 0 0 1 0 5.2M16.1 14.6c2.3.45 3.8 2.05 4.15 4.55" fill="none"/></svg>
              </span></div>
             <div class="stat-value" id="teacherStudentCount">—</div>
-            <div class="stat-foot stat-foot-text"><span>Aktive elevkontoer i studioet</span><span class="teacher-stat-trend">↗</span></div>
+            <div class="stat-foot stat-foot-text"><span>Aktive elevkontoer i studioet</span></div>
             <p>Din nåværende elevoversikt</p>
           </a>
           <a class="stat-card teacher-search-item teacher-stat-card-link" href="./teacher-calendar.html" data-search="undervisning timer uke kalender" aria-label="Åpne kalenderen">
             <div class="stat-top"><span>TIMER DENNE UKEN</span><span class="stat-icon" aria-hidden="true">
-               <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.25"/><path d="M12 7.2v5l3.35 2"/></svg>
+               <svg viewBox="0 0 24 24" fill="none" stroke="#987b55" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="8.25" fill="none"/><path d="M12 7.2v5l3.35 2" fill="none"/></svg>
              </span></div>
             <div class="stat-value" id="teacherWeekLessonCount">—</div>
             <div class="stat-foot stat-foot-text"><span id="teacherWeekLessonMeta">Henter kalenderdata …</span></div>
@@ -187,7 +187,7 @@
           </a>
           <a class="stat-card teacher-search-item teacher-stat-card-link" href="./teacher-packages.html" data-search="pakker aktive saldo fire timer" aria-label="Åpne undervisningspakker">
             <div class="stat-top"><span>AKTIVE PAKKER</span><span class="stat-icon" aria-hidden="true">
-               <svg viewBox="0 0 24 24" focusable="false"><path d="m12 3 8.2 4.5L12 12 3.8 7.5 12 3Z"/><path d="M3.8 12 12 16.5l8.2-4.5M3.8 16.5 12 21l8.2-4.5M12 12v4.5M12 16.5V21"/></svg>
+               <svg viewBox="0 0 24 24" fill="none" stroke="#987b55" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m12 3.25 8 4.25-8 4.25-8-4.25 8-4.25Z" fill="none"/><path d="m4 12 8 4.25 8-4.25M4 16.5l8 4.25 8-4.25M12 11.75v4.5" fill="none"/></svg>
              </span></div>
             <div class="stat-value" id="teacherActivePackageCount">—</div>
             <div class="stat-foot stat-foot-text"><span id="teacherActivePackageMeta">Henter pakkedata …</span></div>
@@ -195,7 +195,7 @@
           </a>
           <article class="stat-card stat-card-soft teacher-search-item teacher-renewal-card">
             <div class="stat-top"><span>PAKKER NÆRMER SEG SLUTTEN</span><span class="stat-icon" aria-hidden="true">
-               <svg viewBox="0 0 24 24" focusable="false"><path d="M6.5 3.5h11M6.5 20.5h11M7.5 4c0 3.9 4.5 4 4.5 8s-4.5 4.1-4.5 8M16.5 4c0 3.9-4.5 4-4.5 8s4.5 4.1 4.5 8"/></svg>
+               <svg viewBox="0 0 24 24" fill="none" stroke="#987b55" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6.5 3.5h11M6.5 20.5h11M7 4c0 3.45 5 4.15 5 8s-5 4.55-5 8M17 4c0 3.45-5 4.15-5 8s5 4.55 5 8" fill="none"/><path d="M9.2 7.1h5.6M9.2 16.9h5.6" fill="none"/></svg>
              </span></div>
             <div class="stat-value" id="teacherPackagesEndingCount">—</div>
             <div class="stat-foot stat-foot-text"><span id="teacherPackagesEndingMeta">Henter pakkedata …</span></div>
