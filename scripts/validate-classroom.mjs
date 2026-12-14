@@ -135,8 +135,8 @@ for (const required of ['workspace-layout-toggle', 'workspace-layout-menu', 'vid
 if (!nativeRoomSource.includes('"video-notes-piano": { video: true, notes: true, piano: true, materials: false')) {
   errors.push('classroom/assets/js/lesson-native-room.js: Video + Notes + Piano preset must retain the camera row');
 }
-if (!nativeRoomSource.includes('"notes-piano": { video: false, notes: true, piano: true, materials: false')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: Notes + Piano preset must be the explicit no-video layout');
+if (!nativeRoomSource.includes('"notes-piano": { video: true, notes: true, piano: true, materials: false')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: Notes + Piano preset must keep the persistent camera row');
 }
 for (const required of [
   'video: "video"',
