@@ -2179,3 +2179,196 @@ body.workspace-fullscreen-active{overflow:hidden!important}
     grid-row:2!important;
   }
 }
+
+
+/* Compact single-line lesson toolbar: keep every control inside its own row. */
+#lesson-tools-toolbar.lesson-tools-toolbar{
+  --lesson-tool-tile-width:66px;
+  --lesson-tool-tile-height:60px;
+  --lesson-tool-icon-size:24px;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+  padding:4px 8px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  white-space:nowrap!important;
+  scrollbar-width:none!important;
+}
+#lesson-tools-toolbar.lesson-tools-toolbar::-webkit-scrollbar{display:none!important}
+#lesson-tools-toolbar>.workspace-layout-picker{
+  display:flex!important;
+  flex:0 0 66px!important;
+  width:66px!important;
+  min-width:66px!important;
+  height:60px!important;
+  min-height:60px!important;
+  align-items:stretch!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle,
+#lesson-tools-toolbar>.lesson-toolbar-tool{
+  box-sizing:border-box!important;
+  flex:0 0 66px!important;
+  width:66px!important;
+  min-width:66px!important;
+  max-width:66px!important;
+  height:60px!important;
+  min-height:60px!important;
+  max-height:60px!important;
+  padding:4px 3px!important;
+  gap:4px!important;
+  justify-content:center!important;
+  align-items:center!important;
+  border-radius:6px!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle .workspace-layout-toggle-icon,
+#lesson-tools-toolbar>.lesson-toolbar-tool .tool-icon{
+  flex:0 0 24px!important;
+  width:24px!important;
+  min-width:24px!important;
+  max-width:24px!important;
+  height:24px!important;
+  min-height:24px!important;
+  max-height:24px!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle .workspace-layout-toggle-icon svg,
+#lesson-tools-toolbar>.lesson-toolbar-tool .tool-icon svg{
+  width:23px!important;
+  height:23px!important;
+  max-width:23px!important;
+  max-height:23px!important;
+}
+#lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle>span:last-child,
+#lesson-tools-toolbar>.lesson-toolbar-tool>span:last-child{
+  font-size:7px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+#lesson-tools-toolbar>.toolbar-spacer{
+  flex:1 1 14px!important;
+  min-width:10px!important;
+}
+#lesson-tools-toolbar>.native-call-controls{
+  display:flex!important;
+  flex:0 1 auto!important;
+  flex-flow:row nowrap!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:5px!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+#lesson-tools-toolbar>.native-call-controls button{
+  flex:0 0 auto!important;
+  min-width:0!important;
+  min-height:30px!important;
+  height:30px!important;
+  padding:0 7px!important;
+  font-size:7px!important;
+  line-height:1!important;
+  white-space:nowrap!important;
+}
+#lesson-tools-toolbar>.native-call-controls .native-device-picker{
+  display:flex!important;
+  flex:0 1 auto!important;
+  min-width:0!important;
+  min-height:30px!important;
+  height:30px!important;
+  gap:4px!important;
+  padding:0 5px!important;
+  font-size:6px!important;
+  white-space:nowrap!important;
+}
+#lesson-tools-toolbar>.native-call-controls .native-device-picker select{
+  flex:0 1 auto!important;
+  width:clamp(92px,10vw,142px)!important;
+  min-width:78px!important;
+  max-width:142px!important;
+  height:25px!important;
+  padding:0 16px 0 5px!important;
+  font-size:7px!important;
+}
+#jitsi-container[data-layout="video-notes"],
+#jitsi-container[data-layout="video-piano"],
+#jitsi-container[data-layout="video-notes-piano"],
+#jitsi-container[data-layout="notes-piano"]{
+  grid-template-rows:minmax(0,1fr) 70px!important;
+}
+#jitsi-container[data-layout="video"]{
+  grid-template-rows:minmax(150px,40%) minmax(0,1fr) 70px!important;
+}
+#jitsi-container[data-layout="video-notes"]>#lesson-tools-toolbar,
+#jitsi-container[data-layout="video-piano"]>#lesson-tools-toolbar,
+#jitsi-container[data-layout="video-notes-piano"]>#lesson-tools-toolbar{
+  grid-row:2!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+}
+#jitsi-container[data-layout="notes-piano"]>#lesson-tools-toolbar{
+  grid-row:2!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+}
+#jitsi-container[data-layout="video"]>#lesson-tools-toolbar{
+  grid-row:3!important;
+  height:70px!important;
+  min-height:70px!important;
+  max-height:70px!important;
+}
+@media(max-width:1100px){
+  #lesson-tools-toolbar>.native-call-controls .native-device-picker select{
+    width:clamp(76px,9vw,110px)!important;
+    min-width:70px!important;
+  }
+  #lesson-tools-toolbar>.native-call-controls button{padding:0 5px!important;font-size:6px!important}
+}
+@media(max-width:760px){
+  #lesson-tools-toolbar.lesson-tools-toolbar{
+    --lesson-tool-tile-width:56px;
+    --lesson-tool-tile-height:52px;
+    --lesson-tool-icon-size:21px;
+    height:62px!important;
+    min-height:62px!important;
+    max-height:62px!important;
+    gap:4px!important;
+    padding:4px 5px!important;
+  }
+  #lesson-tools-toolbar>.workspace-layout-picker{
+    flex-basis:56px!important;width:56px!important;min-width:56px!important;height:52px!important;min-height:52px!important;
+  }
+  #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle,
+  #lesson-tools-toolbar>.lesson-toolbar-tool{
+    flex-basis:56px!important;width:56px!important;min-width:56px!important;max-width:56px!important;
+    height:52px!important;min-height:52px!important;max-height:52px!important;gap:3px!important;padding:3px 2px!important;
+  }
+  #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle .workspace-layout-toggle-icon,
+  #lesson-tools-toolbar>.lesson-toolbar-tool .tool-icon{
+    flex-basis:21px!important;width:21px!important;min-width:21px!important;max-width:21px!important;
+    height:21px!important;min-height:21px!important;max-height:21px!important;
+  }
+  #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle .workspace-layout-toggle-icon svg,
+  #lesson-tools-toolbar>.lesson-toolbar-tool .tool-icon svg{width:20px!important;height:20px!important}
+  #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle>span:last-child,
+  #lesson-tools-toolbar>.lesson-toolbar-tool>span:last-child{font-size:6px!important}
+  #jitsi-container[data-layout="video-notes"],
+  #jitsi-container[data-layout="video-piano"],
+  #jitsi-container[data-layout="video-notes-piano"],
+  #jitsi-container[data-layout="notes-piano"]{grid-template-rows:minmax(0,1fr) 62px!important}
+  #jitsi-container[data-layout="video"]{grid-template-rows:minmax(110px,40%) minmax(0,1fr) 62px!important}
+  #jitsi-container[data-layout]>#lesson-tools-toolbar{
+    height:62px!important;min-height:62px!important;max-height:62px!important;
+    padding:4px 5px!important;overflow-x:auto!important;
+  }
+  #lesson-tools-toolbar>.native-call-controls{gap:4px!important}
+  #lesson-tools-toolbar>.native-call-controls .native-device-picker select{
+    width:82px!important;min-width:68px!important;max-width:82px!important;
+  }
+}
