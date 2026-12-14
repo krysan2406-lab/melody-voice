@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=20261213-3">
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261206-2">
   <link rel="stylesheet" href="./assets/css/language.css">
-  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261214-5">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261214-6">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-6" defer></script>
@@ -130,7 +130,7 @@
               <h2>Undervisningskalender</h2>
               <p class="teacher-calendar-subtitle">Se undervisningen din. Velg en dag for å se dagens timer.</p>
             </div>
-            <a class="teacher-view-link" href="./teacher-calendar.html">ÅPNE FULL KALENDER ↗</a>
+            <span class="teacher-calendar-sync teacher-calendar-header-sync is-connecting" id="teacherCalendarSyncState" role="status" aria-live="polite"><i></i><span>Henter fra Supabase …</span></span>
           </div>
           <div class="teacher-calendar-toolbar">
             <div class="teacher-calendar-period">
@@ -140,7 +140,6 @@
               <button class="teacher-calendar-today" id="teacherCalendarToday" type="button">I dag</button>
             </div>
             <div class="teacher-calendar-toolbar-actions">
-              <span class="teacher-calendar-sync is-connecting" id="teacherCalendarSyncState" role="status" aria-live="polite"><i></i><span>Henter fra Supabase …</span></span>
               <div class="teacher-calendar-view-switch" role="group" aria-label="Kalendervisning">
                 <button type="button" data-calendar-view="month" class="is-active" aria-pressed="true">Måned</button>
                 <button type="button" data-calendar-view="week" aria-pressed="false">Uke</button>
