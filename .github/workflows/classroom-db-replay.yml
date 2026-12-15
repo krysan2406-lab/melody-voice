@@ -1,0 +1,28 @@
+name: Classroom database replay (isolated)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    if: github.ref_name == 'classroom-dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.81.3
+      - name: Create local-only config
+        run: |
+          if [ ! -f supabase/config.toml ]; then supabase init; fi
+      - name: Start disposable database
+        run: supabase start
+      - name: Replay migrations locally
+        run: supabase db reset --local --no-seed
+      - name: Stop disposable stack
+        if: always()
+        run: supabase stop --no-backup
