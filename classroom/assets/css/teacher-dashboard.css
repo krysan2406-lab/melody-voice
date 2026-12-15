@@ -1733,7 +1733,7 @@ body.modal-open{overflow:hidden}
 /* Dashboard calendar refined hierarchy and stable period navigation */
 #teacherCalendarOverview .teacher-calendar-overview-head h2{margin:0;line-height:1.15}
 #teacherCalendarOverview .teacher-calendar-subtitle{font-size:11px;line-height:1.45;margin:4px 0 0}
-#teacherCalendarOverview .teacher-calendar-period{display:grid;grid-template-columns:32px minmax(0, 190px) 32px;gap:8px;align-items:center;max-width:100%}
+#teacherCalendarOverview .teacher-calendar-period{display:grid;grid-template-columns:32px minmax(0, 145px) 32px;gap:4px;align-items:center;max-width:100%}
 #teacherCalendarOverview .teacher-calendar-period h3{margin:0;text-align:center;font-size:19px;line-height:1.2;min-width:0}
 #teacherCalendarOverview .teacher-calendar-nav{width:32px;height:32px;min-height:32px;border-radius:50%;color:var(--gold,#b99a70);display:grid;place-items:center;transition:background-color .28s ease,border-color .28s ease}
 #teacherCalendarOverview .teacher-calendar-nav svg{width:15px;height:15px;display:block}
