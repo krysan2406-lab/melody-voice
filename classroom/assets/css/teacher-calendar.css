@@ -818,6 +818,17 @@
 }
 
 
+
+/* Keep lesson action buttons visually inset from the right card edge. */
+.upcoming-action-group{
+  transform:translateX(-20px);
+}
+@media(max-width:600px){
+  .upcoming-action-group{
+    transform:translateX(-14px);
+  }
+}
+
 /* Upcoming lessons: keep student details together in one calm metadata line. */
 .upcoming-row{
   display:grid;
