@@ -91,6 +91,11 @@
 }
 
 /* Shared Classroom search-field geometry, in both themes. */
-:root { --classroom-search-radius: 8px; }
+:root { --classroom-search-radius: 14px; }
 :root body :is(.search-box,.materials-search,.messages-search,.students-search),
 :root body input[type="search"] { border-radius: var(--classroom-search-radius) !important; }
+
+/* Optical centering: use a consistent vector icon rather than a baseline-dependent glyph. */
+:root body :is(.students-search,.messages-search){align-items:center;}
+:root body :is(.students-search,.messages-search)>svg.search-loupe{display:block;flex:0 0 16px;width:16px;height:16px;align-self:center;margin:0;color:var(--bronze);}
+:root body .packages-filters input#packageSearch{border-radius:var(--classroom-search-radius)!important;}
