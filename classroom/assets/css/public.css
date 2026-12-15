@@ -1189,3 +1189,25 @@ body{font-size:15px;line-height:1.75}
 .email-confirm-action:disabled{opacity:.6;cursor:wait}
 @media(max-width:600px){.email-confirm-main{min-height:65vh;padding:32px 0}.email-confirm-card{padding:27px 21px}.email-confirm-card h1{font-size:42px}}
 @media(prefers-reduced-motion:reduce){.email-confirm-card,.email-confirm-action{transition:none!important}}
+
+/* Public landing theme, shared with Classroom preferences. */
+:root[data-theme="dark"]{color-scheme:dark;--cream:#211f1c;--paper:#2b2721;--white:#2d2a25;--ink:#eee8de;--muted:#b9afa1;--bronze:#c1a27a;--line:#494238}
+.public-theme-toggle{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--bronze);cursor:pointer;transition:background-color .3s,border-color .3s,color .3s}
+.public-theme-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.public-theme-toggle:hover{background:var(--paper);border-color:var(--bronze)}
+.public-theme-toggle:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
+.public-theme-toggle .theme-sun,:root[data-theme="dark"] .public-theme-toggle .theme-moon{display:none}
+:root[data-theme="dark"] .public-theme-toggle .theme-sun{display:block}
+:root[data-theme="dark"] .landing-page .brand-mark img{filter:invert(1)}
+:root[data-theme="dark"] .landing-page :is(.public-header,.audience-section,.how-section,.platform-section,.difference-section,.faq-section,.public-footer){border-color:var(--line)}
+:root[data-theme="dark"] .landing-page :is(.public-nav a,.marketing-footer nav a,.hero-assurance span,.roadmap-note>div>p:last-child,.footer-brand small,.footer-copyright){color:var(--muted)}
+:root[data-theme="dark"] .landing-page :is(.login-button,.secondary-cta,.text-link,.audience-tag,.roadmap-label){color:var(--bronze);border-color:var(--line);background:transparent}
+:root[data-theme="dark"] .landing-page :is(.login-button,.secondary-cta):hover{background:#393126;border-color:var(--bronze)}
+:root[data-theme="dark"] .landing-page .primary-cta{background:#b99a70;border-color:#b99a70;color:#211f1c}
+:root[data-theme="dark"] .landing-page .primary-cta:hover{background:#d2b58c}
+:root[data-theme="dark"] .landing-page :is(.audience-icon,.step-icon,.platform-icon,.privacy-emblem){background:#302b24;color:var(--bronze);border-color:#65533c}
+:root[data-theme="dark"] .landing-page :is(.language-trigger,.language-menu){background:#2d2a25;color:var(--ink);border-color:var(--line)}
+:root[data-theme="dark"] .landing-page .language-menu button{color:var(--ink);background:transparent}
+:root[data-theme="dark"] .landing-page .language-menu button:hover{background:#393126}
+@media(max-width:430px){.marketing-header .header-actions{gap:6px}.public-theme-toggle{width:34px;height:34px;flex-basis:34px}.marketing-header{gap:8px}}
+@media(prefers-reduced-motion:no-preference){.landing-page{transition:background-color .35s,color .35s}}
