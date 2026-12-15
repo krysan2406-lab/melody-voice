@@ -444,7 +444,7 @@ for (const file of jsFiles) {
 }
 
 // Keep the foreign-key performance fixes represented in version control.
-const fkIndexMigration = path.join(migrationDirectory, '20261211170000_add_missing_foreign_key_indexes.sql');
+const fkIndexMigration = path.join(migrationDirectory, '20261211155258_add_missing_foreign_key_indexes.sql');
 if (!fs.existsSync(fkIndexMigration)) {
   errors.push('supabase/migrations: missing foreign-key index migration');
 } else {
@@ -645,8 +645,8 @@ if (studentModalKeyframes !== 1) {
 
 /* Transactional email notifications for classroom messages. */
 const emailWorkerPath = path.join(ROOT, 'supabase', 'functions', 'send-classroom-message-emails', 'index.ts');
-const emailMigrationPath = path.join(ROOT, 'supabase', 'migrations', '20261213150000_add_classroom_message_email_notifications.sql');
-const emailDispatchMigrationPath = path.join(ROOT, 'supabase', 'migrations', '20261213151000_use_vault_token_for_classroom_email_dispatch.sql');
+const emailMigrationPath = path.join(ROOT, 'supabase', 'migrations', '20261213155627_add_classroom_message_email_notifications.sql');
+const emailDispatchMigrationPath = path.join(ROOT, 'supabase', 'migrations', '20261213160059_use_vault_token_for_classroom_email_dispatch.sql');
 const emailWorker = fs.existsSync(emailWorkerPath) ? fs.readFileSync(emailWorkerPath, 'utf8') : '';
 const emailMigration = fs.existsSync(emailMigrationPath) ? fs.readFileSync(emailMigrationPath, 'utf8') : '';
 const emailDispatchMigration = fs.existsSync(emailDispatchMigrationPath) ? fs.readFileSync(emailDispatchMigrationPath, 'utf8') : '';
@@ -660,7 +660,7 @@ for (const required of [
   'public.claim_classroom_message_email_outbox',
   'vault.decrypted_secrets'
 ]) {
-  if (!emailMigration.toLowerCase().includes(required.toLowerCase())) {
+  if (!emailMigration.toLowerCase().replace(/,\s*/g, ", ").includes(required.toLowerCase().replace(/,\s*/g, ", "))) {
     errors.push(`classroom email migration: missing secure outbox/recipient dispatch behavior: ${required}`);
   }
 }
@@ -687,7 +687,7 @@ if (!emailDispatchMigration.includes('x-classroom-email-hook-secret') ||
   errors.push('classroom email dispatch migration: invoke the worker using only the private Vault hook token');
 }
 
-const emailConsolidationPath = path.join(ROOT, 'supabase', 'migrations', '20261213170000_consolidate_classroom_message_email_notifications.sql');
+const emailConsolidationPath = path.join(ROOT, 'supabase', 'migrations', '20261213160636_consolidate_classroom_message_email_notifications.sql');
 const emailConsolidation = fs.existsSync(emailConsolidationPath) ? fs.readFileSync(emailConsolidationPath, 'utf8') : '';
 for (const required of [
   'drop trigger if exists classroom_messages_enqueue_email',
@@ -715,6 +715,18 @@ if (!studentMessagesLive.includes('.from("classroom_messages").insert') ||
     !teacherMessagesLive.includes('.from("classroom_messages").insert')) {
   errors.push('classroom messages: both student and teacher must continue writing to the same database message table');
 }
+
+// Security regression checks: use the actual applied migration versions.
+const lessonHardening = fs.readFileSync(path.join(migrationDirectory, '20261215163525_harden_lesson_insert_and_column_privileges.sql'), 'utf8').toLowerCase();
+for (const required of ["status = 'scheduled'", 'new_lesson_must_be_scheduled', 'lessons_legacy_teacher_note_empty', 'grant update (read_at) on public.classroom_messages', 'revoke truncate, references, trigger']) {
+  if (!lessonHardening.includes(required)) errors.push('lesson security migration: missing ' + required);
+}
+const lookupHardening = fs.readFileSync(path.join(migrationDirectory, '20261215163559_rate_limit_student_invitation_lookup.sql'), 'utf8').toLowerCase();
+const lookupEdge = fs.readFileSync(path.join(ROOT, 'supabase', 'functions', 'get-student-invitation-details', 'index.ts'), 'utf8');
+for (const required of ['enable row level security', 'limits.request_count < 600', 'limits.request_count < 30', 'pt429', 'to service_role']) {
+  if (!lookupHardening.includes(required)) errors.push('invitation lookup migration: missing ' + required);
+}
+if (!lookupEdge.includes('PT429') || !lookupEdge.includes('Retry-After')) errors.push('invitation lookup edge: missing 429 response');
 
 if (errors.length) {
   console.error(errors.map(error => `✗ ${error}`).join('\n'));
