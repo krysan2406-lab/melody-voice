@@ -73,6 +73,10 @@ html[data-theme="dark"] #addLessonForm .student-option strong{color:#eee9df}
 html[data-theme="dark"] #addLessonForm .student-option small{color:#b9afa1}
 html[data-theme="dark"] #addLessonForm .student-option>i{color:#c5a578}
 </style>
+<style>
+#addLessonForm .date-picker-trigger-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;color:#ad9068;line-height:1}
+#addLessonForm .date-picker-trigger-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -175,7 +179,7 @@ html[data-theme="dark"] #addLessonForm .student-option>i{color:#c5a578}
               <div class="date-picker-field"><label for="datePickerTrigger">Dato</label>
                 <div class="date-picker-wrap" id="datePickerWrap">
                   <button class="date-picker-trigger" id="datePickerTrigger" type="button" aria-expanded="false" aria-haspopup="dialog">
-                    <span class="date-picker-trigger-icon">▦</span><span id="datePickerValue">Velg dato</span><span class="date-picker-trigger-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+                    <span class="date-picker-trigger-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span id="datePickerValue">Velg dato</span><span class="date-picker-trigger-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                   </button>
                   <div class="date-picker-popover" id="datePickerPopover" role="dialog" aria-label="Velg dato" hidden>
                     <div class="date-picker-header"><button type="button" id="datePickerPrev" aria-label="Forrige måned">‹</button><strong id="datePickerMonth"></strong><button type="button" id="datePickerNext" aria-label="Neste måned">›</button></div>
