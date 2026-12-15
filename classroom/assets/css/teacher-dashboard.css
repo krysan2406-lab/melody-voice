@@ -1713,3 +1713,12 @@ body.modal-open{overflow:hidden}
 .teacher-students-panel .teacher-table-wrap::-webkit-scrollbar-button{display:none;width:0;height:0}
 
 .teacher-students-panel .student-cell strong{font-size:12px;line-height:1.35}
+
+/* Static lower dashboard row: fill the same content width as the overview. */
+@media(min-width:901px){
+ .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas{
+  display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.8fr)!important;gap:16px!important;align-items:stretch!important;
+ }
+ .teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget{grid-column:auto!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}
+ .teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget>.panel{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;flex:1 1 auto;}
+}
