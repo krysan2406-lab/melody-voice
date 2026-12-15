@@ -253,3 +253,13 @@ body.modal-open{overflow:hidden}
 
 .student-subject-tags{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
 .student-subject-tags .student-subject-tag{white-space:nowrap}
+
+
+/* Student profile teaching setup. */
+.student-profile-course-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin:4px 0 2px}
+.student-profile-course-field{display:grid;align-content:start;gap:9px;margin:0;padding:12px;border:1px solid var(--line);border-radius:6px}
+.student-profile-course-field legend{padding:0 4px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.student-profile-course-field label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:11px;letter-spacing:0;text-transform:none}
+.student-profile-course-field input{width:15px;height:15px;accent-color:#9b805d}
+.student-profile-course-grid select{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--panel-bg,#fff);color:var(--ink);font:400 11px Manrope,Arial,sans-serif}
+@media(max-width:600px){.student-profile-course-grid{grid-template-columns:1fr}}
