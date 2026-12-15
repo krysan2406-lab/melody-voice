@@ -1639,3 +1639,16 @@ body.modal-open{overflow:hidden}
   flex-shrink:0;
 }
 .stat-value .dashboard-stat-digit{display:block;flex:0 0 auto;height:1.25em;line-height:1.25;vertical-align:top;}
+
+/* Dark calendar segmented control: one moving highlight, no light backing. */
+:root[data-theme="dark"] .teacher-calendar-view-switch::before{
+  background:#44392b;
+  border-color:#786447;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .teacher-calendar-view-switch button,
+:root[data-theme="dark"] .teacher-calendar-view-switch button.is-active{
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+}
