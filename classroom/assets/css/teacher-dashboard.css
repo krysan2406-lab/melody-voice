@@ -8,7 +8,7 @@
 .teacher-top-profile span{color:var(--muted);font-size:7px}
 .teacher-content{max-width:1540px}
 .teacher-welcome{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:2px 0 18px;animation:reveal-up .6s ease both}
-.teacher-welcome h1{margin:5px 0 5px;color:var(--ink);font:500 clamp(37px,3.7vw,48px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em}
+.teacher-welcome h1{margin:5px 0 2px;color:var(--ink);font:500 clamp(37px,3.7vw,48px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em}
 .teacher-welcome h1 em{color:var(--bronze);font-weight:400}
 .teacher-welcome-copy{margin:0;color:var(--muted);font-size:9px}
 .teacher-date-card{display:flex;flex-direction:column;align-items:flex-end;padding-bottom:4px}
