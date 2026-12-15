@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261215-15">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
-  <script src="./assets/js/teacher-dashboard-layout.js?v=20261209-6" defer></script>
+  <script src="./assets/js/teacher-dashboard-layout.js?v=20261215-16" defer></script>
   <style>
     body:not([data-teacher-live-ready="true"]) .teacher-content { visibility: hidden; }
   </style>
@@ -112,10 +112,6 @@
           </div>
         </section>
 
-        <div class="teacher-dashboard-tools">
-          <div><span class="eyebrow">DITT ARBEIDSOMRÅDE</span><p>Tilpass oversikten ved å flytte, endre størrelse på eller skjule blokker.</p></div>
-          <button class="teacher-primary-button" type="button" id="addDashboardWidget">＋ Legg til blokk</button>
-        </div>
 
         <div class="teacher-dashboard-stats-canvas" id="teacherDashboardStatsCanvas" aria-label="Nøkkeltall for undervisningen"></div>
 
@@ -164,7 +160,7 @@
           <aside class="teacher-dashboard-overview-side" id="teacherDashboardOverviewSide" aria-label="Kommunikasjon og abonnement"></aside>
         </section>
 
-        <div class="teacher-dashboard-canvas" id="teacherDashboardCanvas" aria-label="Tilpassbar læreroversikt">
+        <div class="teacher-dashboard-canvas" id="teacherDashboardCanvas" aria-label="Læreroversikt">
         <section class="stat-grid teacher-stat-grid" aria-label="Lærerens oversikt">
           <a class="stat-card stat-card-feature teacher-search-item teacher-stat-card-link" href="./teacher-students.html" data-search="aktive elever studentliste" aria-label="Åpne elevlisten">
             <div class="stat-top"><span>AKTIVE ELEVER</span><span class="stat-icon" aria-hidden="true">
