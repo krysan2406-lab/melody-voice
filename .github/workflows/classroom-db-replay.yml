@@ -1,6 +1,11 @@
 name: Classroom database replay (isolated)
 
 on:
+  push:
+    branches: [classroom-dev]
+    paths:
+      - 'supabase/migrations/**'
+      - '.github/workflows/classroom-db-replay.yml'
   workflow_dispatch:
 
 permissions:
