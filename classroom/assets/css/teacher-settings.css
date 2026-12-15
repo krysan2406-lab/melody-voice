@@ -30,7 +30,7 @@
 .teacher-profile-preview>div:nth-child(2) span{color:var(--muted);font-size:10px}
 .teacher-settings-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .teacher-field{display:grid;gap:7px;min-width:0;color:var(--muted);font-size:10px;font-weight:700}
-.teacher-field input,.teacher-field select,.teacher-field textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:var(--classroom-search-radius, 14px);outline:none;color:var(--ink);background:var(--paper);font:500 12px Manrope,Arial,sans-serif;transition:border-color .2s,box-shadow .2s}
+.teacher-field input,.teacher-field select,.teacher-field textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:calc(var(--classroom-search-radius, 14px) + 4px);outline:none;color:var(--ink);background:var(--paper);font:500 12px Manrope,Arial,sans-serif;transition:border-color .2s,box-shadow .2s}
 .teacher-field input:focus,.teacher-field select:focus,.teacher-field textarea:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(166,138,102,.1)}
 .teacher-field textarea{resize:vertical;line-height:1.65}
 .field-wide{grid-column:1/-1}
@@ -118,7 +118,7 @@
 .teacher-profile-preview{border:1px solid var(--line);border-radius:4px;background:linear-gradient(110deg,var(--cream),var(--white))}
 .teacher-settings-avatar{width:52px;height:52px;flex-basis:52px;box-shadow:0 3px 12px rgba(44,39,32,.1)}
 .teacher-field{font-size:11px;letter-spacing:.01em}
-.teacher-field input,.teacher-field select,.teacher-field textarea{min-height:43px;border-radius:var(--classroom-search-radius, 14px);background:var(--cream);font-size:13px;transition:border-color .22s ease,background .22s ease,box-shadow .22s ease,transform .22s ease}
+.teacher-field input,.teacher-field select,.teacher-field textarea{min-height:43px;border-radius:calc(var(--classroom-search-radius, 14px) + 4px);background:var(--cream);font-size:13px;transition:border-color .22s ease,background .22s ease,box-shadow .22s ease,transform .22s ease}
 .teacher-field input:hover,.teacher-field select:hover,.teacher-field textarea:hover{border-color:#cdbb9f;background:var(--white)}
 .teacher-field input:focus,.teacher-field select:focus,.teacher-field textarea:focus{transform:translateY(-1px);background:var(--white)}
 .teacher-check-card{border-radius:4px;transition:border-color .22s ease,background .22s ease,transform .22s ease,box-shadow .22s ease}
