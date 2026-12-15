@@ -1,5 +1,6 @@
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
+import { loadActivePackages, loadUpcomingLessons } from "./teacher-data.js";
 
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -357,17 +358,22 @@ async function loadTeacherDashboard() {
     const calendarHost = $("teacherCalendarOverview");
     const initialVisibleRange = calendarVisibleRange(calendarState);
 
-    const [packageResult, calendarResult, weekResult] = await Promise.all([
-      supabase.from("lesson_packages")
-        .select("id, student_profile_id, subject, total_lessons, payment_status, status")
-        .eq("studio_id", staff.studio_id)
-        .order("created_at", { ascending: false })
-        .limit(500),
+    const weekEnd = addDays(range.sunday, 1);
+    const weekInsideCalendar = range.monday >= initialVisibleRange.start && weekEnd <= initialVisibleRange.end;
+    const [packageData, calendarResult, separateWeek, upcoming] = await Promise.all([
+      loadActivePackages(staff.studio_id),
       fetchLessonsBetween(staff.studio_id, initialVisibleRange.start, initialVisibleRange.end, timezone),
-      fetchLessonsBetween(staff.studio_id, range.monday, addDays(range.sunday, 1), timezone)
+      weekInsideCalendar ? Promise.resolve(null) : fetchLessonsBetween(staff.studio_id, range.monday, weekEnd, timezone),
+      loadUpcomingLessons(staff.studio_id).catch(error => {
+        console.error("Could not load upcoming lessons", error?.message);
+        return null;
+      })
     ]);
-    if (packageResult.error) throw packageResult.error;
-    const packages = packageResult.data || [];
+    const { packages, balances } = packageData;
+    const weekResult = separateWeek || calendarResult.filter(lesson => {
+      const date = getLocalDateKey(new Date(lesson.starts_at), timezone);
+      return date >= range.monday && date < weekEnd;
+    });
     let lessons = calendarResult;
     let weekLessons = (weekResult || []).filter(lesson => lesson.status !== "cancelled");
     let loadedCalendarRange = `${initialVisibleRange.start}|${initialVisibleRange.end}`;
@@ -539,21 +545,6 @@ async function loadTeacherDashboard() {
       document.removeEventListener("visibilitychange", handleCalendarVisibility);
     }, { once: true });
 
-    const packageIds = packages.map((pkg) => pkg.id);
-    const balances = new Map();
-    if (packageIds.length) {
-      const { data: ledger, error } = await supabase.from("lesson_package_ledger")
-        .select("package_id, entry_type, quantity")
-        .eq("studio_id", staff.studio_id)
-        .in("package_id", packageIds);
-      if (error) throw error;
-      for (const entry of ledger || []) {
-        balances.set(entry.package_id, (balances.get(entry.package_id) || 0)
-          + (entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity)));
-      }
-    }
-    for (const pkg of packages) balances.set(pkg.id, Number(pkg.total_lessons) + (balances.get(pkg.id) || 0));
-
     const activePackages = packages.filter((pkg) => pkg.status === "active" && pkg.payment_status === "paid" && (balances.get(pkg.id) || 0) > 0);
     const endingPackages = activePackages.filter((pkg) => balances.get(pkg.id) === 1);
     renderWeekSummary();
@@ -564,9 +555,7 @@ async function loadTeacherDashboard() {
       ? "Elever bør følges opp før neste time."
       : "Ingen betalte pakker med én time igjen.");
     renderPackageSummary(packages, balances);
-    const {data: upcoming, error: upcomingError} = await supabase.from("lessons").select("student_profile_id, starts_at").eq("studio_id",staff.studio_id).eq("status","scheduled").gte("starts_at",new Date().toISOString()).order("starts_at",{ascending:true}).limit(1000);
-    if (upcomingError) console.error("Could not load upcoming lessons",upcomingError.message);
-    renderStudentRows(students, packages, balances, upcomingError ? null : upcoming || [], timezone);
+    renderStudentRows(students, packages, balances, upcoming, timezone);
 
     const pill = document.querySelector(".preview-pill");
     if (pill) pill.innerHTML = "<i></i> LIVE-STUDIO";

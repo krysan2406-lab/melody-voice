@@ -1,4 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
+import { readPages, loadUpcomingLessons, loadActivePackages } from "./teacher-data.js";
 
 const $ = (id) => document.getElementById(id);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -32,25 +33,17 @@ let studioTimezone = "Europe/Oslo";
 let lessonSummary = null;
 let activePackageCount = null;
 
-// Read small, ordered pages so PostgREST's row limit does not silently truncate history.
-async function readPages(makeQuery) {
-  const result = [];
-  const size = 500;
-  for (let offset = 0; ; offset += size) {
-    const { data, error } = await makeQuery().range(offset, offset + size - 1);
-    if (error) throw error;
-    result.push(...(data || []));
-    if (!data || data.length < size) return result;
-  }
-}
-
 async function loadRosterSummary(studioId, activeStudents) {
   const ids = new Set(activeStudents.map(student => student.id));
-  const now = new Date().toISOString();
-  const [completed, upcoming, packages] = await Promise.all([
+  if (!ids.size) {
+    lessonSummary = { counts: new Map(), next: new Map() };
+    activePackageCount = 0;
+    return;
+  }
+  const [completed, upcoming, packageData] = await Promise.all([
     readPages(() => supabase.from("lessons").select("id, student_profile_id").eq("studio_id", studioId).eq("status", "completed").order("id")),
-    readPages(() => supabase.from("lessons").select("id, student_profile_id, starts_at").eq("studio_id", studioId).eq("status", "scheduled").gte("starts_at", now).order("starts_at").order("id")),
-    readPages(() => supabase.from("lesson_packages").select("id, student_profile_id, total_lessons").eq("studio_id", studioId).eq("status", "active").eq("payment_status", "paid").order("id"))
+    loadUpcomingLessons(studioId),
+    loadActivePackages(studioId)
   ]);
   const counts = new Map(), next = new Map();
   for (const lesson of completed) {
@@ -59,19 +52,9 @@ async function loadRosterSummary(studioId, activeStudents) {
   for (const lesson of upcoming) {
     if (ids.has(lesson.student_profile_id) && !next.has(lesson.student_profile_id)) next.set(lesson.student_profile_id, lesson.starts_at);
   }
-  const active = packages.filter(pkg => ids.has(pkg.student_profile_id));
-  const balances = new Map(active.map(pkg => [pkg.id, Number(pkg.total_lessons)]));
-  // Chunk IN filters to avoid long request URLs.
-  for (let offset = 0; offset < active.length; offset += 100) {
-    const batch = active.slice(offset, offset + 100).map(pkg => pkg.id);
-    const ledger = await readPages(() => supabase.from("lesson_package_ledger").select("id, package_id, entry_type, quantity").eq("studio_id", studioId).in("package_id", batch).order("id"));
-    for (const entry of ledger) balances.set(entry.package_id, balances.get(entry.package_id) + (entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity)));
-  }
   lessonSummary = { counts, next };
-  activePackageCount = [...balances.values()].filter(balance => balance > 0).length;
+  activePackageCount = packageData.packages.filter(pkg => ids.has(pkg.student_profile_id) && packageData.balances.get(pkg.id) > 0).length;
 }
-let editingStudent = null;
-let returnFocusTarget = null;
 
 function setRosterStatus(message) {
   tbody.innerHTML = `<tr><td colspan="7"><p class="live-student-state">${escapeHtml(message)}</p></td></tr>`;
