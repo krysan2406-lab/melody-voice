@@ -1,3 +1,4 @@
+import { safeExternalUrl } from "./core/security.js";
 const YOUTUBE_HOSTS = new Set([
   "youtube.com",
   "www.youtube.com",
@@ -13,18 +14,9 @@ export function normalizeResourceUrl(value) {
   const raw = String(value || "").trim();
   if (!raw) throw new Error("Lim inn en nettadresse først.");
 
-  let url;
-  try {
-    url = new URL(raw);
-  } catch {
-    throw new Error("Skriv inn en gyldig nettadresse som begynner med https://.");
-  }
-
-  if (url.protocol !== "https:" || url.username || url.password) {
-    throw new Error("Bare sikre HTTPS-lenker støttes.");
-  }
-
-  return url.href;
+  const url = safeExternalUrl(raw);
+  if (!url) throw new Error("Bare sikre HTTPS-lenker støttes.");
+  return url;
 }
 
 function parseStartTime(value) {

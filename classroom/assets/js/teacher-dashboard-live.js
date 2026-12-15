@@ -1,12 +1,11 @@
+import { escapeHtml } from "./core/security.js";
 import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
 import { loadActivePackages, loadUpcomingLessons } from "./teacher-data.js";
 
 const $ = (id) => document.getElementById(id);
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-})[char]);
+
 
 function initials(name) {
   return String(name || "Elev").trim().split(/\s+/).filter(Boolean).slice(0, 2)

@@ -1,12 +1,11 @@
+import { escapeHtml } from "./core/security.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-})[char]);
+
 
 const state = {
   session: null,
@@ -372,10 +371,10 @@ function renderDay() {
   const entries = lessonsFor(state.selectedDate);
   const heading = new Intl.DateTimeFormat(calendarLocale(), {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
-  }).format(new Date(`${state.selectedDate}T12:00:00Z`));
+  }).format(new Date(`${escapeHtml(state.selectedDate)}T12:00:00Z`));
   const grid = $("teacherCalendarGrid");
   grid.className = "calendar-grid day-view";
-  grid.innerHTML = `<div class="calendar-day-focus" data-date="${state.selectedDate}">
+  grid.innerHTML = `<div class="calendar-day-focus" data-date="${escapeHtml(state.selectedDate)}">
     <p class="eyebrow">${escapeHtml(heading)}</p>
     ${entries.length ? entries.map((lesson) => `<div class="calendar-day-detail">${eventCard(lesson)}<p>${escapeHtml(lesson.topic || "Undervisningstime")}</p></div>`).join("") : '<p class="calendar-empty">Ingen timer denne dagen.</p>'}
   </div>`;
@@ -402,9 +401,9 @@ function renderUpcoming() {
         ${lesson.topic ? `<small>${escapeHtml(lesson.topic)}</small>` : ""}
       </div>
       <div class="upcoming-action-group">
-        <button type="button" data-edit-lesson="${lesson.id}">Rediger</button>
-        <button type="button" data-complete-lesson="${lesson.id}" ${hasStarted ? "" : 'disabled title="Kan registreres fra planlagt starttid"'}>Gjennomført</button>
-        <button type="button" data-cancel-lesson="${lesson.id}">Avlys</button>
+        <button type="button" data-edit-lesson="${escapeHtml(lesson.id)}">Rediger</button>
+        <button type="button" data-complete-lesson="${escapeHtml(lesson.id)}" ${hasStarted ? "" : 'disabled title="Kan registreres fra planlagt starttid"'}>Gjennomført</button>
+        <button type="button" data-cancel-lesson="${escapeHtml(lesson.id)}">Avlys</button>
       </div>
     </article>`;
   }).join("") : '<p class="calendar-empty">Ingen uavsluttede timer registrert.</p>';
@@ -437,7 +436,7 @@ function renderHistory() {
     const at = values.starts_at || entry.created_at;
     const date = formatDateTime(at,{day:"numeric",month:"short",year:"numeric"});
     const time = values.starts_at ? localTimeValue(values.starts_at) : "";
-    return `<article class="lesson-history-row"><span class="lesson-history-mark" data-event="${entry.event_type}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>${paths[entry.event_type]}</svg></span><span><strong>${escapeHtml(historyLabels[entry.event_type])}</strong><small>${escapeHtml(fullName(student))} · ${escapeHtml(date)} ${escapeHtml(time)}</small></span></article>`;
+    return `<article class="lesson-history-row"><span class="lesson-history-mark" data-event="${escapeHtml(entry.event_type)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>${paths[entry.event_type]}</svg></span><span><strong>${escapeHtml(historyLabels[entry.event_type])}</strong><small>${escapeHtml(fullName(student))} · ${escapeHtml(date)} ${escapeHtml(time)}</small></span></article>`;
   }).join("") || '<p class="calendar-empty">Ingen hendelser funnet.</p>';
   $("historyMore").hidden = rows.length <= historyLimit;
 }
@@ -1013,7 +1012,7 @@ function bindCalendarControls() {
   });
   $("calendarToday")?.addEventListener("click", () => {
     state.selectedDate = localDateKey(new Date());
-    state.cursor = new Date(`${state.selectedDate}T12:00:00Z`);
+    state.cursor = new Date(`${escapeHtml(state.selectedDate)}T12:00:00Z`);
     render();
   });
   document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
@@ -1054,7 +1053,7 @@ function bindCalendarInteractions() {
     const day = event.target.closest("[data-date]");
     if (day && !event.target.closest("[data-event-id]")) {
       state.selectedDate = day.dataset.date;
-      state.cursor = new Date(`${state.selectedDate}T12:00:00Z`);
+      state.cursor = new Date(`${escapeHtml(state.selectedDate)}T12:00:00Z`);
       state.view = "day";
       render();
       return;

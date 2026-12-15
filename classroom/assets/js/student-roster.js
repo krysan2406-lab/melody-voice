@@ -1,10 +1,9 @@
+import { escapeHtml } from "./core/security.js";
 import { supabase } from "./core/supabase-client.js";
 import { readPages, loadUpcomingLessons, loadActivePackages } from "./teacher-data.js";
 
 const $ = (id) => document.getElementById(id);
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-})[char]);
+
 
 const tbody = $("studentsTableBody");
 const searchInput = $("studentsSearch");

@@ -1,3 +1,4 @@
+import { escapeHtml as esc } from "./core/security.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
@@ -5,9 +6,7 @@ import { supabase } from "./core/supabase-client.js";
 const $ = (id) => document.getElementById(id);
 const state = { studioId: null, userId: null, students: [], packages: [], balances: new Map(), reservations: new Map(), busy: false, editingPackageId: null };
 
-const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-})[char]);
+
 const nameOf = (student) => student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
 const remaining = (pkg) => Math.max(0, state.balances.has(pkg.id) ? Number(state.balances.get(pkg.id)) : Number(pkg.total_lessons));
 const subjectName = (subject) => subject === "piano" ? "Piano" : "Vokal";

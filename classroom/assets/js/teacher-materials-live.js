@@ -1,3 +1,4 @@
+import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
@@ -35,11 +36,7 @@ const RESOURCE_TYPES = [
 ];
 const ACCEPT = ".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.aiff,.aif,.opus,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp,.heic,.svg,.musicxml,.xml,.mxl,.mscz,.mscx,.sib,.mus,.musx,.ly,.abc,.gp,.gp3,.gp4,.gp5,.gp6,.gp7,.gp8,.mid,.midi,.zip,.rar,.7z";
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
+
 function setResourceType(value) {
   const select = $("materialType");
   if (!select || !RESOURCE_TYPES.some((item) => item.value === value)) return;
@@ -127,7 +124,7 @@ function renderStudentSearch() {
   host.innerHTML = matches.length ? matches.map((student) => {
     const selected = student.id === state.selectedStudentId;
     return `
-      <button type="button" role="option" aria-selected="${selected}" data-select-student="${student.id}">
+      <button type="button" role="option" aria-selected="${selected}" data-select-student="${esc(student.id)}">
         <span class="student-result-avatar">${esc(studentName(student).charAt(0).toLocaleUpperCase("no"))}</span>
         <span><strong>${esc(studentName(student))}</strong><small>${esc(studentSubjectsLabel(student))}</small></span>
         <i>${selected ? "Valgt" : "Åpne elev"}</i>
@@ -260,20 +257,21 @@ function renderMaterials() {
   grid.innerHTML = list.map((item) => {
     const fromStudent = item.uploader_role === "student";
     const subject = item.subject === "piano" ? "PIANO" : item.subject === "voice" ? "VOKAL" : "MUSIKK";
+    const externalUrl = safeExternalUrl(item.external_url);
     const downloadButton = item.storage_path
-      ? `<button type="button" data-download-material="${item.id}">Last ned fil ↓</button>`
-      : item.external_url
-        ? `<a href="${esc(item.external_url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${isYouTubeUrl(item.external_url) ? "Se YouTube-video ↗" : "Åpne lenke ↗"}</a>`
+      ? `<button type="button" data-download-material="${esc(item.id)}">Last ned fil ↓</button>`
+      : externalUrl
+        ? `<a href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${isYouTubeUrl(item.external_url) ? "Se YouTube-video ↗" : "Åpne lenke ↗"}</a>`
         : '<span class="no-file">Ingen fil</span>';
     const statusLabel = fromStudent
       ? (item.reviewed_at ? "GJENNOMGÅTT" : "NY INNSENDING")
       : (item.is_published ? "PUBLISERT" : "UTKAST");
     const originLabel = fromStudent ? "LASTET OPP AV ELEVEN" : "LASTET OPP AV LÆRER";
     const actions = fromStudent
-      ? `<button type="button" data-mark-reviewed="${item.id}">${item.reviewed_at ? "Marker som ny" : "Marker gjennomgått"}</button>
-         <button type="button" class="delete-material" data-delete-material="${item.id}" aria-label="Slett ${esc(item.title)}">Slett</button>`
-      : `<button type="button" data-toggle-material="${item.id}">${item.is_published ? "Avpubliser" : "Publiser"}</button>
-         <button type="button" class="delete-material" data-delete-material="${item.id}" aria-label="Slett ${esc(item.title)}">Slett</button>`;
+      ? `<button type="button" data-mark-reviewed="${esc(item.id)}">${item.reviewed_at ? "Marker som ny" : "Marker gjennomgått"}</button>
+         <button type="button" class="delete-material" data-delete-material="${esc(item.id)}" aria-label="Slett ${esc(item.title)}">Slett</button>`
+      : `<button type="button" data-toggle-material="${esc(item.id)}">${item.is_published ? "Avpubliser" : "Publiser"}</button>
+         <button type="button" class="delete-material" data-delete-material="${esc(item.id)}" aria-label="Slett ${esc(item.title)}">Slett</button>`;
     return `
       <article class="material-library-card ${fromStudent ? "is-student-submission" : "is-teacher-resource"}">
         <div class="material-card-art ${item.subject === "piano" ? "art-piano" : "art-voice"}">
@@ -311,7 +309,7 @@ async function download(id) {
 async function togglePublished(id) {
   const item = state.materials.find((entry) => entry.id === id);
   if (!item) return;
-  if (!item.is_published && !item.storage_path && !item.external_url) {
+  if (!item.is_published && !item.storage_path && !safeExternalUrl(item.external_url)) {
     setFeedback("Legg til en fil eller lenke før du publiserer.", true);
     return;
   }
@@ -428,9 +426,8 @@ async function submitMaterial(event) {
     if (!url) { setFeedback("Lim inn YouTube-lenken eller en ekstern HTTPS-adresse.", true); return; }
     if (file) { setFeedback("Fjern filen før du lagrer en ekstern lenke.", true); return; }
     try {
-      const parsed = new URL(url);
-      if (parsed.protocol !== "https:" || parsed.username || parsed.password) throw new Error();
-      externalUrl = parsed.href;
+      externalUrl = safeExternalUrl(url);
+      if (!externalUrl) throw new Error();
     } catch {
       setFeedback("Bruk en gyldig HTTPS-lenke. YouTube-lenker som youtube.com og youtu.be støttes.", true);
       return;

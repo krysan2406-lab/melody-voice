@@ -1,3 +1,4 @@
+import { escapeHtml } from "./core/security.js";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
@@ -35,13 +36,7 @@ const locale = () => ({
   no: "nb-NO"
 }[document.documentElement.lang] || "nb-NO");
 
-const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
-})[char]);
+
 
 function dateParts(value, timezone = state.timezone) {
   const date = value instanceof Date ? value : new Date(value);

@@ -1,3 +1,4 @@
+import { safeExternalUrl } from "./core/security.js";
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./core/supabase-client.js";
 
 export const MATERIAL_BUCKET = "classroom-materials";
@@ -118,8 +119,9 @@ export function materialTypeLabel(type) {
 
 export function isYouTubeUrl(value) {
   try {
-    const url = new URL(String(value || ""));
-    if (url.protocol !== "https:") return false;
+    const safe = safeExternalUrl(value);
+    if (!safe) return false;
+    const url = new URL(safe);
     const host = url.hostname.toLowerCase().replace(/\\.$/, "");
     return host === "youtu.be"
       || host === "youtube.com"
@@ -146,7 +148,7 @@ const MATERIAL_ICONS = {
 
 export function materialIcon(type, subject, externalUrl = "") {
   const iconType = type === "link" && isYouTubeUrl(externalUrl) ? "video" : type;
-  const icon = MATERIAL_ICONS[iconType] || MATERIAL_ICONS.other;
+  const icon = Object.hasOwn(MATERIAL_ICONS, iconType) ? MATERIAL_ICONS[iconType] : MATERIAL_ICONS.other;
   return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>`;
 }
 

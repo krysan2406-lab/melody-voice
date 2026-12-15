@@ -1,3 +1,4 @@
+import { safeExternalUrl } from "./security.js";
 // Validate untrusted collaboration payloads before touching the workspace.
 const uuid = v => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -8,10 +9,7 @@ const role = v => v==="teacher" || v==="student";
 const layouts = new Set(["video","notes","piano","materials","video-notes","video-piano","notes-piano"]);
 const modes = new Set(["video","piano","pdf","link"]);
 const stamp = v => finite(v,0,Date.now()+300000);
-const resource = v => {
-  if(typeof v!=="string" || v.length>4096) return false;
-  try { const u=new URL(v); return ["https:","http:"].includes(u.protocol) && !u.username && !u.password; } catch { return false; }
-};
+const resource = v => safeExternalUrl(v) !== null;
 export function validWorkspaceStroke(s,p,lessonId) {
   return record(s) && uuid(s.id) && s.user_id===p.userId &&
     s.lesson_id===lessonId && s.material_id===p.materialId && s.page_number===p.pageNumber &&

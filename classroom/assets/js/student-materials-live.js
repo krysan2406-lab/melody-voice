@@ -1,3 +1,4 @@
+import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
@@ -11,11 +12,7 @@ import {
 const $ = (id) => document.getElementById(id);
 const state = { context: null, materials: [], channel: null, loading: false, refreshPending: false };
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
+
 function dateLabel(value) {
   return new Date(value).toLocaleDateString(
     ({ uk: "uk-UA", ru: "ru-RU", no: "nb-NO" }[document.documentElement.lang] || "nb-NO"),
@@ -40,6 +37,7 @@ function render() {
   feed.innerHTML = teacherItems.map((item) => {
     const subject = item.subject === "piano" ? "Piano" : item.subject === "voice" ? "Vokal" : "Musikk";
     const type = materialTypeLabel(item.resource_type);
+    const externalUrl = safeExternalUrl(item.external_url);
     const body = `
       <span class="student-shared-icon ${item.subject === "piano" ? "piano" : "voice"}">${materialIcon(item.resource_type, item.subject, item.external_url)}</span>
       <span class="student-shared-copy">
@@ -48,9 +46,10 @@ function render() {
         <span>${esc(item.description || item.file_name || "Delt av læreren din")}</span>
       </span>
       <span class="student-shared-open">${item.storage_path ? "Last ned ↓" : (isYouTubeUrl(item.external_url) ? "Se YouTube-video ↗" : "Åpne lenke ↗")}</span>`;
+    if (!item.storage_path && !externalUrl) return `<div class="student-shared-material" aria-disabled="true">${body.replace(/<span class="student-shared-open">[\s\S]*?<\/span>/, '<span class="student-shared-open">Lenken er ikke tilgjengelig</span>')}</div>`;
     return item.storage_path
-      ? `<button type="button" class="student-shared-material student-shared-material-button" data-student-material-download="${item.id}">${body}</button>`
-      : `<a class="student-shared-material" href="${esc(item.external_url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${body}</a>`;
+      ? `<button type="button" class="student-shared-material student-shared-material-button" data-student-material-download="${esc(item.id)}">${body}</button>`
+      : `<a class="student-shared-material" href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${body}</a>`;
   }).join("");
   feed.hidden = teacherItems.length === 0;
   empty.hidden = teacherItems.length > 0;
@@ -62,7 +61,7 @@ function render() {
       <span class="student-submission-icon">${materialIcon(item.resource_type, item.subject)}</span>
       <span><strong>${esc(item.title)}</strong><small>${dateLabel(item.created_at)} · ${esc(item.file_name || "Fil")} · ${formatMaterialSize(item.file_size_bytes)}</small></span>
       <b>${item.reviewed_at ? "SETT PÅ" : "SENDT"}</b>
-      <button type="button" class="student-submission-open" data-student-own-download="${item.id}">Åpne fil</button>
+      <button type="button" class="student-submission-open" data-student-own-download="${esc(item.id)}">Åpne fil</button>
     </div>`).join("") : '<p class="student-submission-empty">Du har ikke sendt inn noe materiell ennå.</p>';
   $("studentOwnSubmissions").hidden = false;
   submissions.querySelectorAll("[data-student-own-download]").forEach((button) =>

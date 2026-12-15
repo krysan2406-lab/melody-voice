@@ -1,3 +1,4 @@
+import { escapeHtml as escapeMaterialHtml } from "./core/security.js";
 import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
@@ -807,11 +808,7 @@ async function connectWorkspaceChannel() {
   });
 }
 
-function escapeMaterialHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
+
 
 function isPdfMaterial(material) {
   return Boolean(material?.storage_path) && (
