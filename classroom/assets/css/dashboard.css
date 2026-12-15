@@ -880,3 +880,32 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
     transform:translateY(-50%);
   }
 }
+
+/* Teacher sidebar toggle: one fixed vertical anchor, independent of logo layout. */
+@media(min-width:721px){
+ .teacher-app-shell .sidebar .sidebar-brand,
+ .teacher-app-shell.sidebar-is-expanded .sidebar .sidebar-brand,
+ .teacher-app-shell.sidebar-is-collapsed .sidebar .sidebar-brand,
+ html.teacher-sidebar-expanded .teacher-app-shell .sidebar .sidebar-brand,
+ html.teacher-sidebar-compact .teacher-app-shell .sidebar .sidebar-brand{
+   position:static;
+ }
+ .teacher-app-shell .sidebar .sidebar-brand .sidebar-collapse-toggle,
+ .teacher-app-shell.sidebar-is-expanded .sidebar .sidebar-brand .sidebar-collapse-toggle,
+ .teacher-app-shell.sidebar-is-collapsed .sidebar .sidebar-brand .sidebar-collapse-toggle,
+ html.teacher-sidebar-expanded .teacher-app-shell .sidebar .sidebar-brand .sidebar-collapse-toggle,
+ html.teacher-sidebar-compact .teacher-app-shell .sidebar .sidebar-brand .sidebar-collapse-toggle{
+   position:absolute;top:10px;right:9px;left:auto;bottom:auto;margin:0;
+   transform:none;z-index:3;width:28px;height:28px;border-radius:8px;
+   border:1px solid rgba(195,164,122,.35);background:#302c26;color:#d3b78f;
+   transition:background-color .25s ease,border-color .25s ease,color .25s ease;
+ }
+ .teacher-app-shell .sidebar .sidebar-brand .sidebar-collapse-toggle:hover{background:#40372c;border-color:#c3a47a;color:#fff4e2;transform:none}
+ .teacher-app-shell .sidebar .sidebar-brand .sidebar-collapse-toggle:focus-visible{outline:2px solid #c3a47a;outline-offset:2px}
+ .teacher-app-shell.sidebar-is-expanded .sidebar .sidebar-brand .brand-mark,
+ html.teacher-sidebar-expanded .teacher-app-shell .sidebar .sidebar-brand .brand-mark{
+   position:relative;top:auto;left:auto;transform:none;
+ }
+ .teacher-app-shell.sidebar-is-collapsed .sidebar .sidebar-brand,
+ html.teacher-sidebar-compact .teacher-app-shell .sidebar .sidebar-brand{padding-top:24px}
+}
