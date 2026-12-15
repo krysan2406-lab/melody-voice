@@ -88,21 +88,13 @@ async function saveStudentDetailsToAccount() {
 }
 
 async function acceptInvitation() {
-  if (busy) return;
-  busy = true;
-  $("inviteSubmit").disabled = true;
-  try {
-    const { data, error } = await supabase.rpc("accept_student_invitation", {
-      p_token: token
-    });
-    if (error) throw error;
-    status("Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.");
-    setTimeout(() => location.href = "./dashboard.html", 1000);
-    return data;
-  } finally {
-    busy = false;
-    $("inviteSubmit").disabled = false;
-  }
+  const { data, error } = await supabase.rpc("accept_student_invitation", {
+    p_token: token
+  });
+  if (error) throw error;
+  status("Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.");
+  setTimeout(() => location.href = "./dashboard.html", 1000);
+  return data;
 }
 
 async function submitInvitation(event) {
