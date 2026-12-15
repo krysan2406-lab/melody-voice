@@ -1512,7 +1512,7 @@ async function pianoNoteOn(midi, announce = true, source = "pointer") {
   state.locallyHeldNotes.add(note);syncPressedKey(note);
   if(alreadyHeld)return;
   const ready=state.audioEnabled&&state.audioContext?.state==="running" || await ensureAudio();
-  if(!ready||!state.locallyHeldNotes.has(note)||state.destroyed)return;
+  if(!ready||state.localNoteSources.get(note)!==sources||!state.locallyHeldNotes.has(note)||state.destroyed)return;
   playTone(note,state.userId);
   if(announce)await broadcastPiano("piano-note-on",{midi:note,userId:state.userId});
 }
@@ -1647,7 +1647,7 @@ function buildPiano() {
   };
   const updateRangeControls = () => {
     const width = getWhiteWidth();
-    const firstIndex = Math.max(0, Math.min(whiteNotes.length - 1, Math.floor(viewport.scrollLeft / width)));
+    const firstIndex = Math.max(0, Math.min(whiteNotes.length - 1, Math.floor((viewport.scrollLeft + 0.5) / width)));
     const visibleCount = Math.max(1, Math.ceil(viewport.clientWidth / width));
     const lastIndex = Math.min(whiteNotes.length - 1, firstIndex + visibleCount - 1);
     const label = $("studio-piano-range-label");

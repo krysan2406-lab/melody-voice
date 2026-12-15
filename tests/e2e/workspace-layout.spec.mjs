@@ -152,3 +152,81 @@ test("score library opens saved notes directly without a separate Open action",a
   expect(viewer.y).toBeGreaterThanOrEqual(controls.y+controls.height-1);
   expect(viewer.height).toBeGreaterThan(80);
 });
+
+test("physical piano shortcuts follow octave, release held notes, and ignore text input",async({page})=>{
+  await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!=="http://127.0.0.1:8765")return route.abort();
+    if(url.pathname.endsWith("/lesson-native-room.js")||url.pathname.endsWith("/auth-logout.js"))return route.fulfill({contentType:"application/javascript",body:"export {};"});
+    return route.continue();
+  });
+  await page.goto("/classroom/lesson.html");
+  await page.evaluate(async()=>{
+    const {applyWorkspacePreset}=await import("/classroom/assets/js/core/workspace-layout.js");
+    const {bindPianoKeyboard}=await import("/classroom/assets/js/core/piano-keyboard.js");
+    document.getElementById("lesson-room-placeholder").hidden=true;
+    document.getElementById("lesson-prejoin").hidden=true;
+    applyWorkspacePreset("video-piano");
+    const panel=document.getElementById("studio-piano-panel"),octave=document.getElementById("studio-piano-octave");
+    octave.value="1";
+    window.pianoEvents=[];
+    window.pianoTest=bindPianoKeyboard({enabled:()=>!panel.hidden&&!panel.inert,octave:()=>Number(octave.value),onDown:midi=>window.pianoEvents.push(["on",midi]),onUp:midi=>window.pianoEvents.push(["off",midi])});
+  });
+  await page.locator("#studio-piano-audio").focus();
+  await page.keyboard.press("a");
+  await page.keyboard.down("w");
+  await page.keyboard.down("d");
+  await page.evaluate(()=>document.getElementById("studio-piano-octave").value="4");
+  await page.keyboard.up("w");
+  await page.keyboard.up("d");
+  await page.keyboard.press("j");
+  expect(await page.evaluate(()=>window.pianoEvents)).toEqual([["on",24],["off",24],["on",25],["on",28],["off",25],["off",28],["on",71],["off",71]]);
+  await page.locator("#studio-link-url").focus();
+  await page.keyboard.type("abc");
+  await expect(page.locator("#studio-link-url")).toHaveValue("abc");
+  expect(await page.evaluate(()=>window.pianoEvents.length)).toBe(8);
+  await page.locator("#studio-piano-audio").focus();
+  await page.keyboard.down("a");
+  await page.evaluate(()=>window.dispatchEvent(new Event("blur")));
+  await page.keyboard.up("a");
+  expect(await page.evaluate(()=>window.pianoEvents.slice(-2))).toEqual([["on",60],["off",60]]);
+  await page.evaluate(()=>{window.pianoTest.destroy();});
+});
+test("video player is fully contained below URL field in both combined presets",async({page})=>{
+  await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!=="http://127.0.0.1:8765")return route.abort();
+    if(url.pathname.endsWith("/lesson-native-room.js")||url.pathname.endsWith("/auth-logout.js"))return route.fulfill({contentType:"application/javascript",body:"export {};"});
+    return route.continue();
+  });
+  await page.goto("/classroom/lesson.html");
+  await page.evaluate(async()=>{
+    const {applyWorkspacePreset}=await import("/classroom/assets/js/core/workspace-layout.js");
+    window.applyTestPreset=applyWorkspacePreset;
+    document.getElementById("lesson-room-placeholder").hidden=true;
+    document.getElementById("lesson-prejoin").hidden=true;
+    document.getElementById("native-call-controls").hidden=false;
+    document.getElementById("studio-link-empty").hidden=true;
+    document.getElementById("studio-link-frame-wrap").hidden=false;
+    document.getElementById("studio-link-status").textContent="YouTube er klar.";
+    document.getElementById("studio-link-new-tab").disabled=false;
+  });
+  for(const preset of ["video-piano","video-notes"]){
+    await page.evaluate(id=>window.applyTestPreset(id),preset);
+    const sizes=await page.evaluate(()=>{
+      const box=id=>{const r=document.getElementById(id).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom};};
+      return {panel:box("studio-link-panel"),form:box("studio-link-form"),wrap:box("studio-link-frame-wrap"),frame:box("studio-resource-frame"),status:box("studio-link-status"),scroll:document.getElementById("studio-link-panel").scrollTop};
+    });
+    expect(sizes.frame.w).toBeGreaterThan(100);
+    expect(sizes.frame.h).toBeGreaterThan(80);
+    expect(Math.abs(sizes.frame.w/sizes.frame.h-16/9)).toBeLessThan(.04);
+    expect(sizes.wrap.y).toBeGreaterThanOrEqual(sizes.form.bottom-1);
+    expect(sizes.frame.y).toBeGreaterThanOrEqual(sizes.wrap.y-1);
+    expect(sizes.frame.x).toBeGreaterThanOrEqual(sizes.wrap.x-1);
+    expect(sizes.frame.bottom).toBeLessThanOrEqual(sizes.wrap.bottom+1);
+    expect(sizes.frame.right).toBeLessThanOrEqual(sizes.wrap.right+1);
+    expect(sizes.wrap.bottom).toBeLessThanOrEqual(sizes.status.y+1);
+    expect(sizes.status.bottom).toBeLessThanOrEqual(sizes.panel.bottom+1);
+    expect(sizes.scroll).toBe(0);
+  }
+});
