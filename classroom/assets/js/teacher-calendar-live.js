@@ -1008,7 +1008,7 @@ function bindCalendarControls() {
     state.selectedDate = localDateKey(state.cursor);
     render();
   });
-  $("calendarToday").addEventListener("click", () => {
+  $("calendarToday")?.addEventListener("click", () => {
     state.selectedDate = localDateKey(new Date());
     state.cursor = new Date(`${state.selectedDate}T12:00:00Z`);
     render();
