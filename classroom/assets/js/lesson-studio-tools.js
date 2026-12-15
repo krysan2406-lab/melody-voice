@@ -1,3 +1,4 @@
+import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
 import { createMaterialId, makeMaterialStoragePath, inspectMaterialFile, uploadMaterialFile, downloadMaterialFile, formatMaterialSize, materialTypeLabel, materialIcon, explainMaterialError } from "./classroom-materials-common.js";
@@ -30,6 +31,14 @@ const state = {
   lessonId: null,
   roomData: null,
   userId: null,
+  remoteId: null,
+  remoteRole: null,
+  listeners: null,
+  rateLimiter: createWorkspaceRateLimiter(),
+  workspaceGeneration: 0,
+  resourceGeneration: 0,
+  pianoResizeObserver: null,
+  pendingTimers: new Set(),
   role: null,
   channel: null,
   connected: false,
@@ -121,6 +130,22 @@ async function getPdfJs() {
 function channelPayload(message) {
   return message?.payload || message || {};
 }
+function listen(target,event,handler,options) {
+  state.listeners?.on(target,event,handler,options);
+}
+function workspaceTimeout(fn,delay) {
+  const timer=window.setTimeout(()=>{state.pendingTimers.delete(timer);if(!state.destroyed)fn();},delay);
+  state.pendingTimers.add(timer);
+  return timer;
+}
+function incoming(event, handler) {
+  return message => {
+    if(state.destroyed || !state.connected) return;
+    const payload=channelPayload(message);
+    if(!state.rateLimiter.allow(event) || !validateWorkspacePayload(event,payload,{localId:state.userId,remoteId:state.remoteId,remoteRole:state.remoteRole,lessonId:state.lessonId})) return;
+    Promise.resolve().then(()=>{if(!state.destroyed&&state.connected)return handler(message);}).catch(error=>console.warn("Workspace event failed",{event,message:error?.message}));
+  };
+}
 
 function broadcastPiano(event, payload) {
   const send = state.pianoBroadcastQueue.then(() => broadcast(event, payload));
@@ -131,7 +156,8 @@ function broadcastPiano(event, payload) {
 async function broadcast(event, payload) {
   if (!state.channel || !state.connected || state.destroyed) return;
   try {
-    await state.channel.send({ type: "broadcast", event, payload });
+    const result = await state.channel.send({ type: "broadcast", event, payload });
+    if (result !== "ok") throw new Error("Broadcast was not acknowledged: " + result);
   } catch (error) {
     console.warn("Lesson workspace broadcast failed", {
       event,
@@ -292,6 +318,7 @@ async function initializeYouTubePlayer(frame, videoId) {
   clearYouTubePlayer();
   state.youtubeVideoId = videoId;
   const YT = await loadYouTubeIframeApi();
+  if (state.destroyed || state.youtubeVideoId !== videoId) return false;
 
   return await new Promise((resolve, reject) => {
     let settled = false;
@@ -305,6 +332,7 @@ async function initializeYouTubePlayer(frame, videoId) {
       state.youtubePlayer = new YT.Player(frame.id, {
         events: {
           onReady: (event) => {
+            if (state.destroyed || state.youtubeVideoId !== videoId) { event.target.destroy?.(); finish(false); return; }
             state.youtubePlayer = event.target;
             state.youtubePlayerReady = true;
             $("studio-link-status").textContent = state.role === "teacher"
@@ -325,7 +353,7 @@ async function initializeYouTubePlayer(frame, videoId) {
             if ([0, 1, 2].includes(event.data)) {
               publishYoutubePlayback();
             } else if (event.data === 3) {
-              window.setTimeout(publishYoutubePlayback, 350);
+              workspaceTimeout(publishYoutubePlayback, 350);
             }
           },
           onError: (event) => {
@@ -405,7 +433,7 @@ function reconcileWorkspacePresence() {
   if (!state.channel || state.destroyed) return;
   const presenceState = state.channel.presenceState?.() || {};
   const presences = Object.values(presenceState).flat().filter((presence) =>
-    presence && typeof presence === "object" && typeof presence.userId === "string"
+    validWorkspacePresence(presence,state.userId,state.remoteId,state.remoteRole)
   );
   const remotePresences = presences.filter((presence) => presence.userId !== state.userId);
   const onlineUserIds = new Set(remotePresences.map((presence) => presence.userId));
@@ -534,66 +562,69 @@ function applyRemotePianoState(userId, notes) {
 
 async function connectWorkspaceChannel() {
   await supabase.realtime.setAuth();
+  if (state.destroyed) return false;
   const channel = supabase.channel(`lesson-workspace:${state.lessonId}`, {
     config: {
       private: true,
-      broadcast: { self: false }
+      broadcast: { self: false, ack: true }
     }
   });
 
   channel
-    .on("broadcast", { event: "piano-note-on" }, (message) => {
+    .on("broadcast", { event: "piano-note-on" }, incoming("piano-note-on", (message) => {
       const payload = channelPayload(message);
       if (payload.userId && payload.userId !== state.userId && isValidPianoNote(payload.midi)) {
         if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, true);
         else playRemoteNote(payload.midi, payload.userId);
       }
-    })
-    .on("broadcast", { event: "piano-note-off" }, (message) => {
+    }))
+    .on("broadcast", { event: "piano-note-off" }, incoming("piano-note-off", (message) => {
       const payload = channelPayload(message);
       if (payload.userId && payload.userId !== state.userId && isValidPianoNote(payload.midi)) {
         if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, false);
         else releaseNote(payload.midi, payload.userId);
       }
-    })
-    .on("broadcast", { event: "piano-state-request" }, (message) => {
+    }))
+    .on("broadcast", { event: "piano-state-request" }, incoming("piano-state-request", (message) => {
       const payload = channelPayload(message);
       if (payload.userId && payload.userId !== state.userId) sendPianoState();
-    })
-    .on("broadcast", { event: "piano-state" }, (message) => {
+    }))
+    .on("broadcast", { event: "piano-state" }, incoming("piano-state", (message) => {
       const payload = channelPayload(message);
       if (payload.userId && payload.userId !== state.userId) {
         applyRemotePianoState(payload.userId, payload.notes);
       }
-    })
-    .on("broadcast", { event: "workspace-mode" }, (message) => {
+    }))
+    .on("broadcast", { event: "workspace-mode" }, incoming("workspace-mode", (message) => {
       const payload = channelPayload(message);
       const layout = WORKSPACE_MODE_LAYOUTS[payload.mode];
       if (payload.userId === state.userId || !["teacher", "student"].includes(payload.role) || !layout) return;
+      if (payload.modeUpdatedAt < state.layoutUpdatedAt) return;
       state.currentLayout = layout;
-      state.layoutUpdatedAt = Number(payload.modeUpdatedAt) || Date.now();
+      state.layoutUpdatedAt = payload.modeUpdatedAt;
       state.currentMode = null;
       state.modeUpdatedAt = 0;
       window.dispatchEvent(new CustomEvent("lesson-workspace-layout", {
         detail: { layout, layoutUpdatedAt: state.layoutUpdatedAt }
       }));
-    })
-    .on("broadcast", { event: "workspace-layout" }, (message) => {
+    }))
+    .on("broadcast", { event: "workspace-layout" }, incoming("workspace-layout", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !["teacher", "student"].includes(payload.role) ||
           !WORKSPACE_LAYOUT_IDS.has(payload.layout)) return;
+      if (payload.layoutUpdatedAt < state.layoutUpdatedAt) return;
       state.currentLayout = payload.layout;
-      state.layoutUpdatedAt = Number(payload.layoutUpdatedAt) || Date.now();
+      state.layoutUpdatedAt = payload.layoutUpdatedAt;
       state.currentMode = null;
       state.modeUpdatedAt = 0;
       window.dispatchEvent(new CustomEvent("lesson-workspace-layout", {
         detail: { layout: payload.layout, layoutUpdatedAt: state.layoutUpdatedAt }
       }));
-    })
-    .on("broadcast", { event: "materials-refresh" }, scheduleMaterialRefresh)
+    }))
+    .on("broadcast", { event: "materials-refresh" }, incoming("materials-refresh", scheduleMaterialRefresh))
     .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
     .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
-    .on("broadcast", { event: "material-file-open" }, async (message) => {
+    .on("broadcast", { event: "material-file-open" }, incoming("material-file-open", async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !["teacher", "student"].includes(payload.role)) return;
       let material = state.materials.find((item) => item.id === payload.materialId);
@@ -611,19 +642,19 @@ async function connectWorkspaceChannel() {
         console.warn("Could not open shared lesson media", error);
         setStatus("Kunne ikke åpne den delte filen.", "error");
       }
-    })
-    .on("broadcast", { event: "material-media-state" }, async (message) => {
+    }))
+    .on("broadcast", { event: "material-media-state" }, incoming("material-media-state", async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.role !== "teacher") return;
       await applyRemoteMaterialMediaState(payload);
-    })
-    .on("broadcast", { event: "material-media-ready" }, async (message) => {
+    }))
+    .on("broadcast", { event: "material-media-ready" }, incoming("material-media-ready", async (message) => {
       const payload = channelPayload(message);
       if (state.role !== "teacher" || payload.userId === state.userId || payload.role !== "student" ||
           payload.materialId !== state.activeMediaId) return;
       await broadcastMaterialMediaState();
-    })
-    .on("broadcast", { event: "pdf-open" }, async (message) => {
+    }))
+    .on("broadcast", { event: "pdf-open" }, incoming("pdf-open", async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId) return;
       if (!hasNotesPane()) {
@@ -641,16 +672,16 @@ async function connectWorkspaceChannel() {
         console.error("Could not open shared lesson PDF", error);
         setStatus("Kunne ikke åpne den delte PDF-filen.", "error");
       }
-    })
-    .on("broadcast", { event: "pdf-page" }, async (message) => {
+    }))
+    .on("broadcast", { event: "pdf-page" }, incoming("pdf-page", async (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id) return;
       const page = Number(payload.pageNumber);
       if (Number.isInteger(page) && state.pdf && page >= 1 && page <= state.pdf.numPages) {
         await renderPage(page, { announce: false });
       }
-    })
-    .on("broadcast", { event: "pdf-stroke" }, (message) => {
+    }))
+    .on("broadcast", { event: "pdf-stroke" }, incoming("pdf-stroke", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
           Number(payload.pageNumber) !== state.pageNumber || !payload.stroke) return;
@@ -659,28 +690,28 @@ async function connectWorkspaceChannel() {
         state.strokes.push(payload.stroke);
         redrawAnnotations();
       }
-    })
-    .on("broadcast", { event: "pdf-stroke-preview" }, (message) => {
+    }))
+    .on("broadcast", { event: "pdf-stroke-preview" }, incoming("pdf-stroke-preview", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
           Number(payload.pageNumber) !== state.pageNumber || !payload.stroke) return;
+      if (!state.remoteActiveStrokes.has(payload.stroke.id) && state.remoteActiveStrokes.size >= 16) return;
       state.remoteActiveStrokes.set(payload.stroke.id, payload.stroke);
       redrawAnnotations();
-    })
-    .on("broadcast", { event: "pdf-clear-page" }, (message) => {
+    }))
+    .on("broadcast", { event: "pdf-clear-page" }, incoming("pdf-clear-page", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
           Number(payload.pageNumber) !== state.pageNumber) return;
-      state.strokes = [];
       state.remoteActiveStrokes.clear();
-      redrawAnnotations();
+      loadPageStrokes().catch(error => console.warn("Annotation refresh failed",error?.message));
       setStatus("Læreren har ryddet siden.", "success");
-    })
-    .on("broadcast", { event: "youtube-playback" }, (message) => {
+    }))
+    .on("broadcast", { event: "youtube-playback" }, incoming("youtube-playback", (message) => {
       const payload = channelPayload(message);
       if (payload.userId !== state.userId) applyRemoteYoutubePlayback(payload);
-    })
-    .on("broadcast", { event: "youtube-state-request" }, (message) => {
+    }))
+    .on("broadcast", { event: "youtube-state-request" }, incoming("youtube-state-request", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !state.currentResourceUrl) return;
       broadcast("resource-link", {
@@ -689,9 +720,9 @@ async function connectWorkspaceChannel() {
         role: state.role,
         materialId: state.activeMaterial?.resource_type === "link" ? state.activeMaterial.id : null
       });
-      window.setTimeout(publishYoutubePlayback, 900);
-    })
-    .on("broadcast", { event: "resource-link" }, (message) => {
+      workspaceTimeout(publishYoutubePlayback, 900);
+    }))
+    .on("broadcast", { event: "resource-link" }, incoming("resource-link", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !payload.url) return;
       if (!hasVideoResourcePane()) {
@@ -707,7 +738,7 @@ async function connectWorkspaceChannel() {
         sourceUserId: payload.userId || null,
         materialId: payload.materialId || null
       });
-    })
+    }))
     .on("presence", { event: "sync" }, reconcileWorkspacePresence)
     .on("presence", { event: "join" }, reconcileWorkspacePresence)
     .on("presence", { event: "leave" }, reconcileWorkspacePresence);
@@ -728,7 +759,9 @@ async function connectWorkspaceChannel() {
     }, 12000);
 
     channel.subscribe((status, error) => {
+      if (state.destroyed || state.channel !== channel) { window.clearTimeout(fallback); if (!settled) { settled=true; resolve(false); } return; }
       if (status === "SUBSCRIBED") {
+        state.rateLimiter.reset();
         state.connected = true;
         state.channelStatus = status;
         window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
@@ -741,6 +774,8 @@ async function connectWorkspaceChannel() {
           .then(async () => {
             reconcileWorkspacePresence();
             await requestPianoState();
+            await sendPianoState();
+            if (state.pdf && state.activeMaterial) await loadPageStrokes();
             await broadcast("youtube-state-request", { userId: state.userId, role: state.role });
           })
           .catch((presenceError) => {
@@ -933,10 +968,10 @@ function attachMaterialMediaSync(media, materialId) {
     if (state.activeMediaId !== materialId) return;
     broadcastMaterialMediaState().catch(() => {});
   };
-  media.addEventListener("play", publish);
-  media.addEventListener("pause", publish);
-  media.addEventListener("seeked", publish);
-  media.addEventListener("timeupdate", () => {
+  listen(media,"play", publish);
+  listen(media,"pause", publish);
+  listen(media,"seeked", publish);
+  listen(media,"timeupdate", () => {
     const now = Date.now();
     if (now - state.mediaLastBroadcastAt < 1400) return;
     state.mediaLastBroadcastAt = now;
@@ -1107,8 +1142,9 @@ async function openMaterial(material, { announce = true, pageNumber = 1 } = {}) 
 }
 
 async function renderPage(pageNumber, { announce = false } = {}) {
-  if (!state.pdf) return;
+  if (!state.pdf || state.destroyed) return;
   const version = ++state.renderVersion;
+  state.remoteActiveStrokes.clear();
   state.renderTask?.cancel?.();
   const page = await state.pdf.getPage(pageNumber);
   if (version !== state.renderVersion) return;
@@ -1281,7 +1317,8 @@ async function finishStroke() {
   try {
     const { error } = await supabase.from("lesson_workspace_strokes").insert(stroke);
     if (error) throw error;
-    state.strokes.push(stroke);
+    if (state.destroyed) return;
+    if (state.activeMaterial?.id === stroke.material_id && state.pageNumber === stroke.page_number) state.strokes.push(stroke);
     state.remoteActiveStrokes.delete(stroke.id);
     redrawAnnotations();
     await broadcast("pdf-stroke", {
@@ -1398,6 +1435,7 @@ function playTone(midi, sourceUserId = state.userId) {
   const note = Number(midi);
   const stopId = `${sourceUserId}:${note}`;
   try {
+    if (state.activeNotes.has(stopId)) return;
     state.pianoInstrument.start({ note, stopId, velocity: 92 });
     state.activeNotes.set(stopId, true);
     syncPressedKey(note);
@@ -1523,10 +1561,10 @@ function buildPiano() {
     active.midi = midi;
     pianoNoteOn(midi);
   };
-  keyboard.addEventListener("pointerdown", beginPianoPointer);
-  viewport.addEventListener("pointermove", movePianoPointer);
-  window.addEventListener("pointerup", finishPianoPointer);
-  window.addEventListener("pointercancel", finishPianoPointer);
+  listen(keyboard,"pointerdown", beginPianoPointer);
+  listen(viewport,"pointermove", movePianoPointer);
+  listen(window,"pointerup", finishPianoPointer);
+  listen(window,"pointercancel", finishPianoPointer);
 
   keyboard.style.setProperty("--piano-white-count", String(whiteNotes.length));
 
@@ -1585,11 +1623,11 @@ function buildPiano() {
     const currentOctave = Math.floor(currentMidi / 12) - 1;
     scrollToOctave(Math.max(1, Math.min(7, currentOctave + direction)));
   };
-  $("studio-piano-prev-octave")?.addEventListener("click", () => scrollOctave(-1));
-  $("studio-piano-next-octave")?.addEventListener("click", () => scrollOctave(1));
-  octaveSelect?.addEventListener("change", () => scrollToOctave(octaveSelect.value));
+  listen($("studio-piano-prev-octave"),"click", () => scrollOctave(-1));
+  listen($("studio-piano-next-octave"),"click", () => scrollOctave(1));
+  listen(octaveSelect,"change", () => scrollToOctave(octaveSelect.value));
 
-  viewport.addEventListener("scroll", () => {
+  listen(viewport,"scroll", () => {
     if (state.pianoScrollFrame) return;
     state.pianoScrollFrame = requestAnimationFrame(() => {
       state.pianoScrollFrame = 0;
@@ -1598,12 +1636,13 @@ function buildPiano() {
   }, { passive: true });
 
   const setInitialRange = () => scrollToOctave(4, "auto");
-  requestAnimationFrame(setInitialRange);
+  state.pianoScrollFrame = requestAnimationFrame(() => { state.pianoScrollFrame=0; if(!state.destroyed)setInitialRange(); });
   const pianoResizeObserver = new ResizeObserver(() => {
     layoutBlackKeys();
     updateRangeControls();
   });
   pianoResizeObserver.observe(viewport);
+  state.pianoResizeObserver = pianoResizeObserver;
 }
 
 function attachKeyboardShortcuts() {
@@ -1627,8 +1666,9 @@ function attachKeyboardShortcuts() {
     pressed.delete(key);
     pianoNoteOff(keyMap.get(key));
   };
-  window.addEventListener("keydown", onDown);
-  window.addEventListener("keyup", onUp);
+  listen(window,"keydown", onDown);
+  listen(window,"keyup", onUp);
+  listen(window,"blur", () => { pressed.clear(); for (const note of [...state.locallyHeldNotes]) pianoNoteOff(note); state.pianoPointer=null; });
   return () => {
     window.removeEventListener("keydown", onDown);
     window.removeEventListener("keyup", onUp);
@@ -1717,7 +1757,7 @@ async function applyResourceLink(value, { announce = true, sourceUserId = null, 
 }
 
 function attachEvents() {
-  $("studio-open-pdf").addEventListener("click", async () => {
+  listen($("studio-open-pdf"),"click", async () => {
     const material = state.materials.find((item) => item.id === $("studio-material-select").value);
     if (!material) {
       setStatus("Velg noter først.", "warning");
@@ -1730,31 +1770,31 @@ function attachEvents() {
       setStatus("Kunne ikke åpne PDF-filen. Kontroller at du har tilgang.", "error");
     }
   });
-  $("studio-prev-page").addEventListener("click", () => {
+  listen($("studio-prev-page"),"click", () => {
     if (state.pageNumber > 1) renderPage(state.pageNumber - 1, { announce: true }).catch(() => {});
   });
-  $("studio-next-page").addEventListener("click", () => {
+  listen($("studio-next-page"),"click", () => {
     if (state.pdf && state.pageNumber < state.pdf.numPages) {
       renderPage(state.pageNumber + 1, { announce: true }).catch(() => {});
     }
   });
-  $("studio-pen").addEventListener("click", () => setTool("pen"));
-  $("studio-highlighter").addEventListener("click", () => setTool("highlighter"));
+  listen($("studio-pen"),"click", () => setTool("pen"));
+  listen($("studio-highlighter"),"click", () => setTool("highlighter"));
   document.querySelectorAll("[data-studio-color]").forEach((button) =>
-    button.addEventListener("click", () => setColor(button.dataset.studioColor))
+    listen(button,"click", () => setColor(button.dataset.studioColor))
   );
-  $("studio-clear-page").addEventListener("click", clearCurrentPage);
+  listen($("studio-clear-page"),"click", clearCurrentPage);
 
   const canvas = $("studio-annotation-canvas");
-  canvas.addEventListener("pointerdown", beginStroke);
-  canvas.addEventListener("pointermove", moveStroke);
-  canvas.addEventListener("pointerup", finishStroke);
-  canvas.addEventListener("pointercancel", finishStroke);
-  canvas.addEventListener("lostpointercapture", finishStroke);
+  listen(canvas,"pointerdown", beginStroke);
+  listen(canvas,"pointermove", moveStroke);
+  listen(canvas,"pointerup", finishStroke);
+  listen(canvas,"pointercancel", finishStroke);
+  listen(canvas,"lostpointercapture", finishStroke);
 
-  $("studio-piano-audio").addEventListener("click", () => { ensureAudio(); });
+  listen($("studio-piano-audio"),"click", () => { ensureAudio(); });
 
-  $("studio-material-library-list")?.addEventListener("click", async (event) => {
+  listen($("studio-material-library-list"),"click", async (event) => {
     const button = event.target.closest("[data-room-material-open]");
     if (!button) return;
     const material = state.materials.find((item) => item.id === button.dataset.roomMaterialOpen);
@@ -1766,15 +1806,15 @@ function attachEvents() {
       setStatus("Kunne ikke åpne ressursen. Kontroller at du har tilgang.", "error");
     }
   });
-  $("studio-material-select").addEventListener("change", () => {
+  listen($("studio-material-select"),"change", () => {
     const material = state.materials.find((item) => item.id === $("studio-material-select").value);
     $("studio-open-pdf").disabled = !material;
   });
   const uploadButton = $("studio-upload-pdf-button");
   const uploadInput = $("studio-upload-pdf");
   const uploadStatus = $("studio-upload-pdf-status");
-  uploadButton?.addEventListener("click", () => uploadInput?.click());
-  uploadInput?.addEventListener("change", async () => {
+  listen(uploadButton,"click", () => uploadInput?.click());
+  listen(uploadInput,"change", async () => {
     const file = uploadInput.files?.[0];
     if (!file) return;
     uploadButton.disabled = true;
@@ -1785,11 +1825,11 @@ function attachEvents() {
     finally { uploadButton.disabled = false; uploadInput.value = ""; }
   });
 
-  $("studio-link-form").addEventListener("submit", async (event) => {
+  listen($("studio-link-form"),"submit", async (event) => {
     event.preventDefault();
     await applyResourceLink($("studio-link-url").value, { announce: true });
   });
-  $("studio-link-new-tab").addEventListener("click", () => {
+  listen($("studio-link-new-tab"),"click", () => {
     try {
       const url = normalizeResourceUrl($("studio-link-url").value);
       window.open(url, "_blank", "noopener,noreferrer");
@@ -1827,6 +1867,19 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
   if (sessionError) throw sessionError;
   state.userId = sessionData?.session?.user?.id;
   if (!state.userId) throw new Error("Authentication is required for lesson tools.");
+  // Resolve the expected peer from RLS-protected records, not broadcast claims.
+  const {data:lesson,error:lessonError}=await supabase.from("lessons").select("teacher_user_id,student_profile_id,studio_id").eq("id",lessonId).single();
+  if(lessonError||!lesson) throw lessonError||new Error("Lesson unavailable");
+  state.remoteRole=state.role==="teacher"?"student":"teacher";
+  if(state.role==="student") state.remoteId=lesson.teacher_user_id;
+  else {
+    const {data:student,error:studentError}=await supabase.from("student_profiles").select("studio_member_id").eq("id",lesson.student_profile_id).eq("studio_id",lesson.studio_id).single();
+    if(studentError||!student)throw studentError||new Error("Student unavailable");
+    const {data:member,error:memberError}=await supabase.from("studio_members").select("user_id").eq("id",student.studio_member_id).eq("studio_id",lesson.studio_id).eq("role","student").eq("status","active").single();
+    if(memberError||!member)throw memberError||new Error("Student membership unavailable");
+    state.remoteId=member.user_id;
+  }
+  state.listeners=createWorkspaceListeners();
 
   try {
     await loadAvailableMaterials();
@@ -1902,7 +1955,16 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
       });
     },
     destroy() {
+      if (state.destroyed) return;
       state.destroyed = true;
+      state.listeners?.destroy();
+      state.pianoResizeObserver?.disconnect();
+      cancelAnimationFrame(state.pianoScrollFrame);
+      for (const timer of state.pendingTimers) window.clearTimeout(timer);
+      state.pendingTimers.clear();
+      state.renderVersion++;
+      state.resourceGeneration++;
+      state.renderTask?.cancel?.();
       state.resizeObserver?.disconnect();
       window.clearTimeout(state.resizeTimer);
       state.removeKeyboardShortcuts?.();
