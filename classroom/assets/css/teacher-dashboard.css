@@ -1722,3 +1722,7 @@ body.modal-open{overflow:hidden}
  .teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget{grid-column:auto!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;}
  .teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget>.panel{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;flex:1 1 auto;}
 }
+
+/* Keep breathing room inside dashboard metric icon rings. */
+.teacher-content .stat-card .stat-icon{display:grid;place-items:center;flex-shrink:0}
+.teacher-content .stat-card .stat-icon > svg{width:65%;height:65%;max-width:65%;max-height:65%;display:block;flex:none;}
