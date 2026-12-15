@@ -426,25 +426,28 @@ function renderUpcoming() {
   }
 }
 
+let historyLimit = 10;
+const historyLabels = {scheduled:"Time opprettet",updated:"Time endret",rescheduled:"Time flyttet",completed:"Time gjennomført",cancelled:"Time avlyst"};
 function renderHistory() {
   const host = $("lessonHistoryList");
   if (!host) return;
-  const rows = state.history
-    .filter((entry) => ["scheduled", "updated", "rescheduled", "completed", "cancelled"].includes(entry.event_type))
-    .slice(0, 30);
-  host.innerHTML = `<div class="panel-heading"><div><p class="eyebrow">HISTORIKK</p><h2>Tidligere endringer og timer</h2></div></div>` +
-    (rows.length ? rows.map((entry) => {
-      const student = studentFor(entry.student_profile_id);
-      const values = entry.new_values || entry.previous_values || {};
-      const at = values.starts_at || entry.created_at;
-      const date = formatDateTime(at, { day: "numeric", month: "short", year: "numeric" });
-      const time = values.starts_at ? localTimeValue(values.starts_at) : "";
-      const eventText = ({ scheduled: "Time opprettet", updated: "Time endret", rescheduled: "Time flyttet", completed: "Time gjennomført", cancelled: "Time avlyst" })[entry.event_type];
-      return `<article class="lesson-history-row"><span class="lesson-history-mark">${entry.event_type === "completed" ? "✓" : entry.event_type === "cancelled" ? "×" : entry.event_type === "scheduled" ? "+" : "↗"}</span>
-        <span><strong>${escapeHtml(eventText)}</strong><small>${escapeHtml(fullName(student))} · ${escapeHtml(date)} ${escapeHtml(time)}</small></span>
-      </article>`;
-    }).join("") : '<p class="calendar-empty">Historikken vises her etter at timer er opprettet, flyttet, fullført eller avlyst.</p>');
+  const query = ($("historySearch")?.value || "").trim().toLocaleLowerCase();
+  const filter = $("historyFilter")?.value || "";
+  const rows = state.history.filter(entry => historyLabels[entry.event_type] && (!filter || entry.event_type === filter) && fullName(studentFor(entry.student_profile_id)).toLocaleLowerCase().includes(query));
+  const paths = {scheduled:'<path d="M12 12v6m-3-3h6"/>',updated:'<path d="m9 16 6-6 2 2-6 6H9z"/>',rescheduled:'<circle cx="12" cy="15" r="4"/><path d="M12 13v2l2 1"/>',completed:'<path d="m8 15 3 3 5-6"/>',cancelled:'<path d="m9 12 6 6m0-6-6 6"/>'};
+  host.innerHTML = rows.slice(0,historyLimit).map(entry => {
+    const student = studentFor(entry.student_profile_id);
+    const values = entry.new_values || entry.previous_values || {};
+    const at = values.starts_at || entry.created_at;
+    const date = formatDateTime(at,{day:"numeric",month:"short",year:"numeric"});
+    const time = values.starts_at ? localTimeValue(values.starts_at) : "";
+    return `<article class="lesson-history-row"><span class="lesson-history-mark" data-event="${entry.event_type}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>${paths[entry.event_type]}</svg></span><span><strong>${escapeHtml(historyLabels[entry.event_type])}</strong><small>${escapeHtml(fullName(student))} · ${escapeHtml(date)} ${escapeHtml(time)}</small></span></article>`;
+  }).join("") || '<p class="calendar-empty">Ingen hendelser funnet.</p>';
+  $("historyMore").hidden = rows.length <= historyLimit;
 }
+$("historySearch")?.addEventListener("input",()=>{historyLimit=10;renderHistory()});
+$("historyFilter")?.addEventListener("change",()=>{historyLimit=10;renderHistory()});
+$("historyMore")?.addEventListener("click",()=>{historyLimit+=10;renderHistory()});
 
 function render() {
   const selectedDate = state.selectedDate || localDateKey(state.cursor);
