@@ -473,3 +473,34 @@
   margin:0;
   line-height:1;
 }
+
+
+/* A blank lead-in row sits above each rolling digit sequence. Any subpixel
+   clipping at the top of the viewport therefore reveals whitespace, never
+   the previous numeral. */
+.packages-summary-card strong .package-stat-digit{
+  position:relative;
+  display:block;
+  flex:0 0 auto;
+  overflow:hidden!important;
+  clip-path:inset(0 0 1px 0);
+  contain:paint;
+}
+.packages-summary-card strong .package-stat-reel{
+  display:flex;
+  flex-direction:column;
+  will-change:transform;
+}
+.packages-summary-card strong .package-stat-spacer,
+.packages-summary-card strong .package-stat-cell{
+  display:block;
+  flex:0 0 auto;
+  width:100%;
+  padding:0!important;
+  margin:0!important;
+  line-height:1!important;
+}
+.packages-summary-card strong .package-stat-spacer{
+  color:transparent!important;
+  font-size:inherit;
+}
