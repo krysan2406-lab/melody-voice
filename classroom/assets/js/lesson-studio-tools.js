@@ -9,22 +9,14 @@ const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
-const WORKSPACE_LAYOUT_IDS = new Set([
-  "video", "notes", "piano", "materials", "video-notes", "video-piano", "notes-piano"
-]);
-const WORKSPACE_MODE_LAYOUTS = {
-  video: "video",
-  piano: "piano",
-  pdf: "notes",
-  link: "materials"
-};
+import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js";
 
 function hasNotesPane(layout = state.currentLayout) {
-  return ["notes", "video-notes", "notes-piano"].includes(layout);
+  return WORKSPACE_LAYOUTS[layout]?.notes === true;
 }
 
 function hasVideoResourcePane(layout = state.currentLayout) {
-  return ["video-notes", "video-piano"].includes(layout);
+  return Boolean(WORKSPACE_LAYOUTS[layout]?.resource || WORKSPACE_LAYOUTS[layout]?.materials);
 }
 
 const $ = (id) => document.getElementById(id);

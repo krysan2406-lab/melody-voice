@@ -1,26 +1,10 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261215-realtime1";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261215-layout2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
-const WORKSPACE_LAYOUTS = {
-  // Every state keeps the teacher/student camera row. Solo tools and templates
-  // are separate states so toolbar buttons can always exit a combined template.
-  video: { video: true, resource: false, notes: false, piano: false, materials: false, label: "Video" },
-  notes: { video: true, resource: false, notes: true, piano: false, materials: false, label: "Noter" },
-  piano: { video: true, resource: false, notes: false, piano: true, materials: false, label: "Piano" },
-  materials: { video: true, resource: false, notes: false, piano: false, materials: true, label: "Materiell" },
-  "video-notes": { video: true, resource: true, notes: true, piano: false, materials: false, label: "Video + noter" },
-  "video-piano": { video: true, resource: true, notes: false, piano: true, materials: false, label: "Video + piano" },
-  "notes-piano": { video: true, resource: false, notes: true, piano: true, materials: false, label: "Noter + piano" }
-};
-const WORKSPACE_MODE_LAYOUTS = {
-  video: "video",
-  piano: "piano",
-  pdf: "notes",
-  link: "materials"
-};
+import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset } from "./core/workspace-layout.js";
 
 const state = {
   roomData: null,
@@ -263,63 +247,8 @@ function closeWorkspaceLayoutMenu() {
   if (toggle) toggle.setAttribute("aria-expanded", "false");
 }
 
-function syncWorkspaceLayoutSelection(layout) {
-  document.querySelectorAll("[data-workspace-layout]").forEach((button) => {
-    const selected = button.dataset.workspaceLayout === layout;
-    button.classList.toggle("is-selected", selected);
-    button.setAttribute("aria-pressed", String(selected));
-  });
-}
-
 function setWorkspaceLayout(layout, announce = true) {
-  const config = WORKSPACE_LAYOUTS[layout];
-  const frame = $("lesson-workspace-frame");
-  const container = $("jitsi-container");
-  const panel = $("lesson-studio-workspace");
-  const meetingGrid = $("meeting-grid");
-  if (!config || !frame || !container || !panel) return false;
-
-  // The live teacher/student camera row is permanent for every workspace preset.
-  frame.dataset.layout = layout;
-  frame.dataset.videoVisible = "true";
-  frame.classList.remove("workspace-layout-no-video");
-  frame.dataset.mode = layout === "video" ? "video" : "layout";
-  container.dataset.layout = layout;
-  container.dataset.videoVisible = "true";
-  panel.dataset.panel = layout;
-  panel.hidden = !(config.resource || config.notes || config.piano || config.materials);
-
-  const videoStage = document.querySelector(".video-stage");
-  if (videoStage) videoStage.hidden = false;
-  if (meetingGrid) meetingGrid.hidden = false;
-  $("studio-score-panel").hidden = !config.notes;
-  $("studio-piano-panel").hidden = !config.piano;
-  $("studio-link-panel").hidden = !(config.resource || config.materials);
-
-  const splitter = $("workspace-splitter");
-  if (splitter) splitter.hidden = true;
-
-  const title = $("workspace-panel-title");
-  if (title) {
-    title.textContent = (config.notes && config.piano) ||
-      (config.resource && (config.notes || config.piano))
-      ? "Musikkrommet."
-      : config.notes ? "Noter." : config.piano ? "Piano." : (config.resource || config.materials) ? "Video." : "Video.";
-  }
-
-  const returnButton = panel.querySelector(".studio-return-video");
-  if (returnButton) returnButton.hidden = true;
-
-  document.querySelectorAll(".lesson-toolbar-tool[data-room-mode]").forEach((button) => {
-    const active = (button.dataset.roomMode === "video" && layout === "video") ||
-      (button.dataset.roomMode === "pdf" && config.notes) ||
-      (button.dataset.roomMode === "piano" && config.piano) ||
-      (button.dataset.roomMode === "link" && config.materials);
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-
-  syncWorkspaceLayoutSelection(layout);
+  if (!applyWorkspacePreset(layout)) return false;
   closeWorkspaceLayoutMenu();
   if (announce && ["teacher", "student"].includes(state.roomData?.role)) {
     state.studioTools?.broadcastLayout?.(layout);
@@ -358,7 +287,7 @@ layoutMenu?.querySelectorAll("[data-workspace-layout]").forEach((button) => {
   });
 });
 document.addEventListener("click", (event) => {
-  if (!event.target.closest?.("#workspace-layout-picker")) closeWorkspaceLayoutMenu();
+  if (!event.target.closest?.("#workspace-layout-picker, #workspace-layout-menu")) closeWorkspaceLayoutMenu();
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeWorkspaceLayoutMenu();
@@ -709,7 +638,7 @@ function registerConferenceEvents(conference) {
     if (videoStage) videoStage.hidden = false;
     $("meeting-grid").hidden = false;
     $("native-call-controls").hidden = false;
-    setWorkspaceLayout("video-notes", false);
+    setWorkspaceLayout(state.roomData?.subject === "piano" ? "notes-piano" : "notes", false);
     state.joining = false;
     syncCallControls();
     await refreshDevices().catch(() => {});
@@ -719,7 +648,7 @@ function registerConferenceEvents(conference) {
       state.studioTools = await initializeLessonStudioTools({
         lessonId,
         roomData: state.roomData,
-        initialLayout: $("jitsi-container")?.dataset.layout || "video-notes",
+        initialLayout: $("jitsi-container")?.dataset.layout || "notes",
         audioContext: state.audioContext,
         pianoDestination: state.pianoOutput,
         pianoAudioViaMeeting: true
@@ -738,6 +667,7 @@ function registerConferenceEvents(conference) {
     const videoStage = document.querySelector(".video-stage");
     if (videoStage) videoStage.hidden = false;
     $("lesson-studio-workspace").hidden = true;
+    if ($("workspace-content")) $("workspace-content").hidden = true;
     $("lesson-workspace-frame")?.removeAttribute("data-layout");
     $("lesson-workspace-frame")?.classList.remove("workspace-layout-no-video");
     $("jitsi-container")?.removeAttribute("data-layout");

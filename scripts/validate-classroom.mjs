@@ -132,30 +132,11 @@ for (const legacyControl of ['workspace-minimize-toggle', 'workspace-close-toggl
 for (const required of ['workspace-layout-toggle', 'workspace-layout-menu', 'data-workspace-layout="video-notes"', 'data-workspace-layout="video-piano"', 'data-workspace-layout="notes-piano"']) {
   if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing workspace layout preset UI: ${required}`);
 }
-for (const removed of ['data-workspace-layout="video"', 'data-workspace-layout="video-notes-piano"', 'data-workspace-layout="video-materials"']) {
-  if (lessonWindowMarkup.includes(removed)) errors.push(`classroom/lesson.html: obsolete layout option must be removed: ${removed}`);
-}
 const visiblePresetIds = [...lessonWindowMarkup.matchAll(/data-workspace-layout="([^"]+)"/g)].map(match => match[1]);
-if (visiblePresetIds.join(',') !== 'video-notes,video-piano,notes-piano') {
-  errors.push(`classroom/lesson.html: expected exactly three ordered layout presets, found: ${visiblePresetIds.join(',')}`);
-}
-for (const required of [
-  '"video-notes": { video: true, resource: true, notes: true, piano: false',
-  '"video-piano": { video: true, resource: true, notes: false, piano: true',
-  '"notes-piano": { video: true, resource: false, notes: true, piano: true'
-]) {
-  if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: incorrect two-pane preset configuration: ${required}`);
-}
-if (nativeRoomSource.includes('"video-notes-piano"')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: obsolete Video + Notes + Piano layout must be removed');
-}
-for (const required of [
-  'video: "video"',
-  'piano: "piano"',
-  'pdf: "notes"',
-  'link: "materials"'
-]) {
-  if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: tool selection must preserve the fixed camera layout: ${required}`);
+if (visiblePresetIds.join(',') !== 'video,notes,piano,notes-piano,materials,video-notes,video-piano') errors.push('classroom/lesson.html: missing practical preset menu');
+const workspaceLayoutSource=fs.readFileSync(path.join(CLASSROOM,'assets','js','core','workspace-layout.js'),'utf8');
+for (const required of ['applyWorkspacePreset','WORKSPACE_LAYOUTS','container.dataset.layout=layout','meetingGrid.hidden=false','Object.hasOwn']) {
+  if(!workspaceLayoutSource.includes(required)) errors.push('workspace-layout.js: missing preset contract: '+required);
 }
 for (const required of ['setWorkspaceLayout', 'lesson-workspace-layout', 'broadcastLayout']) {
   if (!nativeRoomSource.includes(required)) errors.push(`classroom/assets/js/lesson-native-room.js: missing workspace layout behavior: ${required}`);
@@ -193,40 +174,16 @@ for (const required of [
 ]) {
   if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing student collaboration event or late-join state: ${required}`);
 }
-for (const required of [
-  '#jitsi-container[data-layout="video-notes"]',
-  '#jitsi-container[data-layout="video-piano"]',
-  '#jitsi-container[data-layout="notes-piano"]',
-  '#jitsi-container[data-layout="video-notes"]>#lesson-studio-workspace>#studio-link-panel',
-  '#jitsi-container[data-layout="video-piano"]>#lesson-studio-workspace>#studio-link-panel',
-  '#jitsi-container[data-layout="video-notes"]>#lesson-studio-workspace>#studio-score-panel',
-  '#jitsi-container[data-layout="video-piano"]>#lesson-studio-workspace>#studio-piano-panel',
-  '#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-score-panel',
-  '#jitsi-container[data-layout="notes-piano"]>#lesson-studio-workspace>#studio-piano-panel',
-  '#jitsi-container[data-layout="notes"]',
-  '#jitsi-container[data-layout="piano"]',
-  '#jitsi-container[data-layout="materials"]',
-  '#jitsi-container[data-layout="notes"]>#lesson-studio-workspace>#studio-score-panel',
-  '#jitsi-container[data-layout="piano"]>#lesson-studio-workspace>#studio-piano-panel',
-  '#jitsi-container[data-layout="materials"]>#lesson-studio-workspace>#studio-link-panel',
-  '#jitsi-container[data-layout="notes-piano"]>#meeting-grid',
-  '#jitsi-container[data-layout]>#meeting-grid',
-  'grid-template-rows:minmax(150px,40%) minmax(0,1fr) 60px',
-  '#jitsi-container[data-layout]>#meeting-grid::before',
-  '#jitsi-container[data-layout]>#meeting-grid::after',
-  '#jitsi-container[data-layout]>#lesson-tools-toolbar',
-  '#lesson-tools-toolbar .workspace-layout-toggle'
-]) {
-  if (!lessonRoomStyles.includes(required)) errors.push(`lesson-native-room.css: missing fixed camera/workspace/toolbar grid style: ${required}`);
+const workspaceGeometry=fs.readFileSync(path.join(CLASSROOM,'assets','css','workspace-layout.css'),'utf8');
+for(const required of ['#workspace-content','#meeting-grid','#lesson-studio-workspace','#lesson-tools-toolbar','grid-template-rows:minmax(0,1fr) auto','[hidden]','overflow:auto']) {
+  if(!workspaceGeometry.includes(required)) errors.push('workspace-layout.css: missing isolated grid geometry: '+required);
 }
-if (!nativeRoomSource.includes('container.dataset.layout = layout;')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: all layout presets, including Video only, must activate the common grid');
-}
+if(!lessonWindowMarkup.includes('id="workspace-content"')||!lessonWindowMarkup.includes('workspace-layout.css')) errors.push('classroom/lesson.html: missing isolated workspace container or styles');
 if (!nativeRoomSource.includes('tileRole === "teacher" ? "is-teacher" : "is-student"')) {
   errors.push('classroom/assets/js/lesson-native-room.js: camera tiles must keep stable teacher/student positions');
 }
-if (!nativeRoomSource.includes('if (meetingGrid) meetingGrid.hidden = false;') ||
-    !nativeRoomSource.includes('container.dataset.videoVisible = "true";')) {
+if (!workspaceLayoutSource.includes('meetingGrid.hidden=false;') ||
+    !workspaceLayoutSource.includes('container.dataset.videoVisible="true";')) {
   errors.push('classroom/assets/js/lesson-native-room.js: teacher/student cameras must remain visible in every workspace preset');
 }
 for (const required of [
@@ -386,7 +343,7 @@ const nativeRoomJs = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesso
 for (const required of ['grid-template-rows:minmax(120px,1fr) 14px var(--workspace-piano-height,270px) 66px', 'grid-row:3!important', 'grid-row:2!important', 'width:100%!important;height:auto!important']) {
   if (!nativeRoomCss.includes(required)) errors.push(`lesson-native-room.css: missing full-width grid piano resize layout: ${required}`);
 }
-for (const required of ['surface.style.setProperty("--workspace-piano-height"', 'bounds.bottom - toolbarHeight() - panelTop', 'if (splitter) splitter.hidden = true;']) {
+for (const required of ['surface.style.setProperty("--workspace-piano-height"', 'bounds.bottom - toolbarHeight() - panelTop']) {
   if (!nativeRoomJs.includes(required)) errors.push(`lesson-native-room.js: missing safe splitter sizing or preset-mode visibility behavior: ${required}`);
 }
 if (!nativeRoomJs.includes('return setWorkspaceLayout(layout, announce);')) {

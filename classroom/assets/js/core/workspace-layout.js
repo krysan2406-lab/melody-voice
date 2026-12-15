@@ -1,0 +1,45 @@
+// One preset contract for the live room. Cameras remain mounted in every layout.
+export const WORKSPACE_LAYOUTS = Object.freeze({
+  video: { video: true, resource: false, notes: false, piano: false, materials: false, label: "Samtale" },
+  notes: { video: true, resource: false, notes: true, piano: false, materials: false, label: "Noter og sang" },
+  piano: { video: true, resource: false, notes: false, piano: true, materials: false, label: "Pianoøvelse" },
+  materials: { video: true, resource: false, notes: false, piano: false, materials: true, label: "Materiell og video" },
+  "video-notes": { video: true, resource: true, notes: true, piano: false, materials: false, label: "Videoressurs + noter" },
+  "video-piano": { video: true, resource: true, notes: false, piano: true, materials: false, label: "Videoressurs + piano" },
+  "notes-piano": { video: true, resource: false, notes: true, piano: true, materials: false, label: "Noter + piano" }
+});
+export const WORKSPACE_MODE_LAYOUTS = Object.freeze({video:"video",piano:"piano",pdf:"notes",link:"materials"});
+export const WORKSPACE_LAYOUT_IDS = new Set(Object.keys(WORKSPACE_LAYOUTS));
+export function applyWorkspacePreset(layout, root=document) {
+  if (!Object.hasOwn(WORKSPACE_LAYOUTS,layout)) return false;
+  const config=WORKSPACE_LAYOUTS[layout];
+  const get=id=>root.getElementById(id);
+  const frame=get("lesson-workspace-frame"),container=get("jitsi-container"),panel=get("lesson-studio-workspace"),meetingGrid=get("meeting-grid"),content=get("workspace-content");
+  if(!frame||!container||!panel||!meetingGrid||!content)return false;
+  frame.dataset.layout=layout;
+  frame.dataset.videoVisible="true";
+  frame.dataset.mode=layout==="video"?"video":"layout";
+  frame.classList.remove("workspace-layout-no-video");
+  container.dataset.layout=layout;
+  container.dataset.videoVisible="true";
+  content.hidden=false;
+  panel.dataset.panel=layout;
+  panel.hidden=layout==="video";
+  meetingGrid.hidden=false;
+  const videoStage=root.querySelector(".video-stage");if(videoStage)videoStage.hidden=false;
+  get("studio-score-panel").hidden=!config.notes;
+  get("studio-piano-panel").hidden=!config.piano;
+  get("studio-link-panel").hidden=!(config.resource||config.materials);
+  const title=get("workspace-panel-title");if(title)title.textContent=config.label;
+  const splitter=get("workspace-splitter");if(splitter)splitter.hidden=true;
+  const returnButton=panel.querySelector(".studio-return-video");if(returnButton)returnButton.hidden=true;
+  for(const button of root.querySelectorAll(".lesson-toolbar-tool[data-room-mode]")){
+    const active=(button.dataset.roomMode==="video"&&layout==="video")||(button.dataset.roomMode==="pdf"&&config.notes)||(button.dataset.roomMode==="piano"&&config.piano)||(button.dataset.roomMode==="link"&&(config.materials||config.resource));
+    button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));
+  }
+  for(const button of root.querySelectorAll("[data-workspace-layout]")){
+    const active=button.dataset.workspaceLayout===layout;
+    button.classList.toggle("is-selected",active);button.setAttribute("aria-pressed",String(active));
+  }
+  return true;
+}

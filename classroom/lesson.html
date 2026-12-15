@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=d277162202a5">
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=b51dc866fb54">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=b7987c54ed85">
+  <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-layout2">
   <script src="./assets/js/language.js?v=20261212-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
@@ -69,10 +70,20 @@
                 </button>
               </div>
             </div>
+            <div class="workspace-layout-menu" id="workspace-layout-menu" role="group" aria-label="Velg oppsett" hidden>
+  <p class="workspace-layout-menu-title">Velg oppsett</p>
+  <button type="button" class="workspace-layout-option" data-workspace-layout="video" aria-pressed="false"><span class="workspace-layout-preview" data-preview="video" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Samtale</strong><small>Kun kameraer</small></span></button>
+  <button type="button" class="workspace-layout-option is-selected" data-workspace-layout="notes" aria-pressed="true"><span class="workspace-layout-preview" data-preview="notes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Noter og sang</strong><small>Kameraer + noter</small></span></button>
+  <button type="button" class="workspace-layout-option" data-workspace-layout="piano" aria-pressed="false"><span class="workspace-layout-preview" data-preview="piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Pianoøvelse</strong><small>Kameraer + klaviatur</small></span></button>
+  <button type="button" class="workspace-layout-option" data-workspace-layout="notes-piano" aria-pressed="false"><span class="workspace-layout-preview" data-preview="notes-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Noter + piano</strong><small>Spill mens du leser noter</small></span></button>
+  <button type="button" class="workspace-layout-option" data-workspace-layout="materials" aria-pressed="false"><span class="workspace-layout-preview" data-preview="materials" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Materiell og video</strong><small>Bibliotek og avspilling</small></span></button>
+  <button type="button" class="workspace-layout-option" data-workspace-layout="video-notes" aria-pressed="false"><span class="workspace-layout-preview" data-preview="video-notes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Videoressurs + noter</strong><small>Se og les samtidig</small></span></button>
+  <button type="button" class="workspace-layout-option" data-workspace-layout="video-piano" aria-pressed="false"><span class="workspace-layout-preview" data-preview="video-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Videoressurs + piano</strong><small>Se og spill samtidig</small></span></button>
+</div>
             <div class="workspace-main-surface" id="workspace-main-surface">
               <section class="video-stage" aria-label="Videorom">
             <div class="stage-topline"><span class="stage-label"><span class="stage-mark"></span> MELODY VOICE SESSION</span><button type="button" class="workspace-video-return" data-room-mode="video">UTVID VIDEO ↗</button></div>
-            <div class="jitsi-container" id="jitsi-container" aria-label="Sikker videoforbindelse">
+            <div class="jitsi-container" id="jitsi-container" data-room-grid="true" aria-label="Sikker videoforbindelse">
               <section class="lesson-prejoin" id="lesson-prejoin" hidden aria-labelledby="prejoin-title">
                 <div class="prejoin-copy">
                   <h2 id="prejoin-title">Gjør deg klar til <em>timen.</em></h2>
@@ -122,6 +133,7 @@
                 <strong>Forbereder undervisningsrommet</strong>
                 <span>Kontrollerer tilgang til den planlagte timen …</span>
               </div>
+              <div id="workspace-content" class="workspace-content" hidden>
               <div class="native-meeting-grid" id="meeting-grid" hidden aria-live="polite"></div>
             
               <aside class="lesson-studio-panel" id="lesson-studio-workspace" hidden aria-label="Felles musikkverktøy">
@@ -246,6 +258,7 @@
                   </div>
                 </section>
               </aside>
+              </div>
               <div class="workspace-splitter" id="workspace-splitter" role="separator" aria-orientation="horizontal" aria-label="Змінити розмір відео та робочої області" aria-valuemin="22" aria-valuemax="72" aria-valuenow="48" tabindex="0" hidden>
                 <span class="workspace-splitter-grip" aria-hidden="true"></span>
               </div>
@@ -255,18 +268,7 @@
                   <button type="button" class="workspace-layout-toggle" id="workspace-layout-toggle" aria-label="Velg oppsett" title="Velg oppsett" aria-haspopup="true" aria-expanded="false" aria-controls="workspace-layout-menu" disabled>
                     <span class="workspace-layout-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="2.2"/><path d="M12 3.8v16.4M3.8 12h16.4"/></svg></span><span>OPPSETT</span>
                   </button>
-                  <div class="workspace-layout-menu" id="workspace-layout-menu" role="group" aria-label="Velg oppsett" hidden>
-                    <p class="workspace-layout-menu-title">Velg oppsett</p>
-                    <button type="button" class="workspace-layout-option is-selected" data-workspace-layout="video-notes" aria-pressed="true">
-                      <span class="workspace-layout-preview" data-preview="video-notes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Video + noter</span>
-                    </button>
-                    <button type="button" class="workspace-layout-option" data-workspace-layout="video-piano" aria-pressed="false">
-                      <span class="workspace-layout-preview" data-preview="video-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Video + piano</span>
-                    </button>
-                    <button type="button" class="workspace-layout-option" data-workspace-layout="notes-piano" aria-pressed="false">
-                      <span class="workspace-layout-preview" data-preview="notes-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>Noter + piano</span>
-                    </button>
-                  </div>
+
                 </div>
                 <button type="button" class="lesson-toolbar-tool is-active" data-room-mode="video" aria-label="Video" title="Video" aria-pressed="true" disabled aria-disabled="true"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="m15.5 10 5-3v10l-5-3"/></svg></span><span>VIDEO</span></button>
                 <button type="button" class="lesson-toolbar-tool" data-room-mode="piano" aria-label="Piano" title="Piano" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="1.8"/><path d="M7 4.8v14.4M11 4.8v14.4M15 4.8v14.4M19 4.8v14.4M5 8h2M9 8h2M13 8h2M17 8h2"/></svg></span><span>PIANO</span></button>
@@ -301,6 +303,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261215-realtime1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261215-layout2"></script>
 </body>
 </html>
