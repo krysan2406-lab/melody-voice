@@ -1211,3 +1211,24 @@ body{font-size:15px;line-height:1.75}
 :root[data-theme="dark"] .landing-page .language-menu button:hover{background:#393126}
 @media(max-width:430px){.marketing-header .header-actions{gap:6px}.public-theme-toggle{width:34px;height:34px;flex-basis:34px}.marketing-header{gap:8px}}
 @media(prefers-reduced-motion:no-preference){.landing-page{transition:background-color .35s,color .35s}}
+
+/* Landing product illustration: deliberately isolated from authenticated UI. */
+.product-preview-section{padding:clamp(40px,6vw,85px) 0;border-top:1px solid var(--line)}
+.product-preview-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,60px);align-items:center;margin-top:28px}
+.product-preview-screen{min-width:0;background:#292722;color:#eee8de;border:1px solid #65533c;border-radius:8px;padding:clamp(18px,3vw,36px);box-shadow:0 18px 45px #29272218}
+.preview-top{display:flex;justify-content:space-between;gap:12px;color:#c1a27a;font-size:10px;letter-spacing:.08em;flex-wrap:wrap}
+.product-preview-screen h3{font:500 32px/1.1 'Cormorant Garamond',Georgia,serif;margin:24px 0 16px}
+.preview-lesson{display:flex;align-items:center;gap:16px;padding:15px 12px;margin:8px 0;background:#ffffff06;border:1px solid #ffffff16;border-radius:5px;font-size:12px}
+.preview-lesson strong{font-weight:600;flex:1}
+.preview-dot{width:9px;height:9px;border-radius:50%;flex:none}.preview-dot.physical{background:#c1a27a}.preview-dot.online{background:#9eae9b}
+.preview-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.preview-bottom>div{display:grid;gap:9px;padding:15px;border:1px solid #ffffff16;border-radius:5px}
+.preview-bottom small{color:#c5baaa;font-size:11px}.preview-bottom strong{font:500 30px/1 'Cormorant Garamond',Georgia,serif;color:#d4b58c}
+.preview-progress{height:4px;background:#ffffff18;border-radius:8px;overflow:hidden}.preview-progress i{display:block;width:75%;height:100%;background:#c1a27a;transform-origin:left}
+.preview-benefits{display:grid;gap:8px}.preview-benefit{display:flex;align-items:flex-start;gap:20px;padding:22px 0;border-bottom:1px solid var(--line)}
+.preview-benefit>span{color:var(--bronze);font-size:12px;letter-spacing:.1em;padding-top:5px}
+.preview-benefit h3{font:500 28px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink);margin:0 0 8px}.preview-benefit p{color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+#teacher-plan .plan-price{font:500 clamp(24px,3vw,38px)/1.2 'Cormorant Garamond',Georgia,serif;color:var(--bronze)}
+#teacher-plan .plan-features{margin:20px 0}
+@media(max-width:760px){.product-preview-grid{grid-template-columns:1fr}.preview-benefit{padding:16px 0}}
+@media(prefers-reduced-motion:no-preference){.js .product-preview-screen.reveal .preview-progress i{transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.65,.25,1) .4s}.js .product-preview-screen.reveal.is-visible .preview-progress i{transform:scaleX(1)}.preview-lesson{transition:border-color .35s,background-color .35s}.preview-lesson:hover{border-color:#c1a27a;background:#ffffff0b}}
