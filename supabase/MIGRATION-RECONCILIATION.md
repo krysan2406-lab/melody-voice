@@ -7,3 +7,7 @@ Two repository-only migration versions remain:
 - 20261209140000_add_secure_teacher_message_identity_rpc.sql: live function body matches normalized repository body.
 
 Do not re-run these files against development, mark them applied manually, or run blanket db push. First replay on a disposable database, compare its schema with development, then use the official migration repair process only after verifying all objects and privileges. No live migration history was rewritten.
+
+## Replay compatibility changes
+
+20261208120000 now bootstraps the hosted RLS helper and event trigger if absent. Its original recorded SQL is preserved in migration-audit/applied. The December 15 manifest is a historical snapshot before this compatibility edit; it is not a claim that active migration bytes still match. The hosted database and its migration history have not been changed.
