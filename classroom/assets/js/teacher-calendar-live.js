@@ -521,7 +521,7 @@ function refreshPackageOptions() {
       const reserved = Math.max(0, (state.packageReservations.get(preferredPackage.id) || 0) -
         (state.lessons.find((lesson) => lesson.id === state.editingLessonId && lesson.package_id === preferredPackage.id) ? 1 : 0));
       const available = Math.max(0, remaining - reserved);
-      hint.textContent = `Автоматично вибрано пакет: ${used} з ${preferredPackage.total_lessons} використано, ${remaining} залишилося, ${available} доступно для планування. Запланований урок резервує одну годину; списання відбувається після позначення уроку як проведеного.`;
+      hint.textContent = `Pakke valgt automatisk: ${used} av ${preferredPackage.total_lessons} brukt, ${remaining} igjen og ${available} tilgjengelig for planlegging. En planlagt time reserverer én time; saldoen trekkes først når læreren markerer timen som gjennomført.`;
     } else {
       hint.textContent = "Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
     }
