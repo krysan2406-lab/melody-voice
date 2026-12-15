@@ -1,0 +1,104 @@
+
+body:not([data-teacher-calendar-ready="true"]) .calendar-content{visibility:hidden}
+body[data-teacher-calendar-ready="error"] .calendar-content{visibility:visible}
+
+
+.mv-select{position:relative;min-width:0;width:100%;color:inherit}
+.mv-select>select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.mv-select-trigger{width:100%;min-height:46px;border:1px solid #d8cfc0;border-radius:20px;background:#f4efe6;color:#302b24;display:flex;align-items:center;justify-content:space-between;padding:10px 22px 10px 14px;font:inherit;text-align:left;cursor:pointer;gap:12px}
+.mv-select-trigger svg{width:15px;height:15px;flex:none;stroke:#ad9068;transition:transform .28s ease}
+.mv-select-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.mv-select-trigger:focus-visible,.mv-select-trigger[aria-expanded=true]{outline:none;border-color:#b69a72;box-shadow:0 0 0 2px #b69a7226}
+.mv-select-menu{position:fixed;z-index:9999;box-sizing:border-box;padding:6px;border:1px solid #d8cfc0;border-radius:16px;background:#faf7f0;color:#302b24;box-shadow:0 12px 32px #0002;overflow:auto;opacity:0;transform:translateY(-5px);pointer-events:none;transition:opacity .24s ease,transform .28s cubic-bezier(.2,.7,.2,1)}
+.mv-select-menu.is-open{opacity:1;transform:translateY(0);pointer-events:auto}
+.mv-select-menu[hidden]{display:none}
+.mv-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:1px solid transparent;border-radius:10px;padding:10px 12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.mv-select-trigger,.mv-select-menu,.mv-select-option{font-size:13px;line-height:1.45;font-weight:500;font-family:Manrope,sans-serif}
+.mv-select-option:hover,.mv-select-option:focus-visible{background:#b69a7220;outline:none}
+.mv-select-option[aria-selected=true]{background:#b69a7230;border-color:#b69a7255}
+.mv-select-option span:last-child{color:#b69a72}
+.mv-select-option:disabled{opacity:.4;cursor:default}
+html[data-theme=dark] .mv-select-trigger,html[data-theme=dark] .mv-select-menu{background:#24211d;color:#eee9df;border-color:#51483b}
+html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
+@media(prefers-reduced-motion:reduce){.mv-select-menu,.mv-select-trigger svg,.mv-select-option{transition:none}}
+#addLessonForm .mv-select-trigger{min-height:46px;border-radius:20px;box-sizing:border-box;font-size:12px}
+#addLessonForm .student-picker-trigger,#addLessonForm .date-picker-trigger,#addLessonForm .time-picker-trigger,#addLessonForm #lessonLocation,#addLessonForm #lessonTopic{border-radius:20px}
+#addLessonForm .student-picker-options,#addLessonForm .date-picker-popover,#addLessonForm .time-picker-popover{border-radius:16px}
+#addLessonForm .mv-select-trigger svg{fill:none;stroke:#ad9068;stroke-linecap:round;stroke-linejoin:round}
+#addLessonForm .mv-select-trigger:disabled{opacity:.5;cursor:default}
+
+
+/* Keep the student list above animated sibling fields in the lesson dialog. */
+#addLessonForm > .student-picker{position:relative;z-index:2}
+#addLessonForm > .student-picker.is-open{z-index:50}
+#addLessonForm .student-picker-options{z-index:51;max-height:220px;overflow-y:auto;overscroll-behavior:contain}
+#addLessonForm .student-picker-options[hidden]{display:none}
+#addLessonForm .student-picker-trigger:focus-visible{outline:2px solid #b69a72;outline-offset:2px}
+
+
+#addLessonForm :is(.student-picker-trigger,.date-picker-trigger,.time-picker-trigger,.mv-select-trigger){position:relative;align-items:center;padding-right:48px}
+#addLessonForm :is(.student-picker-chevron,.date-picker-trigger-chevron,.time-input-chevron,.mv-select-trigger > svg){position:absolute;right:22px;top:50%;bottom:auto;left:auto;margin:0;width:15px;height:15px;display:grid;place-items:center;line-height:1;transform:translateY(-50%);color:#ad9068;pointer-events:none}
+#addLessonForm :is(.student-picker-chevron,.date-picker-trigger-chevron,.time-input-chevron) svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;transition:transform .28s ease}
+#addLessonForm [aria-expanded=true] :is(.student-picker-chevron,.date-picker-trigger-chevron,.time-input-chevron) svg{transform:rotate(180deg)}
+#addLessonForm .mv-select-trigger[aria-expanded=true] > svg{transform:translateY(-50%) rotate(180deg)}
+
+
+html[data-theme="dark"] #addLessonForm .student-picker-options{background:#24211d;border-color:#51483b!important;box-shadow:0 14px 35px rgba(0,0,0,.3)}
+#addLessonForm .student-option{border:1px solid transparent;border-radius:12px;transition:background-color .24s ease,border-color .24s ease}
+html[data-theme="dark"] #addLessonForm .student-option:hover,
+html[data-theme="dark"] #addLessonForm .student-option.is-selected,
+html[data-theme="dark"] #addLessonForm .student-option[aria-selected="true"],
+html[data-theme="dark"] #addLessonForm .student-option:focus-visible{background:#40382d;border-color:#786447;outline:none;box-shadow:none}
+html[data-theme="dark"] #addLessonForm .student-option strong{color:#eee9df}
+html[data-theme="dark"] #addLessonForm .student-option small{color:#b9afa1}
+html[data-theme="dark"] #addLessonForm .student-option>i{color:#c5a578}
+
+
+#addLessonForm .date-picker-trigger-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;color:#ad9068;line-height:1}
+#addLessonForm .date-picker-trigger-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor}
+
+
+.calendar-page-title::after{content:".";color:#b99a6e}
+.calendar-page-description.teacher-welcome-copy{font-size:13px;line-height:1.55}
+
+
+.history-panel{margin-top:20px;padding:20px 24px}
+.history-toggle{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;padding:0}
+.history-toggle>span:nth-child(2){flex:1;display:grid;gap:4px}
+.history-toggle strong{font:500 26px/1.15 'Cormorant Garamond',Georgia,serif}
+.history-toggle small{font-size:11px;color:var(--muted)}
+.history-symbol,.history-panel .lesson-history-mark{display:grid;place-items:center;background:rgba(185,154,110,.1);border:1px solid rgba(185,154,110,.3);color:#b99a6e;border-radius:50%}
+.history-symbol{width:42px;height:42px;flex:none}
+.history-panel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.history-chevron{color:#b99a6e;transition:transform .4s ease}
+.history-toggle[aria-expanded=true] .history-chevron{transform:rotate(180deg)}
+.history-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+.history-body.is-open{grid-template-rows:1fr;opacity:1}
+.history-inner{min-height:0;overflow:hidden}
+.history-controls{display:flex;gap:12px;flex-wrap:wrap;padding-top:20px}
+.history-controls input,.history-controls select,#historyMore{border:1px solid var(--line);border-radius:18px;background:var(--white);color:var(--ink);padding:10px 16px;font:inherit;font-size:12px}
+.history-controls input{flex:1;min-width:140px}
+#historyMore{display:block;margin:14px auto 0;cursor:pointer}
+#historyMore[hidden]{display:none}
+.history-panel .lesson-history-list{margin-top:12px}
+.history-panel .lesson-history-row strong{color:var(--ink);font-size:12px}
+.history-panel .lesson-history-row small{color:var(--muted);font-size:11px}
+.history-panel .lesson-history-mark{width:34px;height:34px;flex-basis:34px}
+.history-panel .lesson-history-mark[data-event=completed],.history-panel .lesson-history-mark[data-event=scheduled]{color:#8fa98a}
+.history-panel .lesson-history-mark[data-event=cancelled]{color:#c1877d}
+@media(prefers-reduced-motion:reduce){.history-body,.history-chevron{transition:none}}
+
+
+.history-controls .mv-select{width:220px;max-width:100%;flex:0 1 220px}
+.history-controls .mv-select-trigger{position:relative;min-height:44px;padding:10px 42px 10px 16px;border-radius:20px;font-size:12px}
+.history-controls .mv-select-trigger>svg{position:absolute;right:18px;top:50%;width:15px;height:15px;transform:translateY(-50%);fill:none;stroke:#ad9068}
+.history-controls .mv-select-trigger[aria-expanded=true]>svg{transform:translateY(-50%) rotate(180deg)}
+.history-select-menu .mv-select-option{font-size:12px;padding:9px 12px}
+.history-body{transition:grid-template-rows .48s cubic-bezier(.22,1,.36,1),opacity .32s ease}
+.history-inner{transform:translateY(-5px);transition:transform .48s cubic-bezier(.22,1,.36,1)}
+.history-body.is-open .history-inner{transform:translateY(0)}
+.history-toggle .history-symbol{transition:background-color .3s ease,border-color .3s ease}
+.history-toggle:hover .history-symbol{background-color:#b99a6e24;border-color:#b99a6e}
+.history-toggle:focus-visible{outline:2px solid #b99a6e;outline-offset:5px;border-radius:8px}
+@media(max-width:520px){.history-controls .mv-select{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.history-body,.history-inner,.history-toggle .history-symbol{transition:none}}
