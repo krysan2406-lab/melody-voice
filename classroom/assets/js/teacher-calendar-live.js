@@ -210,7 +210,7 @@ async function loadStudioContext() {
   if (memberIds.length) {
     const { data: students, error: studentError } = await supabase
       .from("student_profiles")
-      .select("id, studio_member_id, preferred_name, email")
+      .select("id, studio_member_id, preferred_name, email, subjects, default_lesson_duration_minutes")
       .eq("studio_id", state.studioId)
       .in("studio_member_id", memberIds)
       .order("preferred_name", { ascending: true });
@@ -957,6 +957,17 @@ function bindForm() {
     const button = event.target.closest("[data-student-id]");
     if (!button) return;
     $("lessonStudent").value = button.dataset.studentId;
+    const selectedStudent = studentFor(button.dataset.studentId);
+    const registeredSubjects = Array.isArray(selectedStudent?.subjects) ? selectedStudent.subjects : [];
+    const currentSubject = $("lessonSubject").value;
+    if (registeredSubjects.length && !registeredSubjects.includes(currentSubject)) {
+      $("lessonSubject").value = registeredSubjects[0];
+    }
+    const studentDuration = Number(selectedStudent?.default_lesson_duration_minutes);
+    if ([30, 45, 60].includes(studentDuration)) {
+      $("lessonDuration").value = String(studentDuration);
+      updateDurationButtons();
+    }
     renderStudentOptions();
     $("studentPickerOptions").hidden = true;
     $("studentPicker").classList.remove("is-open");
