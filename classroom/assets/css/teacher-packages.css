@@ -507,3 +507,6 @@
 
 /* Compact, wider create-package action. */
 .packages-welcome > #openPackageCreate{width:auto;min-width:160px;min-height:36px;height:36px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1.2;flex-shrink:0;}
+
+/* Rounded package search, including dark mode. */
+:root body .packages-filters input#packageSearch{border-radius:10px!important;}
