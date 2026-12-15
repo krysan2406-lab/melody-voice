@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=20261215-23">
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
-  <link rel="stylesheet" href="./assets/css/teacher-packages.css?v=20261215-25">
+  <link rel="stylesheet" href="./assets/css/teacher-packages.css?v=20261215-26">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <style>body:not([data-packages-ready="true"]) .packages-page-content{visibility:hidden}</style>
@@ -106,13 +106,13 @@
           <button class="teacher-primary-button" type="button" id="openPackageCreate">＋ Opprett pakke</button>
         </section>
         <section class="packages-summary" aria-label="Pakkestatistikk">
-          <article class="packages-summary-card"><span>AKTIVE PAKKER</span><strong id="activePackageCount">—</strong><small>Pakker med timer igjen</small></article>
-          <article class="packages-summary-card"><span>GJENSTÅENDE TIMER</span><strong id="remainingLessonCount">—</strong><small>Betalte timer i aktive pakker</small></article>
-          <article class="packages-summary-card packages-summary-soft"><span>ÉN TIME IGJEN</span><strong id="renewalPackageCount">—</strong><small>Elever som bør følges opp</small></article>
-          <article class="packages-summary-card"><span>FULLFØRTE PAKKER</span><strong id="completedPackageCount">—</strong><small>Fullførte pakker i studioet</small></article>
+          <button type="button" class="packages-summary-card" data-package-view="active" aria-pressed="false" aria-controls="packagesGrid"><span>AKTIVE PAKKER</span><strong id="activePackageCount">—</strong><small>Pakker med timer igjen</small></button>
+          <button type="button" class="packages-summary-card" data-package-view="remaining" aria-pressed="false" aria-controls="packagesGrid"><span>GJENSTÅENDE TIMER</span><strong id="remainingLessonCount">—</strong><small>Betalte timer i aktive pakker</small></button>
+          <button type="button" class="packages-summary-card packages-summary-soft" data-package-view="ending" aria-pressed="false" aria-controls="packagesGrid"><span>ÉN TIME IGJEN</span><strong id="renewalPackageCount">—</strong><small>Elever som bør følges opp</small></button>
+          <button type="button" class="packages-summary-card" data-package-view="completed" aria-pressed="false" aria-controls="packagesGrid"><span>FULLFØRTE PAKKER</span><strong id="completedPackageCount">—</strong><small>Fullførte pakker i studioet</small></button>
         </section>
         <section class="packages-toolbar panel">
-          <div><p class="eyebrow">DIN PAKKEOVERSIKT</p><h2>Alle pakker</h2><p>Hver pakke tilhører én elev og ett undervisningsfag.</p></div>
+          <div><p class="eyebrow">DIN PAKKEOVERSIKT</p><h2 id="packageViewTitle">Alle pakker</h2><p>Hver pakke tilhører én elev og ett undervisningsfag.</p></div>
           <div class="packages-filters">
             <label hidden style="display:none"><select id="packageStudentFilter" aria-label="ELEV"><option value="all">Alle elever</option></select></label>
             <label hidden style="display:none"><select id="packageSubjectFilter" aria-label="FAG"><option value="all">Alle fag</option><option value="voice">Vokal</option><option value="piano">Piano</option></select></label>
@@ -160,7 +160,7 @@
 
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
-  <script type="module" src="./assets/js/teacher-packages-live.js?v=20261215-20"></script>
+  <script type="module" src="./assets/js/teacher-packages-live.js?v=20261215-26"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-message-count.js?v=20261209-1"></script>
