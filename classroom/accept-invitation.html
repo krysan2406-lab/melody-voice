@@ -8,14 +8,29 @@
 <link rel="stylesheet" href="./assets/css/public.css?v=20261207-1">
 <style>
 .account-main{width:min(560px,calc(100% - 32px));margin:7vh auto 48px}.account-card{background:#fff;border:1px solid rgba(45,39,30,.1);border-radius:22px;padding:clamp(24px,5vw,44px);box-shadow:0 22px 70px rgba(40,32,20,.08)}.account-card h1{font:500 clamp(36px,6vw,52px)/1.05 'Cormorant Garamond',serif;margin:8px 0 12px}.account-card p{color:#777;line-height:1.65}.account-field{display:grid;gap:7px;margin:18px 0}.account-field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#716b61}.account-field input{width:100%;border:1px solid #ded9d0;border-radius:10px;padding:14px;font:inherit;background:#fff;color:#24211d}.account-submit{width:100%;border:0;border-radius:999px;padding:15px 20px;background:#292722;color:#fff;font:600 13px Manrope;cursor:pointer;margin-top:12px}.account-switch{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.account-switch button{border:0;background:none;color:#74644c;text-decoration:underline;cursor:pointer;font:500 13px Manrope;padding:4px 0}.account-status{margin-top:18px;padding:13px 15px;border-radius:10px;background:#f4f1eb;color:#4e493f;font-size:13px;line-height:1.6}.account-status[hidden],.account-signup-extra[hidden]{display:none}.account-mark{font-size:10px;letter-spacing:.2em;color:#93836a}
+.invite-course-card{margin:20px 0 24px;padding:16px 18px;border:1px solid #e7dfd3;border-radius:12px;background:#faf8f4}
+.invite-course-label{display:block;margin-bottom:7px;color:#978365;font:700 10px Manrope,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.invite-course-main{display:block;color:#292722;font:600 15px Manrope,sans-serif}
+.invite-course-duration{display:block;margin-top:6px;color:#746d63;font:400 12px Manrope,sans-serif}
+.invite-course-studio{display:block;margin-top:5px;color:#9a8d7b;font:400 10px Manrope,sans-serif}
+.account-field input{box-sizing:border-box}
+.account-field input:focus{outline:0;border-color:#a98b65;box-shadow:0 0 0 3px rgba(169,139,101,.12)}
 </style></head>
 <body class="login-page"><main class="account-main"><a class="account-switch" href="./login.html">← Tilbake til Classroom</a>
 <section class="account-card"><div class="account-mark">MELODY VOICE · CLASSROOM</div>
-<h1>Du er invitert.</h1><p id="inviteIntro">Logg inn eller opprett en konto med e-postadressen som mottok invitasjonen.</p>
+<h1>Du er invitert.</h1><p id="inviteIntro">Læreren har valgt undervisningsfag og varighet for deg. Se planen nedenfor, og fullfør deretter elevprofilen din.</p>
+<div class="invite-course-card" id="inviteCourseDetails" hidden>
+  <span class="invite-course-label">Din undervisningsplan</span>
+  <strong class="invite-course-main" id="inviteCourseSubjects">Undervisningsfag</strong>
+  <span class="invite-course-duration" id="inviteCourseDuration">Varighet per time</span>
+  <span class="invite-course-studio" id="inviteCourseStudio"></span>
+</div>
 <form id="inviteAuthForm">
 <div class="account-field"><label for="inviteEmail">E-postadresse</label><input id="inviteEmail" type="email" autocomplete="email" required maxlength="320"></div>
-<div class="account-field"><label for="invitePassword">Passord</label><input id="invitePassword" type="password" autocomplete="current-password" minlength="8" required></div>
-<div class="account-signup-extra" id="inviteSignupExtra" hidden><div class="account-field"><label for="inviteName">Navn</label><input id="inviteName" type="text" autocomplete="name" maxlength="120"></div></div>
+<div class="account-field" id="invitePasswordField"><label for="invitePassword">Passord</label><input id="invitePassword" type="password" autocomplete="current-password" minlength="8" required></div>
+<div class="account-field"><label for="inviteName">Navn</label><input id="inviteName" type="text" autocomplete="name" maxlength="120" required></div>
+<div class="account-field"><label for="invitePhone">Telefonnummer (valgfritt)</label><input id="invitePhone" type="tel" autocomplete="tel" maxlength="40"></div>
+<div class="account-field"><label for="inviteParentContact">Kontaktperson / foresatt (valgfritt)</label><input id="inviteParentContact" type="text" maxlength="160" placeholder="Navn eller kontaktinformasjon"></div>
 <button class="account-submit" id="inviteSubmit" type="submit">Logg inn og godta invitasjon</button>
 </form>
 <div class="account-switch"><button id="inviteShowSignup" type="button">Opprett ny konto</button><button id="inviteShowLogin" type="button">Jeg har allerede konto</button></div>
