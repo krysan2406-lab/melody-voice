@@ -52,7 +52,7 @@ function renderPackageOdometer(element, value) {
     const sequence = Array.from({ length: steps + 1 }, (_, step) =>
       (start + (increasing ? step : -step) + 10) % 10
     );
-    return `<span class="package-stat-digit" aria-hidden="true"><span class="package-stat-reel" data-steps="${steps}" style="--digit-delay:${index * 55}ms">${sequence.map((n) => `<span>${n}</span>`).join("")}</span></span>`;
+    return `<span class="package-stat-digit" aria-hidden="true"><span class="package-stat-reel" data-steps="${steps}" style="--digit-delay:${index * 55}ms"><span class="package-stat-spacer"></span>${sequence.map((n) => `<span class="package-stat-cell">${n}</span>`).join("")}</span></span>`;
   });
   element.innerHTML = reels.join("");
 
@@ -61,7 +61,7 @@ function renderPackageOdometer(element, value) {
   // slightly from 1em, which caused a sliver of the previous digit to show.
   rollingReels.forEach((reel) => {
     const digitWindow = reel.parentElement;
-    const row = reel.querySelector(":scope > span");
+    const row = reel.querySelector(":scope > .package-stat-cell");
     const rowHeight = row?.getBoundingClientRect().height || digitWindow.getBoundingClientRect().height;
     digitWindow.style.height = `${rowHeight}px`;
     digitWindow.style.maxHeight = `${rowHeight}px`;
@@ -78,7 +78,7 @@ function renderPackageOdometer(element, value) {
     requestAnimationFrame(() => {
       rollingReels.forEach((reel) => {
         reel.classList.add("is-rolling");
-        const distance = Number(reel.dataset.steps || 0) * Number(reel.dataset.rowHeight || 0);
+        const distance = (Number(reel.dataset.steps || 0) + 1) * Number(reel.dataset.rowHeight || 0);
         reel.style.transform = `translateY(-${distance}px)`;
       });
     });
