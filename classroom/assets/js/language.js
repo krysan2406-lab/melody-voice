@@ -4,6 +4,9 @@
 
   const dictionaries = {
   "no": {
+    "Enheter": "Enheter",
+    "Forlat": "Forlat",
+    "Møtekontroller": "Møtekontroller",
     "Tastatur: A S D F G H J K · W E T Y U (svarte tangenter). Velg oktav og aktiver pianolyden. Klikk på pianoet etter bruk av videospilleren.": "Tastatur: A S D F G H J K · W E T Y U (svarte tangenter). Velg oktav og aktiver pianolyden. Klikk på pianoet etter bruk av videospilleren.",
     "Videolenke": "Videolenke",
     "Lim inn YouTube-lenke …": "Lim inn YouTube-lenke …",
@@ -82,6 +85,9 @@
     "timer": "timer"
   },
   "uk": {
+    "Enheter": "Пристрої",
+    "Forlat": "Вийти",
+    "Møtekontroller": "Керування зустріччю",
     "Tastatur: A S D F G H J K · W E T Y U (svarte tangenter). Velg oktav og aktiver pianolyden. Klikk på pianoet etter bruk av videospilleren.": "Клавіатура: A S D F G H J K · W E T Y U (чорні клавіші). Виберіть октаву й активуйте звук. Після роботи з відеоплеєром натисніть на піаніно.",
     "Videolenke": "Посилання на відео",
     "Lim inn YouTube-lenke …": "Вставте посилання YouTube…",
@@ -669,6 +675,9 @@
 
   },
   "ru": {
+    "Enheter": "Устройства",
+    "Forlat": "Выйти",
+    "Møtekontroller": "Управление встречей",
     "Tastatur: A S D F G H J K · W E T Y U (svarte tangenter). Velg oktav og aktiver pianolyden. Klikk på pianoet etter bruk av videospilleren.": "Клавиатура: A S D F G H J K · W E T Y U (чёрные клавиши). Выберите октаву и активируйте звук. После работы с видеоплеером нажмите на пианино.",
     "Videolenke": "Ссылка на видео",
     "Lim inn YouTube-lenke …": "Вставьте ссылку YouTube…",

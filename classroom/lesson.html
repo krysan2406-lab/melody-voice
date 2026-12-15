@@ -17,7 +17,8 @@
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=b51dc866fb54">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=b7987c54ed85">
   <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-piano2">
-  <script src="./assets/js/language.js?v=20261215-piano1" defer></script>
+  <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261215-compact1">
+  <script src="./assets/js/language.js?v=20261215-compact1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
 </head>
@@ -59,10 +60,11 @@
       <section class="lesson-layout lesson-workspace-layout" aria-label="Melody Voice digitalt undervisningsrom">
         <div class="lesson-main lesson-workspace-main">
 
-          <section class="lesson-workspace-frame" id="lesson-workspace-frame" data-mode="video" aria-label="Felles arbeidsområde">
+          <section class="lesson-workspace-frame" id="lesson-workspace-frame" data-room-shell="compact" data-mode="video" aria-label="Felles arbeidsområde">
           <div class="lesson-workspace-stage" id="lesson-workspace-stage">
             
             <div class="workspace-callbar">
+              <span class="room-brand">Melody Voice<span class="room-brand-divider" aria-hidden="true"></span></span>
               <p class="workspace-call-status"><span class="stage-dot"></span> <span id="lesson-room-status" role="status" aria-live="polite">Klargjør sikker videoforbindelse …</span></p>
               <div class="workspace-window-controls" role="group" aria-label="Kontroller undervisningsvinduet">
                 <button type="button" class="workspace-fullscreen-toggle" id="workspace-fullscreen-toggle" aria-label="Åpne undervisningsrommet i fullskjerm" aria-pressed="false" title="Fullskjerm">
@@ -258,7 +260,7 @@
                 <span class="workspace-splitter-grip" aria-hidden="true"></span>
               </div>
               <div class="native-audio-host" id="native-audio-host" aria-hidden="true"></div>
-              <div class="lesson-tools-toolbar" id="lesson-tools-toolbar" aria-label="Инструменты встречи">
+              <div class="lesson-tools-toolbar" id="lesson-tools-toolbar" aria-label="Møtekontroller">
                 <div class="workspace-layout-picker" id="workspace-layout-picker">
                   <button type="button" class="workspace-layout-toggle" id="workspace-layout-toggle" aria-label="Velg oppsett" title="Velg oppsett" aria-haspopup="true" aria-expanded="false" aria-controls="workspace-layout-menu" disabled>
                     <span class="workspace-layout-toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="2.2"/><path d="M12 3.8v16.4M3.8 12h16.4"/></svg></span><span>OPPSETT</span>
@@ -277,9 +279,15 @@
                   <button type="button" id="native-camera-toggle" class="native-media-toggle" aria-label="Slå av kamera" title="Slå av kamera" aria-pressed="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="m15 10 6-3v10l-6-3"/><path class="media-toggle-slash" d="M4 4 20 20"/></svg>
                   </button>
+                  <details class="room-device-settings" id="room-device-settings">
+                    <summary aria-label="Enheter" title="Enheter"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>Enheter</span></summary>
+                    <div class="room-device-popover">
+                      <strong>Enheter</strong>
                   <label class="native-device-picker"><span>KAMERA</span><select id="native-camera-device" aria-label="Velg kamera"></select></label>
                   <label class="native-device-picker"><span>MIKROFON</span><select id="native-microphone-device" aria-label="Velg mikrofon"></select></label>
-                  <button type="button" id="native-leave" class="is-danger">FORLAT MØTET</button>
+                    </div>
+                  </details>
+                  <button type="button" id="native-leave" class="is-danger" aria-label="Forlat møtet" title="Forlat møtet"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 14c0-4 4-7 9-7s9 3 9 7v3l-5 1-1-4H9l-1 4-5-1z"/></svg><span>Forlat</span></button>
                 </div>
               </div>
             </div>
@@ -298,6 +306,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261215-piano2"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261215-compact1"></script>
 </body>
 </html>

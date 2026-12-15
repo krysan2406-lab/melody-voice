@@ -85,3 +85,14 @@ export function bindWorkspaceLayoutMenu({ root=document, canChange, onChange }) 
   },options);
   return ()=>controller.abort();
 }
+
+export function bindRoomDeviceMenu(root=document){
+  const menu=root.getElementById("room-device-settings");
+  if(!menu)return ()=>{};
+  const controller=new AbortController(),options={signal:controller.signal};
+  root.addEventListener("click",event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;},options);
+  root.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary")?.focus({preventScroll:true});event.preventDefault();}
+  },options);
+  return ()=>{menu.open=false;controller.abort();};
+}

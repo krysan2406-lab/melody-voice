@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261215
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
-import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu } from "./core/workspace-layout.js?v=20261215-resource2";
+import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu, bindRoomDeviceMenu } from "./core/workspace-layout.js?v=20261215-compact1";
 
 const state = {
   roomData: null,
@@ -272,6 +272,7 @@ document.querySelectorAll("[data-room-mode]").forEach((button) => {
   });
 });
 
+const unbindRoomDeviceMenu = bindRoomDeviceMenu();
 const unbindWorkspaceLayoutMenu = bindWorkspaceLayoutMenu({
   canChange: canUseWorkspaceModes,
   onChange: layout => setWorkspaceLayout(layout, true)
@@ -934,6 +935,7 @@ $("native-leave").addEventListener("click", leaveMeeting);
 window.addEventListener("pagehide", () => {
   state.disposed = true;
   unbindWorkspaceLayoutMenu();
+  unbindRoomDeviceMenu();
   state.studioTools?.destroy?.();
   if (state.conference) state.conference.dispose?.();
   else disposeLocalTracks();

@@ -70,6 +70,8 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
     const workspace=await page.locator("#workspace-content").boundingBox();
     expect(camera.width).toBeGreaterThan(100);
     expect(camera.height).toBeGreaterThan(90);
+    if(id!=="video"){expect(camera.height).toBeLessThanOrEqual(150);expect(camera.width).toBeLessThanOrEqual(582);}
+    expect(toolbar.height).toBeLessThanOrEqual(100);
     expect(overlap(workspace,toolbar),id+": toolbar overlaps workspace").toBeFalsy();
     const boxes=await Promise.all(expected[id].map(tool=>page.locator("#studio-"+tool+"-panel").boundingBox()));
     for(const box of boxes){
@@ -229,4 +231,37 @@ test("video player is fully contained below URL field in both combined presets",
     expect(sizes.status.bottom).toBeLessThanOrEqual(sizes.panel.bottom+1);
     expect(sizes.scroll).toBe(0);
   }
+});
+
+test("compact meeting controls retain device selection and close settings on Escape",async({page})=>{
+  await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!=="http://127.0.0.1:8765")return route.abort();
+    if(url.pathname.endsWith("/lesson-native-room.js")||url.pathname.endsWith("/auth-logout.js"))return route.fulfill({contentType:"application/javascript",body:"export {};"});
+    return route.continue();
+  });
+  await page.goto("/classroom/lesson.html");
+  await page.evaluate(async()=>{
+    const {applyWorkspacePreset,bindRoomDeviceMenu}=await import("/classroom/assets/js/core/workspace-layout.js");
+    document.getElementById("lesson-room-placeholder").hidden=true;
+    document.getElementById("lesson-prejoin").hidden=true;
+    document.getElementById("native-call-controls").hidden=false;
+    applyWorkspacePreset("notes-piano");
+    bindRoomDeviceMenu();
+    document.getElementById("native-camera-device").add(new Option("Test camera","camera"));
+    document.getElementById("native-microphone-device").add(new Option("Test microphone","mic"));
+  });
+  const devices=page.locator("#room-device-settings");
+  await expect(page.locator("#native-camera-device")).toBeHidden();
+  await devices.locator("summary").click();
+  await expect(page.locator("#native-camera-device")).toBeVisible();
+  await expect(page.locator("#native-microphone-device")).toBeVisible();
+  await page.locator("#native-camera-device").selectOption("camera");
+  await page.locator("#native-microphone-device").selectOption("mic");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#native-camera-device")).toBeHidden();
+  await expect(page.locator("#native-camera-device")).toHaveValue("camera");
+  await expect(page.locator("#native-mic-toggle")).toBeVisible();
+  await expect(page.locator("#native-camera-toggle")).toBeVisible();
+  await expect(page.locator("#native-leave")).toBeVisible();
 });

@@ -1,0 +1,170 @@
+/* Compact meeting shell. Only live room chrome; tool internals stay in workspace-layout.css.
+   Existing IDs, hidden states and the seven preset contracts are unchanged. */
+#lesson-workspace-frame[data-room-shell="compact"]{
+  --room-surface:#24211e;
+  --room-canvas:#191816;
+  --room-line:rgba(218,200,175,.15);
+  --room-gold:#c5aa84;
+  border-radius:12px;background:var(--room-canvas);border-color:var(--room-line);
+}
+#lesson-workspace-frame[data-room-shell="compact"] .lesson-workspace-stage{background:var(--room-canvas)}
+#lesson-workspace-frame[data-room-shell="compact"] .workspace-callbar{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  flex:0 0 auto;min-height:38px!important;padding:5px 10px!important;gap:9px!important;
+  background:var(--room-surface);border-bottom:1px solid var(--room-line);
+}
+#lesson-workspace-frame .room-brand{
+  display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;
+  color:#e9ddcc;font:600 12px Manrope,sans-serif;white-space:nowrap;
+}
+.room-brand-divider{width:1px;height:16px;background:rgba(218,200,175,.22)}
+#lesson-workspace-frame[data-room-shell="compact"] .workspace-call-status{flex:1;min-width:0;font-size:10px;gap:6px}
+#lesson-workspace-frame[data-room-shell="compact"] .workspace-fullscreen-toggle{
+  min-height:28px!important;padding:4px 8px!important;border-radius:5px!important;font-size:9px!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"][data-layout] .stage-topline{display:none!important}
+#lesson-workspace-frame[data-room-shell="compact"][data-layout] .workspace-main-surface>.video-stage{
+  padding:4px!important;gap:0!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #jitsi-container[data-room-grid][data-layout]{
+  gap:5px!important;padding:5px!important;background:var(--room-canvas);border:0!important;border-radius:0!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"]:not([data-layout="video"]) #workspace-content{
+  grid-template-rows:clamp(102px,15vh,148px) minmax(0,1fr);
+  gap:7px;
+}
+#lesson-workspace-frame[data-room-shell="compact"]:not([data-layout="video"]) #workspace-content>#meeting-grid{
+  max-width:580px!important;justify-self:center;gap:6px!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-content #meeting-grid .native-video-tile{
+  border-radius:7px!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #meeting-grid .native-video-label{
+  left:6px;bottom:6px;padding:3px 6px;font-size:9px;letter-spacing:0;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-content>#meeting-grid::before,
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-content>#meeting-grid::after{
+  background:#211f1c;border-style:solid;border-color:var(--room-line);border-radius:7px;font-size:9px;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-content>#lesson-studio-workspace{
+  padding:7px!important;gap:7px!important;background:var(--room-canvas)!important;
+  border:0!important;border-radius:0!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-content .lesson-studio-head{
+  align-items:center;justify-content:space-between;gap:5px;padding:0 2px 5px;
+  border-bottom:1px solid var(--room-line);
+}
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-content .lesson-studio-head h2{
+  font:600 14px/1.25 Manrope,sans-serif!important;letter-spacing:0;color:#e9ddcc;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #studio-sync-status{
+  min-height:0!important;height:auto!important;max-width:240px!important;padding:4px 7px!important;
+  border:0!important;border-radius:4px!important;background:transparent!important;
+  font:500 9px/1.4 Manrope,sans-serif!important;letter-spacing:0!important;color:#b8aa96;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #studio-sync-status[data-state="success"]{color:#b9d0ad}
+#lesson-workspace-frame[data-room-shell="compact"] #studio-sync-status[data-state="error"]{color:#e6a28f}
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-content #lesson-studio-workspace>:is(#studio-score-panel,#studio-piano-panel,#studio-link-panel):not([hidden]){
+  background:var(--room-surface)!important;padding:7px!important;gap:7px!important;
+  border-color:var(--room-line)!important;border-radius:7px!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #studio-piano-panel .studio-piano-instructions{
+  font-size:10px!important;line-height:1.45!important;text-align:left!important;margin:0!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #studio-piano-panel .studio-piano-keyboard{
+  height:clamp(135px,25vh,250px)!important;
+}
+/* The call bar stays in its own grid row. No floating tools on top of content. */
+#lesson-workspace-frame[data-room-shell="compact"] #jitsi-container[data-room-grid][data-layout]>#lesson-tools-toolbar{
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  gap:4px!important;padding:5px 7px!important;min-height:46px!important;height:auto!important;max-height:none!important;
+  border:0!important;border-top:1px solid var(--room-line)!important;
+  background:var(--room-surface)!important;border-radius:7px!important;z-index:15;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker{
+  flex:0 0 auto!important;width:auto!important;min-width:0!important;height:36px!important;min-height:36px!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle,
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.lesson-toolbar-tool{
+  display:flex!important;flex-direction:row!important;flex:0 0 auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  height:36px!important;min-height:36px!important;max-height:36px!important;
+  padding:0 9px!important;gap:6px!important;border:1px solid transparent!important;
+  background:transparent!important;border-radius:5px!important;color:#dbcebc!important;box-shadow:none!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle:is(.is-active,[aria-expanded="true"]),
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.lesson-toolbar-tool.is-active{
+  background:rgba(197,170,132,.12)!important;border-color:rgba(197,170,132,.36)!important;color:#ead7ba!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle:hover:not(:disabled),
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.lesson-toolbar-tool:hover:not(:disabled){background:rgba(255,255,255,.07)!important}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(.workspace-layout-toggle-icon,.tool-icon){
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+  flex:0 0 18px!important;max-width:18px!important;max-height:18px!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(.workspace-layout-toggle-icon,.tool-icon) svg{
+  width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;
+  color:currentColor!important;stroke:currentColor!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(.workspace-layout-toggle,.lesson-toolbar-tool)>span:last-child{
+  font:600 10px/1 Manrope,sans-serif!important;letter-spacing:0!important;text-transform:none!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.toolbar-spacer{
+  flex:1 1 8px!important;min-width:0!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls{
+  flex:0 1 auto!important;gap:5px!important;justify-content:flex-end!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls[hidden]{display:none!important}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls>button{
+  height:36px!important;min-height:36px!important;border-radius:5px!important;font-size:10px!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls>button.native-media-toggle{
+  width:38px!important;min-width:38px!important;padding:0!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #native-leave{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px!important;
+  background:#703f36!important;border-color:#93594d!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #native-leave svg,
+#lesson-workspace-frame[data-room-shell="compact"] .room-device-settings summary svg{
+  width:17px;height:17px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-device-settings{position:relative;flex:0 0 auto}
+#lesson-workspace-frame[data-room-shell="compact"] .room-device-settings summary{
+  list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;
+  height:36px;padding:0 9px;border:1px solid var(--room-line);border-radius:5px;
+  color:#dbcebc;cursor:pointer;font:600 10px Manrope,sans-serif;
+}
+.room-device-settings summary::-webkit-details-marker{display:none}
+#lesson-workspace-frame[data-room-shell="compact"] .room-device-settings[open] summary{background:rgba(197,170,132,.15)}
+#lesson-workspace-frame[data-room-shell="compact"] .room-device-popover{
+  position:absolute;right:0;bottom:calc(100% + 8px);z-index:30;
+  width:min(260px,75vw);padding:12px;display:grid;gap:10px;
+  background:#2d2924;border:1px solid #63543f;border-radius:8px;
+  box-shadow:0 8px 28px #0005;white-space:normal;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-device-settings:not([open]) .room-device-popover{display:none!important}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar .room-device-popover .native-device-picker{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;height:auto!important;min-height:0!important;
+  gap:4px!important;padding:0!important;border:0!important;font-size:10px!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar .room-device-popover .native-device-picker select{
+  width:100%!important;max-width:none!important;min-width:0!important;height:34px!important;font-size:12px!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-layout-menu{padding:7px;gap:5px;margin:0 5px 4px}
+#lesson-workspace-frame[data-room-shell="compact"] #workspace-layout-menu .workspace-layout-option{min-height:45px}
+@media(max-width:760px){
+  #lesson-workspace-frame[data-room-shell="compact"] .room-brand{font-size:10px}
+  #lesson-workspace-frame[data-room-shell="compact"] .workspace-fullscreen-label{display:none}
+  #lesson-workspace-frame[data-room-shell="compact"]:not([data-layout="video"]) #workspace-content{grid-template-rows:104px auto}
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls{flex:1 1 100%!important;justify-content:center!important}
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.toolbar-spacer{display:none!important}
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(.workspace-layout-toggle,.lesson-toolbar-tool){padding:0 5px!important;gap:3px!important}
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(.workspace-layout-toggle,.lesson-toolbar-tool)>span:last-child{font-size:9px!important}
+  #lesson-workspace-frame[data-room-shell="compact"] .room-device-popover{right:0;width:min(230px,70vw)}
+}
+@media(prefers-reduced-motion:no-preference){
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(button,summary){transition:background .18s ease,border-color .18s ease,color .18s ease}
+}
