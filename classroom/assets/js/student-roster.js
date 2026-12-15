@@ -36,6 +36,56 @@ function setRosterStatus(message) {
   if (emptyState) emptyState.hidden = true;
 }
 
+function renderStudentCountOdometer(value) {
+  const element = $("activeStudentCount");
+  if (!element) return;
+
+  const nextValue = Math.max(0, Math.trunc(Number(value) || 0));
+  const previousValue = Number(element.dataset.odometerValue ?? 0);
+  element.dataset.odometerValue = String(nextValue);
+  element.setAttribute("aria-label", String(nextValue));
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || nextValue === previousValue) {
+    element.textContent = String(nextValue);
+    return;
+  }
+
+  const nextText = String(nextValue);
+  const previousText = String(previousValue).padStart(nextText.length, "0").slice(-nextText.length);
+  element.innerHTML = [...nextText].map((digit, index) => {
+    const start = Number(previousText[index] || 0);
+    const end = Number(digit);
+    const direction = nextValue >= previousValue ? 1 : -1;
+    const steps = nextValue >= previousValue ? (end - start + 10) % 10 : (start - end + 10) % 10;
+    const sequence = Array.from({ length: steps + 1 }, (_, step) => (start + direction * step + 10) % 10);
+    return `<span class="student-count-digit" aria-hidden="true"><span class="student-count-reel" data-steps="${steps}"><span class="student-count-spacer"></span>${sequence.map((number) => `<span class="student-count-cell">${number}</span>`).join("")}</span></span>`;
+  }).join("");
+
+  const reels = [...element.querySelectorAll(".student-count-reel")];
+  reels.forEach((reel) => {
+    const viewport = reel.parentElement;
+    const cell = reel.querySelector(".student-count-cell");
+    const rowHeight = cell?.getBoundingClientRect().height || parseFloat(getComputedStyle(element).fontSize);
+    viewport.style.height = `${rowHeight}px`;
+    reel.querySelectorAll(":scope > span").forEach((row) => {
+      row.style.height = `${rowHeight}px`;
+      row.style.minHeight = `${rowHeight}px`;
+      row.style.lineHeight = `${rowHeight}px`;
+    });
+    reel.dataset.rowHeight = String(rowHeight);
+    reel.style.transform = "translateY(0)";
+  });
+  reels.forEach((reel) => void reel.getBoundingClientRect());
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    reels.forEach((reel) => {
+      reel.classList.add("is-rolling");
+      const distance = (Number(reel.dataset.steps || 0) + 1) * Number(reel.dataset.rowHeight || 0);
+      reel.style.transform = `translateY(-${distance}px)`;
+    });
+  }));
+}
+
 function setMetric(id, value) {
   const node = $(id);
   if (node) node.textContent = value;
@@ -92,7 +142,7 @@ function render() {
       : "Ingen elever er knyttet til studioet ennå. Send en invitasjon for å legge til den første eleven.";
   }
 
-  setMetric("activeStudentCount", String(students.length));
+  renderStudentCountOdometer(students.length);
   setMetric("completedLessonCount", "—");
   setMetric("oneLessonLeftCount", "—");
   setMetric("teacherActiveNavCount", String(students.length));
