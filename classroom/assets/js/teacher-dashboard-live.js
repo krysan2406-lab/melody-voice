@@ -230,7 +230,7 @@ function renderStudentRows(students) {
     const name = nameOf(student);
     return `<tr class="teacher-student-row">
       <td><span class="student-cell"><i class="student-avatar">${escapeHtml(initials(name))}</i>
-      <span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(student.email || "E-post ikke registrert")}</small></span></span></td>
+      <span><strong>${escapeHtml(name)}</strong></span></span></td>
       <td><span class="student-subject-tag">Ikke registrert</span></td>
       <td>—</td><td><span class="lesson-balance"><b>—</b></span></td>
       <td>Ikke planlagt</td><td><span class="student-status status-active">AKTIV</span></td>
