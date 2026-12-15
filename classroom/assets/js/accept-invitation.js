@@ -48,12 +48,14 @@ function showInvitationDetails(details) {
 
 async function loadInvitationDetails() {
   if (!token) throw new Error("Invitasjonslenken mangler eller er ugyldig.");
-  const { data, error } = await supabase.rpc("get_student_invitation_details", {
-    p_token: token
+  const { data, error } = await supabase.functions.invoke("get-student-invitation-details", {
+    body: { token }
   });
   if (error) throw error;
-  if (!data) throw new Error("Invitasjonen er utløpt, allerede brukt eller tilbakekalt. Be læreren sende en ny invitasjon.");
-  showInvitationDetails(data);
+  if (!data?.details) {
+    throw new Error(data?.error || "Invitasjonen er utløpt, allerede brukt eller tilbakekalt. Be læreren sende en ny invitasjon.");
+  }
+  showInvitationDetails(data.details);
   invitationValid = true;
 }
 
