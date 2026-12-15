@@ -327,8 +327,6 @@ async function loadTeacherRoster() {
     const previewPill = document.querySelector(".preview-pill");
     if (previewPill) previewPill.innerHTML = "<i></i> LIVE-STUDIO";
 
-    const tableFooter = document.querySelector(".students-list-footer > span:last-child");
-    if (tableFooter) tableFooter.textContent = "LIVE · SUPABASE";
 
     const sidebarLabel = document.querySelector(".sidebar-footer span:last-child");
     if (sidebarLabel) sidebarLabel.innerHTML = "TEACHER <b>·</b> STUDIO";
