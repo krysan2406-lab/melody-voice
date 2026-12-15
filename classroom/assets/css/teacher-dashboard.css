@@ -1726,3 +1726,6 @@ body.modal-open{overflow:hidden}
 /* Keep breathing room inside dashboard metric icon rings. */
 .teacher-content .stat-card .stat-icon{display:grid;place-items:center;flex-shrink:0}
 .teacher-content .stat-card .stat-icon > svg{width:65%;height:65%;max-width:65%;max-height:65%;display:block;flex:none;}
+
+.teacher-students-table td:last-child{vertical-align:middle}
+.teacher-students-table td:last-child .student-status{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1.2;margin-block:0;}
