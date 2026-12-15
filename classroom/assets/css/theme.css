@@ -89,3 +89,8 @@
 :root[data-theme="dark"] .topbar .brand img{
   filter:brightness(0) invert(1);
 }
+
+/* Shared Classroom search-field geometry, in both themes. */
+:root { --classroom-search-radius: 8px; }
+:root body :is(.search-box,.materials-search,.messages-search,.students-search),
+:root body input[type="search"] { border-radius: var(--classroom-search-radius) !important; }
