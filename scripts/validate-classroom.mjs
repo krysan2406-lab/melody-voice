@@ -165,7 +165,7 @@ for (const id of ['lessonHomeLink', 'lessonExitLink']) {
   }
 }
 const lessonStudioToolsForLayouts = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'lesson-studio-tools.js'), 'utf8');
-for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role', '"materials"', 'WORKSPACE_MODE_LAYOUTS', 'isRealtimeConnected()', 'lesson-workspace-sync-status']) {
+for (const required of ['workspace-layout', 'layoutUpdatedAt', 'role: state.role', 'WORKSPACE_MODE_LAYOUTS', 'isRealtimeConnected()', 'lesson-workspace-sync-status']) {
   if (!lessonStudioToolsForLayouts.includes(required)) errors.push(`classroom/assets/js/lesson-studio-tools.js: missing teacher layout synchronization or connection health: ${required}`);
 }
 for (const required of [

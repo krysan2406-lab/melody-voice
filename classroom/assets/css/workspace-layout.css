@@ -118,3 +118,13 @@
 @media(prefers-reduced-motion:no-preference){
   #workspace-layout-menu .workspace-layout-option{transition:background .22s ease,border-color .22s ease}
 }
+
+#lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-piano-panel{min-height:215px!important}
+#lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-score-panel{min-height:310px!important}
+#lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-link-panel{min-height:250px!important}
+#lesson-workspace-frame #workspace-content>#lesson-studio-workspace{grid-template-rows:auto minmax(min-content,1fr)}
+#lesson-workspace-frame[data-layout="notes-piano"] #workspace-content>#lesson-studio-workspace,
+#lesson-workspace-frame[data-layout="video-piano"] #workspace-content>#lesson-studio-workspace{grid-template-rows:auto minmax(min-content,1fr) auto}
+@media(max-width:760px){
+  #lesson-workspace-frame[data-layout="video-notes"] #workspace-content>#lesson-studio-workspace{grid-template-rows:auto auto auto}
+}

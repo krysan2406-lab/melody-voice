@@ -43,3 +43,31 @@ export function applyWorkspacePreset(layout, root=document) {
   }
   return true;
 }
+
+export function bindWorkspaceLayoutMenu({ root=document, canChange, onChange }) {
+  const menu=root.getElementById("workspace-layout-menu"),toggle=root.getElementById("workspace-layout-toggle");
+  if(!menu||!toggle)return ()=>{};
+  const controller=new AbortController(),options={signal:controller.signal};
+  const close=(focus=false)=>{
+    menu.hidden=true;toggle.setAttribute("aria-expanded","false");
+    if(focus&&!toggle.disabled)toggle.focus({preventScroll:true});
+  };
+  toggle.addEventListener("click",()=>{
+    if(toggle.disabled||!canChange())return;
+    if(!menu.hidden){close();return;}
+    menu.hidden=false;toggle.setAttribute("aria-expanded","true");
+    menu.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  },options);
+  menu.addEventListener("click",event=>{
+    const button=event.target.closest?.("[data-workspace-layout]");
+    if(!button||!menu.contains(button)||!canChange())return;
+    if(onChange(button.dataset.workspaceLayout)!==false)close(true);
+  },options);
+  root.addEventListener("click",event=>{
+    if(!event.target.closest?.("#workspace-layout-picker, #workspace-layout-menu"))close();
+  },options);
+  root.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&!menu.hidden){event.preventDefault();close(true);}
+  },options);
+  return ()=>controller.abort();
+}

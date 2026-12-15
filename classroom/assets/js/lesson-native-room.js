@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261215
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
-import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset } from "./core/workspace-layout.js";
+import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu } from "./core/workspace-layout.js";
 
 const state = {
   roomData: null,
@@ -272,25 +272,9 @@ document.querySelectorAll("[data-room-mode]").forEach((button) => {
   });
 });
 
-const layoutToggle = $("workspace-layout-toggle");
-const layoutMenu = $("workspace-layout-menu");
-layoutToggle?.addEventListener("click", () => {
-  if (layoutToggle.disabled || !["teacher", "student"].includes(state.roomData?.role)) return;
-  const opening = layoutMenu?.hidden === true;
-  if (layoutMenu) layoutMenu.hidden = !opening;
-  layoutToggle.setAttribute("aria-expanded", String(opening));
-});
-layoutMenu?.querySelectorAll("[data-workspace-layout]").forEach((button) => {
-  button.addEventListener("click", () => {
-    if (!["teacher", "student"].includes(state.roomData?.role) || !state.connected || !state.studioTools) return;
-    setWorkspaceLayout(button.dataset.workspaceLayout, true);
-  });
-});
-document.addEventListener("click", (event) => {
-  if (!event.target.closest?.("#workspace-layout-picker, #workspace-layout-menu")) closeWorkspaceLayoutMenu();
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeWorkspaceLayoutMenu();
+const unbindWorkspaceLayoutMenu = bindWorkspaceLayoutMenu({
+  canChange: canUseWorkspaceModes,
+  onChange: layout => setWorkspaceLayout(layout, true)
 });
 syncWorkspaceModeControls();
 
@@ -949,6 +933,7 @@ $("native-leave").addEventListener("click", leaveMeeting);
 
 window.addEventListener("pagehide", () => {
   state.disposed = true;
+  unbindWorkspaceLayoutMenu();
   state.studioTools?.destroy?.();
   if (state.conference) state.conference.dispose?.();
   else disposeLocalTracks();
