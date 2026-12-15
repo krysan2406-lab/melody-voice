@@ -510,3 +510,6 @@
 
 /* Rounded package search, including dark mode. */
 :root body .packages-filters input#packageSearch{border-radius:10px!important;}
+
+/* Keep the footer clear of the last package card. */
+.packages-grid + .main-footer { margin-top: 28px; }
