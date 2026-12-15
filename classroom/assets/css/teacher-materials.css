@@ -466,3 +466,63 @@
 @media(prefers-reduced-motion:reduce){
   .materials-personal-library:not([hidden]){animation:none!important}
 }
+
+
+/* Page entrance motion — consistent with the Classroom editorial transitions. */
+@media(prefers-reduced-motion:no-preference){
+  .materials-wrap>.materials-hero{
+    animation:materials-page-rise .58s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .materials-wrap>.materials-stats article{
+    animation:materials-page-rise .52s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .materials-wrap>.materials-stats article:nth-child(1){animation-delay:.07s}
+  .materials-wrap>.materials-stats article:nth-child(2){animation-delay:.13s}
+  .materials-wrap>.materials-stats article:nth-child(3){animation-delay:.19s}
+  .materials-wrap>.materials-library-panel{
+    animation:materials-page-rise .62s cubic-bezier(.2,.8,.2,1) .16s both;
+  }
+  .materials-wrap>.materials-library-panel .materials-student-picker{
+    animation:materials-picker-in .48s cubic-bezier(.2,.8,.2,1) .28s both;
+  }
+  .materials-wrap>.materials-library-panel .materials-student-picker>*{
+    animation:materials-picker-content-in .4s ease both;
+  }
+  .materials-wrap>.materials-library-panel .materials-student-picker>*:nth-child(1){animation-delay:.32s}
+  .materials-wrap>.materials-library-panel .materials-student-picker>*:nth-child(2){animation-delay:.39s}
+  .materials-wrap>.materials-library-panel .materials-student-picker>*:nth-child(3){animation-delay:.46s}
+  .materials-wrap>.materials-info-grid article{
+    animation:materials-page-rise .5s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .materials-wrap>.materials-info-grid article:nth-child(2){animation-delay:.08s}
+  .materials-wrap>.main-footer{
+    animation:materials-footer-in .45s ease .28s both;
+  }
+}
+@keyframes materials-page-rise{
+  from{opacity:0;transform:translateY(15px);filter:blur(2px)}
+  to{opacity:1;transform:translateY(0);filter:blur(0)}
+}
+@keyframes materials-picker-in{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes materials-picker-content-in{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes materials-footer-in{
+  from{opacity:0}
+  to{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .materials-wrap>.materials-hero,
+  .materials-wrap>.materials-stats article,
+  .materials-wrap>.materials-library-panel,
+  .materials-wrap>.materials-library-panel .materials-student-picker,
+  .materials-wrap>.materials-library-panel .materials-student-picker>*,
+  .materials-wrap>.materials-info-grid article,
+  .materials-wrap>.main-footer{
+    animation:none!important;
+  }
+}
