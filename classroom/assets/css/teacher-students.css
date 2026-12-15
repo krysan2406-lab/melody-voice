@@ -312,3 +312,5 @@ body.modal-open{overflow:hidden}
     transform:translateY(0)!important;
   }
 }
+
+.students-welcome h1 span{color:var(--bronze)}
