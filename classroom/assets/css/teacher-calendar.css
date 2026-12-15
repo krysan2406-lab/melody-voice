@@ -912,10 +912,10 @@
 }
 
 /* Sliding segmented calendar view, matching dashboard. */
-.calendar-toolbar .calendar-view-switch{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(48px,1fr));gap:3px;padding:4px;border-radius:10px;background:#f5f0e8;overflow:hidden}
-.calendar-toolbar .calendar-view-switch::before{content:"";position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 14px)/3);box-sizing:border-box;border:1px solid #e5d5bf;border-radius:7px;background:#fffdfa;box-shadow:0 2px 7px rgba(57,44,29,.075);transition:transform .42s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.calendar-toolbar .calendar-view-switch{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(68px,1fr));gap:3px;padding:4px;border-radius:10px;background:#f5f0e8;overflow:hidden}
+.calendar-toolbar .calendar-view-switch::before{content:"";position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 11px)/2);box-sizing:border-box;border:1px solid #e5d5bf;border-radius:7px;background:#fffdfa;box-shadow:0 2px 7px rgba(57,44,29,.075);transition:transform .42s cubic-bezier(.22,1,.36,1);pointer-events:none}
 .calendar-toolbar .calendar-view-switch:has([data-view="week"].is-active)::before{transform:translateX(calc(100% + 3px))}
-.calendar-toolbar .calendar-view-switch:has([data-view="day"].is-active)::before{transform:translateX(calc(200% + 6px))}
+
 .calendar-toolbar .calendar-view-switch button,.calendar-toolbar .calendar-view-switch button.is-active{position:relative;z-index:1;min-height:35px;padding:0 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:#8a765b;box-shadow:none;transition:color .24s ease}
 .calendar-toolbar .calendar-view-switch button.is-active{color:#765a38}
 :root[data-theme="dark"] .calendar-toolbar .calendar-view-switch{background:#25221e;border-color:var(--line)}
@@ -923,3 +923,7 @@
 :root[data-theme="dark"] .calendar-toolbar .calendar-view-switch button{background:transparent;border-color:transparent;box-shadow:none;color:#b9afa1}
 :root[data-theme="dark"] .calendar-toolbar .calendar-view-switch button.is-active{background:transparent;border-color:transparent;box-shadow:none;color:#f0e6d7}
 @media(prefers-reduced-motion:reduce){.calendar-toolbar .calendar-view-switch::before,.calendar-toolbar .calendar-view-switch button{transition:none}}
+
+/* Today remains outlined independently of selected date. */
+.calendar-day.is-today,.calendar-week-day.is-today{outline:1px solid #b99a6e;outline-offset:-1px}
+:root[data-theme="dark"] .calendar-day.is-today,:root[data-theme="dark"] .calendar-week-day.is-today{outline-color:#c5a578}
