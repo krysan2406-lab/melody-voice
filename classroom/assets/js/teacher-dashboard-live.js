@@ -18,7 +18,7 @@ function setText(id, value) {
 function renderDashboardStat(element, value) {
   if (!element) return;
   const textValue = String(value ?? "");
-  if (!/^\\d+$/.test(textValue)) {
+  if (textValue.trim() === "" || !Number.isSafeInteger(Number(textValue))) {
     element.textContent = textValue;
     element.removeAttribute("aria-label");
     return;
