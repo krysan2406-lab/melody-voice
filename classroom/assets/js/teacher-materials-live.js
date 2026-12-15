@@ -140,6 +140,8 @@ function renderStudentPicker(studentId = state.selectedStudentId) {
 }
 function renderSelectedStudent(student) {
   const panel = $("selectedStudentProfile");
+  const workspace = $("studentMaterialsWorkspace");
+  if (workspace) workspace.hidden = !student;
   if (!student) {
     panel.hidden = true;
     $("studentMaterialsTitle").textContent = "Velg en elev først";
