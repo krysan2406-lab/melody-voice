@@ -195,3 +195,22 @@
 :root[data-theme="dark"] .subscription-plan-card.is-selected .subscription-select-button{color:#211f1c;background:#c1a27a;border-color:#c1a27a}
 :root[data-theme="dark"] .subscription-plan-card:after{background:linear-gradient(115deg,transparent 20%,rgba(193,162,122,.08) 48%,transparent 72%)}
 .subscription-recommended-label{color:#211f1c;background:#c1a27a}
+
+/* Plan details: warm, low-glare dark palette. */
+:root[data-theme="dark"] .subscription-hero-card{background:linear-gradient(125deg,#332d25,#2b2823 55%,#292621);border-color:#625440;box-shadow:0 10px 32px rgba(0,0,0,.16)}
+:root[data-theme="dark"] .subscription-hero-card:after{border-color:rgba(193,162,122,.12)}
+:root[data-theme="dark"] .subscription-hero-top h2{color:#f2e9dc}
+:root[data-theme="dark"] .subscription-hero-top p,
+:root[data-theme="dark"] .subscription-hero-bottom p,
+:root[data-theme="dark"] .subscription-interest-status{color:#bdb3a4}
+:root[data-theme="dark"] .subscription-hero-top .eyebrow,
+:root[data-theme="dark"] .subscription-feature-grid>div>span{color:#c9aa80}
+:root[data-theme="dark"] .subscription-feature-grid>div{background:#24211d;border-color:#494137}
+:root[data-theme="dark"] .subscription-feature-grid>div:hover{background:#302a22;border-color:#a88b65}
+:root[data-theme="dark"] .subscription-feature-grid strong{color:#eee5d8}
+:root[data-theme="dark"] .subscription-feature-grid small{color:#bdb3a4}
+:root[data-theme="dark"] .subscription-hero-bottom{border-color:#494137}
+:root[data-theme="dark"] .subscription-hero-card .subscription-heading-icon{background:#24211d;color:#c9aa80;border-color:#625440}
+:root[data-theme="dark"] .subscription-interest-button{background:#c1a27a;color:#211f1c;border-color:#c1a27a}
+:root[data-theme="dark"] .subscription-interest-button:hover:not(:disabled){background:#d2b58c}
+:root[data-theme="dark"] .subscription-interest-button:disabled{background:#393329;color:#c5b79f;border-color:#625440}
