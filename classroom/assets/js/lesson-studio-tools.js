@@ -1,3 +1,4 @@
+import { bindPianoKeyboard } from "./core/piano-keyboard.js?v=20261215-piano1";
 import { renderScoreLibrary, bindScoreLibrary } from "./core/score-library.js?v=20261215-score1";
 import { escapeHtml as escapeMaterialHtml } from "./core/security.js";
 import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js";
@@ -61,6 +62,8 @@ const state = {
   audioEnabled: false,
   activeNotes: new Map(),
   locallyHeldNotes: new Set(),
+  localNoteSources: new Map(),
+  audioLoadPromise: null,
   remoteVisualNotes: new Set(),
   remoteActiveStrokes: new Map(),
   currentMode: "video",
@@ -1393,6 +1396,12 @@ async function clearCurrentPage() {
 }
 
 async function ensureAudio() {
+  if(state.audioLoadPromise)return state.audioLoadPromise;
+  state.audioLoadPromise=initializePianoAudio().finally(()=>{state.audioLoadPromise=null;});
+  return state.audioLoadPromise;
+}
+
+async function initializePianoAudio() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) {
     setStatus("Denne nettleseren støtter ikke Web Audio.", "warning");
@@ -1431,6 +1440,7 @@ async function ensureAudio() {
       await state.pianoInstrument.ready;
     }
 
+    if(state.destroyed){state.pianoInstrument?.dispose?.();return false;}
     state.audioEnabled = true;
     $("studio-piano-audio").textContent = "PIANOLYD ER AKTIV";
     $("studio-piano-audio").classList.add("is-active");
@@ -1448,7 +1458,7 @@ async function ensureAudio() {
 
 function syncPressedKey(midi) {
   const suffix = `:${Number(midi)}`;
-  const noteIsActive = [...state.activeNotes.keys()].some((key) => key.endsWith(suffix)) ||
+  const noteIsActive = state.locallyHeldNotes.has(Number(midi)) || [...state.activeNotes.keys()].some((key) => key.endsWith(suffix)) ||
     [...state.remoteVisualNotes].some((key) => key.endsWith(suffix));
   document.querySelectorAll(`[data-midi="${Number(midi)}"]`).forEach((key) => {
     key.classList.toggle("is-pressed", noteIsActive);
@@ -1492,22 +1502,31 @@ function releaseNote(midi, sourceUserId = state.userId) {
   syncPressedKey(note);
 }
 
-async function pianoNoteOn(midi, announce = true) {
-  const note = Number(midi);
-  if (!isValidPianoNote(note)) return;
-  state.locallyHeldNotes.add(note);
-  const ready = state.audioEnabled || await ensureAudio();
-  if (!ready || !state.locallyHeldNotes.has(note)) return;
-  playTone(note, state.userId);
-  if (announce) await broadcastPiano("piano-note-on", { midi: note, userId: state.userId });
+async function pianoNoteOn(midi, announce = true, source = "pointer") {
+  const note=Number(midi);
+  if(!isValidPianoNote(note)||state.destroyed)return;
+  const sources=state.localNoteSources.get(note)||new Set();
+  if(sources.has(source))return;
+  const alreadyHeld=sources.size>0;
+  sources.add(source);state.localNoteSources.set(note,sources);
+  state.locallyHeldNotes.add(note);syncPressedKey(note);
+  if(alreadyHeld)return;
+  const ready=state.audioEnabled&&state.audioContext?.state==="running" || await ensureAudio();
+  if(!ready||!state.locallyHeldNotes.has(note)||state.destroyed)return;
+  playTone(note,state.userId);
+  if(announce)await broadcastPiano("piano-note-on",{midi:note,userId:state.userId});
 }
 
-async function pianoNoteOff(midi, announce = true) {
-  const note = Number(midi);
-  if (!isValidPianoNote(note)) return;
-  const wasHeld = state.locallyHeldNotes.delete(note);
-  releaseNote(note, state.userId);
-  if (announce && wasHeld) await broadcastPiano("piano-note-off", { midi: note, userId: state.userId });
+async function pianoNoteOff(midi, announce = true, source = "pointer") {
+  const note=Number(midi);
+  if(!isValidPianoNote(note))return;
+  const sources=state.localNoteSources.get(note);
+  if(!sources?.delete(source))return;
+  if(sources.size)return;
+  state.localNoteSources.delete(note);
+  const wasHeld=state.locallyHeldNotes.delete(note);
+  releaseNote(note,state.userId);
+  if(announce&&wasHeld)await broadcastPiano("piano-note-off",{midi:note,userId:state.userId});
 }
 
 function buildPiano() {
@@ -1573,6 +1592,7 @@ function buildPiano() {
     const midi = Number(key.dataset.midi);
     if (!isValidPianoNote(midi)) return;
     if (event.pointerType === "mouse") {
+      viewport.focus({preventScroll:true});
       event.preventDefault();
       viewport.setPointerCapture?.(event.pointerId);
     }
@@ -1668,44 +1688,39 @@ function buildPiano() {
     });
   }, { passive: true });
 
-  const setInitialRange = () => scrollToOctave(4, "auto");
-  state.pianoScrollFrame = requestAnimationFrame(() => { state.pianoScrollFrame=0; if(!state.destroyed)setInitialRange(); });
-  const pianoResizeObserver = new ResizeObserver(() => {
+  let initialRangeSet=false;
+  const resizePiano=()=>{
+    if(state.destroyed||!viewport.clientWidth)return;
     layoutBlackKeys();
+    if(!initialRangeSet){initialRangeSet=true;scrollToOctave(4,"auto");}
     updateRangeControls();
-  });
+  };
+  state.pianoScrollFrame=requestAnimationFrame(()=>{state.pianoScrollFrame=0;resizePiano();});
+  const pianoResizeObserver=new ResizeObserver(resizePiano);
   pianoResizeObserver.observe(viewport);
   state.pianoResizeObserver = pianoResizeObserver;
 }
 
 function attachKeyboardShortcuts() {
-  const keyMap = new Map([
-    ["a", 60], ["w", 61], ["s", 62], ["e", 63], ["d", 64], ["f", 65],
-    ["t", 66], ["g", 67], ["y", 68], ["h", 69], ["u", 70], ["j", 71]
-  ]);
-  const pressed = new Set();
-  const onDown = (event) => {
-    if (!keyMap.has(event.key.toLowerCase()) || event.repeat ||
-        /INPUT|TEXTAREA|SELECT/.test(event.target?.tagName || "")) return;
-    event.preventDefault();
-    const key = event.key.toLowerCase();
-    if (pressed.has(key)) return;
-    pressed.add(key);
-    pianoNoteOn(keyMap.get(key));
-  };
-  const onUp = (event) => {
-    const key = event.key.toLowerCase();
-    if (!pressed.has(key)) return;
-    pressed.delete(key);
-    pianoNoteOff(keyMap.get(key));
-  };
-  listen(window,"keydown", onDown);
-  listen(window,"keyup", onUp);
-  listen(window,"blur", () => { pressed.clear(); for (const note of [...state.locallyHeldNotes]) pianoNoteOff(note); state.pianoPointer=null; });
-  return () => {
-    window.removeEventListener("keydown", onDown);
-    window.removeEventListener("keyup", onUp);
-  };
+  const panel=$("studio-piano-panel"),viewport=$("studio-piano-keyboard");
+  viewport.tabIndex=0;
+  const keyboard=bindPianoKeyboard({
+    enabled:()=>!state.destroyed&&!panel.hidden&&!panel.inert,
+    octave:()=>Number($("studio-piano-octave").value),
+    onDown:midi=>{pianoNoteOn(midi,true,"keyboard");},
+    onUp:midi=>{pianoNoteOff(midi,true,"keyboard");}
+  });
+  const observer=new MutationObserver(()=>{if(panel.hidden||panel.inert)keyboard.release();});
+  observer.observe(panel,{attributes:true,attributeFilter:["hidden","inert"]});
+  listen(window,"blur",()=>{
+    if(state.pianoPointer?.midi!=null)pianoNoteOff(state.pianoPointer.midi);
+    state.pianoPointer=null;
+  });
+  listen($("studio-piano-audio"),"click",()=>viewport.focus({preventScroll:true}));
+  listen($("studio-piano-octave"),"change",()=>viewport.focus({preventScroll:true}));
+  listen($("studio-piano-prev-octave"),"click",()=>viewport.focus({preventScroll:true}));
+  listen($("studio-piano-next-octave"),"click",()=>viewport.focus({preventScroll:true}));
+  return ()=>{observer.disconnect();keyboard.destroy();};
 }
 
 async function applyResourceLink(value, { announce = true, sourceUserId = null, materialId = null } = {}) {
@@ -1999,6 +2014,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
         releaseNote(midi, userId);
       }
       state.locallyHeldNotes.clear();
+      state.localNoteSources.clear();
       state.remoteVisualNotes.clear();
       state.pianoAudioViaMeeting = false;
       clearYouTubePlayer();
