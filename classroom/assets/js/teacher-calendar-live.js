@@ -337,7 +337,7 @@ function renderMonth() {
     date.setUTCDate(start.getUTCDate() + index);
     const key = date.toISOString().slice(0, 10);
     const entries = lessonsFor(key);
-    html += `<button type="button" class="calendar-day ${date.getUTCMonth() !== month - 1 ? "is-muted" : ""} ${key === state.selectedDate ? "is-selected" : ""}"
+    html += `<button type="button" class="calendar-day ${key === localDateKey(new Date()) ? "is-today" : ""} ${date.getUTCMonth() !== month - 1 ? "is-muted" : ""} ${key === state.selectedDate ? "is-selected" : ""}"
       data-date="${key}">
       <span class="calendar-day-number">${date.getUTCDate()}</span>
       <span class="calendar-day-events">${entries.slice(0, 3).map((lesson) =>
@@ -360,7 +360,7 @@ function renderWeek() {
     date.setUTCDate(first.getUTCDate() + index);
     const key = date.toISOString().slice(0, 10);
     const entries = lessonsFor(key);
-    return `<section class="calendar-week-day" data-date="${key}">
+    return `<section class="calendar-week-day ${key === localDateKey(new Date()) ? "is-today" : ""}" data-date="${key}">
       <div class="calendar-week-heading"><span>${escapeHtml(day)}</span><strong>${date.getUTCDate()}</strong></div>
       <div class="calendar-week-events">${entries.length ? entries.map((lesson) => eventCard(lesson)).join("") : '<p class="calendar-week-empty">—</p>'}</div>
     </section>`;
