@@ -42,6 +42,11 @@ html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
 html[data-theme="dark"] .teacher-settings-card input[type="time"]{color-scheme:dark}
 html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calendar-picker-indicator{opacity:1;filter:brightness(0) saturate(100%) invert(71%) sepia(23%) saturate(540%) hue-rotate(355deg) brightness(94%) contrast(87%);cursor:pointer}
 </style>
+<style>
+.settings-subscription-link{display:flex;text-decoration:none;color:inherit;cursor:pointer;transition:border-color .25s ease,background-color .25s ease}
+.settings-subscription-link:hover,.settings-subscription-link:focus-visible{border-color:#b69a72;outline:none}
+.settings-subscription-link:focus-visible{box-shadow:0 0 0 2px #b69a7255}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -92,7 +97,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
           <a href="#notifications"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span> Varsler</a>
           <a href="#appearance"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/></svg></span> Utseende og språk</a>
           <a href="#privacy"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> Personvern og data</a>
-          <a href="#subscription"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span> Abonnement</a>
+          <a href="./teacher-subscription.html"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span> Abonnement</a>
         </nav>
         <div class="teacher-settings-sections">
           <section class="teacher-settings-card" id="profile">
@@ -179,7 +184,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
           </section>
           <section class="teacher-settings-card" id="subscription">
             <div class="teacher-settings-card-head"><div><p class="eyebrow">MELODY VOICE CLASSROOM</p><h2>Abonnement</h2><p>Oversikt over planen som er tenkt for denne plattformen.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span></div>
-            <div class="teacher-plan-preview"><div><span>DEMO-PLAN</span><strong>Teacher Studio</strong><small>Planlagt pris for fremtidige lærerkontoer</small></div><div class="plan-price">$15<small> / måned</small></div></div>
+            <a class="teacher-plan-preview settings-subscription-link" href="./teacher-subscription.html"><div><span>DEMO-PLAN</span><strong>Teacher Studio</strong><small>Planlagt pris for fremtidige lærerkontoer</small></div><div class="plan-price">$15<small> / måned</small></div></a>
             <p class="settings-footnote">Dette er kun en produktforhåndsvisning. Betaling, abonnementshåndtering og fakturering er ikke aktivert.</p>
           </section>
           <div class="teacher-settings-savebar"><span id="settingsSaveStatus" role="status" aria-live="polite">Endringer lagres automatisk i denne nettleseren.</span><button type="button" id="saveTeacherSettings">Lagre innstillinger</button></div>
