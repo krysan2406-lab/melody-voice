@@ -150,3 +150,117 @@
   background:#403d36;
 }
 .messages-compose button b{display:none;}
+
+
+/* Dark appearance: bring the full messaging workspace into the charcoal palette. */
+:root[data-theme="dark"] .messages-workspace,
+:root[data-theme="dark"] .messages-inbox,
+:root[data-theme="dark"] .messages-chat,
+:root[data-theme="dark"] .messages-chat-active,
+:root[data-theme="dark"] .messages-chat-empty,
+:root[data-theme="dark"] .student-message-conversation,
+:root[data-theme="dark"] .student-updates-panel{
+  border-color:var(--line);
+  background:#25221e;
+  color:var(--ink);
+}
+:root[data-theme="dark"] .messages-inbox{
+  border-right-color:var(--line);
+  background:#211f1c;
+}
+:root[data-theme="dark"] .messages-thread{
+  border-top-color:#39342c;
+  color:var(--ink);
+}
+:root[data-theme="dark"] .messages-thread:hover{background:#302b24}
+:root[data-theme="dark"] .messages-thread.is-selected{
+  background:#393126;
+  box-shadow:inset 2px 0 var(--bronze);
+}
+:root[data-theme="dark"] .messages-thread-copy strong,
+:root[data-theme="dark"] .messages-notice-row strong,
+:root[data-theme="dark"] .student-notice strong{color:var(--ink)}
+:root[data-theme="dark"] .messages-thread-copy small,
+:root[data-theme="dark"] .messages-thread-meta time,
+:root[data-theme="dark"] .messages-thread-meta small,
+:root[data-theme="dark"] .messages-notice-row p,
+:root[data-theme="dark"] .student-notice p,
+:root[data-theme="dark"] .messages-notice-row small,
+:root[data-theme="dark"] .student-notice small{color:var(--muted)}
+:root[data-theme="dark"] .messages-search{
+  border-color:var(--line);
+  color:var(--muted);
+  background:#302c26;
+}
+:root[data-theme="dark"] .messages-search input{color:var(--ink)}
+:root[data-theme="dark"] .messages-chat-header,
+:root[data-theme="dark"] .student-message-teacher,
+:root[data-theme="dark"] .messages-compose{
+  border-color:var(--line);
+  background:#25221e;
+}
+:root[data-theme="dark"] .messages-chat-feed,
+:root[data-theme="dark"] .student-message-feed{
+  background:linear-gradient(180deg,#25221e,#211f1c);
+}
+:root[data-theme="dark"] .message-bubble{
+  border-color:#51483b;
+  color:#e8dfd2;
+  background:#353027;
+}
+:root[data-theme="dark"] .is-outgoing .message-bubble{
+  border-color:#9b805b;
+  color:#fffaf2;
+  background:#806746;
+}
+:root[data-theme="dark"] .message-bubble-wrap time{color:#a99f92}
+:root[data-theme="dark"] .messages-compose textarea{
+  border-color:#51483b;
+  color:var(--ink);
+  background:#302c26;
+}
+:root[data-theme="dark"] .messages-compose textarea::placeholder{color:#9f9588}
+:root[data-theme="dark"] .messages-compose textarea:focus{
+  border-color:var(--bronze);
+  box-shadow:0 0 0 3px rgba(193,162,122,.12);
+}
+:root[data-theme="dark"] .messages-compose button{
+  border-color:#9b805b;
+  color:#fffaf2;
+  background:#806746;
+}
+:root[data-theme="dark"] .messages-compose button:hover{background:#927754}
+:root[data-theme="dark"] .messages-compose>small{color:#a99f92}
+:root[data-theme="dark"] .messages-notice-panel{
+  border-color:var(--line);
+  background:var(--white);
+}
+:root[data-theme="dark"] .messages-notice-row,
+:root[data-theme="dark"] .student-notice{border-color:var(--line)}
+:root[data-theme="dark"] .messages-notice-icon,
+:root[data-theme="dark"] .student-notice>span{
+  color:var(--bronze);
+  background:#393126;
+}
+:root[data-theme="dark"] .student-message-tabs{
+  border-color:var(--line);
+  background:#211f1c;
+}
+:root[data-theme="dark"] .student-message-tabs button{color:var(--muted)}
+:root[data-theme="dark"] .student-message-tabs button.is-active{color:var(--bronze)}
+:root[data-theme="dark"] .messages-count,
+:root[data-theme="dark"] .messages-notice-heading>span{
+  border-color:var(--line);
+  color:var(--bronze);
+  background:#302c26;
+}
+:root[data-theme="dark"] .messages-inbox-toggle{
+  border-color:#625744;
+  color:var(--bronze);
+}
+:root[data-theme="dark"] .messages-inbox-toggle:hover{
+  border-color:var(--bronze);
+  color:var(--ink);
+  background:#393126;
+}
+:root[data-theme="dark"] .messages-empty-list{color:var(--muted)}
