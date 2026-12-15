@@ -378,3 +378,14 @@
     transform:translateY(0)!important;
   }
 }
+
+
+/* Dark theme: keep the renewal reminder card within the charcoal palette. */
+:root[data-theme="dark"] .packages-summary-soft{
+  border-color:var(--line);
+  color:var(--ink);
+  background:linear-gradient(135deg,#29352a,#2c3029);
+}
+:root[data-theme="dark"] .packages-summary-soft>span{color:var(--soft-muted)}
+:root[data-theme="dark"] .packages-summary-soft strong{color:var(--ink)}
+:root[data-theme="dark"] .packages-summary-soft small{color:var(--muted)}
