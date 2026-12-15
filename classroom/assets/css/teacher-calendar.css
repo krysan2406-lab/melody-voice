@@ -549,7 +549,7 @@
 .upcoming-action-group button{padding:6px 8px;border:1px solid #e6dccf;border-radius:3px;background:#fffdfa;color:#76634b;font:600 8px Manrope,Arial,sans-serif;cursor:pointer;transition:background .18s,border-color .18s}
 .upcoming-action-group button:hover{border-color:#b89b73;background:#f7f1e8}
 .upcoming-action-group button[data-complete-lesson]{border-color:#d7c8ae;background:#f5eee3;color:#705735}
-.upcoming-row{gap:12px}
+.upcoming-row{gap:12px;padding-left:12px;box-sizing:border-box}
 .calendar-mini-event{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:grab}
 .calendar-mini-event[draggable="true"]:active{cursor:grabbing}
 @media(max-width:760px){
