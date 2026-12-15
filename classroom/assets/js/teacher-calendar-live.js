@@ -393,14 +393,16 @@ function renderUpcoming() {
     const student = studentFor(lesson.student_profile_id);
     const pkg = packageFor(lesson.package_id);
     const balance = pkg ? balanceFor(pkg.id) : null;
-    const reserved = pkg ? state.packageReservations.get(pkg.id) || 0 : 0;
     const startsAt = new Date(lesson.starts_at).getTime();
     const hasStarted = Number.isFinite(startsAt) && startsAt <= now;
     const isPast = Number.isFinite(startsAt) && startsAt + Number(lesson.duration_minutes) * 60000 < now;
     return `<article class="upcoming-row ${isPast ? "is-overdue" : ""}">
       <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : ""}</div>
-      <div class="upcoming-info"><strong>${escapeHtml(fullName(student))}</strong><span>${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · Online</span><small>${escapeHtml(lesson.topic || "Undervisningstime")}</small></div>
-      <div class="upcoming-package-balance">${pkg ? `<strong>${balance} igjen</strong><small>av ${pkg.total_lessons} · ${reserved} planlagt</small>` : "<small>Uten pakke</small>"}</div>
+      <div class="upcoming-info">
+        <strong>${escapeHtml(fullName(student))}</strong>
+        <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · Online · <b>${pkg ? `${balance} igjen` : "Uten pakke"}</b></span>
+        ${lesson.topic ? `<small>${escapeHtml(lesson.topic)}</small>` : ""}
+      </div>
       <div class="upcoming-action-group">
         <button type="button" data-edit-lesson="${lesson.id}">Rediger</button>
         <button type="button" data-complete-lesson="${lesson.id}" ${hasStarted ? "" : 'disabled title="Kan registreres fra planlagt starttid"'}>Gjennomført</button>
