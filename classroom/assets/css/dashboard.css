@@ -909,3 +909,24 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
  .teacher-app-shell.sidebar-is-collapsed .sidebar .sidebar-brand,
  html.teacher-sidebar-compact .teacher-app-shell .sidebar .sidebar-brand{padding-top:24px}
 }
+
+/* Teacher navigation: stable rows and staged opacity, no flex reflow during morph. */
+@media(min-width:721px){
+ .teacher-app-shell{transition:grid-template-columns .48s cubic-bezier(.22,.75,.25,1)}
+ .teacher-app-shell .sidebar{transition:width .48s cubic-bezier(.22,.75,.25,1),padding .48s cubic-bezier(.22,.75,.25,1)}
+ .teacher-app-shell .sidebar .sidebar-brand{flex-shrink:0;height:148px;min-height:148px;justify-content:center;flex-wrap:nowrap}
+ .teacher-app-shell .sidebar .side-nav,.teacher-app-shell .sidebar .sidebar-bottom{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:4px}
+ .teacher-app-shell .sidebar .nav-link{box-sizing:border-box;width:100%;min-height:45px;justify-content:flex-start;padding:0 11px;gap:12px;overflow:hidden;flex-shrink:0;transition:padding .48s cubic-bezier(.22,.75,.25,1),background-color .2s,color .2s}
+ .teacher-app-shell .sidebar .sidebar-bottom>.nav-link{margin:0 0 12px}
+ .teacher-app-shell .sidebar .nav-link>span:not(.nav-count){display:block!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;max-height:none!important;white-space:nowrap;opacity:1;visibility:visible;transform:none;transition:opacity .22s ease .20s,transform .28s ease .16s,visibility 0s}
+ .teacher-app-shell .sidebar .nav-label{display:block!important;flex:none!important;width:100%!important;max-width:none!important;height:24px;max-height:24px!important;margin:0!important;padding:5px 11px!important;white-space:nowrap;opacity:1;visibility:visible;transition:opacity .2s ease .2s,visibility 0s}
+ .teacher-app-shell .sidebar .nav-label-spaced{margin-top:20px!important}
+ :is(.teacher-app-shell.sidebar-is-collapsed,html.teacher-sidebar-compact .teacher-app-shell) .sidebar .nav-link{padding:0 20px;gap:12px;justify-content:flex-start;width:100%}
+ :is(.teacher-app-shell.sidebar-is-collapsed,html.teacher-sidebar-compact .teacher-app-shell) .sidebar .nav-link>span:not(.nav-count){opacity:0;visibility:hidden;transform:translateX(-4px);transition:opacity .12s ease,transform .18s ease,visibility 0s .12s}
+ :is(.teacher-app-shell.sidebar-is-collapsed,html.teacher-sidebar-compact .teacher-app-shell) .sidebar .nav-label{opacity:0;visibility:hidden;transition:opacity .12s ease,visibility 0s .12s}
+ :is(.teacher-app-shell.sidebar-is-collapsed,html.teacher-sidebar-compact .teacher-app-shell) .sidebar .sidebar-brand{padding-top:0}
+ .teacher-app-shell .sidebar .nav-count{transition:opacity .15s ease}
+}
+@media(min-width:721px) and (prefers-reduced-motion:reduce){
+ .teacher-app-shell,.teacher-app-shell .sidebar,.teacher-app-shell .sidebar *{transition:none!important}
+}
