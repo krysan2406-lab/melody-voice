@@ -48,7 +48,7 @@
 .package-action-primary:hover{transform:translateY(-2px);background:#92734f;box-shadow:0 5px 13px rgba(143,113,77,.17)}
 .package-action-secondary:hover{transform:translateY(-2px);border-color:var(--bronze);color:var(--bronze-dark)}
 .packages-empty{padding:45px 20px;text-align:center}
-.packages-empty>span{color:var(--bronze);font:32px 'Cormorant Garamond',Georgia,serif}
+.packages-empty>.packages-empty-icon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0 auto 14px;border:1px solid var(--line);border-radius:50%;color:var(--bronze);background:transparent}.packages-empty-icon svg{display:block;width:25px;height:25px;flex:none}
 .packages-empty h2{margin:5px 0;color:var(--ink);font:500 29px 'Cormorant Garamond',Georgia,serif}
 .packages-empty p{color:var(--muted);font-size:12px}
 .packages-demo-note{display:flex;gap:9px;margin:16px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
