@@ -462,7 +462,7 @@ body.modal-open{overflow:hidden}
 .teacher-widget-actions button:hover{border:0;color:#4b4032;background:#f0e8dc;transform:scale(1.04)}
 .teacher-widget-actions .teacher-widget-hide{font-size:18px;font-weight:300}
 .teacher-dashboard-widget>.stat-card,.teacher-dashboard-widget>.panel,.teacher-dashboard-widget>.teacher-plan-card{width:100%;height:auto;min-width:0;margin:0;border-radius:5px}
-.teacher-dashboard-widget>.stat-card{min-height:129px;padding-top:29px}
+.teacher-dashboard-widget>.stat-card{min-height:129px;padding-block:16px;display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
 .teacher-dashboard-widget>.panel,.teacher-dashboard-widget>.teacher-plan-card{padding-top:32px}
 .teacher-dashboard-widget>.teacher-students-panel{overflow:hidden}
 .teacher-dashboard-widget.is-dragging{opacity:.48;transform:scale(.992);box-shadow:0 12px 30px rgba(50,42,31,.1)}
