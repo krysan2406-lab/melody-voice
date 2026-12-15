@@ -14,10 +14,27 @@ import { supabase } from "./core/supabase-client.js";
 
   let studioId = null;
   let availableSubjects = [];
+  let closeTimer = null;
+  let lastFocusTarget = null;
+
+  const finishClose = () => {
+    if (closeTimer !== null) window.clearTimeout(closeTimer);
+    closeTimer = null;
+    modal.hidden = true;
+    modal.classList.remove("is-closing");
+    document.body.classList.remove("modal-open");
+    if (lastFocusTarget?.isConnected) lastFocusTarget.focus();
+    lastFocusTarget = null;
+  };
 
   const close = () => {
-    modal.hidden = true;
-    document.body.classList.remove("modal-open");
+    if (modal.hidden || modal.classList.contains("is-closing")) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      finishClose();
+      return;
+    }
+    modal.classList.add("is-closing");
+    closeTimer = window.setTimeout(finishClose, 300);
   };
 
   async function loadInvitationContext() {
@@ -65,6 +82,10 @@ import { supabase } from "./core/supabase-client.js";
   }
 
   open.addEventListener("click", async () => {
+    if (closeTimer !== null) window.clearTimeout(closeTimer);
+    closeTimer = null;
+    lastFocusTarget = open;
+    modal.classList.remove("is-closing");
     modal.hidden = false;
     document.body.classList.add("modal-open");
     form.reset();
@@ -80,7 +101,7 @@ import { supabase } from "./core/supabase-client.js";
       feedback.textContent = error?.message || "Kunne ikke hente studioets undervisningsfag.";
     } finally {
       submit.disabled = false;
-      email.focus();
+      if (!modal.hidden && !modal.classList.contains("is-closing")) email.focus();
     }
   });
 
