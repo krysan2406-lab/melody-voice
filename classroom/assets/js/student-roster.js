@@ -74,7 +74,7 @@ function render() {
         </div>
       </td>
       <td><div class="student-subject-tags">${studentSubjectTags(student)}</div></td>
-      <td><span class="student-duration">—</span></td>
+      <td><span class="student-duration">${student.default_lesson_duration_minutes ? `${Number(student.default_lesson_duration_minutes)} min` : "—"}</span></td>
       <td><span class="student-progress"><strong>—</strong><small>Ingen historikk ennå</small></span></td>
       <td class="student-next-lesson">Ikke planlagt</td>
       <td><span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small></td>
@@ -239,7 +239,7 @@ async function loadTeacherRoster() {
     if (activeMemberIds.length) {
       const { data: profiles, error: profileError } = await supabase
         .from("student_profiles")
-        .select("id, preferred_name, email, phone, parent_contact, subjects, created_at, studio_member_id")
+        .select("id, preferred_name, email, phone, parent_contact, subjects, default_lesson_duration_minutes, created_at, studio_member_id")
         .eq("studio_id", currentStudioId)
         .in("studio_member_id", activeMemberIds)
         .order("created_at", { ascending: false });
