@@ -65,6 +65,31 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
       expect(overlap(camera,box),id+": camera overlaps tool").toBeFalsy();
     }
     if(boxes.length===2)expect(overlap(boxes[0],boxes[1]),id+": tools overlap").toBeFalsy();
+    if(id==="notes-piano"){
+      const [score,piano]=boxes;
+      const narrow=await page.evaluate(()=>matchMedia("(max-width:760px)").matches);
+      if(narrow){
+        expect(piano.y).toBeGreaterThanOrEqual(score.y+score.height-1);
+      }else{
+        expect(piano.x).toBeGreaterThanOrEqual(score.x+score.width-1);
+        expect(Math.abs(piano.y-score.y)).toBeLessThanOrEqual(1);
+        expect(Math.abs(piano.height-score.height)).toBeLessThanOrEqual(1);
+      }
+      const frame=page.locator("#lesson-workspace-frame");
+      await frame.evaluate(el=>el.classList.add("is-fullscreen"));
+      try{
+        const left=await page.locator("#studio-score-panel").boundingBox();
+        const right=await page.locator("#studio-piano-panel").boundingBox();
+        expect(overlap(left,right),"fullscreen: panels overlap").toBeFalsy();
+        if(narrow)expect(right.y).toBeGreaterThanOrEqual(left.y+left.height-1);
+        else{
+          expect(right.x).toBeGreaterThanOrEqual(left.x+left.width-1);
+          expect(Math.abs(left.y-right.y)).toBeLessThanOrEqual(1);
+        }
+      }finally{
+        await frame.evaluate(el=>el.classList.remove("is-fullscreen"));
+      }
+    }
   }
   await toggle.click();await expect(menu).toBeVisible();await page.keyboard.press("Escape");await expect(menu).toBeHidden();
 });
