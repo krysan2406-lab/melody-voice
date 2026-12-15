@@ -4,6 +4,12 @@
 
   const dictionaries = {
   "no": {
+    "Gjør deg klar til timen.": "Gjør deg klar til timen.",
+    "Kameraet er av": "Kameraet er av",
+    "Forhåndsvisning": "Forhåndsvisning",
+    "Ditt navn": "Ditt navn",
+    "Kamera": "Kamera",
+    "Mikrofon": "Mikrofon",
     "Enheter": "Enheter",
     "Forlat": "Forlat",
     "Møtekontroller": "Møtekontroller",
@@ -85,6 +91,12 @@
     "timer": "timer"
   },
   "uk": {
+    "Gjør deg klar til timen.": "Підготуйтеся до уроку.",
+    "Kameraet er av": "Камеру вимкнено",
+    "Forhåndsvisning": "Попередній перегляд",
+    "Ditt navn": "Ваше ім’я",
+    "Kamera": "Камера",
+    "Mikrofon": "Мікрофон",
     "Enheter": "Пристрої",
     "Forlat": "Вийти",
     "Møtekontroller": "Керування зустріччю",
@@ -675,6 +687,9 @@
 
   },
   "ru": {
+    "Gjør deg klar til timen.": "Подготовьтесь к уроку.",
+    "Kameraet er av": "Камера выключена",
+    "Forhåndsvisning": "Предпросмотр",
     "Enheter": "Устройства",
     "Forlat": "Выйти",
     "Møtekontroller": "Управление встречей",

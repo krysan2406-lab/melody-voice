@@ -265,3 +265,39 @@ test("compact meeting controls retain device selection and close settings on Esc
   await expect(page.locator("#native-camera-toggle")).toBeVisible();
   await expect(page.locator("#native-leave")).toBeVisible();
 });
+
+test("compact prejoin keeps camera preview and device settings accessible without joining",async({page})=>{
+  await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!=="http://127.0.0.1:8765")return route.abort();
+    if(url.pathname.endsWith("/lesson-native-room.js")||url.pathname.endsWith("/auth-logout.js"))return route.fulfill({contentType:"application/javascript",body:"export {};"});
+    return route.continue();
+  });
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/classroom/lesson.html");
+  await page.evaluate(()=>{
+    document.getElementById("lesson-room-placeholder").hidden=true;
+    document.getElementById("lesson-prejoin").hidden=false;
+    document.getElementById("prejoin-join").disabled=false;
+  });
+  const prejoin=page.locator("#lesson-prejoin");
+  await expect(prejoin).toBeVisible();
+  await expect(page.locator(".stage-topline")).toBeHidden();
+  await expect(page.locator("#prejoin-video")).toBeHidden();
+  await expect(page.locator("#prejoin-preview-empty")).toBeVisible();
+  await expect(page.locator("#prejoin-camera-toggle")).toHaveAttribute("aria-pressed","false");
+  await expect(page.locator("#prejoin-mic-toggle")).toHaveAttribute("aria-pressed","false");
+  await page.locator("#prejoin-name").fill("Test lærer");
+  await expect(page.locator("#prejoin-name")).toHaveValue("Test lærer");
+  const preview=await page.locator(".prejoin-preview-wrap").boundingBox();
+  const settings=await page.locator(".prejoin-settings").boundingBox();
+  const narrow=await page.evaluate(()=>matchMedia("(max-width:700px)").matches);
+  if(narrow)expect(settings.y).toBeGreaterThanOrEqual(preview.y+preview.height-1);
+  else expect(settings.x).toBeGreaterThanOrEqual(preview.x+preview.width-1);
+  for(const id of ["prejoin-camera","prejoin-microphone","prejoin-join"]){
+    const el=page.locator("#"+id);await expect(el).toBeVisible();
+    await el.scrollIntoViewIfNeeded();
+    expect((await el.boundingBox()).height).toBeGreaterThanOrEqual(38);
+  }
+  expect(await prejoin.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+});

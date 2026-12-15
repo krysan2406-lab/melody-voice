@@ -168,3 +168,118 @@
 @media(prefers-reduced-motion:no-preference){
   #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(button,summary){transition:background .18s ease,border-color .18s ease,color .18s ease}
 }
+
+/* Pre-join shares the meeting's charcoal palette in both dashboard themes.
+   Scroll-safe centering and a single column on narrow screens. */
+#lesson-workspace-frame[data-room-shell="compact"] .stage-topline{display:none!important}
+#lesson-workspace-frame[data-room-shell="compact"] .workspace-main-surface>.video-stage{
+  padding:4px!important;gap:0!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #lesson-prejoin[data-prejoin-design="compact"]:not([hidden]){
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;
+  align-items:center;gap:18px;box-sizing:border-box;
+  padding:clamp(16px,3vw,36px);overflow:auto;overscroll-behavior:contain;
+  color:#e9ddcc;background:var(--room-canvas);border-radius:8px;
+  color-scheme:dark;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-copy{
+  width:100%;max-width:850px;margin:auto auto 0;text-align:left;flex:0 0 auto;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-copy h2{
+  margin:0;font:600 clamp(22px,2.3vw,30px)/1.25 Manrope,sans-serif;
+  letter-spacing:-.025em;color:#eee5d9;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-description{
+  margin:7px 0 0;font:400 13px/1.55 Manrope,sans-serif;color:#b8ad9e;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-grid{
+  width:100%;max-width:850px;margin:0 auto auto;
+  grid-template-columns:minmax(0,1.25fr) minmax(250px,.9fr);
+  gap:clamp(14px,2.4vw,26px);align-items:start;flex:0 0 auto;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-preview-wrap{
+  min-width:0;background:var(--room-surface);border:1px solid var(--room-line);
+  border-radius:12px;padding:7px;box-sizing:border-box;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-preview{
+  aspect-ratio:16/10;border:1px solid var(--room-line);border-radius:8px;
+  background:radial-gradient(ellipse at center,#35302a,#181715 75%);box-shadow:none;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-preview:hover{box-shadow:none}
+#lesson-workspace-frame #lesson-prejoin .prejoin-preview video{object-fit:cover}
+#lesson-workspace-frame #lesson-prejoin .prejoin-preview-empty{
+  gap:10px;font:500 12px/1.4 Manrope,sans-serif;color:#c2b4a0;
+  text-transform:none;letter-spacing:0;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-avatar{
+  width:64px;height:64px;padding:4px;box-shadow:none;animation:none;
+  border:1px solid rgba(197,170,132,.28);background:#28241f;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-preview-label{
+  left:9px;bottom:9px;padding:5px 8px;border:0;border-radius:5px;
+  font:500 10px Manrope,sans-serif;letter-spacing:0;background:rgba(16,15,14,.82);
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-preview-label i{animation:none}
+#lesson-workspace-frame #lesson-prejoin .prejoin-device-actions{
+  gap:6px;margin-top:7px;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-device-button{
+  box-sizing:border-box;min-height:42px;padding:6px 8px;gap:7px;border-radius:7px;
+  border:1px solid var(--room-line);background:#302c27;color:#dfd3c2;
+  font:600 11px/1.35 Manrope,sans-serif;box-shadow:none;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-control-icon{
+  flex:0 0 18px;width:18px;height:18px;stroke:currentColor;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-device-button[aria-pressed="false"] .prejoin-control-icon{color:#d99e8d}
+#lesson-workspace-frame #lesson-prejoin .prejoin-device-button[aria-pressed="true"]{
+  background:rgba(197,170,132,.16);border-color:rgba(197,170,132,.5);color:#e7d2b3;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-device-button[aria-pressed="true"] .prejoin-off-slash{display:none}
+#lesson-workspace-frame #lesson-prejoin .prejoin-device-button:hover:not(:disabled){transform:none;border-color:var(--room-gold)}
+#lesson-workspace-frame #lesson-prejoin .prejoin-settings{
+  box-sizing:border-box;padding:16px;gap:12px;
+  background:var(--room-surface);border:1px solid var(--room-line);border-radius:12px;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-field{
+  min-width:0;gap:6px;color:#c8bba9;font:600 11px/1.4 Manrope,sans-serif;letter-spacing:0;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-field :is(input,select){
+  box-sizing:border-box;width:100%;min-width:0;min-height:40px!important;height:40px;
+  padding:0 10px;border:1px solid #51473b;border-radius:6px;
+  color:#eee5d9;background:#1c1a18;font:500 13px Manrope,sans-serif;
+  box-shadow:none;transform:none;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-field :is(input,select):focus-visible,
+#lesson-workspace-frame #lesson-prejoin :is(.prejoin-device-button,.prejoin-join-button):focus-visible{
+  outline:2px solid var(--room-gold);outline-offset:2px;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-hint{
+  margin:0;min-height:0;color:#b8ad9e;font:400 11px/1.5 Manrope,sans-serif;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-join-button{
+  min-height:44px;padding:8px 12px;border-radius:7px;
+  border:1px solid #c5aa84;background:#c5aa84;color:#211d18;
+  font:700 12px/1.4 Manrope,sans-serif;text-transform:none;letter-spacing:0;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-join-button:hover:not(:disabled){background:#d8c09e;transform:none;box-shadow:none}
+#lesson-workspace-frame #lesson-prejoin .prejoin-join-button:disabled{opacity:.5;cursor:not-allowed}
+#lesson-workspace-frame #lesson-prejoin .prejoin-secure-note{
+  color:#b8ad9e;gap:6px;font:400 10px/1.5 Manrope,sans-serif;
+}
+#lesson-workspace-frame #lesson-prejoin .prejoin-secure-note svg{
+  flex:0 0 14px;width:14px;height:14px;stroke:var(--room-gold);stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+@media(max-width:700px){
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-prejoin[data-prejoin-design="compact"]:not([hidden]){padding:14px;gap:12px}
+  #lesson-workspace-frame #lesson-prejoin .prejoin-copy{margin:0 auto;max-width:440px}
+  #lesson-workspace-frame #lesson-prejoin .prejoin-grid{
+    grid-template-columns:minmax(0,1fr);gap:12px;max-width:440px;margin:0 auto;
+  }
+  #lesson-workspace-frame #lesson-prejoin .prejoin-preview{aspect-ratio:16/9}
+  #lesson-workspace-frame #lesson-prejoin .prejoin-settings{padding:12px;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  #lesson-workspace-frame #lesson-prejoin,#lesson-workspace-frame #lesson-prejoin *{animation:none!important;transition:none!important}
+}
