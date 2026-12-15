@@ -1,3 +1,4 @@
+
 create table public.classroom_messages (
   id uuid primary key default gen_random_uuid(),
   studio_id uuid not null references public.studios(id) on delete restrict,
@@ -98,6 +99,7 @@ begin
     raise exception 'MESSAGE_THREAD_ACCESS_DENIED' using errcode = '42501';
   end if;
 
+  -- Sender controls neither message timestamp nor initial read state.
   new.created_at := now();
   new.read_at := null;
   return new;

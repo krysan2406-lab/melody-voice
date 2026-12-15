@@ -1,4 +1,3 @@
--- Shared piano and collaborative PDF annotation workspace for scheduled JaaS lessons.
 
 create or replace function private.can_access_lesson_workspace(p_lesson_id text)
 returns boolean

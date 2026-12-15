@@ -1,3 +1,4 @@
+
 create or replace function private.classroom_message_can_access_thread(
   p_studio_id uuid,
   p_student_profile_id uuid

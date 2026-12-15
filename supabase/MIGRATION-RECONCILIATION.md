@@ -1,13 +1,13 @@
 # Migration reconciliation (2026-12-15)
 
-All 47 recorded development database migration versions are present in the active GitHub migration folder. 25 files match the applied SQL snapshot after normalization; 22 differ (formatting and some substantive changes). Exact recorded SQL for those 22 is preserved in migration-audit/applied, outside the executable migration folder. The manifest records both hashes. Existing active files are intentionally not overwritten because a disposable clean replay has not been validated. Prior historical aliases remain in migration-archive.
+All 47 recorded hosted development migration versions are present in the executable migration folder. The two repository-only migrations remain in chronological order; their live functions and related objects were previously inspected. No live history has been rewritten.
 
-Two repository-only migration versions remain:
-- 20261209113200_create_student_lesson_notifications.sql: live policies, triggers, indexes, publication and both function bodies inspected; functions match normalized bodies.
-- 20261209140000_add_secure_teacher_message_identity_rpc.sql: live function body matches normalized repository body.
+The original 2026-12-15 audit found 22 same-version file differences. The clean replay exposed a real historical dependency: the early student-profile migration had already removed teacher_notes, whereas the next migration explicitly drops it. To preserve chronological dependencies, all 22 differing executable files have now been restored from the normalized SQL recorded in the hosted database. Earlier edited copies remain in migration-archive/pre-replay, and recorded SQL remains in migration-audit/applied. The audit manifest is a historical snapshot, not the current executable file manifest.
 
-Do not re-run these files against development, mark them applied manually, or run blanket db push. First replay on a disposable database, compare its schema with development, then use the official migration repair process only after verifying all objects and privileges. No live migration history was rewritten.
+## Intentional portability exception
 
-## Replay compatibility changes
+20261208120000 now creates the hosted RLS helper and trigger on fresh databases where absent, then revokes API execution. The original recorded SQL remains in migration-audit/applied. No platform helper is replaced on a database where it already exists.
 
-20261208120000 now bootstraps the hosted RLS helper and event trigger if absent. Its original recorded SQL is preserved in migration-audit/applied. The December 15 manifest is a historical snapshot before this compatibility edit; it is not a claim that active migration bytes still match. The hosted database and its migration history have not been changed.
+## Release gate
+
+The isolated CI workflow starts a disposable Supabase instance, resets it locally without seeds, and runs rollback-only schema and RLS/lesson lifecycle checks. Never use --linked or a hosted database URL for this workflow. A successful replay is necessary but does not by itself prove full schema equivalence or reconcile the two unrecorded versions. Do not run db push or migration repair against development until schema and history reconciliation has been separately verified.

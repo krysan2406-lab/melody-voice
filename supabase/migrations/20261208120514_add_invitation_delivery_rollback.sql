@@ -1,11 +1,21 @@
-create or replace function public.revoke_student_invitation(p_invitation_id uuid, p_invited_by uuid)
-returns boolean language plpgsql security definer set search_path = ''
+create or replace function public.revoke_student_invitation(
+  p_invitation_id uuid,
+  p_invited_by uuid
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
 as $$
-declare v_updated integer;
+declare
+  v_updated integer;
 begin
-  update private.studio_invitations set revoked_at = now()
-  where id = p_invitation_id and invited_by = p_invited_by
-    and accepted_at is null and revoked_at is null;
+  update private.studio_invitations
+     set revoked_at = now()
+   where id = p_invitation_id
+     and invited_by = p_invited_by
+     and accepted_at is null
+     and revoked_at is null;
   get diagnostics v_updated = row_count;
   return v_updated = 1;
 end;

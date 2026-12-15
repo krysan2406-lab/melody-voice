@@ -1,3 +1,4 @@
+
 create or replace function public.update_teacher_lesson_package(
   p_package_id uuid,
   p_subject text,
@@ -21,8 +22,7 @@ begin
     raise exception 'AUTHENTICATION_REQUIRED' using errcode = '42501';
   end if;
 
-  select lp.*
-  into v_package
+  select lp.* into v_package
   from public.lesson_packages lp
   where lp.id = p_package_id
     and lp.created_by = auth.uid()
@@ -45,19 +45,16 @@ begin
   from public.lesson_package_ledger l
   where l.package_id = p_package_id;
 
-  select count(*)::integer
-  into v_reserved
+  select count(*)::integer into v_reserved
   from public.lessons l
-  where l.package_id = p_package_id
-    and l.status = 'scheduled';
+  where l.package_id = p_package_id and l.status = 'scheduled';
 
   if p_total_lessons < v_used + v_reserved then
     raise exception 'PACKAGE_TOTAL_BELOW_USED_AND_RESERVED_BALANCE' using errcode = '23514';
   end if;
 
   if exists (
-    select 1
-    from public.lessons l
+    select 1 from public.lessons l
     where l.package_id = p_package_id
       and l.status = 'scheduled'
       and (l.teacher_user_id <> auth.uid() or l.created_by <> auth.uid())
@@ -71,12 +68,10 @@ begin
       total_lessons = p_total_lessons,
       price_amount = p_price_amount,
       purchased_at = p_purchased_at
-  where id = p_package_id
-    and studio_id = v_package.studio_id;
+  where id = p_package_id and studio_id = v_package.studio_id;
 
   update public.lessons
-  set subject = p_subject,
-      duration_minutes = p_duration_minutes
+  set subject = p_subject, duration_minutes = p_duration_minutes
   where package_id = p_package_id
     and studio_id = v_package.studio_id
     and status = 'scheduled';
@@ -92,6 +87,3 @@ begin
   );
 end;
 $function$;
-
-revoke all on function public.update_teacher_lesson_package(uuid, text, integer, integer, numeric, timestamptz) from public, anon;
-grant execute on function public.update_teacher_lesson_package(uuid, text, integer, integer, numeric, timestamptz) to authenticated;

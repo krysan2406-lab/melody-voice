@@ -1,3 +1,4 @@
+
 create or replace function private.can_assign_classroom_material(
   p_studio_id uuid,
   p_material_id uuid,
@@ -45,5 +46,9 @@ drop policy if exists classroom_material_assignments_insert_staff on public.clas
 create policy classroom_material_assignments_insert_staff
 on public.classroom_material_assignments for insert to authenticated
 with check (
-  private.can_assign_classroom_material(studio_id, material_id, student_profile_id)
+  private.can_assign_classroom_material(
+    studio_id,
+    material_id,
+    student_profile_id
+  )
 );
