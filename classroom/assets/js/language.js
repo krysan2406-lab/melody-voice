@@ -1794,6 +1794,49 @@
     "Vi har sendt en bekreftelseslenke til e-posten din. Åpne den for å bekrefte kontoen, og kom deretter tilbake hit for å fullføre registreringen.": "Мы отправили ссылку для подтверждения на вашу почту. Откройте её, подтвердите аккаунт, а затем вернитесь сюда, чтобы завершить регистрацию."
   });
 
+  // Public landing copy
+  Object.assign(dictionaries.uk, {
+  "Melody Voice Classroom | Plattform for sang- og pianolærere": "Melody Voice Classroom | Платформа для викладачів вокалу й фортепіано",
+  "Administrer elever, timeplan, undervisningspakker og materiell i Melody Voice Classroom. For sang- og pianolærere med fysiske timer og nettundervisning.": "Керуйте учнями, розкладом, пакетами занять і матеріалами в Melody Voice Classroom. Для викладачів вокалу й фортепіано, очно та онлайн.",
+  "Mer tid til musikken.": "Більше часу для музики.",
+  "Mindre administrasjon.": "Менше адміністрування.",
+  "En undervisningsplattform for sang- og pianolærere. Samle elever, timeplan, undervisningspakker, meldinger og materiell i ett arbeidsområde — for både fysiske timer og nettundervisning.": "Платформа для викладачів вокалу й фортепіано. Об’єднайте учнів, розклад, пакети занять, повідомлення та матеріали в одному робочому просторі — для очних і онлайн-занять.",
+  "MELODY VOICE CLASSROOM · FOR MUSIKKLÆRERE": "MELODY VOICE CLASSROOM · ДЛЯ ВИКЛАДАЧІВ МУЗИКИ",
+  "Vokal · piano · fysisk og online": "Вокал · фортепіано · очно й онлайн",
+  "Opprett lærerkonto": "Створити акаунт викладача",
+  "Planlegg, flytt og avlys fysiske timer og nettundervisning": "Плануйте, переносьте й скасовуйте очні та онлайн-заняття",
+  "Se aktive pakker og hvor mange timer eleven har igjen": "Переглядайте активні пакети й залишок занять учня",
+  "Planlegg fysiske timer med adresse eller nettundervisning. Følg med på gjennomførte timer og gjenstående timer i elevens pakke.": "Плануйте очні заняття з адресою або онлайн-заняття. Відстежуйте проведені уроки й залишок занять у пакеті учня.",
+  "Opprett lærerkonto og bli kjent med arbeidsområdet for din undervisning.": "Створіть акаунт викладача й ознайомтеся з робочим простором для ваших занять.",
+  "TEACHER PLAN": "ТАРИФ ДЛЯ ВИКЛАДАЧА",
+  "Ett arbeidsområde for din undervisning.": "Один робочий простір для ваших занять.",
+  "Planlagt pris: 15 USD per måned.": "Запланована ціна: 15 USD на місяць.",
+  "Abonnementet er under utvikling. Endelig pris og vilkår bekreftes før betaling åpnes.": "Підписка в розробці. Остаточну ціну й умови буде підтверджено до відкриття оплати.",
+  "Kan jeg bruke Classroom til fysiske timer?": "Чи можна використовувати Classroom для очних занять?",
+  "Ja. Du kan planlegge fysiske timer og nettundervisning i samme kalender, med adresse for fysiske timer.": "Так. Ви можете планувати очні й онлайн-заняття в одному календарі, зазначаючи адресу очних уроків.",
+  "Pris": "Ціна"
+});
+  Object.assign(dictionaries.ru, {
+  "Melody Voice Classroom | Plattform for sang- og pianolærere": "Melody Voice Classroom | Платформа для преподавателей вокала и фортепиано",
+  "Administrer elever, timeplan, undervisningspakker og materiell i Melody Voice Classroom. For sang- og pianolærere med fysiske timer og nettundervisning.": "Управляйте учениками, расписанием, пакетами занятий и материалами в Melody Voice Classroom. Для преподавателей вокала и фортепиано, очно и онлайн.",
+  "Mer tid til musikken.": "Больше времени для музыки.",
+  "Mindre administrasjon.": "Меньше администрирования.",
+  "En undervisningsplattform for sang- og pianolærere. Samle elever, timeplan, undervisningspakker, meldinger og materiell i ett arbeidsområde — for både fysiske timer og nettundervisning.": "Платформа для преподавателей вокала и фортепиано. Объедините учеников, расписание, пакеты занятий, сообщения и материалы в одном рабочем пространстве — для очных и онлайн-занятий.",
+  "MELODY VOICE CLASSROOM · FOR MUSIKKLÆRERE": "MELODY VOICE CLASSROOM · ДЛЯ ПРЕПОДАВАТЕЛЕЙ МУЗЫКИ",
+  "Vokal · piano · fysisk og online": "Вокал · фортепиано · очно и онлайн",
+  "Opprett lærerkonto": "Создать аккаунт преподавателя",
+  "Planlegg, flytt og avlys fysiske timer og nettundervisning": "Планируйте, переносите и отменяйте очные и онлайн-занятия",
+  "Se aktive pakker og hvor mange timer eleven har igjen": "Просматривайте активные пакеты и остаток занятий ученика",
+  "Planlegg fysiske timer med adresse eller nettundervisning. Følg med på gjennomførte timer og gjenstående timer i elevens pakke.": "Планируйте очные занятия с адресом или онлайн-занятия. Отслеживайте проведённые уроки и остаток занятий в пакете ученика.",
+  "Opprett lærerkonto og bli kjent med arbeidsområdet for din undervisning.": "Создайте аккаунт преподавателя и познакомьтесь с рабочим пространством для ваших занятий.",
+  "TEACHER PLAN": "ТАРИФ ДЛЯ ПРЕПОДАВАТЕЛЯ",
+  "Ett arbeidsområde for din undervisning.": "Одно рабочее пространство для ваших занятий.",
+  "Planlagt pris: 15 USD per måned.": "Планируемая цена: 15 USD в месяц.",
+  "Abonnementet er under utvikling. Endelig pris og vilkår bekreftes før betaling åpnes.": "Подписка в разработке. Окончательная цена и условия будут подтверждены до открытия оплаты.",
+  "Kan jeg bruke Classroom til fysiske timer?": "Можно ли использовать Classroom для очных занятий?",
+  "Ja. Du kan planlegge fysiske timer og nettundervisning i samme kalender, med adresse for fysiske timer.": "Да. Вы можете планировать очные и онлайн-занятия в одном календаре, указывая адрес очных уроков.",
+  "Pris": "Цена"
+});
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
