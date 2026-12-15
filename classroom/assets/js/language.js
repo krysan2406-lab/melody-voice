@@ -1967,6 +1967,487 @@
   Object.assign(dictionaries.ru, {"SE CLASSROOM I PRAKSIS":"CLASSROOM НА ПРАКТИКЕ","Fra planlegging til neste time.":"От планирования до следующего урока.","Utforsk hvordan verktøyene henger sammen. Illustrasjonen viser eksempeldata, ikke ekte elevopplysninger.":"Узнайте, как связаны инструменты. Иллюстрация содержит демонстрационные данные, а не реальные данные учеников.","Eksempelvisning":"Демонстрационный вид","Dagens timer":"Сегодняшние уроки","Vokal · fysisk":"Вокал · очно","Piano · online":"Фортепиано · онлайн","Gjenstående timer":"Остаток уроков","Elevens pakke":"Пакет ученика","Materiell":"Материалы","Noter og øvelser":"Ноты и упражнения","Planlegg undervisningen":"Планируйте занятия","Se timer og undervisningsformat i samme kalender.":"Просматривайте уроки и их формат в одном календаре.","Følg opp pakkene":"Контролируйте пакеты","Se hva som er gjennomført og hva som gjenstår.":"Просматривайте проведённые и оставшиеся занятия.","Del ressurser":"Делитесь материалами","Samle elevens noter og øvelser på ett sted.":"Собирайте ноты и упражнения ученика в одном месте."});
   Object.assign(dictionaries.uk, {"Oversikt":"Огляд","Kalender":"Календар","Elever":"Учні","Meldinger":"Повідомлення","Hei! Kan vi flytte timen til torsdag?":"Привіт! Можемо перенести урок на четвер?","Ja, selvfølgelig!":"Так, звичайно!","En enklere undervisningshverdag.":"Простіший робочий день викладача.","Uten Classroom":"Без Classroom","Separate kalendere":"Окремі календарі","Manuell pakkeoversikt":"Ручний облік пакетів","Filer på flere steder":"Файли в різних місцях","Flere kommunikasjonskanaler":"Кілька каналів зв’язку","Med Classroom":"З Classroom","Én samlet timeplan":"Єдиний розклад","Oversikt over gjenstående timer":"Облік залишку уроків","Personlig materiellbibliotek":"Особиста бібліотека","Private samtaler i Classroom":"Особисті повідомлення в Classroom","Opptil 5 aktive elever":"До 5 активних учнів","Opptil 30 aktive elever":"До 30 активних учнів","Ubegrenset antall aktive elever":"Необмежена кількість активних учнів","Finn planen som passer deg.":"Знайдіть свій тариф.","Foreløpige priser og plangrenser. Betaling er ikke aktivert.":"Попередні ціни й обмеження тарифів. Оплата не активована.","per måned":"на місяць","Kalender og timeplanlegging":"Календар і планування","Elevoversikt og pakkestatus":"Учні та стан пакетів","Grunnleggende materiellbibliotek":"Базова бібліотека матеріалів","ANBEFALT":"РЕКОМЕНДОВАНИЙ","Materiell og private meldinger":"Матеріали й особисті повідомлення"});
   Object.assign(dictionaries.ru, {"Oversikt":"Обзор","Kalender":"Календарь","Elever":"Ученики","Meldinger":"Сообщения","Hei! Kan vi flytte timen til torsdag?":"Привет! Можем перенести урок на четверг?","Ja, selvfølgelig!":"Да, конечно!","En enklere undervisningshverdag.":"Более простой рабочий день преподавателя.","Uten Classroom":"Без Classroom","Separate kalendere":"Отдельные календари","Manuell pakkeoversikt":"Ручной учёт пакетов","Filer på flere steder":"Файлы в разных местах","Flere kommunikasjonskanaler":"Несколько каналов связи","Med Classroom":"С Classroom","Én samlet timeplan":"Единое расписание","Oversikt over gjenstående timer":"Учёт остатка уроков","Personlig materiellbibliotek":"Личная библиотека","Private samtaler i Classroom":"Личные сообщения в Classroom","Opptil 5 aktive elever":"До 5 активных учеников","Opptil 30 aktive elever":"До 30 активных учеников","Ubegrenset antall aktive elever":"Неограниченное количество активных учеников","Finn planen som passer deg.":"Найдите свой тариф.","Foreløpige priser og plangrenser. Betaling er ikke aktivert.":"Предварительные цены и ограничения тарифов. Оплата не активирована.","per måned":"в месяц","Kalender og timeplanlegging":"Календарь и планирование","Elevoversikt og pakkestatus":"Ученики и статус пакетов","Grunnleggende materiellbibliotek":"Базовая библиотека материалов","ANBEFALT":"РЕКОМЕНДУЕМЫЙ","Materiell og private meldinger":"Материалы и личные сообщения"});
+  // Additional reviewed UI strings for all active Classroom routes.
+  Object.assign(dictionaries.uk, {
+  "FOR LÆREREN": "ДЛЯ ВИКЛАДАЧА",
+  "MY CLASSROOM": "МІЙ CLASSROOM",
+  "FOR ELEVEN": "ДЛЯ УЧНЯ",
+  "ET PERSONLIG ROM FOR UTVIKLING · OSLO": "ОСОБИСТИЙ ПРОСТІР ДЛЯ РОЗВИТКУ · ОСЛО",
+  "Logg inn ↗": "Увійти ↗",
+  "Hovedmeny": "Головне меню",
+  "Bunnmeny": "Нижнє меню",
+  "Melody Voice Classroom med lærer og elev": "Melody Voice Classroom із викладачем та учнем",
+  "Alona Krysan, vokal- og pianopedagog": "Алона Крисан, викладачка вокалу й фортепіано",
+  "Velg fagene du underviser i og standard varigheten for nye timer. Arbeidsområdet opprettes automatisk.": "Виберіть предмети, які викладаєте, і стандартну тривалість нових уроків. Робочий простір створиться автоматично.",
+  "Les om personvern.": "Докладніше про конфіденційність.",
+  "Tilbake til Melody Voice Classroom": "Назад до Melody Voice Classroom",
+  "Navn": "Ім’я",
+  "Godta invitasjon | Melody Voice Classroom": "Прийняти запрошення | Melody Voice Classroom",
+  "Du er invitert.": "Вас запрошено.",
+  "Navn eller kontaktinformasjon": "Ім’я або контактні дані",
+  "Bekreft e-post | Melody Voice Classroom": "Підтвердити електронну пошту | Melody Voice Classroom",
+  "← Tilbake til innlogging": "← Назад до входу",
+  "VELG HVORDAN DU VIL FORTSETTE": "ВИБЕРІТЬ СПОСІБ ПРОДОВЖЕННЯ",
+  "MELODY VOICE CLASSROOM · PERSONVERN": "MELODY VOICE CLASSROOM · КОНФІДЕНЦІЙНІСТЬ",
+  ". Den endelige versjonen vil oppgi fullstendige og bekreftede kontaktopplysninger for behandlingsansvarlig.": ". Остаточна версія міститиме повні та підтверджені контактні дані відповідального за обробку даних.",
+  ". Du kan også klage til": ". Ви також можете подати скаргу до",
+  "Datatilsynet": "Норвезький орган із захисту даних (Datatilsynet)",
+  "Hjelp og støtte | Melody Voice Classroom": "Допомога та підтримка | Melody Voice Classroom",
+  "HJELP OG STØTTE": "ДОПОМОГА ТА ПІДТРИМКА",
+  "e-post": "Електронна пошта",
+  "MELODY VOICE · ELEVHJELP": "MELODY VOICE · ДОПОМОГА УЧНЯМ",
+  "Her finner du svar på vanlige spørsmål og hvordan du kontakter oss hvis du trenger hjelp.": "Тут ви знайдете відповіді на поширені запитання та способи зв’язатися з нами.",
+  "VI HJELPER DEG VIDERE": "МИ ДОПОМОЖЕМО ВАМ",
+  "Trenger du en hånd?": "Потрібна допомога?",
+  "Velg temaet som passer best. Hvis du ikke finner svaret, kan du sende oss en e-post med en kort beskrivelse av problemet.": "Виберіть відповідну тему. Якщо не знайдете відповіді, надішліть нам лист із коротким описом проблеми.",
+  "Kontakt support": "Зв’язатися з підтримкою",
+  "VANLIGE SPØRSMÅL": "ПОШИРЕНІ ЗАПИТАННЯ",
+  "Før du tar kontakt.": "Перед зверненням.",
+  "Jeg får ikke åpnet en side": "Не вдається відкрити сторінку",
+  "Prøv først å laste siden på nytt. Hvis problemet fortsetter, lukk fanen og åpne Classroom igjen. Oppgi hvilken side du forsøkte å åpne og hvilken enhet og nettleser du bruker.": "Спочатку оновіть сторінку. Якщо проблема залишилася, закрийте вкладку й знову відкрийте Classroom. Вкажіть сторінку, яку намагалися відкрити, пристрій і браузер.",
+  "Jeg finner ikke en time i kalenderen": "Не знаходжу урок у календарі",
+  "Kontroller at du ser på riktig uke eller måned. Kalenderen viser undervisning som er knyttet til elevprofilen din. Ta kontakt med læreren hvis en avtalt time mangler eller tidspunktet ser feil ut.": "Перевірте, чи вибрано правильний тиждень або місяць. Календар показує заняття, пов’язані з вашим профілем учня. Зверніться до викладача, якщо узгоджений урок відсутній або час неправильний.",
+  "Jeg kan ikke åpne eller laste opp en fil": "Не вдається відкрити або завантажити файл",
+  "Kontroller filtypen og størrelsen, og prøv igjen med en stabil internettforbindelse. Hvis filen fortsatt ikke fungerer, send filnavnet og en kort forklaring til support. Ikke send passord eller andre hemmelige opplysninger.": "Перевірте формат і розмір файлу та повторіть спробу зі стабільним інтернет-з’єднанням. Якщо проблема залишилася, надішліть назву файлу й короткий опис до підтримки. Не надсилайте паролі чи інші секретні дані.",
+  "Jeg ser ikke meldinger eller materiell fra læreren": "Не бачу повідомлень або матеріалів викладача",
+  "Kontroller at du er inne på riktig elevkonto. Materiell og meldinger vises når læreren har delt dem med elevprofilen din. Kontakt læreren dersom du forventer å se noe som mangler.": "Переконайтеся, що увійшли до потрібного акаунта учня. Матеріали й повідомлення з’являються, коли викладач ділиться ними з вашим профілем. Зверніться до викладача, якщо чогось бракує.",
+  "Hvordan endrer jeg språk eller tema?": "Як змінити мову або тему?",
+  "Du kan endre språk fra språkmenyen øverst. Lys og mørk visning og andre tilgjengelige valg finner du under Innstillinger i menyen.": "Мову можна змінити у верхньому меню. Світла й темна теми та інші параметри доступні в розділі налаштувань.",
+  "DIREKTE KONTAKT": "ПРЯМИЙ ЗВ’ЯЗОК",
+  "Snakk med oss.": "Зв’яжіться з нами.",
+  "Beskriv hva du prøvde å gjøre, hva som skjedde og hvilken side det gjelder.": "Опишіть, що ви намагалися зробити, що сталося та на якій сторінці.",
+  "NÅR DU SENDER EN HENVENDELSE": "ПІД ЧАС ЗВЕРНЕННЯ",
+  "Dette hjelper oss å hjelpe deg.": "Це допоможе нам швидше вам допомогти.",
+  "Bruk emnefelt som beskriver problemet.": "Вкажіть тему листа, що описує проблему.",
+  "Fortell hvilken side og enhet du bruker.": "Вкажіть сторінку та пристрій.",
+  "Beskriv trinnene som førte til feilen.": "Опишіть дії, що призвели до помилки.",
+  "Legg gjerne ved et skjermbilde uten sensitive opplysninger.": "За можливості додайте знімок екрана без конфіденційних даних.",
+  "Personvern først.": "Конфіденційність передусім.",
+  "Ikke send passord, betalingsinformasjon eller andre sensitive personopplysninger på e-post.": "Не надсилайте електронною поштою паролі, платіжні або інші конфіденційні персональні дані.",
+  "Om denne forhåndsvisningen.": "Про цю попередню версію.",
+  "Classroom er fortsatt under utvikling. E-post er den tilgjengelige kontaktmåten i denne versjonen. Vi viser ikke til en fast svartid før en egen supportordning er etablert.": "Classroom ще розробляється. У цій версії зв’язок доступний електронною поштою. Фіксований час відповіді буде визначено після створення служби підтримки.",
+  "Skjul meny": "Згорнути меню",
+  "Åpne meny": "Розгорнути меню",
+  "Elevkonto": "Акаунт учня",
+  "AKTIV KONTO": "АКТИВНИЙ АКАУНТ",
+  "Henter e-postadresse…": "Завантаження адреси електронної пошти…",
+  "Kontoinformasjonen hentes automatisk fra den aktive elevkontoen din.": "Дані автоматично завантажуються з вашого активного акаунта учня.",
+  "Innstillingsmeny": "Меню налаштувань",
+  "Velg fargetema": "Вибрати тему оформлення",
+  "PERSONLIG KONTO": "ОСОБИСТИЙ АКАУНТ",
+  "OPPDATERINGER": "ОНОВЛЕННЯ",
+  "Endringer i timeplanen": "Зміни розкладу",
+  "Her får du beskjed når læreren avlyser eller flytter en undervisningstime.": "Тут ви отримуватимете сповіщення про скасування або перенесення уроку викладачем.",
+  "Hei": "Вітаємо",
+  "Her får du oversikt over sangtimene dine, øvelsene og fremgangen din.": "Тут зібрано ваші уроки вокалу, вправи та прогрес.",
+  "TIMEPLAN · OPPDATERINGER": "РОЗКЛАД · ОНОВЛЕННЯ",
+  "Endringer i undervisningen": "Зміни занять",
+  "Her ser du når læreren avlyser eller flytter en time.": "Тут відображаються скасовані або перенесені викладачем уроки.",
+  "Marker alle som lest": "Позначити всі як прочитані",
+  "Min kalender": "Мій календар",
+  "Alle undervisningstimene dine med læreren din, samlet på ett sted.": "Усі ваші заняття з викладачем в одному місці.",
+  "Undervisning med læreren din": "Заняття з викладачем",
+  "UNDERVISNINGSTIME": "УРОК",
+  "Time": "Урок",
+  "Laster undervisningspakken": "Завантаження пакета занять",
+  "Henter oppdatert informasjon fra læreren din.": "Завантаження актуальних даних від викладача.",
+  "Meldinger fra læreren": "Повідомлення викладача",
+  "Ingen nye meldinger": "Немає нових повідомлень",
+  "Her vises navnet på læreren når du mottar en melding.": "Тут з’явиться ім’я викладача, коли ви отримаєте повідомлення.",
+  "Åpne meldinger": "Відкрити повідомлення",
+  "Ingen oppgaver ennå": "Поки немає завдань",
+  "Oppgaver fra læreren din vises her.": "Тут з’являтимуться завдання викладача.",
+  "Timer vises når undervisningen er registrert.": "Уроки з’являться після їх реєстрації.",
+  "ØVELSER": "ВПРАВИ",
+  "Din øvingshistorikk vises her etter hvert.": "Тут з’являтиметься історія ваших вправ.",
+  "Materialer deles av læreren din.": "Викладач ділиться з вами матеріалами.",
+  "AKTIVITET": "АКТИВНІСТЬ",
+  "Din personlige aktivitet vises her.": "Тут відображається ваша активність.",
+  "Søk i læringsrommet": "Пошук у навчальному просторі",
+  "Søk i Classroom": "Пошук у Classroom",
+  "Oppdateringer fra læreren": "Оновлення від викладача",
+  "Forrige periode": "Попередній період",
+  "Neste periode": "Наступний період",
+  "Kalendervisning": "Вигляд календаря",
+  "Lukk detaljer": "Закрити деталі",
+  "Lukk": "Закрити",
+  "Lærerens sosiale medier": "Соціальні мережі викладача",
+  "Personlig oversikt": "Особистий огляд",
+  "Min kalender | Melody Voice Classroom": "Мій календар | Melody Voice Classroom",
+  "LIVE-KONTO": "АКТИВНИЙ АКАУНТ",
+  "PLANLEGGING · DIN UNDERVISNING": "ПЛАНУВАННЯ · ВАШІ ЗАНЯТТЯ",
+  "Se alle planlagte og tidligere undervisningstimer, med tidspunkt og status.": "Переглядайте заплановані та минулі уроки, їх час і статус.",
+  "← Til oversikten": "← До огляду",
+  "Din personlige kalender.": "Ваш особистий календар.",
+  "Her vises bare undervisningstimene som er knyttet til din elevkonto og aktive undervisningspakke.": "Тут відображаються лише уроки, пов’язані з вашим акаунтом учня й активним пакетом.",
+  "UNDERVISNINGSPLAN": "ПЛАН ЗАНЯТЬ",
+  "Dra en kommende time til en annen dato for å finne et nytt tidspunkt.": "Перетягніть майбутній урок на іншу дату, щоб знайти новий час.",
+  "Fysisk": "Очно",
+  "↗ Kontakt læreren for å endre en time": "↗ Зв’язатися з викладачем для зміни уроку",
+  "Endring av time": "Зміна уроку",
+  "Når du trenger å endre eller flytte en time, send en melding til læreren din. Læreren oppdaterer kalenderen, og endringen vises automatisk her.": "Щоб змінити або перенести урок, напишіть викладачеві. Викладач оновить календар, і зміна автоматично з’явиться тут.",
+  "Gå til undervisningsrommet ↗": "Перейти до навчальної кімнати ↗",
+  "Du kan flytte en kommende time ved å dra den til en ny dato i kalenderen.": "Майбутній урок можна перенести, перетягнувши його на нову дату в календарі.",
+  "NYTT UNDERVISNINGSTIDSPUNKT": "НОВИЙ ЧАС УРОКУ",
+  "Flytt timen": "Перенести урок",
+  "Ledige klokkeslett": "Вільний час",
+  "Velg tidspunkt": "Вибрати час",
+  "Bekreft nytt tidspunkt": "Підтвердити новий час",
+  "Elevinnlogging | Melody Voice Classroom": "Вхід учня | Melody Voice Classroom",
+  "MELODY VOICE · STUDENT ACCESS": "MELODY VOICE · ВХІД УЧНЯ",
+  "Logg inn med e-postadressen du brukte da du godtok invitasjonen fra læreren din.": "Увійдіть з адресою електронної пошти, яку використали для прийняття запрошення викладача.",
+  "Logg inn som elev": "Увійти як учень",
+  "MITT MATERIELL": "МОЇ МАТЕРІАЛИ",
+  "Noter, øvelser og ressurser fra læreren din — samlet på ett sted.": "Ноти, вправи й матеріали викладача — в одному місці.",
+  "Ditt personlige læringsbibliotek.": "Ваша особиста навчальна бібліотека.",
+  "Her finner du materiell læreren din har delt med deg. Du kan også sende inn egne filer til læreren.": "Тут містяться матеріали, якими поділився викладач. Ви також можете надіслати йому власні файли.",
+  "RESSURSER FRA LÆREREN": "МАТЕРІАЛИ ВИКЛАДАЧА",
+  "Mitt materiell.": "Мої матеріали.",
+  "Når læreren din deler øvelser, noter eller annet materiell med deg, vises det her.": "Тут з’являтимуться вправи, ноти та інші матеріали від викладача.",
+  "DEL MED LÆREREN DIN": "ПОДІЛИТИСЯ З ВИКЛАДАЧЕМ",
+  "Last opp eget materiell.": "Завантажте власні матеріали.",
+  "Send inn noter, lydopptak, videoer eller øvingsfiler som læreren din kan se før neste time.": "Надішліть ноти, аудіозаписи, відео або файли вправ, які викладач зможе переглянути до наступного уроку.",
+  "Velg en fil eller dra den hit": "Виберіть файл або перетягніть його сюди",
+  "PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, lyd, video, bilder og ZIP · maks 50 MB": "PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, аудіо, відео, зображення та ZIP · до 50 МБ",
+  "Fag": "Предмет",
+  "Tittel": "Назва",
+  "Kommentar til læreren": "Коментар викладачеві",
+  "Filen deles bare med læreren din.": "Файл доступний лише вашому викладачеві.",
+  "Send til læreren ↗": "Надіслати викладачеві ↗",
+  "SENDT TIL LÆREREN": "НАДІСЛАНО ВИКЛАДАЧЕВІ",
+  "For eksempel: Øvingsopptak uke 2": "Наприклад: запис вправи, тиждень 2",
+  "Hva ønsker du at læreren skal se på?": "На що викладачеві варто звернути увагу?",
+  "Meldinger | Melody Voice Classroom": "Повідомлення | Melody Voice Classroom",
+  "Din personlige samtale med læreren din.": "Ваша особиста розмова з викладачем.",
+  "DIN LÆRER": "ВАШ ВИКЛАДАЧ",
+  "LÆRER": "ВИКЛАДАЧ",
+  "Her kan du skrive direkte til læreren din. Samtalen er bare mellom dere to.": "Тут можна написати безпосередньо викладачеві. Розмова доступна лише вам двом.",
+  "Kobler til Supabase…": "Підключення до Supabase…",
+  "Samtalen synkroniseres automatisk mellom elev- og lærerkontoen din.": "Розмова автоматично синхронізується між акаунтами учня та викладача.",
+  "Samtale med læreren": "Розмова з викладачем",
+  "Native Music Classroom Prototype | Melody Voice": "Музична навчальна кімната | Melody Voice",
+  "DIGITAL STUDIO": "ЦИФРОВА СТУДІЯ",
+  "PRIVAT UNDERVISNINGSROM": "ПРИВАТНА НАВЧАЛЬНА КІМНАТА",
+  "AVSLUTT ↗": "ВИЙТИ ↗",
+  "Velkommen til": "Ласкаво просимо на",
+  "timen.": "урок.",
+  "PRIVAT ØKT": "ПРИВАТНИЙ СЕАНС",
+  "Sikker tilkobling": "Захищене з’єднання",
+  "Klargjør sikker videoforbindelse …": "Підготовка захищеного відеоз’єднання…",
+  "Fullskjerm": "Повноекранний режим",
+  "Lukk fullskjerm": "Вийти з повноекранного режиму",
+  "MELODY VOICE SESSION": "ЗАНЯТТЯ MELODY VOICE",
+  "UTVID VIDEO ↗": "РОЗГОРНУТИ ВІДЕО ↗",
+  "Kontroller navn, kamera og mikrofon før du går inn i undervisningsrommet.": "Перевірте ім’я, камеру й мікрофон перед входом до навчальної кімнати.",
+  "Slå på kamera": "Увімкнути камеру",
+  "Slå på mikrofon": "Увімкнути мікрофон",
+  "Standard kamera": "Камера за замовчуванням",
+  "Standard mikrofon": "Мікрофон за замовчуванням",
+  "Kamera og mikrofon er avslått til du velger å slå dem på.": "Камера й мікрофон вимкнені, доки ви їх не ввімкнете.",
+  "Gå inn i undervisningsrommet": "Увійти до навчальної кімнати",
+  "Privat og sikkert rom for eleven og læreren.": "Приватна захищена кімната для учня й викладача.",
+  "Forbereder undervisningsrommet": "Підготовка навчальної кімнати",
+  "Kontrollerer tilgang til den planlagte timen …": "Перевірка доступу до запланованого уроку…",
+  "Noter.": "Ноти.",
+  "KOBLER TIL …": "ПІДКЛЮЧЕННЯ…",
+  "VIDEO ↗": "ВІДЕО ↗",
+  "INGEN NOTER": "НЕМАЄ НОТ",
+  "Åpne noter.": "Відкрийте ноти.",
+  "Velg noter fra biblioteket.": "Виберіть ноти з бібліотеки.",
+  "AKTIVER PIANOLYD": "УВІМКНУТИ ЗВУК ПІАНІНО",
+  "PIANOLYD ER AKTIV": "ЗВУК ПІАНІНО УВІМКНЕНО",
+  "PIANOLYD ER KLAR": "ПІАНІНО ГОТОВЕ",
+  "OKTAV": "ОКТАВА",
+  "NYESTE FØRST": "СПОЧАТКУ НОВІ",
+  "Det finnes ingen ressurser i elevens bibliotek ennå.": "У бібліотеці учня поки немає матеріалів.",
+  "Åpner oversikten din når kontorollen er bekreftet": "Відкриття огляду після підтвердження ролі акаунта",
+  "Avslutt undervisningsrommet og gå tilbake til din oversikt": "Вийти з навчальної кімнати та повернутися до огляду",
+  "Melody Voice digitalt undervisningsrom": "Цифрова навчальна кімната Melody Voice",
+  "Felles arbeidsområde": "Спільний робочий простір",
+  "Kontroller undervisningsvinduet": "Керування вікном уроку",
+  "Åpne undervisningsrommet i fullskjerm": "Відкрити навчальну кімнату на весь екран",
+  "Videorom": "Відеокімната",
+  "Sikker videoforbindelse": "Захищене відеоз’єднання",
+  "Felles musikkverktøy": "Спільні музичні інструменти",
+  "Gå tilbake til video": "Повернутися до відео",
+  "Velg noter fra elevens materialbibliotek": "Вибрати ноти з бібліотеки учня",
+  "Tegneverktøy": "Інструменти малювання",
+  "Penn": "Перо",
+  "Markør": "Маркер",
+  "Rød farge": "Червоний колір",
+  "Rød": "Червоний",
+  "Blå farge": "Синій колір",
+  "Blå": "Синій",
+  "Sort farge": "Чорний колір",
+  "Sort": "Чорний",
+  "Rydd side": "Очистити сторінку",
+  "Felles tegneflate over notene": "Спільна область малювання на нотах",
+  "Velg synlig pianooktav": "Вибрати видиму октаву піаніно",
+  "Forrige oktav": "Попередня октава",
+  "Velg startoktav": "Вибрати початкову октаву",
+  "Neste oktav": "Наступна октава",
+  "88-klavers piano. Rull horisontalt for å utforske alle oktavene.": "Піаніно з 88 клавішами. Прокручуйте горизонтально для перегляду всіх октав.",
+  "Video og eksterne undervisningsressurser": "Відео та зовнішні навчальні ресурси",
+  "Alle tilgjengelige materialer": "Усі доступні матеріали",
+  "Ekstern undervisningsressurs": "Зовнішній навчальний ресурс",
+  "Video": "Відео",
+  "Piano": "Фортепіано",
+  "Noter": "Ноти",
+  "Materiell": "Матеріали",
+  "Elev": "Учень",
+  "Slå av mikrofon": "Вимкнути мікрофон",
+  "Slå av kamera": "Вимкнути камеру",
+  "Velg kamera": "Вибрати камеру",
+  "Velg mikrofon": "Вибрати мікрофон",
+  "Forlat møtet": "Залишити зустріч",
+  "Du er tilkoblet det private undervisningsrommet.": "Ви підключені до приватної навчальної кімнати.",
+  "Tilgang godkjent. Kontroller kamera og mikrofon før du går inn.": "Доступ підтверджено. Перевірте камеру й мікрофон перед входом.",
+  "SANNTID TILKOBLET · VENTER PÅ ELEV": "СИНХРОНІЗАЦІЮ ПІДКЛЮЧЕНО · ОЧІКУВАННЯ УЧНЯ",
+  "Notene er åpne for begge deltakerne.": "Ноти відкрито для обох учасників.",
+  "YouTube er klar. Avspillingen synkroniseres med eleven.": "YouTube готовий. Відтворення синхронізується з учнем.",
+  "Åpner noter …": "Відкриття нот…",
+  "Ingen fil valgt": "Файл не вибрано"
+});
+  Object.assign(dictionaries.ru, {
+  "FOR LÆREREN": "ДЛЯ ПРЕПОДАВАТЕЛЯ",
+  "MY CLASSROOM": "МОЙ CLASSROOM",
+  "FOR ELEVEN": "ДЛЯ УЧЕНИКА",
+  "ET PERSONLIG ROM FOR UTVIKLING · OSLO": "ЛИЧНОЕ ПРОСТРАНСТВО ДЛЯ РАЗВИТИЯ · ОСЛО",
+  "Logg inn ↗": "Войти ↗",
+  "Hovedmeny": "Главное меню",
+  "Bunnmeny": "Нижнее меню",
+  "Melody Voice Classroom med lærer og elev": "Melody Voice Classroom с преподавателем и учеником",
+  "Alona Krysan, vokal- og pianopedagog": "Алона Крысан, преподаватель вокала и фортепиано",
+  "Velg fagene du underviser i og standard varigheten for nye timer. Arbeidsområdet opprettes automatisk.": "Выберите предметы, которые преподаёте, и стандартную продолжительность новых уроков. Рабочее пространство создастся автоматически.",
+  "Les om personvern.": "Подробнее о конфиденциальности.",
+  "Tilbake til Melody Voice Classroom": "Назад в Melody Voice Classroom",
+  "Navn": "Имя",
+  "Godta invitasjon | Melody Voice Classroom": "Принять приглашение | Melody Voice Classroom",
+  "Du er invitert.": "Вы приглашены.",
+  "Navn eller kontaktinformasjon": "Имя или контактные данные",
+  "Bekreft e-post | Melody Voice Classroom": "Подтвердить электронную почту | Melody Voice Classroom",
+  "← Tilbake til innlogging": "← Назад ко входу",
+  "VELG HVORDAN DU VIL FORTSETTE": "ВЫБЕРИТЕ СПОСОБ ПРОДОЛЖЕНИЯ",
+  "MELODY VOICE CLASSROOM · PERSONVERN": "MELODY VOICE CLASSROOM · КОНФИДЕНЦИАЛЬНОСТЬ",
+  ". Den endelige versjonen vil oppgi fullstendige og bekreftede kontaktopplysninger for behandlingsansvarlig.": ". Окончательная версия будет содержать полные и подтверждённые контактные данные ответственного за обработку данных.",
+  ". Du kan også klage til": ". Вы также можете подать жалобу в",
+  "Datatilsynet": "Норвежский орган по защите данных (Datatilsynet)",
+  "Hjelp og støtte | Melody Voice Classroom": "Помощь и поддержка | Melody Voice Classroom",
+  "HJELP OG STØTTE": "ПОМОЩЬ И ПОДДЕРЖКА",
+  "e-post": "Электронная почта",
+  "MELODY VOICE · ELEVHJELP": "MELODY VOICE · ПОМОЩЬ УЧЕНИКАМ",
+  "Her finner du svar på vanlige spørsmål og hvordan du kontakter oss hvis du trenger hjelp.": "Здесь вы найдёте ответы на частые вопросы и способы связаться с нами.",
+  "VI HJELPER DEG VIDERE": "МЫ ПОМОЖЕМ ВАМ",
+  "Trenger du en hånd?": "Нужна помощь?",
+  "Velg temaet som passer best. Hvis du ikke finner svaret, kan du sende oss en e-post med en kort beskrivelse av problemet.": "Выберите подходящую тему. Если не найдёте ответа, отправьте нам письмо с кратким описанием проблемы.",
+  "Kontakt support": "Связаться с поддержкой",
+  "VANLIGE SPØRSMÅL": "ЧАСТЫЕ ВОПРОСЫ",
+  "Før du tar kontakt.": "Перед обращением.",
+  "Jeg får ikke åpnet en side": "Не удаётся открыть страницу",
+  "Prøv først å laste siden på nytt. Hvis problemet fortsetter, lukk fanen og åpne Classroom igjen. Oppgi hvilken side du forsøkte å åpne og hvilken enhet og nettleser du bruker.": "Сначала обновите страницу. Если проблема сохраняется, закройте вкладку и снова откройте Classroom. Укажите страницу, которую пытались открыть, устройство и браузер.",
+  "Jeg finner ikke en time i kalenderen": "Не нахожу урок в календаре",
+  "Kontroller at du ser på riktig uke eller måned. Kalenderen viser undervisning som er knyttet til elevprofilen din. Ta kontakt med læreren hvis en avtalt time mangler eller tidspunktet ser feil ut.": "Проверьте, выбран ли правильный месяц или неделя. Календарь показывает занятия, связанные с вашим профилем ученика. Обратитесь к преподавателю, если согласованный урок отсутствует или время указано неверно.",
+  "Jeg kan ikke åpne eller laste opp en fil": "Не удаётся открыть или загрузить файл",
+  "Kontroller filtypen og størrelsen, og prøv igjen med en stabil internettforbindelse. Hvis filen fortsatt ikke fungerer, send filnavnet og en kort forklaring til support. Ikke send passord eller andre hemmelige opplysninger.": "Проверьте формат и размер файла и повторите попытку со стабильным интернет-соединением. Если проблема сохраняется, отправьте название файла и краткое описание в поддержку. Не отправляйте пароли и другие секретные данные.",
+  "Jeg ser ikke meldinger eller materiell fra læreren": "Не вижу сообщений или материалов преподавателя",
+  "Kontroller at du er inne på riktig elevkonto. Materiell og meldinger vises når læreren har delt dem med elevprofilen din. Kontakt læreren dersom du forventer å se noe som mangler.": "Убедитесь, что вошли в нужный аккаунт ученика. Материалы и сообщения появляются, когда преподаватель делится ими с вашим профилем. Обратитесь к преподавателю, если чего-то не хватает.",
+  "Hvordan endrer jeg språk eller tema?": "Как изменить язык или тему?",
+  "Du kan endre språk fra språkmenyen øverst. Lys og mørk visning og andre tilgjengelige valg finner du under Innstillinger i menyen.": "Язык можно изменить в верхнем меню. Светлая и тёмная темы и другие параметры доступны в разделе настроек.",
+  "DIREKTE KONTAKT": "ПРЯМАЯ СВЯЗЬ",
+  "Snakk med oss.": "Свяжитесь с нами.",
+  "Beskriv hva du prøvde å gjøre, hva som skjedde og hvilken side det gjelder.": "Опишите, что пытались сделать, что произошло и на какой странице.",
+  "NÅR DU SENDER EN HENVENDELSE": "ПРИ ОБРАЩЕНИИ",
+  "Dette hjelper oss å hjelpe deg.": "Это поможет нам быстрее вам помочь.",
+  "Bruk emnefelt som beskriver problemet.": "Укажите тему письма, описывающую проблему.",
+  "Fortell hvilken side og enhet du bruker.": "Укажите страницу и устройство.",
+  "Beskriv trinnene som førte til feilen.": "Опишите действия, приведшие к ошибке.",
+  "Legg gjerne ved et skjermbilde uten sensitive opplysninger.": "По возможности приложите снимок экрана без конфиденциальных данных.",
+  "Personvern først.": "Конфиденциальность прежде всего.",
+  "Ikke send passord, betalingsinformasjon eller andre sensitive personopplysninger på e-post.": "Не отправляйте по электронной почте пароли, платёжные или другие конфиденциальные персональные данные.",
+  "Om denne forhåndsvisningen.": "Об этой предварительной версии.",
+  "Classroom er fortsatt under utvikling. E-post er den tilgjengelige kontaktmåten i denne versjonen. Vi viser ikke til en fast svartid før en egen supportordning er etablert.": "Classroom ещё разрабатывается. В этой версии связь доступна по электронной почте. Фиксированное время ответа будет определено после создания службы поддержки.",
+  "Skjul meny": "Свернуть меню",
+  "Åpne meny": "Развернуть меню",
+  "Elevkonto": "Аккаунт ученика",
+  "AKTIV KONTO": "АКТИВНЫЙ АККАУНТ",
+  "Henter e-postadresse…": "Загрузка адреса электронной почты…",
+  "Kontoinformasjonen hentes automatisk fra den aktive elevkontoen din.": "Данные автоматически загружаются из вашего активного аккаунта ученика.",
+  "Innstillingsmeny": "Меню настроек",
+  "Velg fargetema": "Выбрать тему оформления",
+  "PERSONLIG KONTO": "ЛИЧНЫЙ АККАУНТ",
+  "OPPDATERINGER": "ОБНОВЛЕНИЯ",
+  "Endringer i timeplanen": "Изменения расписания",
+  "Her får du beskjed når læreren avlyser eller flytter en undervisningstime.": "Здесь вы будете получать уведомления об отмене или переносе урока преподавателем.",
+  "Hei": "Здравствуйте",
+  "Her får du oversikt over sangtimene dine, øvelsene og fremgangen din.": "Здесь собраны ваши уроки вокала, упражнения и прогресс.",
+  "TIMEPLAN · OPPDATERINGER": "РАСПИСАНИЕ · ОБНОВЛЕНИЯ",
+  "Endringer i undervisningen": "Изменения занятий",
+  "Her ser du når læreren avlyser eller flytter en time.": "Здесь отображаются отменённые или перенесённые преподавателем уроки.",
+  "Marker alle som lest": "Отметить все как прочитанные",
+  "Min kalender": "Мой календарь",
+  "Alle undervisningstimene dine med læreren din, samlet på ett sted.": "Все ваши занятия с преподавателем в одном месте.",
+  "Undervisning med læreren din": "Занятия с преподавателем",
+  "UNDERVISNINGSTIME": "УРОК",
+  "Time": "Урок",
+  "Laster undervisningspakken": "Загрузка пакета занятий",
+  "Henter oppdatert informasjon fra læreren din.": "Загрузка актуальных данных от преподавателя.",
+  "Meldinger fra læreren": "Сообщения преподавателя",
+  "Ingen nye meldinger": "Нет новых сообщений",
+  "Her vises navnet på læreren når du mottar en melding.": "Здесь появится имя преподавателя, когда вы получите сообщение.",
+  "Åpne meldinger": "Открыть сообщения",
+  "Ingen oppgaver ennå": "Пока нет заданий",
+  "Oppgaver fra læreren din vises her.": "Здесь будут появляться задания преподавателя.",
+  "Timer vises når undervisningen er registrert.": "Уроки появятся после их регистрации.",
+  "ØVELSER": "УПРАЖНЕНИЯ",
+  "Din øvingshistorikk vises her etter hvert.": "Здесь будет появляться история ваших упражнений.",
+  "Materialer deles av læreren din.": "Преподаватель делится с вами материалами.",
+  "AKTIVITET": "АКТИВНОСТЬ",
+  "Din personlige aktivitet vises her.": "Здесь отображается ваша активность.",
+  "Søk i læringsrommet": "Поиск в учебном пространстве",
+  "Søk i Classroom": "Поиск в Classroom",
+  "Oppdateringer fra læreren": "Обновления от преподавателя",
+  "Forrige periode": "Предыдущий период",
+  "Neste periode": "Следующий период",
+  "Kalendervisning": "Вид календаря",
+  "Lukk detaljer": "Закрыть детали",
+  "Lukk": "Закрыть",
+  "Lærerens sosiale medier": "Социальные сети преподавателя",
+  "Personlig oversikt": "Личный обзор",
+  "Min kalender | Melody Voice Classroom": "Мой календарь | Melody Voice Classroom",
+  "LIVE-KONTO": "АКТИВНЫЙ АККАУНТ",
+  "PLANLEGGING · DIN UNDERVISNING": "ПЛАНИРОВАНИЕ · ВАШИ ЗАНЯТИЯ",
+  "Se alle planlagte og tidligere undervisningstimer, med tidspunkt og status.": "Просматривайте запланированные и прошедшие уроки, их время и статус.",
+  "← Til oversikten": "← К обзору",
+  "Din personlige kalender.": "Ваш личный календарь.",
+  "Her vises bare undervisningstimene som er knyttet til din elevkonto og aktive undervisningspakke.": "Здесь отображаются только уроки, связанные с вашим аккаунтом ученика и активным пакетом.",
+  "UNDERVISNINGSPLAN": "ПЛАН ЗАНЯТИЙ",
+  "Dra en kommende time til en annen dato for å finne et nytt tidspunkt.": "Перетащите предстоящий урок на другую дату, чтобы найти новое время.",
+  "Fysisk": "Очно",
+  "↗ Kontakt læreren for å endre en time": "↗ Связаться с преподавателем для изменения урока",
+  "Endring av time": "Изменение урока",
+  "Når du trenger å endre eller flytte en time, send en melding til læreren din. Læreren oppdaterer kalenderen, og endringen vises automatisk her.": "Чтобы изменить или перенести урок, напишите преподавателю. Преподаватель обновит календарь, и изменение автоматически появится здесь.",
+  "Gå til undervisningsrommet ↗": "Перейти в учебную комнату ↗",
+  "Du kan flytte en kommende time ved å dra den til en ny dato i kalenderen.": "Предстоящий урок можно перенести, перетащив его на новую дату в календаре.",
+  "NYTT UNDERVISNINGSTIDSPUNKT": "НОВОЕ ВРЕМЯ УРОКА",
+  "Flytt timen": "Перенести урок",
+  "Ledige klokkeslett": "Свободное время",
+  "Velg tidspunkt": "Выбрать время",
+  "Bekreft nytt tidspunkt": "Подтвердить новое время",
+  "Elevinnlogging | Melody Voice Classroom": "Вход ученика | Melody Voice Classroom",
+  "MELODY VOICE · STUDENT ACCESS": "MELODY VOICE · ВХОД УЧЕНИКА",
+  "Logg inn med e-postadressen du brukte da du godtok invitasjonen fra læreren din.": "Войдите с адресом электронной почты, который использовали для принятия приглашения преподавателя.",
+  "Logg inn som elev": "Войти как ученик",
+  "MITT MATERIELL": "МОИ МАТЕРИАЛЫ",
+  "Noter, øvelser og ressurser fra læreren din — samlet på ett sted.": "Ноты, упражнения и материалы преподавателя — в одном месте.",
+  "Ditt personlige læringsbibliotek.": "Ваша личная учебная библиотека.",
+  "Her finner du materiell læreren din har delt med deg. Du kan også sende inn egne filer til læreren.": "Здесь находятся материалы, которыми поделился преподаватель. Вы также можете отправить ему собственные файлы.",
+  "RESSURSER FRA LÆREREN": "МАТЕРИАЛЫ ПРЕПОДАВАТЕЛЯ",
+  "Mitt materiell.": "Мои материалы.",
+  "Når læreren din deler øvelser, noter eller annet materiell med deg, vises det her.": "Здесь будут появляться упражнения, ноты и другие материалы от преподавателя.",
+  "DEL MED LÆREREN DIN": "ПОДЕЛИТЬСЯ С ПРЕПОДАВАТЕЛЕМ",
+  "Last opp eget materiell.": "Загрузите собственные материалы.",
+  "Send inn noter, lydopptak, videoer eller øvingsfiler som læreren din kan se før neste time.": "Отправьте ноты, аудиозаписи, видео или файлы упражнений, которые преподаватель сможет просмотреть до следующего урока.",
+  "Velg en fil eller dra den hit": "Выберите файл или перетащите его сюда",
+  "PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, lyd, video, bilder og ZIP · maks 50 MB": "PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, аудио, видео, изображения и ZIP · до 50 МБ",
+  "Fag": "Предмет",
+  "Tittel": "Название",
+  "Kommentar til læreren": "Комментарий преподавателю",
+  "Filen deles bare med læreren din.": "Файл доступен только вашему преподавателю.",
+  "Send til læreren ↗": "Отправить преподавателю ↗",
+  "SENDT TIL LÆREREN": "ОТПРАВЛЕНО ПРЕПОДАВАТЕЛЮ",
+  "For eksempel: Øvingsopptak uke 2": "Например: запись упражнения, неделя 2",
+  "Hva ønsker du at læreren skal se på?": "На что преподавателю стоит обратить внимание?",
+  "Meldinger | Melody Voice Classroom": "Сообщения | Melody Voice Classroom",
+  "Din personlige samtale med læreren din.": "Ваш личный разговор с преподавателем.",
+  "DIN LÆRER": "ВАШ ПРЕПОДАВАТЕЛЬ",
+  "LÆRER": "ПРЕПОДАВАТЕЛЬ",
+  "Her kan du skrive direkte til læreren din. Samtalen er bare mellom dere to.": "Здесь можно написать непосредственно преподавателю. Разговор доступен только вам двоим.",
+  "Kobler til Supabase…": "Подключение к Supabase…",
+  "Samtalen synkroniseres automatisk mellom elev- og lærerkontoen din.": "Разговор автоматически синхронизируется между аккаунтами ученика и преподавателя.",
+  "Samtale med læreren": "Разговор с преподавателем",
+  "Native Music Classroom Prototype | Melody Voice": "Музыкальная учебная комната | Melody Voice",
+  "DIGITAL STUDIO": "ЦИФРОВАЯ СТУДИЯ",
+  "PRIVAT UNDERVISNINGSROM": "ПРИВАТНАЯ УЧЕБНАЯ КОМНАТА",
+  "AVSLUTT ↗": "ВЫЙТИ ↗",
+  "Velkommen til": "Добро пожаловать на",
+  "timen.": "урок.",
+  "PRIVAT ØKT": "ПРИВАТНЫЙ СЕАНС",
+  "Sikker tilkobling": "Защищённое соединение",
+  "Klargjør sikker videoforbindelse …": "Подготовка защищённого видеосоединения…",
+  "Fullskjerm": "Полноэкранный режим",
+  "Lukk fullskjerm": "Выйти из полноэкранного режима",
+  "MELODY VOICE SESSION": "ЗАНЯТИЕ MELODY VOICE",
+  "UTVID VIDEO ↗": "РАЗВЕРНУТЬ ВИДЕО ↗",
+  "Kontroller navn, kamera og mikrofon før du går inn i undervisningsrommet.": "Проверьте имя, камеру и микрофон перед входом в учебную комнату.",
+  "Slå på kamera": "Включить камеру",
+  "Slå på mikrofon": "Включить микрофон",
+  "Standard kamera": "Камера по умолчанию",
+  "Standard mikrofon": "Микрофон по умолчанию",
+  "Kamera og mikrofon er avslått til du velger å slå dem på.": "Камера и микрофон выключены, пока вы их не включите.",
+  "Gå inn i undervisningsrommet": "Войти в учебную комнату",
+  "Privat og sikkert rom for eleven og læreren.": "Приватная защищённая комната для ученика и преподавателя.",
+  "Forbereder undervisningsrommet": "Подготовка учебной комнаты",
+  "Kontrollerer tilgang til den planlagte timen …": "Проверка доступа к запланированному уроку…",
+  "Noter.": "Ноты.",
+  "KOBLER TIL …": "ПОДКЛЮЧЕНИЕ…",
+  "VIDEO ↗": "ВИДЕО ↗",
+  "INGEN NOTER": "НЕТ НОТ",
+  "Åpne noter.": "Откройте ноты.",
+  "Velg noter fra biblioteket.": "Выберите ноты из библиотеки.",
+  "AKTIVER PIANOLYD": "ВКЛЮЧИТЬ ЗВУК ПИАНИНО",
+  "PIANOLYD ER AKTIV": "ЗВУК ПИАНИНО ВКЛЮЧЁН",
+  "PIANOLYD ER KLAR": "ПИАНИНО ГОТОВО",
+  "OKTAV": "ОКТАВА",
+  "NYESTE FØRST": "СНАЧАЛА НОВЫЕ",
+  "Det finnes ingen ressurser i elevens bibliotek ennå.": "В библиотеке ученика пока нет материалов.",
+  "Åpner oversikten din når kontorollen er bekreftet": "Открытие обзора после подтверждения роли аккаунта",
+  "Avslutt undervisningsrommet og gå tilbake til din oversikt": "Выйти из учебной комнаты и вернуться к обзору",
+  "Melody Voice digitalt undervisningsrom": "Цифровая учебная комната Melody Voice",
+  "Felles arbeidsområde": "Общее рабочее пространство",
+  "Kontroller undervisningsvinduet": "Управление окном урока",
+  "Åpne undervisningsrommet i fullskjerm": "Открыть учебную комнату на весь экран",
+  "Videorom": "Видеокомната",
+  "Sikker videoforbindelse": "Защищённое видеосоединение",
+  "Felles musikkverktøy": "Общие музыкальные инструменты",
+  "Gå tilbake til video": "Вернуться к видео",
+  "Velg noter fra elevens materialbibliotek": "Выбрать ноты из библиотеки ученика",
+  "Tegneverktøy": "Инструменты рисования",
+  "Penn": "Перо",
+  "Markør": "Маркер",
+  "Rød farge": "Красный цвет",
+  "Rød": "Красный",
+  "Blå farge": "Синий цвет",
+  "Blå": "Синий",
+  "Sort farge": "Чёрный цвет",
+  "Sort": "Чёрный",
+  "Rydd side": "Очистить страницу",
+  "Felles tegneflate over notene": "Общая область рисования на нотах",
+  "Velg synlig pianooktav": "Выбрать видимую октаву пианино",
+  "Forrige oktav": "Предыдущая октава",
+  "Velg startoktav": "Выбрать начальную октаву",
+  "Neste oktav": "Следующая октава",
+  "88-klavers piano. Rull horisontalt for å utforske alle oktavene.": "Пианино с 88 клавишами. Прокручивайте горизонтально для просмотра всех октав.",
+  "Video og eksterne undervisningsressurser": "Видео и внешние учебные ресурсы",
+  "Alle tilgjengelige materialer": "Все доступные материалы",
+  "Ekstern undervisningsressurs": "Внешний учебный ресурс",
+  "Video": "Видео",
+  "Piano": "Фортепиано",
+  "Noter": "Ноты",
+  "Materiell": "Материалы",
+  "Elev": "Ученик",
+  "Slå av mikrofon": "Выключить микрофон",
+  "Slå av kamera": "Выключить камеру",
+  "Velg kamera": "Выбрать камеру",
+  "Velg mikrofon": "Выбрать микрофон",
+  "Forlat møtet": "Покинуть встречу",
+  "Du er tilkoblet det private undervisningsrommet.": "Вы подключены к приватной учебной комнате.",
+  "Tilgang godkjent. Kontroller kamera og mikrofon før du går inn.": "Доступ подтверждён. Проверьте камеру и микрофон перед входом.",
+  "SANNTID TILKOBLET · VENTER PÅ ELEV": "СИНХРОНИЗАЦИЯ ПОДКЛЮЧЕНА · ОЖИДАНИЕ УЧЕНИКА",
+  "Notene er åpne for begge deltakerne.": "Ноты открыты для обоих участников.",
+  "YouTube er klar. Avspillingen synkroniseres med eleven.": "YouTube готов. Воспроизведение синхронизируется с учеником.",
+  "Åpner noter …": "Открытие нот…",
+  "Ingen fil valgt": "Файл не выбран"
+});
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
@@ -1989,63 +2470,64 @@
     }
   }
 
+  const normalize = value => String(value).replace(/\s+/g, ' ').trim();
+  const normalizedDictionaries = Object.fromEntries(['uk','ru'].map(language => [language, new Map(Object.entries(dictionaries[language]).map(([key,value])=>[normalize(key).toLowerCase(),value]))]));
   function translateText(source, language = currentLanguage) {
-    const dictionary = dictionaries[language] || dictionaries.no;
-    return Object.prototype.hasOwnProperty.call(dictionary, source) ? dictionary[source] : source;
-  }
-
-  window.classroomTranslateText = (source) => translateText(source);
-  window.classroomCurrentLanguage = () => currentLanguage;
-  window.classroomRefreshTranslations = () => { translatePageText(currentLanguage); translateAttributes(currentLanguage); translateDynamicLabels(currentLanguage); };
-
-  function translatePageText(language) {
-    const walker = document.createTreeWalker(
-      document.body,
-      4, // NodeFilter.SHOW_TEXT
-      {
-        acceptNode(node) {
-          const parent = node.parentElement;
-          if (!parent || parent.closest('script,style,noscript,svg')) return 2;
-          return node.nodeValue.trim() ? 1 : 2;
-        }
-      }
-    );
-
-    let node;
-    while ((node = walker.nextNode())) {
-      if (!textOriginals.has(node)) textOriginals.set(node, node.nodeValue);
-      const original = textOriginals.get(node);
-      const trimmed = original.trim();
-      const translated = translateText(trimmed, language);
-      const leading = original.match(/^\s*/)?.[0] || '';
-      const trailing = original.match(/\s*$/)?.[0] || '';
-      const next = leading + translated + trailing;
-      if (node.nodeValue !== next) node.nodeValue = next;
+    if(typeof source !== 'string' || language==='no')return source;
+    const dictionary=dictionaries[language];
+    if(!dictionary)return source;
+    if(Object.prototype.hasOwnProperty.call(dictionary,source))return dictionary[source];
+    const clean=normalize(source);
+    const value=normalizedDictionaries[language].get(clean.toLowerCase());
+    if(value!==undefined)return clean.length>1 && clean===clean.toUpperCase() ? value.toLocaleUpperCase(language) : value;
+    // Only translate known numeric UI labels, never arbitrary substrings.
+    const count=clean.match(/^(\d+)\s+(TIMER|TIME|RESSURSER|NYE|MINUTTER|DAGER|ELEVER|MELDINGER|PAKKER)$/i);
+    if(count){
+      const words={uk:{timer:'уроків',time:'урок',ressurser:'матеріалів',nye:'нових',minutter:'хв',dager:'днів',elever:'учнів',meldinger:'повідомлень',pakker:'пакетів'},ru:{timer:'уроков',time:'урок',ressurser:'материалов',nye:'новых',minutter:'мин',dager:'дней',elever:'учеников',meldinger:'сообщений',pakker:'пакетов'}};
+      const label=words[language][count[2].toLowerCase()];
+      return count[1]+' '+(count[2]===count[2].toUpperCase()?label.toLocaleUpperCase(language):label);
     }
+    const page=clean.match(/^SIDE\s+(\d+)\s*\/\s*(\d+)$/i);
+    if(page)return (language==='uk'?'СТОРІНКА':'СТРАНИЦА')+' '+page[1]+' / '+page[2];
+    const loading=clean.match(/^LASTER PIANOLYD\s*…\s*(\d+\/\d+)$/i);
+    if(loading)return (language==='uk'?'ЗАВАНТАЖЕННЯ ЗВУКУ ПІАНІНО… ':'ЗАГРУЗКА ЗВУКА ПИАНИНО… ')+loading[1];
+    return source;
   }
-
-  function translateAttributes(language, scope = document) {
-    const attributes = ['placeholder', 'aria-label', 'title', 'alt'];
-    const selector = '[placeholder],[aria-label],[title],[alt]';
-    const elements = [...scope.querySelectorAll(selector)];
-    if (scope instanceof Element && scope.matches(selector)) elements.unshift(scope);
-    elements.forEach(element => {
-      let saved = attributeOriginals.get(element);
-      if (!saved) {
-        saved = {};
-        attributes.forEach(attribute => {
-          if (element.hasAttribute(attribute)) saved[attribute] = element.getAttribute(attribute);
-        });
-        attributeOriginals.set(element, saved);
-      }
-      attributes.forEach(attribute => {
-        if (Object.prototype.hasOwnProperty.call(saved, attribute)) {
-          const next = translateText(saved[attribute], language);
-          if (element.getAttribute(attribute) !== next) element.setAttribute(attribute, next);
-        }
-      });
-    });
+  const excluded='script,style,noscript,svg,[data-no-i18n],[translate="no"],.message-bubble,textarea,[contenteditable="true"]';
+  function translateTextNode(node,language){
+    if(!node.parentElement||node.parentElement.closest(excluded)||!node.nodeValue.trim())return;
+    const previous=textOriginals.get(node);
+    const original=previous&&node.nodeValue===previous.rendered?previous.source:node.nodeValue;
+    const next=original.replace(/\S[\s\S]*\S|\S/, value=>translateText(value,language));
+    textOriginals.set(node,{source:original,rendered:next});
+    if(node.nodeValue!==next)node.nodeValue=next;
   }
+  function translatePageText(language,scope=document.body){
+    if(!scope)return;
+    const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
+    let node;while((node=walker.nextNode()))translateTextNode(node,language);
+  }
+  const attributes=['placeholder','aria-label','title','alt'];
+  function translateAttribute(element,attribute,language){
+    if(element.closest('[data-no-i18n],[translate="no"]')||!element.hasAttribute(attribute))return;
+    let saved=attributeOriginals.get(element);
+    if(!saved){saved={};attributeOriginals.set(element,saved);}
+    const value=element.getAttribute(attribute),previous=saved[attribute];
+    const source=previous&&value===previous.rendered?previous.source:value;
+    const next=translateText(source,language);
+    saved[attribute]={source,rendered:next};
+    if(value!==next)element.setAttribute(attribute,next);
+  }
+  function translateAttributes(language,scope=document){
+    const selector='[placeholder],[aria-label],[title],[alt]';
+    const elements=[...scope.querySelectorAll(selector)];
+    if(scope instanceof Element&&scope.matches(selector))elements.unshift(scope);
+    for(const element of elements)for(const attribute of attributes)translateAttribute(element,attribute,language);
+  }
+  window.classroomTranslateText=(source)=>translateText(source);
+  window.classroomCurrentLanguage=()=>currentLanguage;
+  window.classroomLocale=()=>({no:'nb-NO',uk:'uk-UA',ru:'ru-RU'})[currentLanguage];
+  window.classroomRefreshTranslations=()=>{translateDynamicLabels(currentLanguage);translatePageText(currentLanguage);translateAttributes(currentLanguage);};
 
   function updateLanguageControl(language) {
     document.querySelectorAll('.language-trigger').forEach(trigger => {
@@ -2065,20 +2547,20 @@
     if (activeLanguageName) {
       activeLanguageName.textContent = ({ no: 'Norsk bokmål', uk: 'Українська', ru: 'Русский' })[language];
     }
-    if (activeLanguageNote) activeLanguageNote.textContent = translateText('Aktivt demospråk', language);
-    if (activeLanguageTag) activeLanguageTag.textContent = translateText('AKTIVT', language);
+    if (activeLanguageNote) activeLanguageNote.textContent = 'Aktivt demospråk';
+    if (activeLanguageTag) activeLanguageTag.textContent = 'AKTIVT';
   }
 
   function translateDynamicLabels(language) {
     const emptySearch = document.getElementById('searchEmpty');
-    if (emptySearch) emptySearch.textContent = translateText('Ingen treff. Prøv et annet søkeord.', language);
+    if (emptySearch) emptySearch.textContent = 'Ingen treff. Prøv et annet søkeord.';
 
     const themeStatus = document.getElementById('themeStatus');
     if (themeStatus) {
       const themeMessage = document.documentElement.dataset.theme === 'dark'
         ? 'Mørkt tema er aktivert og lagret i denne nettleseren.'
         : 'Lyst tema er aktivert og lagret i denne nettleseren.';
-      themeStatus.textContent = translateText(themeMessage, language);
+      themeStatus.textContent = themeMessage;
     }
   }
 
@@ -2104,10 +2586,10 @@
       description.content = translateText(description.dataset.originalContent, language);
     }
 
-    translatePageText(language);
-    translateAttributes(language);
     updateLanguageControl(language);
     translateDynamicLabels(language);
+    translatePageText(language);
+    translateAttributes(language);
     window.classroomRenderCalendar?.();
 
     if (persist) saveLanguage(language);
@@ -2151,39 +2633,18 @@
 
   applyLanguage(readLanguage(), false);
 
-  // Translate calendar rows and other content inserted after the initial page load.
-  const translationObserver = new MutationObserver(records => {
-    if (!currentLanguage || currentLanguage === 'no') return;
-    const addedElements = new Set();
-
-    for (const record of records) {
-      for (const node of record.addedNodes) {
-        const translateAddedText = textNode => {
-          if (!textNode.parentElement || textNode.parentElement.closest('script,style,noscript,svg')) return;
-          if (!textOriginals.has(textNode)) textOriginals.set(textNode, textNode.nodeValue);
-          const original = textOriginals.get(textNode);
-          const trimmed = original.trim();
-          if (!trimmed) return;
-          const leading = original.match(/^\s*/)?.[0] || '';
-          const trailing = original.match(/\s*$/)?.[0] || '';
-          const next = leading + translateText(trimmed, currentLanguage) + trailing;
-          if (textNode.nodeValue !== next) textNode.nodeValue = next;
-        };
-
-        if (node.nodeType === Node.TEXT_NODE) {
-          translateAddedText(node);
-        } else if (node.nodeType === Node.ELEMENT_NODE) {
-          const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-          let child;
-          while ((child = walker.nextNode())) translateAddedText(child);
-          addedElements.add(node);
-        }
+  // Observe both new nodes and changes to existing nodes/attributes. Source and
+  // last rendered value prevent stale translations and observer feedback loops.
+  const translationObserver=new MutationObserver(records=>{
+    for(const record of records){
+      if(record.type==='characterData')translateTextNode(record.target,currentLanguage);
+      else if(record.type==='attributes')translateAttribute(record.target,record.attributeName,currentLanguage);
+      else for(const node of record.addedNodes){
+        if(!node.isConnected)continue;
+        if(node.nodeType===Node.TEXT_NODE)translateTextNode(node,currentLanguage);
+        else if(node.nodeType===Node.ELEMENT_NODE){translatePageText(currentLanguage,node);translateAttributes(currentLanguage,node);}
       }
     }
-
-    for (const element of addedElements) {
-      if (element.isConnected) translateAttributes(currentLanguage, element);
-    }
   });
-  translationObserver.observe(document.body, { childList: true, subtree: true });
+  translationObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:attributes});
 })();
