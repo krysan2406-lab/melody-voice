@@ -95,7 +95,7 @@
 .teacher-settings-heading{margin-bottom:23px;animation:reveal-up .62s cubic-bezier(.2,.7,.2,1) both}
 .teacher-settings-heading h1{font-size:clamp(42px,3.8vw,54px);letter-spacing:-.045em}
 .settings-heading-mark{width:62px;height:62px;background:var(--white);box-shadow:var(--shadow);transition:transform .45s ease,border-color .3s ease}
-.teacher-settings-heading:hover .settings-heading-mark{transform:rotate(-8deg) scale(1.04);border-color:var(--bronze)}
+.teacher-settings-heading:hover .settings-heading-mark{transform:scale(1.04);border-color:var(--bronze)}
 .settings-demo-note{border-radius:5px;background:linear-gradient(110deg,var(--white),var(--cream));box-shadow:0 5px 18px rgba(44,39,32,.025);animation:reveal-up .65s .08s both}
 .teacher-settings-layout{grid-template-columns:238px minmax(0,1fr);gap:21px}
 .teacher-settings-nav{padding:11px;border-radius:5px;box-shadow:0 5px 22px rgba(44,39,32,.035)}
@@ -114,7 +114,7 @@
 .teacher-settings-card-head .eyebrow{font-size:9px;letter-spacing:.17em}
 .teacher-settings-card-head p:last-child{font-size:12px}
 .settings-card-icon{width:39px;height:39px;flex-basis:39px;background:var(--cream);transition:transform .35s ease,background .3s ease}
-.teacher-settings-card:hover .settings-card-icon{transform:rotate(-7deg);background:var(--paper)}
+.teacher-settings-card:hover .settings-card-icon{transform:translateY(-2px) scale(1.06);background:var(--paper)}
 .teacher-profile-preview{border:1px solid var(--line);border-radius:4px;background:linear-gradient(110deg,var(--cream),var(--white))}
 .teacher-settings-avatar{width:52px;height:52px;flex-basis:52px;box-shadow:0 3px 12px rgba(44,39,32,.1)}
 .teacher-field{font-size:11px;letter-spacing:.01em}
@@ -124,7 +124,7 @@
 .teacher-check-card{border-radius:4px;transition:border-color .22s ease,background .22s ease,transform .22s ease,box-shadow .22s ease}
 .teacher-check-card:hover{transform:translateY(-2px);border-color:#cdbb9f;box-shadow:0 7px 18px rgba(44,39,32,.045)}
 .check-symbol{transition:transform .28s ease}
-.teacher-check-card:hover .check-symbol{transform:scale(1.06) rotate(-4deg)}
+.teacher-check-card:hover .check-symbol{transform:scale(1.06)}
 .availability-grid label span{border-radius:3px;transition:color .2s ease,border-color .2s ease,background .2s ease,transform .2s ease}
 .availability-grid label span:hover{transform:translateY(-2px);border-color:var(--bronze)}
 .teacher-setting-toggle{transition:background .2s ease,padding .2s ease}
@@ -184,3 +184,8 @@
 .teacher-settings-nav a>span{display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px;color:var(--bronze)}
 .teacher-settings-nav a>span svg,.settings-card-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .settings-card-icon svg{width:20px;height:20px}
+
+/* Refined non-rotating settings icon hover */
+.settings-card-icon,.settings-heading-mark,.teacher-check-card .check-symbol{transition:transform .45s cubic-bezier(.22,1,.36,1),background-color .35s ease,border-color .35s ease,box-shadow .35s ease}
+.teacher-settings-card:hover .settings-card-icon{border-color:var(--bronze);box-shadow:0 3px 12px rgba(166,138,102,.12)}
+@media(prefers-reduced-motion:reduce){.settings-card-icon,.settings-heading-mark,.teacher-check-card .check-symbol{transition:none!important;transform:none!important}}
