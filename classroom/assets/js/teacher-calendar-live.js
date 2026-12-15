@@ -502,14 +502,30 @@ function refreshPackageOptions() {
   select.innerHTML = '<option value="">Ingen pakke · prøvetime / uten pakke</option>' +
     list.map((pkg) => {
       const reserved = Math.max(0, (state.packageReservations.get(pkg.id) || 0) - (state.lessons.find((lesson) => lesson.id === state.editingLessonId && lesson.package_id === pkg.id) ? 1 : 0));
-      const available = Math.max(0, balanceFor(pkg.id) - reserved);
-      return `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons} timer · ${balanceFor(pkg.id)} igjen · ${available} ledig til planlegging</option>`;
+      const remaining = balanceFor(pkg.id);
+      const available = Math.max(0, remaining - reserved);
+      const used = Math.max(0, Number(pkg.total_lessons) - remaining);
+      return `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons}-pakke · ${used} brukt · ${remaining} igjen · ${available} ledig</option>`;
     }).join("");
-  if (list.some((pkg) => pkg.id === current)) select.value = current;
+
+  // Keep the teacher's explicit choice when it is still valid; otherwise
+  // automatically attach the first eligible package for this student/subject/duration.
+  const preferredPackage = list.find((pkg) => pkg.id === current) || list[0] || null;
+  select.value = preferredPackage?.id || "";
+
   const hint = $("lessonPackageHint");
-  if (hint) hint.textContent = list.length
-    ? "Planlagte timer reserverer en time. Saldoen trekkes først når læreren markerer timen som gjennomført."
-    : "Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
+  if (hint) {
+    if (preferredPackage) {
+      const remaining = balanceFor(preferredPackage.id);
+      const used = Math.max(0, Number(preferredPackage.total_lessons) - remaining);
+      const reserved = Math.max(0, (state.packageReservations.get(preferredPackage.id) || 0) -
+        (state.lessons.find((lesson) => lesson.id === state.editingLessonId && lesson.package_id === preferredPackage.id) ? 1 : 0));
+      const available = Math.max(0, remaining - reserved);
+      hint.textContent = `Автоматично вибрано пакет: ${used} з ${preferredPackage.total_lessons} використано, ${remaining} залишилося, ${available} доступно для планування. Запланований урок резервує одну годину; списання відбувається після позначення уроку як проведеного.`;
+    } else {
+      hint.textContent = "Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
+    }
+  }
 }
 
 function renderStudentOptions() {
