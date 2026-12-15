@@ -1,0 +1,419 @@
+{
+  "project": "melody-voice-classroom-dev",
+  "recordedAt": "2026-12-15",
+  "normalization": "trim trailing whitespace and append newline, Git blob SHA-1",
+  "recorded": [
+    {
+      "version": "20261208120000",
+      "name": "secure_rls_auto_enable_function",
+      "appliedSha": "53f2aa5e4aee1cff587df630655c32b6fb08d344",
+      "repositoryPath": "supabase/migrations/20261208120000_secure_rls_auto_enable_function.sql",
+      "repositorySha": "53f2aa5e4aee1cff587df630655c32b6fb08d344",
+      "exact": true
+    },
+    {
+      "version": "20261208120120",
+      "name": "create_identity_and_studio_tenancy",
+      "appliedSha": "5c6b810634969ad0952138a2526880826716ed9b",
+      "repositoryPath": "supabase/migrations/20261208120120_create_identity_and_studio_tenancy.sql",
+      "repositorySha": "a6269856f2499917d780a38a7ef3baed2a4a97e3",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120120_create_identity_and_studio_tenancy.sql"
+    },
+    {
+      "version": "20261208120138",
+      "name": "harden_studio_creation_rpc",
+      "appliedSha": "4d2a9288154a2053ac1106e0d0c909a6154aa74d",
+      "repositoryPath": "supabase/migrations/20261208120138_harden_studio_creation_rpc.sql",
+      "repositorySha": "e42a732a16ba78c5383aeb7cb761ef36216a2c6a",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120138_harden_studio_creation_rpc.sql"
+    },
+    {
+      "version": "20261208120248",
+      "name": "add_student_profiles_and_private_invitations",
+      "appliedSha": "ca262f4f2e6841214ce99d6d010551a73a932131",
+      "repositoryPath": "supabase/migrations/20261208120248_add_student_profiles_and_private_invitations.sql",
+      "repositorySha": "23ccab164a73a144f70058f2db5665d44c8ec2f9",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120248_add_student_profiles_and_private_invitations.sql"
+    },
+    {
+      "version": "20261208120302",
+      "name": "isolate_teacher_notes_and_index_student_relations",
+      "appliedSha": "36cc3dbe9e65b612f90d92f95f7b07b4978aec83",
+      "repositoryPath": "supabase/migrations/20261208120302_isolate_teacher_notes_and_index_student_relations.sql",
+      "repositorySha": "859e16fb5fa2ae627cc3a78fa66775fa49bec4b8",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120302_isolate_teacher_notes_and_index_student_relations.sql"
+    },
+    {
+      "version": "20261208120331",
+      "name": "index_student_private_note_authors",
+      "appliedSha": "8540a7be3b0054095ba5c19243fcc73cb7a99d30",
+      "repositoryPath": "supabase/migrations/20261208120331_index_student_private_note_authors.sql",
+      "repositorySha": "8540a7be3b0054095ba5c19243fcc73cb7a99d30",
+      "exact": true
+    },
+    {
+      "version": "20261208120459",
+      "name": "add_secure_student_invitation_workflow",
+      "appliedSha": "fcca73416ac890c0f91f3cacf2914e5fa36c7380",
+      "repositoryPath": "supabase/migrations/20261208120459_add_secure_student_invitation_workflow.sql",
+      "repositorySha": "93b672c6c3feb2d00b2768c9d8196c4643abc9e9",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120459_add_secure_student_invitation_workflow.sql"
+    },
+    {
+      "version": "20261208120507",
+      "name": "fix_student_invitation_acceptance_membership_check",
+      "appliedSha": "8322a600dd7cd2c0849d21ab62f19dc2861a4c87",
+      "repositoryPath": "supabase/migrations/20261208120507_fix_student_invitation_acceptance_membership_check.sql",
+      "repositorySha": "37de2ef2df7e64357404b7362aebece0f460f39d",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120507_fix_student_invitation_acceptance_membership_check.sql"
+    },
+    {
+      "version": "20261208120514",
+      "name": "add_invitation_delivery_rollback",
+      "appliedSha": "07734ee10cf3be9db7240d612d035c5ad4beb669",
+      "repositoryPath": "supabase/migrations/20261208120514_add_invitation_delivery_rollback.sql",
+      "repositorySha": "0e38f4e731cf08baa9f6f3a5a7a1895470e98b59",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120514_add_invitation_delivery_rollback.sql"
+    },
+    {
+      "version": "20261208120556",
+      "name": "add_student_invitation_rate_limit",
+      "appliedSha": "d1f23a7ceac9359ef917ca0158acf7ebb2354a87",
+      "repositoryPath": "supabase/migrations/20261208120556_add_student_invitation_rate_limit.sql",
+      "repositorySha": "a4bf9c75b4c82a28768dc4bc30208d475df45f7c",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120556_add_student_invitation_rate_limit.sql"
+    },
+    {
+      "version": "20261208120844",
+      "name": "move_invitation_acceptance_definer_into_private_schema",
+      "appliedSha": "ac16c3a79553fcd2fa5de3d1d595da539d97dc9f",
+      "repositoryPath": "supabase/migrations/20261208120844_move_invitation_acceptance_definer_into_private_schema.sql",
+      "repositorySha": "1ff07f57b60eb701b20d2134ab4fb4fdd64c2bdb",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120844_move_invitation_acceptance_definer_into_private_schema.sql"
+    },
+    {
+      "version": "20261208120902",
+      "name": "store_student_email_for_teacher_roster",
+      "appliedSha": "422b6e7f9e4b942a0223a8c5c68f6f8242b68c27",
+      "repositoryPath": "supabase/migrations/20261208120902_store_student_email_for_teacher_roster.sql",
+      "repositorySha": "8a5fdcb750c62139969e87922af304961238f38c",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208120902_store_student_email_for_teacher_roster.sql"
+    },
+    {
+      "version": "20261208171145",
+      "name": "create_classroom_lessons_packages_and_ledger",
+      "appliedSha": "9b5c9baadbe363fa60ca878d9b41531d973e5724",
+      "repositoryPath": "supabase/migrations/20261208171145_create_classroom_lessons_packages_and_ledger.sql",
+      "repositorySha": "9b5c9baadbe363fa60ca878d9b41531d973e5724",
+      "exact": true
+    },
+    {
+      "version": "20261208172035",
+      "name": "reserve_package_balance_for_scheduled_lessons",
+      "appliedSha": "5af9a9cb0813c23fa770db538c1056b49a0a5bbe",
+      "repositoryPath": "supabase/migrations/20261208172035_reserve_package_balance_for_scheduled_lessons.sql",
+      "repositorySha": "ef3d1dbdea1aba9a475ca6332c6051d8c03c87b7",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208172035_reserve_package_balance_for_scheduled_lessons.sql"
+    },
+    {
+      "version": "20261208172545",
+      "name": "complete_lesson_before_closing_package",
+      "appliedSha": "17658caa5d4c763957a96aede70113fe48841720",
+      "repositoryPath": "supabase/migrations/20261208172545_complete_lesson_before_closing_package.sql",
+      "repositorySha": "fc64bf59e2213e1538ea65d211dcd8a360e0ab57",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208172545_complete_lesson_before_closing_package.sql"
+    },
+    {
+      "version": "20261208174634",
+      "name": "prevent_early_lesson_completion",
+      "appliedSha": "6204ceb90c60d5773d1de53e8d0562820897b2aa",
+      "repositoryPath": "supabase/migrations/20261208174634_prevent_early_lesson_completion.sql",
+      "repositorySha": "6204ceb90c60d5773d1de53e8d0562820897b2aa",
+      "exact": true
+    },
+    {
+      "version": "20261208191138",
+      "name": "add_safe_teacher_lesson_package_editing",
+      "appliedSha": "94994c33c896d0450c43e4fc5f906a300f4982f0",
+      "repositoryPath": "supabase/migrations/20261208191138_add_safe_teacher_lesson_package_editing.sql",
+      "repositorySha": "b287fb7a6ccfeb7b34970ff7b9c691100eb4a67d",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208191138_add_safe_teacher_lesson_package_editing.sql"
+    },
+    {
+      "version": "20261208191321",
+      "name": "enable_live_student_package_and_lesson_updates",
+      "appliedSha": "e23b284f914f6b222a6ffafff3f203c5b9739c17",
+      "repositoryPath": "supabase/migrations/20261208191321_enable_live_student_package_and_lesson_updates.sql",
+      "repositorySha": "e23b284f914f6b222a6ffafff3f203c5b9739c17",
+      "exact": true
+    },
+    {
+      "version": "20261208191450",
+      "name": "allow_unpaid_package_plan_corrections",
+      "appliedSha": "fe031c23695354537ecd9d0abeeaa108be55e391",
+      "repositoryPath": "supabase/migrations/20261208191450_allow_unpaid_package_plan_corrections.sql",
+      "repositorySha": "600835bc24428f187d4a5e7de6159c655e8880c2",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261208191450_allow_unpaid_package_plan_corrections.sql"
+    },
+    {
+      "version": "20261209082303",
+      "name": "create_classroom_messages",
+      "appliedSha": "ec677e8e7085e38ec9c37dd6a88eee3cec8c2ac8",
+      "repositoryPath": "supabase/migrations/20261209082303_create_classroom_messages.sql",
+      "repositorySha": "9b620667f53f9495ec20788fc3cfc8b48774f653",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261209082303_create_classroom_messages.sql"
+    },
+    {
+      "version": "20261209082646",
+      "name": "harden_classroom_message_thread_access",
+      "appliedSha": "a021106231b666250a279b69410a4ad390de6307",
+      "repositoryPath": "supabase/migrations/20261209082646_harden_classroom_message_thread_access.sql",
+      "repositorySha": "a37e74cc198c8af989ec8bc60ff6e04d83831cf8",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261209082646_harden_classroom_message_thread_access.sql"
+    },
+    {
+      "version": "20261209082940",
+      "name": "restrict_classroom_message_trigger_function_execute",
+      "appliedSha": "6667e7d83f279b58b36533f253edc7c17c89cedd",
+      "repositoryPath": "supabase/migrations/20261209082940_restrict_classroom_message_trigger_function_execute.sql",
+      "repositorySha": "a8f6ddbff637e510722842533a9fe8cea172da25",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261209082940_restrict_classroom_message_trigger_function_execute.sql"
+    },
+    {
+      "version": "20261209121553",
+      "name": "create_synchronized_classroom_materials",
+      "appliedSha": "2779642c6d6f8954ad70ad1ae6351324456051fa",
+      "repositoryPath": "supabase/migrations/20261209121553_create_synchronized_classroom_materials.sql",
+      "repositorySha": "7998cef2f54c4d09d6c9b22e086822385c4191b9",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261209121553_create_synchronized_classroom_materials.sql"
+    },
+    {
+      "version": "20261209122237",
+      "name": "fix_classroom_material_assignment_rls_recursion",
+      "appliedSha": "ee74cbd1a8ee3e4c759d76d7a43705e594210124",
+      "repositoryPath": "supabase/migrations/20261209122237_fix_classroom_material_assignment_rls_recursion.sql",
+      "repositorySha": "2218298d00a159c3b374260f47f867f8bca7362b",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261209122237_fix_classroom_material_assignment_rls_recursion.sql"
+    },
+    {
+      "version": "20261209123301",
+      "name": "validate_classroom_material_file_formats",
+      "appliedSha": "e353763951f33ffdeed277d0d41ce1226ba972b3",
+      "repositoryPath": "supabase/migrations/20261209123301_validate_classroom_material_file_formats.sql",
+      "repositorySha": "e353763951f33ffdeed277d0d41ce1226ba972b3",
+      "exact": true
+    },
+    {
+      "version": "20261210090034",
+      "name": "20261210120000_add_teacher_workspace_onboarding",
+      "appliedSha": "56d0f77e152aab8c71306d0dc79286d2a7f3cb00",
+      "repositoryPath": "supabase/migrations/20261210090034_20261210120000_add_teacher_workspace_onboarding.sql",
+      "repositorySha": "56d0f77e152aab8c71306d0dc79286d2a7f3cb00",
+      "exact": true
+    },
+    {
+      "version": "20261210192501",
+      "name": "add_lesson_workspace_tools",
+      "appliedSha": "3ad2515339d4f4521a67e21cdf4936fa001d5a22",
+      "repositoryPath": "supabase/migrations/20261210192501_add_lesson_workspace_tools.sql",
+      "repositorySha": "674af39ec38d3acb4d4c9c765af4e111cf0202a0",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261210192501_add_lesson_workspace_tools.sql"
+    },
+    {
+      "version": "20261210194241",
+      "name": "add_lesson_workspace_stroke_fk_indexes",
+      "appliedSha": "02f95285d16050a2d308c4692bbfceb0dc4b8847",
+      "repositoryPath": "supabase/migrations/20261210194241_add_lesson_workspace_stroke_fk_indexes.sql",
+      "repositorySha": "02f95285d16050a2d308c4692bbfceb0dc4b8847",
+      "exact": true
+    },
+    {
+      "version": "20261210204146",
+      "name": "enable_lesson_workspace_presence",
+      "appliedSha": "58d9fd6d23991db0b15c96feca53276a26e62291",
+      "repositoryPath": "supabase/migrations/20261210204146_enable_lesson_workspace_presence.sql",
+      "repositorySha": "58d9fd6d23991db0b15c96feca53276a26e62291",
+      "exact": true
+    },
+    {
+      "version": "20261211155258",
+      "name": "add_missing_foreign_key_indexes",
+      "appliedSha": "eded6170ab41105aa5d2b0b9b37d6454fe014169",
+      "repositoryPath": "supabase/migrations/20261211155258_add_missing_foreign_key_indexes.sql",
+      "repositorySha": "eded6170ab41105aa5d2b0b9b37d6454fe014169",
+      "exact": true
+    },
+    {
+      "version": "20261213155627",
+      "name": "add_classroom_message_email_notifications",
+      "appliedSha": "2d00052c4f52884845eb11e7d51d6acc04a89d5c",
+      "repositoryPath": "supabase/migrations/20261213155627_add_classroom_message_email_notifications.sql",
+      "repositorySha": "2d00052c4f52884845eb11e7d51d6acc04a89d5c",
+      "exact": true
+    },
+    {
+      "version": "20261213160038",
+      "name": "add_classroom_message_email_notifications",
+      "appliedSha": "f1b162141f5ad000926adc6ed68a51c578be16e2",
+      "repositoryPath": "supabase/migrations/20261213160038_add_classroom_message_email_notifications.sql",
+      "repositorySha": "f1b162141f5ad000926adc6ed68a51c578be16e2",
+      "exact": true
+    },
+    {
+      "version": "20261213160059",
+      "name": "use_vault_token_for_classroom_email_dispatch",
+      "appliedSha": "c16e9441e982248d17d26cab9b8b1508fb5336f8",
+      "repositoryPath": "supabase/migrations/20261213160059_use_vault_token_for_classroom_email_dispatch.sql",
+      "repositorySha": "c16e9441e982248d17d26cab9b8b1508fb5336f8",
+      "exact": true
+    },
+    {
+      "version": "20261213160630",
+      "name": "install_pg_net_in_extensions_schema",
+      "appliedSha": "4663622254f122fa78af08bc36023f895db35df2",
+      "repositoryPath": "supabase/migrations/20261213160630_install_pg_net_in_extensions_schema.sql",
+      "repositorySha": "4663622254f122fa78af08bc36023f895db35df2",
+      "exact": true
+    },
+    {
+      "version": "20261213160636",
+      "name": "consolidate_classroom_message_email_notifications",
+      "appliedSha": "90b706d9ec2b87845bb5bc4357ece0ae4fecc066",
+      "repositoryPath": "supabase/migrations/20261213160636_consolidate_classroom_message_email_notifications.sql",
+      "repositorySha": "90b706d9ec2b87845bb5bc4357ece0ae4fecc066",
+      "exact": true
+    },
+    {
+      "version": "20261213163653",
+      "name": "add_message_email_preferences",
+      "appliedSha": "e71aa644d2e4c023a14336f9d8ac4f25e97c1cb8",
+      "repositoryPath": "supabase/migrations/20261213163653_add_message_email_preferences.sql",
+      "repositorySha": "e71aa644d2e4c023a14336f9d8ac4f25e97c1cb8",
+      "exact": true
+    },
+    {
+      "version": "20261213163758",
+      "name": "cancel_pending_message_emails_on_opt_out_insert",
+      "appliedSha": "47e602695aabc0771cb5c0e4452efcc71a1789e4",
+      "repositoryPath": "supabase/migrations/20261213163758_cancel_pending_message_emails_on_opt_out_insert.sql",
+      "repositorySha": "47e602695aabc0771cb5c0e4452efcc71a1789e4",
+      "exact": true
+    },
+    {
+      "version": "20261213163842",
+      "name": "fix_message_email_outbox_lock_column",
+      "appliedSha": "07f7885318d1ec42197636588c78d7177d0ae7c0",
+      "repositoryPath": "supabase/migrations/20261213163842_fix_message_email_outbox_lock_column.sql",
+      "repositorySha": "07f7885318d1ec42197636588c78d7177d0ae7c0",
+      "exact": true
+    },
+    {
+      "version": "20261213174654",
+      "name": "20261213163900_add_student_subjects_to_profiles_and_invitations",
+      "appliedSha": "f265f253c78da08a2df91913f10ae27a932c0130",
+      "repositoryPath": "supabase/migrations/20261213174654_20261213163900_add_student_subjects_to_profiles_and_invitations.sql",
+      "repositorySha": "f265f253c78da08a2df91913f10ae27a932c0130",
+      "exact": true
+    },
+    {
+      "version": "20261215085025",
+      "name": "add_student_invitation_lesson_defaults",
+      "appliedSha": "a84f98b49f5bacd9eb43afa2934b6460ec322258",
+      "repositoryPath": "supabase/migrations/20261215085025_add_student_invitation_lesson_defaults.sql",
+      "repositorySha": "a84f98b49f5bacd9eb43afa2934b6460ec322258",
+      "exact": true
+    },
+    {
+      "version": "20261215085346",
+      "name": "restrict_student_invitation_details_rpc",
+      "appliedSha": "354eddaed23226c32671c2f62de4f7f22cd71b11",
+      "repositoryPath": "supabase/migrations/20261215085346_restrict_student_invitation_details_rpc.sql",
+      "repositorySha": "354eddaed23226c32671c2f62de4f7f22cd71b11",
+      "exact": true
+    },
+    {
+      "version": "20261215085441",
+      "name": "backfill_student_default_lesson_duration",
+      "appliedSha": "fa466bd3fd4dd12c9a11a253c618a1811563e211",
+      "repositoryPath": "supabase/migrations/20261215085441_backfill_student_default_lesson_duration.sql",
+      "repositorySha": "fa466bd3fd4dd12c9a11a253c618a1811563e211",
+      "exact": true
+    },
+    {
+      "version": "20261215085614",
+      "name": "prefer_student_registration_name",
+      "appliedSha": "b21847de4fddb5d33638156e85ef156ed31a7850",
+      "repositoryPath": "supabase/migrations/20261215085614_prefer_student_registration_name.sql",
+      "repositorySha": "b21847de4fddb5d33638156e85ef156ed31a7850",
+      "exact": true
+    },
+    {
+      "version": "20261215131642",
+      "name": "allow_in_person_lessons",
+      "appliedSha": "5fb1db01f68464efd96879c25d7defadd0c029dc",
+      "repositoryPath": "supabase/migrations/20261215131642_allow_in_person_lessons.sql",
+      "repositorySha": "78b12828012c40dbc028462e075e4be9ea139ae7",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261215131642_allow_in_person_lessons.sql"
+    },
+    {
+      "version": "20261215161720",
+      "name": "index_classroom_email_outbox_recipient",
+      "appliedSha": "513568ccd9d8e0f2fa91ac70278fde7554d70dc4",
+      "repositoryPath": "supabase/migrations/20261215161720_index_classroom_email_outbox_recipient.sql",
+      "repositorySha": "7911027a19c8e3d0ad2dc8ed9b50a59ebe67efd7",
+      "exact": false,
+      "snapshotPath": "supabase/migration-audit/applied/20261215161720_index_classroom_email_outbox_recipient.sql"
+    },
+    {
+      "version": "20261215163525",
+      "name": "harden_lesson_insert_and_column_privileges",
+      "appliedSha": "0aba69b4bdac61bb49a3b696b9e32317f80477df",
+      "repositoryPath": "supabase/migrations/20261215163525_harden_lesson_insert_and_column_privileges.sql",
+      "repositorySha": "0aba69b4bdac61bb49a3b696b9e32317f80477df",
+      "exact": true
+    },
+    {
+      "version": "20261215163559",
+      "name": "rate_limit_student_invitation_lookup",
+      "appliedSha": "b7d2c41dbd1f3f8a28d206c6eb6d69982e446338",
+      "repositoryPath": "supabase/migrations/20261215163559_rate_limit_student_invitation_lookup.sql",
+      "repositorySha": "b7d2c41dbd1f3f8a28d206c6eb6d69982e446338",
+      "exact": true
+    }
+  ],
+  "repositoryOnly": [
+    {
+      "path": "supabase/migrations/20261209113200_create_student_lesson_notifications.sql",
+      "sha": "0a15ab1cc3b1fdf8f8d6094a4429a3c43bc7e581",
+      "liveObjectsVerified": true,
+      "historyRecorded": false
+    },
+    {
+      "path": "supabase/migrations/20261209140000_add_secure_teacher_message_identity_rpc.sql",
+      "sha": "5e935b80b1a654ff6a09cdc13cc4e1b58920c6c3",
+      "liveObjectsVerified": true,
+      "historyRecorded": false
+    }
+  ]
+}
