@@ -1747,6 +1747,53 @@
     "MELODY VOICE · SIKKER KONTO": "MELODY VOICE · ЗАЩИЩЁННЫЙ АККАУНТ"
   });
 
+  Object.assign(dictionaries.uk, {
+    "Varighet per undervisningstime": "Тривалість одного заняття",
+    "Dette blir elevens standardvarighet når du planlegger nye timer.": "Це буде стандартна тривалість занять учня під час планування нових уроків.",
+    "Standard varighet per time": "Стандартна тривалість заняття",
+    "Din undervisningsplan": "Ваш навчальний план",
+    "Læreren har valgt undervisningsfag og varighet for deg. Se planen nedenfor, og fullfør deretter elevprofilen din.": "Викладач обрав для вас напрям навчання та тривалість заняття. Перегляньте план нижче, а потім заповніть свій профіль учня.",
+    "Studio: ": "Студія: ",
+    "Undervisningsfag ikke spesifisert": "Напрям навчання не вказано",
+    "Varighet avtales med læreren": "Тривалість потрібно узгодити з викладачем",
+    "Fullfør registreringen": "Завершити реєстрацію",
+    "Logg inn og godta invitasjon": "Увійти та прийняти запрошення",
+    "Opprett konto og fortsett": "Створити обліковий запис і продовжити",
+    "Telefonnummer (valgfritt)": "Номер телефону (необов’язково)",
+    "Kontaktperson / foresatt (valgfritt)": "Контактна особа / батьки (необов’язково)",
+    "Skriv inn navnet ditt før du fortsetter.": "Вкажіть своє ім’я, перш ніж продовжити.",
+    "Kontroller lengden på profilfeltene og prøv igjen.": "Перевірте довжину заповнених полів профілю та спробуйте ще раз.",
+    "Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.": "Запрошення прийнято. Ваш профіль учня створено, а обліковий запис підключено до студії.",
+    "Invitasjonen kunne ikke verifiseres. Be læreren sende en ny invitasjon.": "Не вдалося перевірити запрошення. Попросіть викладача надіслати нове.",
+    "Invitasjonen er utløpt, allerede brukt eller tilbakekalt. Be læreren sende en ny invitasjon.": "Термін дії запрошення минув, його вже використано або відкликано. Попросіть викладача надіслати нове.",
+    "Bruk den samme e-postadressen som mottok invitasjonen.": "Використовуйте ту саму електронну адресу, на яку надійшло запрошення.",
+    "Kontoen er opprettet. Bekreft e-postadressen din, og åpne lenken på nytt for å fullføre registreringen.": "Обліковий запис створено. Підтвердьте електронну адресу та знову відкрийте посилання, щоб завершити реєстрацію.",
+    "Vi har sendt en bekreftelseslenke til e-posten din. Åpne den for å bekrefte kontoen, og kom deretter tilbake hit for å fullføre registreringen.": "Ми надіслали посилання для підтвердження на вашу пошту. Відкрийте його, підтвердьте обліковий запис, а потім поверніться сюди, щоб завершити реєстрацію."
+  });
+  Object.assign(dictionaries.ru, {
+    "Varighet per undervisningstime": "Продолжительность одного занятия",
+    "Dette blir elevens standardvarighet når du planlegger nye timer.": "Это будет стандартная продолжительность занятий ученика при планировании новых уроков.",
+    "Standard varighet per time": "Стандартная продолжительность занятия",
+    "Din undervisningsplan": "Ваш учебный план",
+    "Læreren har valgt undervisningsfag og varighet for deg. Se planen nedenfor, og fullfør deretter elevprofilen din.": "Преподаватель выбрал для вас направление обучения и продолжительность занятия. Ознакомьтесь с планом ниже, а затем заполните свой профиль ученика.",
+    "Studio: ": "Студия: ",
+    "Undervisningsfag ikke spesifisert": "Направление обучения не указано",
+    "Varighet avtales med læreren": "Продолжительность нужно согласовать с преподавателем",
+    "Fullfør registreringen": "Завершить регистрацию",
+    "Logg inn og godta invitasjon": "Войти и принять приглашение",
+    "Opprett konto og fortsett": "Создать аккаунт и продолжить",
+    "Telefonnummer (valgfritt)": "Номер телефона (необязательно)",
+    "Kontaktperson / foresatt (valgfritt)": "Контактное лицо / родитель (необязательно)",
+    "Skriv inn navnet ditt før du fortsetter.": "Укажите своё имя, прежде чем продолжить.",
+    "Kontroller lengden på profilfeltene og prøv igjen.": "Проверьте длину заполненных полей профиля и попробуйте ещё раз.",
+    "Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.": "Приглашение принято. Ваш профиль ученика создан, а аккаунт подключён к студии.",
+    "Invitasjonen kunne ikke verifiseres. Be læreren sende en ny invitasjon.": "Не удалось проверить приглашение. Попросите преподавателя отправить новое.",
+    "Invitasjonen er utløpt, allerede brukt eller tilbakekalt. Be læreren sende en ny invitasjon.": "Срок действия приглашения истёк, оно уже использовано или отозвано. Попросите преподавателя отправить новое.",
+    "Bruk den samme e-postadressen som mottok invitasjonen.": "Используйте тот же адрес электронной почты, на который пришло приглашение.",
+    "Kontoen er opprettet. Bekreft e-postadressen din, og åpne lenken på nytt for å fullføre registreringen.": "Аккаунт создан. Подтвердите адрес электронной почты и снова откройте ссылку, чтобы завершить регистрацию.",
+    "Vi har sendt en bekreftelseslenke til e-posten din. Åpne den for å bekrefte kontoen, og kom deretter tilbake hit for å fullføre registreringen.": "Мы отправили ссылку для подтверждения на вашу почту. Откройте её, подтвердите аккаунт, а затем вернитесь сюда, чтобы завершить регистрацию."
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
