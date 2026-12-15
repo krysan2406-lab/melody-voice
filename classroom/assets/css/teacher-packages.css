@@ -389,3 +389,21 @@
 :root[data-theme="dark"] .packages-summary-soft>span{color:var(--soft-muted)}
 :root[data-theme="dark"] .packages-summary-soft strong{color:var(--ink)}
 :root[data-theme="dark"] .packages-summary-soft small{color:var(--muted)}
+
+
+/* Give each rolling digit a little vertical breathing room so glyphs from
+   the previous row cannot peek above the active number during the roll. */
+.packages-summary-card strong .package-stat-digit{
+  height:1.16em;
+  line-height:1.16em;
+  overflow:hidden;
+  overflow:clip;
+  contain:paint;
+}
+.packages-summary-card strong .package-stat-reel{
+  line-height:1.16em;
+}
+.packages-summary-card strong .package-stat-reel>span{
+  height:1.16em;
+  line-height:1.16em;
+}
