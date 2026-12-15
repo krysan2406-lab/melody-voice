@@ -584,12 +584,20 @@ $("studentSearch").addEventListener("input", renderStudentSearch);
 $("studentSearchResults").addEventListener("click", (event) => {
   const button = event.target.closest("[data-select-student]");
   if (!button) return;
-  state.selectedStudentId = button.dataset.selectStudent;
+
+  const clickedStudentId = button.dataset.selectStudent;
+  const isAlreadyOpen = state.selectedStudentId === clickedStudentId;
+
+  // Clicking the active student again collapses their personal library.
+  state.selectedStudentId = isAlreadyOpen ? "" : clickedStudentId;
   $("studentSearch").value = "";
-  $("materialSearch").disabled = false;
-  $("subjectFilter").disabled = false;
-  $("statusFilter").disabled = false;
-  $("materialSort").disabled = false;
+
+  const hasSelectedStudent = Boolean(state.selectedStudentId);
+  $("materialSearch").disabled = !hasSelectedStudent;
+  $("subjectFilter").disabled = !hasSelectedStudent;
+  $("statusFilter").disabled = !hasSelectedStudent;
+  $("materialSort").disabled = !hasSelectedStudent;
+
   renderStudentSearch();
   const selected = state.students.find((student) => student.id === state.selectedStudentId);
   renderSelectedStudent(selected);
