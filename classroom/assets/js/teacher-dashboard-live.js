@@ -13,7 +13,7 @@ function initials(name) {
 
 function setText(id, value) {
   const node = $(id);
-  if (node) node.textContent = value;
+  if (node && node.textContent !== String(value)) node.textContent = value;
 }
 
 let welcomeTimer;
@@ -30,8 +30,9 @@ function startWelcomeClock(timezone, user) {
   };
   update();
   clearInterval(welcomeTimer);
-  welcomeTimer = setInterval(update, 1000 * 15);
+  welcomeTimer = setInterval(() => { if (!document.hidden) update(); }, 15000);
   document.addEventListener("visibilitychange", update);
+  window.addEventListener("pagehide", () => { clearInterval(welcomeTimer); document.removeEventListener("visibilitychange", update); }, {once:true});
 }
 
 function renderDashboardStat(element, value) { renderSharedOdometer(element, value); }
@@ -333,7 +334,6 @@ async function loadTeacherDashboard() {
       if (error) throw error;
       students = data || [];
     }
-    renderStudentRows(students);
     renderDashboardStat($("teacherStudentCount"), students.length);
     setText("teacherActiveNavCount", String(students.length));
     setText("teacherStudentTableCount", `Viser ${students.length} ${students.length === 1 ? "aktiv elev" : "aktive elever"}`);
@@ -608,7 +608,7 @@ async function loadTeacherDashboard() {
     if (pill) pill.innerHTML = "<i></i> LIVE-STUDIO";
     const sidebarFooter = document.querySelector(".sidebar-footer span:last-child");
     if (sidebarFooter) sidebarFooter.innerHTML = "TEACHER <b>·</b> LIVE";
-    setText("teacherMaterialCount", "—");
+
 
     document.body.dataset.teacherLiveReady = "true";
   } catch (error) {
