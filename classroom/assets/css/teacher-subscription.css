@@ -214,3 +214,9 @@
 :root[data-theme="dark"] .subscription-interest-button{background:#c1a27a;color:#211f1c;border-color:#c1a27a}
 :root[data-theme="dark"] .subscription-interest-button:hover:not(:disabled){background:#d2b58c}
 :root[data-theme="dark"] .subscription-interest-button:disabled{background:#393329;color:#c5b79f;border-color:#625440}
+
+.subscription-detail-icon svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transform:none}
+.subscription-detail-icon{flex-shrink:0;transition:color .3s ease,border-color .3s ease,background-color .3s ease;transform:none}
+.subscription-detail-card:hover .subscription-detail-icon{transform:none;color:#b99a70;border-color:#b99a70;background:rgba(185,154,112,.08)}
+.subscription-detail-card:hover .subscription-detail-icon svg{transform:none}
+@media(prefers-reduced-motion:reduce){.subscription-detail-icon{transition:none}}
