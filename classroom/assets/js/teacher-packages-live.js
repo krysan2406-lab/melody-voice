@@ -56,10 +56,20 @@ function renderPackageOdometer(element, value) {
   });
   element.innerHTML = reels.join("");
 
+  const rollingReels = [...element.querySelectorAll(".package-stat-reel")];
+  // Establish the starting position before enabling transitions. This avoids
+  // browsers batching the initial and final transforms into one paint.
+  rollingReels.forEach((reel) => {
+    reel.style.transform = "translateY(0)";
+  });
+  rollingReels.forEach((reel) => void reel.getBoundingClientRect());
+
   requestAnimationFrame(() => {
-    element.querySelectorAll(".package-stat-reel").forEach((reel) => {
-      reel.style.transform = `translateY(-${Number(reel.dataset.steps || 0)}em)`;
-      reel.classList.add("is-rolling");
+    requestAnimationFrame(() => {
+      rollingReels.forEach((reel) => {
+        reel.classList.add("is-rolling");
+        reel.style.transform = `translateY(-${Number(reel.dataset.steps || 0)}em)`;
+      });
     });
   });
 }
