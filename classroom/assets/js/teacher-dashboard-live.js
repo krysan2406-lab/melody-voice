@@ -22,8 +22,8 @@ function startWelcomeClock(timezone, user) {
   const metadata = user?.user_metadata || {};
   const name = String(metadata.full_name || metadata.display_name || metadata.name || document.querySelector(".teacher-top-copy strong")?.textContent || "").trim().split(/\s+/)[0];
   let clock;
-  try { clock = new Intl.DateTimeFormat("nb-NO", {timeZone: timezone, hour:"2-digit", hourCycle:"h23"}); }
-  catch { clock = new Intl.DateTimeFormat("nb-NO", {timeZone:"Europe/Oslo", hour:"2-digit", hourCycle:"h23"}); }
+  try { clock = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone: timezone, hour:"2-digit", hourCycle:"h23"}); }
+  catch { clock = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone:"Europe/Oslo", hour:"2-digit", hourCycle:"h23"}); }
   const update = () => {
     const hour = Number(clock.formatToParts(new Date()).find(part => part.type === "hour")?.value);
     const greeting = hour < 5 || hour >= 22 ? "God natt" : hour < 11 ? "God morgen" : hour < 17 ? "God dag" : "God kveld";
@@ -87,12 +87,12 @@ function weekRange(timezone, now = new Date()) {
 
 function formatLocalDate(dateKey, timezone, options) {
   const [year, month, day] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat("nb-NO", { ...options, timeZone: "UTC" })
+  return new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { ...options, timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month - 1, day, 12)));
 }
 
 function formatLocalDateTime(value, timezone, options = { hour: "2-digit", minute: "2-digit" }) {
-  return new Intl.DateTimeFormat("nb-NO", { ...options, timeZone: timezone }).format(new Date(value));
+  return new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { ...options, timeZone: timezone }).format(new Date(value));
 }
 
 
@@ -116,7 +116,7 @@ function shiftMonth(dateKey, amount) {
 
 function monthTitle(dateKey) {
   const [year, month, day] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat("nb-NO", { month: "long", year: "numeric", timeZone: "UTC" })
+  return new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { month: "long", year: "numeric", timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month - 1, day, 12)));
 }
 
@@ -245,7 +245,7 @@ function renderStudentRows(students, packages = [], balances = new Map(), upcomi
       <span><strong>${escapeHtml(name)}</strong></span></span></td>
       <td>${["voice","piano"].filter(subject => student.subjects?.includes(subject)).map(subject => `<span class="student-subject-tag is-${subject}">${subject === "voice" ? "Vokal" : "Piano"}</span>`).join(" ") || '<span class="student-subject-tag">Ikke registrert</span>'}</td>
       <td>${active.length || "—"}</td><td><span class="lesson-balance"><b>${active.length ? active.reduce((sum,p)=>sum+(balances.get(p.id)||0),0) : "—"}</b></span></td>
-      <td>${next ? escapeHtml(new Intl.DateTimeFormat("nb-NO",{timeZone:timezone,dateStyle:"short",timeStyle:"short"}).format(new Date(next.starts_at))) : upcoming === null ? "Kunne ikke hente" : "Ikke planlagt"}</td><td><span class="student-status status-active">AKTIV</span></td>
+      <td>${next ? escapeHtml(new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO",{timeZone:timezone,dateStyle:"short",timeStyle:"short"}).format(new Date(next.starts_at))) : upcoming === null ? "Kunne ikke hente" : "Ikke planlagt"}</td><td><span class="student-status status-active">AKTIV</span></td>
     </tr>`;
   }).join("");
 }

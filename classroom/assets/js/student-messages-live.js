@@ -65,6 +65,7 @@ function renderConversation() {
     wrap.className = "message-bubble-wrap " + (outgoing ? "is-outgoing" : "is-incoming");
     const bubble = document.createElement("div");
     bubble.className = "message-bubble";
+    bubble.setAttribute("translate", "no");
     bubble.textContent = message.body;
     const meta = document.createElement("time");
     meta.textContent = timeOf(message.created_at) + (outgoing && message.read_at ? " · Lest" : "");
