@@ -26,7 +26,8 @@ export function validateWorkspacePayload(event,p,{localId,remoteId,remoteRole,le
   if(!record(p)||!uuid(p.userId)||p.userId===localId||p.userId!==remoteId) return false;
   if(p.role!==undefined && (!role(p.role)||p.role!==remoteRole)) return false;
   switch(event){
-    case "piano-note-on": case "piano-note-off": return midi(p.midi);
+    case "piano-note-on": return midi(p.midi)&&(p.velocity===undefined||(Number.isInteger(p.velocity)&&p.velocity>=1&&p.velocity<=127))&&(p.input===undefined||p.input==="midi");
+    case "piano-note-off": return midi(p.midi);
     case "piano-state": return Array.isArray(p.notes)&&p.notes.length<=88&&p.notes.every(midi);
     case "piano-state-request": case "materials-refresh": case "youtube-state-request": case "workspace-state-request": return true;
     case "workspace-layout": return role(p.role)&&layouts.has(p.layout)&&stamp(p.layoutUpdatedAt);

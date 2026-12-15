@@ -3,7 +3,7 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(self "https://8x8.vc"), microphone=(self "https://8x8.vc"), geolocation=(), payment=(), usb=()
+  Permissions-Policy: camera=(self "https://8x8.vc"), microphone=(self "https://8x8.vc"), geolocation=(), payment=(), usb=(), midi=(self)
   Strict-Transport-Security: max-age=31536000
   Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://esm.sh https://8x8.vc https://*.8x8.vc https://www.youtube.com https://s.ytimg.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://ljnxozzpbbrtwhthjsdi.supabase.co wss://ljnxozzpbbrtwhthjsdi.supabase.co https://ljnxozzpbbrtwhthjsdi.storage.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://esm.sh https://8x8.vc https://*.8x8.vc wss://8x8.vc wss://*.8x8.vc https://*.jitsi.net wss://*.jitsi.net https://www.youtube.com https://*.googlevideo.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; frame-src https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'

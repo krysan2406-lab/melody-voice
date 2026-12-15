@@ -17,8 +17,8 @@
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=b51dc866fb54">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=b7987c54ed85">
   <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-piano2">
-  <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261215-prejoin2">
-  <script src="./assets/js/language.js?v=20261215-prejoin1" defer></script>
+  <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261215-midi1">
+  <script src="./assets/js/language.js?v=20261215-midi1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
 </head>
@@ -209,6 +209,14 @@
                 <button type="button" id="studio-piano-next-octave" aria-label="Neste oktav">→</button>
               </div>
             </div>
+            <details class="studio-midi-settings">
+              <summary><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v14m0-14-3 3m3-3 3 3M12 13l-5-4V6m5 9 5-4V8"/><circle cx="12" cy="19" r="2"/></svg><span>MIDI</span></summary>
+              <div class="studio-midi-controls">
+                <button type="button" id="studio-midi-connect" data-connected="false">Koble til MIDI</button>
+                <select id="studio-midi-device" aria-label="Velg MIDI-enhet" hidden disabled></select>
+                <small id="studio-midi-status" role="status" aria-live="polite">MIDI er ikke tilkoblet.</small>
+              </div>
+            </details>
             <div class="studio-piano-keyboard" id="studio-piano-keyboard" role="group" aria-label="88-klavers piano. Rull horisontalt for å utforske alle oktavene.">
               <div class="studio-piano-keys" id="studio-piano-keys"></div>
             </div>
@@ -306,6 +314,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261215-compact1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261215-midi1"></script>
 </body>
 </html>

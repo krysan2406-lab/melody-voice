@@ -4,6 +4,16 @@
 
   const dictionaries = {
   "no": {
+    "Koble til MIDI": "Koble til MIDI",
+    "Koble fra MIDI": "Koble fra MIDI",
+    "Velg MIDI-enhet": "Velg MIDI-enhet",
+    "MIDI er ikke tilkoblet.": "MIDI er ikke tilkoblet.",
+    "Bruk Chrome eller Edge på en datamaskin for MIDI.": "Bruk Chrome eller Edge på en datamaskin for MIDI.",
+    "Venter på MIDI-tillatelse …": "Venter på MIDI-tillatelse …",
+    "MIDI-tilgang ble ikke gitt. Kontroller nettlesertillatelsene.": "MIDI-tilgang ble ikke gitt. Kontroller nettlesertillatelsene.",
+    "Ingen MIDI-enheter funnet. Koble til instrumentet.": "Ingen MIDI-enheter funnet. Koble til instrumentet.",
+    "Velg MIDI-enhet.": "Velg MIDI-enhet.",
+    "MIDI tilkoblet · Melody Voice Piano": "MIDI tilkoblet · Melody Voice Piano",
     "Gjør deg klar til timen.": "Gjør deg klar til timen.",
     "Kameraet er av": "Kameraet er av",
     "Forhåndsvisning": "Forhåndsvisning",
@@ -91,6 +101,16 @@
     "timer": "timer"
   },
   "uk": {
+    "Koble til MIDI": "Підключити MIDI",
+    "Koble fra MIDI": "Відключити MIDI",
+    "Velg MIDI-enhet": "Виберіть MIDI-пристрій",
+    "MIDI er ikke tilkoblet.": "MIDI не підключено.",
+    "Bruk Chrome eller Edge på en datamaskin for MIDI.": "Для MIDI використовуйте Chrome або Edge на комп’ютері.",
+    "Venter på MIDI-tillatelse …": "Очікуємо дозволу MIDI…",
+    "MIDI-tilgang ble ikke gitt. Kontroller nettlesertillatelsene.": "Доступ до MIDI не надано. Перевірте дозволи браузера.",
+    "Ingen MIDI-enheter funnet. Koble til instrumentet.": "MIDI-пристроїв не знайдено. Підключіть інструмент.",
+    "Velg MIDI-enhet.": "Виберіть MIDI-пристрій.",
+    "MIDI tilkoblet · Melody Voice Piano": "MIDI підключено · Melody Voice Piano",
     "Gjør deg klar til timen.": "Підготуйтеся до уроку.",
     "Kameraet er av": "Камеру вимкнено",
     "Forhåndsvisning": "Попередній перегляд",
@@ -687,6 +707,16 @@
 
   },
   "ru": {
+    "Koble til MIDI": "Подключить MIDI",
+    "Koble fra MIDI": "Отключить MIDI",
+    "Velg MIDI-enhet": "Выберите MIDI-устройство",
+    "MIDI er ikke tilkoblet.": "MIDI не подключено.",
+    "Bruk Chrome eller Edge på en datamaskin for MIDI.": "Для MIDI используйте Chrome или Edge на компьютере.",
+    "Venter på MIDI-tillatelse …": "Ожидаем разрешения MIDI…",
+    "MIDI-tilgang ble ikke gitt. Kontroller nettlesertillatelsene.": "Доступ к MIDI не предоставлен. Проверьте разрешения браузера.",
+    "Ingen MIDI-enheter funnet. Koble til instrumentet.": "MIDI-устройства не найдены. Подключите инструмент.",
+    "Velg MIDI-enhet.": "Выберите MIDI-устройство.",
+    "MIDI tilkoblet · Melody Voice Piano": "MIDI подключено · Melody Voice Piano",
     "Gjør deg klar til timen.": "Подготовьтесь к уроку.",
     "Kameraet er av": "Камера выключена",
     "Forhåndsvisning": "Предпросмотр",

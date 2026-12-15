@@ -1,7 +1,8 @@
+import { createMidiInput } from "./core/midi-input.js?v=20261215-midi1";
 import { bindPianoKeyboard } from "./core/piano-keyboard.js?v=20261215-piano1";
 import { renderScoreLibrary, bindScoreLibrary } from "./core/score-library.js?v=20261215-score1";
 import { escapeHtml as escapeMaterialHtml } from "./core/security.js";
-import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js";
+import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js?v=20261215-midi1";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
 import { createMaterialId, makeMaterialStoragePath, inspectMaterialFile, uploadMaterialFile, downloadMaterialFile, formatMaterialSize, materialTypeLabel, materialIcon, explainMaterialError } from "./classroom-materials-common.js";
@@ -63,6 +64,8 @@ const state = {
   activeNotes: new Map(),
   locallyHeldNotes: new Set(),
   localNoteSources: new Map(),
+  midiInput: null,
+  midiObserver: null,
   audioLoadPromise: null,
   remoteVisualNotes: new Set(),
   remoteActiveStrokes: new Map(),
@@ -579,7 +582,8 @@ async function connectWorkspaceChannel() {
       const payload = channelPayload(message);
       if (payload.userId && payload.userId !== state.userId && isValidPianoNote(payload.midi)) {
         if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, true);
-        else playRemoteNote(payload.midi, payload.userId);
+        else playRemoteNote(payload.midi, payload.userId, payload.velocity);
+        if(payload.input==="midi")revealMidiKey(payload.midi);
       }
     }))
     .on("broadcast", { event: "piano-note-off" }, incoming("piano-note-off", (message) => {
@@ -1473,13 +1477,13 @@ function setRemoteNoteVisual(midi, sourceUserId, pressed) {
   syncPressedKey(note);
 }
 
-function playTone(midi, sourceUserId = state.userId) {
+function playTone(midi, sourceUserId = state.userId, velocity = 92) {
   if (!state.audioEnabled || !state.pianoInstrument || !Number.isInteger(Number(midi))) return;
   const note = Number(midi);
   const stopId = `${sourceUserId}:${note}`;
   try {
     if (state.activeNotes.has(stopId)) return;
-    state.pianoInstrument.start({ note, stopId, velocity: 92 });
+    state.pianoInstrument.start({ note, stopId, velocity: Math.max(1,Math.min(127,Number(velocity)||92)) });
     state.activeNotes.set(stopId, true);
     syncPressedKey(note);
   } catch (error) {
@@ -1487,9 +1491,9 @@ function playTone(midi, sourceUserId = state.userId) {
   }
 }
 
-function playRemoteNote(midi, sourceUserId) {
+function playRemoteNote(midi, sourceUserId, velocity = 92) {
   if (!state.audioEnabled || !state.pianoInstrument || !sourceUserId) return;
-  playTone(Number(midi), sourceUserId);
+  playTone(Number(midi), sourceUserId, velocity);
 }
 
 function releaseNote(midi, sourceUserId = state.userId) {
@@ -1502,7 +1506,7 @@ function releaseNote(midi, sourceUserId = state.userId) {
   syncPressedKey(note);
 }
 
-async function pianoNoteOn(midi, announce = true, source = "pointer") {
+async function pianoNoteOn(midi, announce = true, source = "pointer", velocity = 92) {
   const note=Number(midi);
   if(!isValidPianoNote(note)||state.destroyed)return;
   const sources=state.localNoteSources.get(note)||new Set();
@@ -1513,8 +1517,8 @@ async function pianoNoteOn(midi, announce = true, source = "pointer") {
   if(alreadyHeld)return;
   const ready=state.audioEnabled&&state.audioContext?.state==="running" || await ensureAudio();
   if(!ready||state.localNoteSources.get(note)!==sources||!state.locallyHeldNotes.has(note)||state.destroyed)return;
-  playTone(note,state.userId);
-  if(announce)await broadcastPiano("piano-note-on",{midi:note,userId:state.userId});
+  playTone(note,state.userId,velocity);
+  if(announce)await broadcastPiano("piano-note-on",{midi:note,userId:state.userId,velocity,...(source.startsWith("midi:")?{input:"midi"}:{})});
 }
 
 async function pianoNoteOff(midi, announce = true, source = "pointer") {
@@ -1699,6 +1703,61 @@ function buildPiano() {
   const pianoResizeObserver=new ResizeObserver(resizePiano);
   pianoResizeObserver.observe(viewport);
   state.pianoResizeObserver = pianoResizeObserver;
+}
+
+
+function revealMidiKey(midi){
+  const viewport=$("studio-piano-keyboard"),panel=$("studio-piano-panel");
+  if(!viewport||panel?.hidden||panel?.inert||!viewport.clientWidth)return;
+  const key=viewport.querySelector('[data-midi="'+Number(midi)+'"]');
+  if(!key)return;
+  const rect=key.getBoundingClientRect(),view=viewport.getBoundingClientRect();
+  if(rect.left<view.left||rect.right>view.right){
+    viewport.scrollLeft+=rect.left-view.left-Math.max(0,(viewport.clientWidth-rect.width)/2);
+  }
+}
+function attachMidiInput(){
+  const button=$("studio-midi-connect"),select=$("studio-midi-device"),status=$("studio-midi-status"),panel=$("studio-piano-panel");
+  if(!button||!select||!status||!panel)return;
+  const labels={
+    idle:"MIDI er ikke tilkoblet.",
+    unsupported:"Bruk Chrome eller Edge på en datamaskin for MIDI.",
+    requesting:"Venter på MIDI-tillatelse …",
+    denied:"MIDI-tilgang ble ikke gitt. Kontroller nettlesertillatelsene.",
+    empty:"Ingen MIDI-enheter funnet. Koble til instrumentet.",
+    choose:"Velg MIDI-enhet.",
+    connected:"MIDI tilkoblet · Melody Voice Piano"
+  };
+  const controller=createMidiInput({
+    enabled:()=>!state.destroyed&&!panel.hidden&&!panel.inert&&!document.hidden,
+    onNote:(note,velocity,source)=>{revealMidiKey(note);pianoNoteOn(note,true,source,velocity);},
+    onRelease:(note,source)=>pianoNoteOff(note,true,source),
+    onChange:info=>{
+      status.textContent=labels[info.status]||labels.idle;
+      const active=["connected","empty","choose"].includes(info.status);
+      button.textContent=active?"Koble fra MIDI":"Koble til MIDI";
+      button.dataset.connected=String(active);
+      button.disabled=info.pending||!info.supported;
+      select.replaceChildren(new Option("Velg MIDI-enhet",""));
+      for(const port of info.devices)select.add(new Option(port.name,port.id));
+      select.value=info.selectedId;
+      select.hidden=!active||!info.devices.length;
+      select.disabled=!active;
+    }
+  });
+  state.midiInput=controller;
+  if(!controller.supported){button.disabled=true;status.textContent=labels.unsupported;}
+  listen(button,"click",()=>{
+    if(button.dataset.connected==="true"){controller.disconnect();return;}
+    const permission=controller.connect();
+    ensureAudio().catch(()=>{});
+    permission.catch(()=>{});
+  });
+  listen(select,"change",()=>controller.select(select.value));
+  const observer=new MutationObserver(()=>{if(panel.hidden||panel.inert)controller.releaseAll();});
+  observer.observe(panel,{attributes:true,attributeFilter:["hidden","inert"]});
+  state.midiObserver=observer;
+  listen(document,"visibilitychange",()=>{if(document.hidden)controller.releaseAll();});
 }
 
 function attachKeyboardShortcuts() {
@@ -1929,6 +1988,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
   buildPiano();
   attachEvents();
   state.removeKeyboardShortcuts = attachKeyboardShortcuts();
+  attachMidiInput();
   watchViewerResize();
   setTool("pen");
   setColor(state.color);
@@ -1994,6 +2054,8 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
     },
     destroy() {
       if (state.destroyed) return;
+      state.midiObserver?.disconnect();
+      state.midiInput?.destroy();
       state.destroyed = true;
       state.listeners?.destroy();
       state.pianoResizeObserver?.disconnect();
