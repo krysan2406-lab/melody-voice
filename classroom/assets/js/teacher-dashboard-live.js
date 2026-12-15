@@ -1,3 +1,4 @@
+import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
 import { loadActivePackages, loadUpcomingLessons } from "./teacher-data.js";
@@ -213,23 +214,13 @@ function calendarVisibleRange(state) {
 async function fetchLessonsBetween(studioId, startDate, endDateExclusive, timezone) {
   const start = localDateTimeToUtc(startDate, "00:00", timezone);
   const end = localDateTimeToUtc(endDateExclusive, "00:00", timezone);
-  const pageSize = 500;
-  const lessons = [];
-
-  for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await supabase.from("lessons")
-      .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status")
-      .eq("studio_id", studioId)
-      .gte("starts_at", start)
-      .lt("starts_at", end)
-      .order("starts_at", { ascending: true })
-      .order("id", { ascending: true })
-      .range(offset, offset + pageSize - 1);
-    if (error) throw error;
-    lessons.push(...(data || []));
-    if (!data || data.length < pageSize) break;
-  }
-  return lessons;
+  return readPages(() => supabase.from("lessons")
+    .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status")
+    .eq("studio_id", studioId)
+    .gte("starts_at", start)
+    .lt("starts_at", end)
+    .order("starts_at", { ascending: true })
+    .order("id", { ascending: true }));
 }
 
 
@@ -537,13 +528,14 @@ async function loadTeacherDashboard() {
     calendarFallbackTimer = window.setInterval(() => {
       if (document.visibilityState === "visible") refreshCurrentCalendarData();
     }, 90000);
-    window.addEventListener("pagehide", () => {
+    window.addEventListener("pagehide", event => {
+      if (event.persisted) return;
       if (calendarRealtimeTimer) window.clearTimeout(calendarRealtimeTimer);
       if (calendarFallbackTimer) window.clearInterval(calendarFallbackTimer);
       if (calendarRealtimeChannel) supabase.removeChannel(calendarRealtimeChannel);
       window.removeEventListener("focus", refreshCurrentCalendarData);
       document.removeEventListener("visibilitychange", handleCalendarVisibility);
-    }, { once: true });
+    });
 
     const activePackages = packages.filter((pkg) => pkg.status === "active" && pkg.payment_status === "paid" && (balances.get(pkg.id) || 0) > 0);
     const endingPackages = activePackages.filter((pkg) => balances.get(pkg.id) === 1);

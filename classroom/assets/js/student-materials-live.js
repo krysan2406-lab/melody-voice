@@ -1,3 +1,4 @@
+import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 import {
@@ -95,12 +96,10 @@ async function loadMaterials() {
   try {
     do {
       state.refreshPending = false;
-      const { data, error } = await supabase.from("classroom_materials")
+      const data = await readPages(() => supabase.from("classroom_materials")
         .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, resource_type, file_name, mime_type, file_size_bytes, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
         .eq("studio_id", state.context.studioId)
-        .order("created_at", { ascending: false })
-        .limit(300);
-      if (error) throw error;
+        .order("created_at", { ascending: false }).order("id"));
       state.materials = data || [];
       render();
     } while (state.refreshPending);

@@ -1,3 +1,4 @@
+import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
 import { supabase } from "./core/supabase-client.js";
@@ -150,14 +151,12 @@ async function loadStudentLessons() {
   if (!state.student || state.loading) return;
   state.loading = true;
   try {
-    const { data, error } = await supabase
+    const data = await readPages(() => supabase
       .from("lessons")
       .select("id, student_profile_id, subject, starts_at, duration_minutes, delivery_mode, location, topic, status, package_id")
       .eq("studio_id", state.studioId)
       .eq("student_profile_id", state.student.id)
-      .order("starts_at", { ascending: true })
-      .limit(1000);
-    if (error) throw error;
+      .order("starts_at", { ascending: true }).order("id"));
     state.lessons = normalizeLessons(data);
     render();
   } finally {
@@ -184,12 +183,10 @@ async function loadStudentPackages() {
   const ids = rows.map((pkg) => pkg.id);
   let ledger = [];
   if (ids.length) {
-    const { data, error } = await supabase.from("lesson_package_ledger")
+    ledger = await readInBatches(ids, batch => supabase.from("lesson_package_ledger")
       .select("package_id, entry_type, quantity")
       .eq("studio_id", state.studioId)
-      .in("package_id", ids);
-    if (error) throw error;
-    ledger = data || [];
+      .in("package_id", batch).order("id"));
   }
   const balances = new Map();
   for (const entry of ledger) {

@@ -1,3 +1,4 @@
+import { readPages, readInBatches } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
 
@@ -265,37 +266,33 @@ async function loadData() {
     state.students = [];
   }
 
-  const { data: packages, error: packageError } = await supabase
+  const packages = await readPages(() => supabase
     .from("lesson_packages")
     .select("id, student_profile_id, subject, duration_minutes, total_lessons, payment_status, status, price_amount, currency, purchased_at, created_at")
     .eq("studio_id", state.studioId)
-    .order("created_at", { ascending: false })
-    .limit(500);
-  if (packageError) throw packageError;
-  state.packages = packages || [];
+    .order("created_at", { ascending: false }).order("id"));
+  state.packages = packages;
 
   state.reservations = new Map();
-  const { data: plannedLessons, error: plannedError } = await supabase
+  const plannedLessons = await readPages(() => supabase
     .from("lessons")
     .select("package_id")
     .eq("studio_id", state.studioId)
     .eq("status", "scheduled")
-    .not("package_id", "is", null);
-  if (plannedError) throw plannedError;
-  for (const lesson of plannedLessons || []) {
+    .not("package_id", "is", null).order("id"));
+  for (const lesson of plannedLessons) {
     state.reservations.set(lesson.package_id, (state.reservations.get(lesson.package_id) || 0) + 1);
   }
 
   state.balances = new Map();
   const packageIds = state.packages.map((pkg) => pkg.id);
   if (packageIds.length) {
-    const { data: ledger, error } = await supabase
+    const ledger = await readInBatches(packageIds, batch => supabase
       .from("lesson_package_ledger")
       .select("package_id, entry_type, quantity")
       .eq("studio_id", state.studioId)
-      .in("package_id", packageIds);
-    if (error) throw error;
-    for (const entry of ledger || []) {
+      .in("package_id", batch).order("id"));
+    for (const entry of ledger) {
       const current = state.balances.get(entry.package_id) || 0;
       state.balances.set(entry.package_id,
         current + (entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity)));

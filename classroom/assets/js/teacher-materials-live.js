@@ -1,3 +1,4 @@
+import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
 import {
@@ -342,17 +343,6 @@ async function deleteMaterial(id) {
     setFeedback(explainMaterialError(error), true);
   }
 }
-async function fetchAllRows(buildQuery, pageSize) {
-  const rows = [];
-  for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await buildQuery().range(offset, offset + pageSize - 1);
-    if (error) throw error;
-    const page = data || [];
-    rows.push(...page);
-    if (page.length < pageSize) break;
-  }
-  return rows;
-}
 
 async function loadMaterials() {
   if (state.loading) {
@@ -364,12 +354,12 @@ async function loadMaterials() {
     do {
       state.refreshPending = false;
       const [materials, assignments] = await Promise.all([
-        fetchAllRows(() => supabase.from("classroom_materials")
+        readPages(() => supabase.from("classroom_materials")
           .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, resource_type, file_name, mime_type, file_size_bytes, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
           .eq("studio_id", state.studioId)
           .order("created_at", { ascending: false })
           .order("id", { ascending: true }), 500),
-        fetchAllRows(() => supabase.from("classroom_material_assignments")
+        readPages(() => supabase.from("classroom_material_assignments")
           .select("studio_id, material_id, student_profile_id")
           .eq("studio_id", state.studioId)
           .order("material_id", { ascending: true })
@@ -555,9 +545,8 @@ async function initialize() {
     const sidebarStatus = document.querySelector(".sidebar-footer span:last-child");
     if (sidebarStatus) sidebarStatus.innerHTML = "TEACHER <b>·</b> LIVE";
     const navCount = $("teacherActiveNavCount");
-    if (navCount) navCount.textContent = String(state.students.length).padStart(2, "0");
+    if (navCount) navCount.textContent = String(state.students.length);
 
-    renderStudentSearch();
     renderStudentSearch();
     await loadMaterials();
     const channel = supabase.channel("teacher-materials:" + state.studioId)

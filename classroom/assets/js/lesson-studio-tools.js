@@ -1,3 +1,4 @@
+import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
 import { createMaterialId, makeMaterialStoragePath, inspectMaterialFile, uploadMaterialFile, downloadMaterialFile, formatMaterialSize, materialTypeLabel, materialIcon, explainMaterialError } from "./classroom-materials-common.js";
 import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-3";
@@ -835,17 +836,6 @@ function renderRoomMaterialLibrary() {
   }).join("");
 }
 
-async function fetchAllMaterialRows(buildQuery, pageSize = 500) {
-  const rows = [];
-  for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await buildQuery().range(offset, offset + pageSize - 1);
-    if (error) throw error;
-    const page = data || [];
-    rows.push(...page);
-    if (page.length < pageSize) break;
-  }
-  return rows;
-}
 
 async function loadAvailableMaterials() {
   const select = $("studio-material-select");
@@ -861,12 +851,12 @@ async function loadAvailableMaterials() {
   }
 
   const [allMaterials, assignmentRows] = await Promise.all([
-    fetchAllMaterialRows(() => supabase.from("classroom_materials")
+    readPages(() => supabase.from("classroom_materials")
       .select("id, studio_id, student_profile_id, uploaded_by, uploader_role, title, description, subject, category, file_name, mime_type, file_size_bytes, resource_type, storage_path, external_url, is_published, share_with_all, reviewed_at, created_at, updated_at")
       .eq("studio_id", studioId)
       .order("created_at", { ascending: false })
       .order("id", { ascending: true }), 500),
-    fetchAllMaterialRows(() => supabase.from("classroom_material_assignments")
+    readPages(() => supabase.from("classroom_material_assignments")
       .select("material_id, student_profile_id")
       .eq("studio_id", studioId)
       .eq("student_profile_id", studentProfileId)

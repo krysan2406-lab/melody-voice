@@ -1,3 +1,4 @@
+import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
 import { supabase } from "./core/supabase-client.js";
@@ -234,28 +235,24 @@ async function loadStudioContext() {
 }
 
 async function loadCalendarData() {
-  const [packageResult, lessonResult, historyResult] = await Promise.all([
-    supabase.from("lesson_packages")
+  const [packages, lessons, historyResult] = await Promise.all([
+    readPages(() => supabase.from("lesson_packages")
       .select("id, studio_id, student_profile_id, subject, duration_minutes, total_lessons, payment_status, status, price_amount, currency, purchased_at, created_at")
       .eq("studio_id", state.studioId)
-      .order("created_at", { ascending: false })
-      .limit(300),
-    supabase.from("lessons")
+      .order("created_at", { ascending: false }).order("id")),
+    readPages(() => supabase.from("lessons")
       .select("id, studio_id, student_profile_id, teacher_user_id, package_id, subject, starts_at, duration_minutes, delivery_mode, location, topic, status, cancelled_at, completed_at, created_at")
       .eq("studio_id", state.studioId)
-      .order("starts_at", { ascending: true })
-      .limit(1000),
+      .order("starts_at", { ascending: true }).order("id")),
     supabase.from("lesson_history")
       .select("id, lesson_id, student_profile_id, actor_user_id, event_type, previous_values, new_values, created_at")
       .eq("studio_id", state.studioId)
       .order("created_at", { ascending: false })
       .limit(120)
   ]);
-  if (packageResult.error) throw packageResult.error;
-  if (lessonResult.error) throw lessonResult.error;
   if (historyResult.error) throw historyResult.error;
-  state.packages = packageResult.data || [];
-  state.lessons = lessonResult.data || [];
+  state.packages = packages;
+  state.lessons = lessons;
   state.history = historyResult.data || [];
   state.packageReservations = new Map();
   for (const lesson of state.lessons) {
@@ -267,13 +264,12 @@ async function loadCalendarData() {
   const packageIds = state.packages.map((item) => item.id);
   state.packageBalances = new Map();
   if (packageIds.length) {
-    const { data: entries, error } = await supabase
+    const entries = await readInBatches(packageIds, batch => supabase
       .from("lesson_package_ledger")
       .select("package_id, entry_type, quantity")
       .eq("studio_id", state.studioId)
-      .in("package_id", packageIds);
-    if (error) throw error;
-    for (const entry of entries || []) {
+      .in("package_id", batch).order("id"));
+    for (const entry of entries) {
       const current = state.packageBalances.get(entry.package_id) || 0;
       state.packageBalances.set(entry.package_id, current +
         (entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity)));
