@@ -4,6 +4,11 @@
 
   const dictionaries = {
   "no": {
+    "Velg noter …": "Velg noter …",
+    "Last opp noter": "Last opp noter",
+    "Forrige side": "Forrige side",
+    "Neste side": "Neste side",
+    "Tilgjengelige PDF-noter": "Tilgjengelige PDF-noter",
     "Kun kameraer": "Kun kameraer",
     "Noter og sang": "Noter og sang",
     "Kameraer + noter": "Kameraer + noter",
@@ -70,6 +75,11 @@
     "timer": "timer"
   },
   "uk": {
+    "Velg noter …": "Виберіть ноти…",
+    "Last opp noter": "Завантажити ноти",
+    "Forrige side": "Попередня сторінка",
+    "Neste side": "Наступна сторінка",
+    "Tilgjengelige PDF-noter": "Доступні PDF-ноти",
     "Kun kameraer": "Лише камери",
     "Noter og sang": "Ноти й вокал",
     "Kameraer + noter": "Камери + ноти",
@@ -645,6 +655,11 @@
 
   },
   "ru": {
+    "Velg noter …": "Выберите ноты…",
+    "Last opp noter": "Загрузить ноты",
+    "Forrige side": "Предыдущая страница",
+    "Neste side": "Следующая страница",
+    "Tilgjengelige PDF-noter": "Доступные PDF-ноты",
     "Kun kameraer": "Только камеры",
     "Noter og sang": "Ноты и вокал",
     "Kameraer + noter": "Камеры + ноты",

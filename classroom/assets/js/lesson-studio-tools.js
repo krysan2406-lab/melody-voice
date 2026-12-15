@@ -1,3 +1,4 @@
+import { renderScoreLibrary, bindScoreLibrary } from "./core/score-library.js?v=20261215-score1";
 import { escapeHtml as escapeMaterialHtml } from "./core/security.js";
 import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js";
 import { readPages } from "./core/query-pages.js";
@@ -37,6 +38,10 @@ const state = {
   connected: false,
   materials: [],
   activeMaterial: null,
+  activePdfMaterial: null,
+  pdfOpenSequence: 0,
+  pdfPendingId: null,
+  pdfOpening: false,
   activeFileUrl: "",
   activeMediaId: null,
   mediaLastBroadcastAt: 0,
@@ -105,9 +110,11 @@ function setPageLabel() {
   label.textContent = state.pdf
     ? `SIDE ${state.pageNumber} / ${state.pdf.numPages}`
     : "INGEN NOTER";
-  $("studio-prev-page").disabled = !state.pdf || state.pageNumber <= 1;
-  $("studio-next-page").disabled = !state.pdf || state.pageNumber >= state.pdf.numPages;
-  $("studio-clear-page").disabled = !state.pdf || state.role !== "teacher";
+  const ready=Boolean(state.pdf && state.activePdfMaterial && !state.pdfOpening);
+  $("studio-prev-page").disabled = !ready || state.pageNumber <= 1;
+  $("studio-next-page").disabled = !ready || state.pageNumber >= state.pdf.numPages;
+  $("studio-clear-page").disabled = !ready || state.role !== "teacher";
+  const bar=$("studio-score-tool-bar");if(bar)bar.hidden=!ready;
 }
 
 async function getPdfJs() {
@@ -668,7 +675,7 @@ async function connectWorkspaceChannel() {
     }))
     .on("broadcast", { event: "pdf-page" }, incoming("pdf-page", async (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id) return;
+      if (payload.userId === state.userId || payload.materialId !== state.activePdfMaterial?.id) return;
       const page = Number(payload.pageNumber);
       if (Number.isInteger(page) && state.pdf && page >= 1 && page <= state.pdf.numPages) {
         await renderPage(page, { announce: false });
@@ -676,7 +683,7 @@ async function connectWorkspaceChannel() {
     }))
     .on("broadcast", { event: "pdf-stroke" }, incoming("pdf-stroke", (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
+      if (payload.userId === state.userId || payload.materialId !== state.activePdfMaterial?.id ||
           Number(payload.pageNumber) !== state.pageNumber || !payload.stroke) return;
       state.remoteActiveStrokes.delete(payload.stroke.id);
       if (!state.strokes.some((stroke) => stroke.id === payload.stroke.id)) {
@@ -686,7 +693,7 @@ async function connectWorkspaceChannel() {
     }))
     .on("broadcast", { event: "pdf-stroke-preview" }, incoming("pdf-stroke-preview", (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
+      if (payload.userId === state.userId || payload.materialId !== state.activePdfMaterial?.id ||
           Number(payload.pageNumber) !== state.pageNumber || !payload.stroke) return;
       if (!state.remoteActiveStrokes.has(payload.stroke.id) && state.remoteActiveStrokes.size >= 16) return;
       state.remoteActiveStrokes.set(payload.stroke.id, payload.stroke);
@@ -694,7 +701,7 @@ async function connectWorkspaceChannel() {
     }))
     .on("broadcast", { event: "pdf-clear-page" }, incoming("pdf-clear-page", (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || payload.materialId !== state.activeMaterial?.id ||
+      if (payload.userId === state.userId || payload.materialId !== state.activePdfMaterial?.id ||
           Number(payload.pageNumber) !== state.pageNumber) return;
       state.remoteActiveStrokes.clear();
       loadPageStrokes().catch(error => console.warn("Annotation refresh failed",error?.message));
@@ -768,7 +775,7 @@ async function connectWorkspaceChannel() {
             reconcileWorkspacePresence();
             await requestPianoState();
             await sendPianoState();
-            if (state.pdf && state.activeMaterial) await loadPageStrokes();
+            if (state.pdf && state.activePdfMaterial) await loadPageStrokes();
             await broadcast("youtube-state-request", { userId: state.userId, role: state.role });
           })
           .catch((presenceError) => {
@@ -841,7 +848,7 @@ function renderRoomMaterialLibrary() {
       ? (material.reviewed_at ? "GJENNOMGÅTT" : "NY INNSENDING")
       : (material.is_published ? "PUBLISERT" : "UTKAST");
     const originLabel = fromStudent ? "Elevens innsending" : "Delt av lærer";
-    const active = state.activeMaterial?.id === material.id;
+    const active = state.activeMaterial?.id === material.id || state.activePdfMaterial?.id === material.id;
     return `
       <button type="button" class="studio-material-item${active ? " is-active" : ""}"
         role="listitem" data-room-material-open="${escapeMaterialHtml(material.id)}"
@@ -863,12 +870,11 @@ function renderRoomMaterialLibrary() {
 
 async function loadAvailableMaterials() {
   const select = $("studio-material-select");
-  select.replaceChildren(new Option("Velg noter fra elevens materialbibliotek …", ""));
   const studentProfileId = state.roomData?.student_profile_id;
   const studioId = state.roomData?.studio_id;
   if (!studentProfileId || !studioId) {
     state.materials = [];
-    $("studio-material-count").textContent = "0 PDF";
+    renderScoreLibrary(document,[]);
     $("studio-empty-message").textContent = "Kunne ikke finne elevens materialbibliotek for denne timen.";
     renderRoomMaterialLibrary();
     return;
@@ -898,10 +904,9 @@ async function loadAvailableMaterials() {
   ).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
   const pdfMaterials = state.materials.filter(isPdfMaterial);
-  for (const material of pdfMaterials) {
-    select.add(new Option(material.title || material.file_name || "Noter", material.id));
-  }
-  $("studio-material-count").textContent = pdfMaterials.length + " PDF";
+  renderScoreLibrary(document,pdfMaterials,state.activePdfMaterial?.id,state.pdfPendingId);
+  if($("studio-open-pdf")) $("studio-open-pdf").disabled=!select.value;
+  if(pdfMaterials.length) $("studio-empty-message").textContent="Velg noter fra biblioteket.";
   if (!pdfMaterials.length) {
     $("studio-empty-message").textContent = state.role === "teacher"
       ? "Det finnes ingen PDF-noter i elevens bibliotek ennå. Alle filtypene vises i Materiell."
@@ -1038,17 +1043,15 @@ async function openStoredMaterialPreview(material, { announce = true } = {}) {
 
 async function openRoomMaterial(material, { announce = true } = {}) {
   if (!material) return false;
-  state.activeMaterial = material;
-  renderRoomMaterialLibrary();
-
   if (isPdfMaterial(material)) {
-    clearStoredMaterialPreview();
     if (!hasNotesPane()) window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "pdf" } }));
     $("studio-material-select").value = material.id;
     await openMaterial(material, { announce });
     return true;
   }
 
+  state.activeMaterial = material;
+  renderRoomMaterialLibrary();
   if (material.resource_type === "link" && material.external_url) {
     clearStoredMaterialPreview();
     if (!hasVideoResourcePane()) window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
@@ -1098,36 +1101,65 @@ async function uploadPdfToStudentLibrary(file) {
   await openMaterial(saved);
 }
 async function openMaterial(material, { announce = true, pageNumber = 1 } = {}) {
-  if (!material?.storage_path) throw new Error("Denne ressursen har ingen PDF-fil.");
-  clearStoredMaterialPreview();
-  clearExternalResourceState();
+  if (!isPdfMaterial(material)) throw new Error("Denne ressursen har ingen PDF-fil.");
+  if (state.destroyed) return false;
+  const sequence=++state.pdfOpenSequence;
+  state.pdfOpening=true;
+  state.pdfPendingId=material.id;
+  $("studio-material-select").value=material.id;
+  setPageLabel();
   setStatus("Åpner noter …");
-  $("studio-score-empty").hidden = true;
-  $("studio-pdf-page-shell").hidden = true;
-  const { data: file, error } = await supabase.storage.from(MATERIAL_BUCKET).download(material.storage_path);
-  if (error) throw error;
-  if (!file) throw new Error("PDF-filen ble ikke funnet.");
-
-  const pdfjs = await getPdfJs();
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const pdf = await pdfjs.getDocument({ data: bytes }).promise;
-
-  state.pdf?.destroy?.();
-  state.pdf = pdf;
-  state.activeMaterial = material;
-  state.pageNumber = Math.min(Math.max(1, Number(pageNumber) || 1), pdf.numPages);
-  $("studio-active-file").textContent = material.title || material.file_name || "Noter";
-  $("studio-pdf-page-shell").hidden = false;
-  await renderPage(state.pageNumber, { announce: false });
-
-  if (announce) {
-    await broadcast("pdf-open", {
-      materialId: material.id,
-      pageNumber: state.pageNumber,
-      userId: state.userId
-    });
+  const current=()=>!state.destroyed&&sequence===state.pdfOpenSequence;
+  const previousPdf=state.pdf;
+  let pdf;
+  try {
+    if(state.activeStroke) await finishStroke();
+    if(!current())return false;
+    const { data:file,error }=await supabase.storage.from(MATERIAL_BUCKET).download(material.storage_path);
+    if(error)throw error;
+    if(!file)throw new Error("PDF-filen ble ikke funnet.");
+    if(!current())return false;
+    const pdfjs=await getPdfJs();
+    if(!current())return false;
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    if(!current())return false;
+    pdf=await pdfjs.getDocument({data:bytes}).promise;
+    if(!current()){await pdf.destroy();return false;}
+    state.renderVersion++;
+    state.renderTask?.cancel?.();
+    state.pdf=pdf;
+    state.activePdfMaterial=material;
+    state.strokes=[];
+    state.remoteActiveStrokes.clear();
+    state.pageNumber=Math.min(Math.max(1,Number(pageNumber)||1),pdf.numPages);
+    if(previousPdf&&previousPdf!==pdf) await previousPdf.destroy().catch(()=>{});
+    if(!current())return false;
+    $("studio-active-file").textContent=material.title||material.file_name||"Noter";
+    $("studio-score-empty").hidden=true;
+    $("studio-pdf-page-shell").hidden=false;
+    $("studio-pdf-viewport").scrollTop=0;
+    await renderPage(state.pageNumber,{announce:false});
+    if(!current())return false;
+    renderRoomMaterialLibrary();
+    if(announce)await broadcast("pdf-open",{materialId:material.id,pageNumber:state.pageNumber,userId:state.userId});
+    if(current())setStatus("Notene er åpne for begge deltakerne.","success");
+    return true;
+  } catch(error){
+    if(!current())return false;
+    // An unsuccessful replacement must not leave a stale PDF linked to a new material.
+    if(state.pdf===pdf && pdf){
+      state.pdf=null;state.activePdfMaterial=null;state.strokes=[];
+      $("studio-pdf-page-shell").hidden=true;$("studio-score-empty").hidden=false;
+      await pdf.destroy().catch(()=>{});
+    }
+    throw error;
+  } finally {
+    if(current()){
+      state.pdfOpening=false;state.pdfPendingId=null;
+      $("studio-material-select").value=state.activePdfMaterial?.id||"";
+      setPageLabel();
+    }
   }
-  setStatus("Notene er åpne for begge deltakerne.", "success");
 }
 
 async function renderPage(pageNumber, { announce = false } = {}) {
@@ -1162,16 +1194,16 @@ async function renderPage(pageNumber, { announce = false } = {}) {
     viewport,
     transform: [pixelRatio, 0, 0, pixelRatio, 0, 0]
   });
-  await state.renderTask.promise;
+  try { await state.renderTask.promise; } catch(error) { if(version!==state.renderVersion || state.destroyed) return; throw error; }
   if (version !== state.renderVersion) return;
 
   state.pageNumber = pageNumber;
   setPageLabel();
   await loadPageStrokes();
-  if (state.destroyed || version !== state.renderVersion || !state.activeMaterial) return;
+  if (state.destroyed || version !== state.renderVersion || !state.activePdfMaterial) return;
   if (announce) {
     await broadcast("pdf-page", {
-      materialId: state.activeMaterial.id,
+      materialId: state.activePdfMaterial.id,
       pageNumber,
       userId: state.userId
     });
@@ -1180,9 +1212,9 @@ async function renderPage(pageNumber, { announce = false } = {}) {
 
 let strokeLoadSequence = 0;
 async function loadPageStrokes() {
-  if (!state.activeMaterial || state.destroyed) return;
+  if (!state.activePdfMaterial || state.destroyed) return;
   const sequence = ++strokeLoadSequence;
-  const materialId = state.activeMaterial.id;
+  const materialId = state.activePdfMaterial.id;
   const pageNumber = state.pageNumber;
   const data = await readPages(() => supabase
     .from("lesson_workspace_strokes")
@@ -1192,7 +1224,7 @@ async function loadPageStrokes() {
     .eq("page_number", pageNumber)
     .order("created_at", { ascending: true }).order("id"));
   if (state.destroyed || sequence !== strokeLoadSequence ||
-      state.activeMaterial?.id !== materialId || state.pageNumber !== pageNumber) return;
+      state.activePdfMaterial?.id !== materialId || state.pageNumber !== pageNumber) return;
   state.strokes = data;
   redrawAnnotations();
 }
@@ -1240,6 +1272,8 @@ function setTool(tool) {
   state.tool = tool;
   $("studio-pen").classList.toggle("is-active", tool === "pen");
   $("studio-highlighter").classList.toggle("is-active", tool === "highlighter");
+  $("studio-pen").setAttribute("aria-pressed",String(tool==="pen"));
+  $("studio-highlighter").setAttribute("aria-pressed",String(tool==="highlighter"));
   $("studio-annotation-canvas").dataset.tool = tool;
 }
 
@@ -1247,6 +1281,7 @@ function setColor(color) {
   state.color = color;
   document.querySelectorAll("[data-studio-color]").forEach((button) => {
     button.classList.toggle("is-active", button.dataset.studioColor === color);
+    button.setAttribute("aria-pressed",String(button.dataset.studioColor===color));
   });
 }
 
@@ -1259,14 +1294,14 @@ function annotationPoint(event) {
 }
 
 function beginStroke(event) {
-  if (!state.pdf || !state.activeMaterial || state.activeStroke) return;
+  if (!state.pdf || !state.activePdfMaterial || state.pdfOpening || state.activeStroke) return;
   event.preventDefault();
   const canvas = $("studio-annotation-canvas");
   canvas.setPointerCapture?.(event.pointerId);
   state.activeStroke = {
     id: makeId(),
     lesson_id: state.lessonId,
-    material_id: state.activeMaterial.id,
+    material_id: state.activePdfMaterial.id,
     page_number: state.pageNumber,
     user_id: state.userId,
     tool: state.tool,
@@ -1307,7 +1342,7 @@ async function finishStroke() {
     const { error } = await supabase.from("lesson_workspace_strokes").insert(stroke);
     if (error) throw error;
     if (state.destroyed) return;
-    if (state.activeMaterial?.id === stroke.material_id && state.pageNumber === stroke.page_number) state.strokes.push(stroke);
+    if (state.activePdfMaterial?.id === stroke.material_id && state.pageNumber === stroke.page_number) state.strokes.push(stroke);
     state.remoteActiveStrokes.delete(stroke.id);
     redrawAnnotations();
     await broadcast("pdf-stroke", {
@@ -1327,11 +1362,11 @@ async function finishStroke() {
 }
 
 async function clearCurrentPage() {
-  if (!state.activeMaterial || state.role !== "teacher") return;
+  if (!state.activePdfMaterial || state.pdfOpening || state.role !== "teacher") return;
   const { error } = await supabase.from("lesson_workspace_strokes")
     .delete()
     .eq("lesson_id", state.lessonId)
-    .eq("material_id", state.activeMaterial.id)
+    .eq("material_id", state.activePdfMaterial.id)
     .eq("page_number", state.pageNumber);
   if (error) {
     setStatus("Kunne ikke rydde siden.", "error");
@@ -1341,7 +1376,7 @@ async function clearCurrentPage() {
   state.remoteActiveStrokes.clear();
   redrawAnnotations();
   await broadcast("pdf-clear-page", {
-    materialId: state.activeMaterial.id,
+    materialId: state.activePdfMaterial.id,
     pageNumber: state.pageNumber,
     userId: state.userId
   });
@@ -1746,19 +1781,16 @@ async function applyResourceLink(value, { announce = true, sourceUserId = null, 
 }
 
 function attachEvents() {
-  listen($("studio-open-pdf"),"click", async () => {
-    const material = state.materials.find((item) => item.id === $("studio-material-select").value);
-    if (!material) {
-      setStatus("Velg noter først.", "warning");
-      return;
+  bindScoreLibrary(document,async id=>{
+    const material=state.materials.find(item=>item.id===id&&isPdfMaterial(item));
+    if(!material)return;
+    if(!state.pdfOpening&&state.activePdfMaterial?.id===id)return;
+    try{await openMaterial(material);}
+    catch(error){
+      console.error("Could not open lesson PDF",{message:error?.message||"Unknown error"});
+      setStatus("Kunne ikke åpne PDF-filen. Kontroller at du har tilgang.","error");
     }
-    try {
-      await openMaterial(material);
-    } catch (error) {
-      console.error("Could not open lesson PDF", { message: error?.message || "Unknown error" });
-      setStatus("Kunne ikke åpne PDF-filen. Kontroller at du har tilgang.", "error");
-    }
-  });
+  },listen);
   listen($("studio-prev-page"),"click", () => {
     if (state.pageNumber > 1) renderPage(state.pageNumber - 1, { announce: true }).catch(() => {});
   });
@@ -1795,10 +1827,6 @@ function attachEvents() {
       setStatus("Kunne ikke åpne ressursen. Kontroller at du har tilgang.", "error");
     }
   });
-  listen($("studio-material-select"),"change", () => {
-    const material = state.materials.find((item) => item.id === $("studio-material-select").value);
-    $("studio-open-pdf").disabled = !material;
-  });
   const uploadButton = $("studio-upload-pdf-button");
   const uploadInput = $("studio-upload-pdf");
   const uploadStatus = $("studio-upload-pdf-status");
@@ -1832,10 +1860,10 @@ function watchViewerResize() {
   const host = $("studio-pdf-viewport");
   if (!window.ResizeObserver || !host) return;
   state.resizeObserver = new ResizeObserver(() => {
-    if (!state.pdf || state.destroyed) return;
+    if (!state.pdf || state.destroyed || state.pdfOpening || !host.clientWidth) return;
     window.clearTimeout(state.resizeTimer);
     state.resizeTimer = window.setTimeout(() => {
-      renderPage(state.pageNumber).catch(() => {});
+      if(!state.pdfOpening && host.clientWidth)renderPage(state.pageNumber).catch(() => {});
     }, 180);
   });
   state.resizeObserver.observe(host);
@@ -1952,6 +1980,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
       for (const timer of state.pendingTimers) window.clearTimeout(timer);
       state.pendingTimers.clear();
       state.renderVersion++;
+      state.pdfOpenSequence++;
       state.resourceGeneration++;
       state.renderTask?.cancel?.();
       state.resizeObserver?.disconnect();
