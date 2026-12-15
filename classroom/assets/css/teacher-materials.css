@@ -573,3 +573,24 @@
     transform:translateY(0)!important;
   }
 }
+
+
+/* Counter digits must inherit the large serif statistic typography, not the
+   small uppercase label styling applied to all spans inside a stat card. */
+.materials-stats article strong .materials-stat-digit,
+.materials-stats article strong .materials-stat-reel,
+.materials-stats article strong .materials-stat-reel>span{
+  color:inherit;
+  font:inherit;
+  letter-spacing:normal;
+  text-transform:none;
+}
+.materials-stats article strong .materials-stat-digit{
+  flex:0 0 auto;
+  line-height:1em;
+}
+.materials-stats article strong .materials-stat-reel>span{
+  display:block;
+  height:1em;
+  line-height:1em;
+}
