@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=20261209-1">
-  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261215-7">
+  <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261215-8">
   <script src="./assets/js/language.js?v=20261208-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <style>
@@ -70,7 +70,7 @@ body[data-teacher-calendar-ready="error"] .calendar-content{visibility:visible}
           <div><p class="eyebrow">FULL KALENDER</p><h1 data-i18n>Timeplan for undervisningen</h1><p class="teacher-welcome-copy" data-i18n>Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.</p></div>
         </section>
         <section class="panel calendar-panel">
-          <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-add-button" id="openLessonModal" type="button">+ Legg til time</button><button class="calendar-today-button" id="calendarToday" type="button" data-i18n>I dag</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button></div></div></div>
+          <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-add-button" id="openLessonModal" type="button">+ Legg til time</button><button class="calendar-today-button" id="calendarToday" type="button" data-i18n>I dag</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button><button type="button" data-view="day" data-i18n>Dag</button></div></div></div>
           <div class="calendar-student-filter" id="calendarStudentFilter" hidden><span id="calendarStudentFilterText"></span><button type="button" id="clearCalendarStudentFilter">Vis alle elever</button></div>
           <div class="calendar-grid" id="teacherCalendarGrid" aria-live="polite"></div>
           <div class="calendar-legend"><span><i class="legend-voice"></i>Vokal</span><span><i class="legend-piano"></i>Piano</span><span><i class="legend-online"></i>Online</span></div>
