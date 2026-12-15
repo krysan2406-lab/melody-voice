@@ -16,9 +16,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/css/public.css?v=20261215-preview4">
+  <link rel="stylesheet" href="./assets/css/public.css?v=20261215-audit1">
   <link rel="stylesheet" href="./assets/css/language.css?v=20261209-1">
-  <script src="./assets/js/language.js?v=20261215-audit2" defer></script>
+  <script src="./assets/js/language.js?v=20261215-audit1" defer></script>
 </head>
 <body class="landing-page">
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -97,7 +97,7 @@
 <div class="demo-tabs" role="group" aria-label="Classroom"><button type="button" data-demo="0" aria-pressed="true">Oversikt</button><button type="button" data-demo="1" aria-pressed="false">Kalender</button><button type="button" data-demo="2" aria-pressed="false">Elever</button><button type="button" data-demo="3" aria-pressed="false">Meldinger</button></div><div class="demo-panels"><div data-demo-panel="0" ><h3>Dagens timer</h3>
 <div class="preview-lesson"><span>10:00</span><strong>Vokal · fysisk</strong><span class="preview-dot physical"></span></div>
 <div class="preview-lesson"><span>14:00</span><strong>Piano · online</strong><span class="preview-dot online"></span></div>
-<div class="preview-bottom"><div><small>Gjenstående timer</small><strong>3 / 4</strong><div class="preview-progress" aria-hidden="true"><i></i></div><small>Elevens pakke</small></div><div><small>Materiell</small><strong class="preview-music" aria-hidden="true">♫</strong><small>Noter og øvelser</small></div></div></div><div data-demo-panel="1" hidden><h3>Kalender</h3><div class="demo-calendar"><small>M</small><small>T</small><small>O</small><small>T</small><small>F</small><small>L</small><small>S</small><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="demo-event">9</span><span class="demo-event">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="demo-event">16</span><span class="">17</span><span class="demo-event">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span></div></div><div data-demo-panel="2" hidden><h3>Elever</h3><div class="preview-lesson"><strong>Emma M.</strong><span>3 / 4</span></div><div class="preview-lesson"><strong>Oliver S.</strong><span>2 / 4</span></div><div class="preview-lesson"><strong>Sofia M.</strong><span>4 / 4</span></div></div><div data-demo-panel="3" hidden><h3>Meldinger</h3><div class="demo-chat">Hei! Kan vi flytte timen til torsdag?</div><div class="demo-chat reply">Ja, selvfølgelig!</div></div></div>
+<div class="preview-bottom"><div><small>Gjenstående timer</small><strong>3 / 4</strong><div class="preview-progress" aria-hidden="true"><i></i></div><small>Elevens pakke</small></div><div><small>Materiell</small><strong class="preview-music" aria-hidden="true">♫</strong><small>Noter og øvelser</small></div></div></div><div data-demo-panel="1" hidden><h3>Kalender</h3><p class="demo-period">Februar 2027</p><div class="demo-calendar"><small>M</small><small>T</small><small>O</small><small>T</small><small>F</small><small>L</small><small>S</small><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="demo-event">9</span><span class="demo-event">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="demo-event">16</span><span class="">17</span><span class="demo-event">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span></div></div><div data-demo-panel="2" hidden><h3>Elever</h3><div class="preview-lesson"><strong>Emma M.</strong><span>3 / 4</span></div><div class="preview-lesson"><strong>Oliver S.</strong><span>2 / 4</span></div><div class="preview-lesson"><strong>Sofia M.</strong><span>4 / 4</span></div></div><div data-demo-panel="3" hidden><h3>Meldinger</h3><div class="demo-chat">Hei! Kan vi flytte timen til torsdag?</div><div class="demo-chat reply">Ja, selvfølgelig!</div></div></div>
 </div>
 <div class="preview-benefits">
 <article class="preview-benefit reveal reveal-delay-1"><span>01</span><div><h3>Planlegg undervisningen</h3><p>Se timer og undervisningsformat i samme kalender.</p></div></article>
@@ -318,14 +318,5 @@
     </footer>
   </div>
   <script type="module" src="./assets/js/public-animations.js?v=20261215-audit2"></script>
-<script>
-(() => {
- const key='melodyVoiceClassroomTheme', root=document.documentElement, button=document.getElementById('publicThemeToggle');
- function apply(theme){const dark=theme==='dark';root.dataset.theme=dark?'dark':'light';button.setAttribute('aria-pressed',String(dark));document.querySelector('meta[name="theme-color"]').content=dark?'#211f1c':'#fbf9f5';}
- apply(root.dataset.theme);
- button.addEventListener('click',()=>{const theme=root.dataset.theme==='dark'?'light':'dark';apply(theme);try{localStorage.setItem(key,theme)}catch{}});
- window.addEventListener('storage',event=>{if(event.key===key)apply(event.newValue)});
-})();
-</script>
-<script>(()=>{const buttons=[...document.querySelectorAll('[data-demo]')],panels=[...document.querySelectorAll('[data-demo-panel]')];buttons.forEach((button,i)=>button.addEventListener('click',()=>{buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));panels.forEach((p,j)=>p.hidden=i!==j);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)panels[i].animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});}));})();</script></body>
+<script src="./assets/js/public-landing.js?v=20261215-audit1" defer></script></body>
 </html>

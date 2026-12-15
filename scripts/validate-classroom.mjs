@@ -432,6 +432,9 @@ for (const file of jsFiles) {
   const source = fs.readFileSync(file, 'utf8');
   for (const match of source.matchAll(/(?:from\s*|import\s*\()\s*['"]([^'"]+)['"]/g)) {
     const specifier = match[1];
+    if (/\/core\/supabase-client\.js[?#]/.test(specifier)) {
+      errors.push(`${path.relative(ROOT, file)}: use the canonical Supabase client import without a query or fragment`);
+    }
     if (!specifier.startsWith('.')) continue;
     const target = path.resolve(path.dirname(file), specifier.split(/[?#]/)[0]);
     if (!fs.existsSync(target)) {
@@ -601,8 +604,10 @@ const teacherDashboardScript = fs.readFileSync(path.join(CLASSROOM, 'teacher-das
 for (const required of ['teacherCalendarPrev', 'teacherCalendarNext', 'teacherCalendarToday', 'data-calendar-view']) {
   if (!teacherDashboardLive.includes(required)) errors.push(`teacher-dashboard-live.js: missing teacher calendar button behavior: ${required}`);
 }
-if (!teacherDashboardLayout.includes("addButton.addEventListener('click'")) {
-  errors.push('teacher-dashboard-layout.js: Add widget button must open the widget library');
+// Dashboard widgets are intentionally fixed; protect the current design rather than the removed editor.
+if (!teacherDashboardLayout.includes('initialOrder') || !teacherDashboardLayout.includes('placeWidget') ||
+    /addButton\.addEventListener|draggable\s*=\s*true/.test(teacherDashboardLayout)) {
+  errors.push('teacher-dashboard-layout.js: preserve the fixed widget order without drag or add controls');
 }
 if (!teacherDashboardScript.includes("root?.querySelector('.teacher-top-profile')") ||
     !teacherDashboardScript.includes("trigger.addEventListener('click'")) {

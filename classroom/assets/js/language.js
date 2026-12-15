@@ -1865,7 +1865,7 @@
 
   function translateText(source, language = currentLanguage) {
     const dictionary = dictionaries[language] || dictionaries.no;
-    return dictionary[source] || source;
+    return Object.prototype.hasOwnProperty.call(dictionary, source) ? dictionary[source] : source;
   }
 
   window.classroomTranslateText = (source) => translateText(source);
@@ -1893,7 +1893,8 @@
       const translated = translateText(trimmed, language);
       const leading = original.match(/^\s*/)?.[0] || '';
       const trailing = original.match(/\s*$/)?.[0] || '';
-      node.nodeValue = leading + translated + trailing;
+      const next = leading + translated + trailing;
+      if (node.nodeValue !== next) node.nodeValue = next;
     }
   }
 
@@ -1913,7 +1914,8 @@
       }
       attributes.forEach(attribute => {
         if (Object.prototype.hasOwnProperty.call(saved, attribute)) {
-          element.setAttribute(attribute, translateText(saved[attribute], language));
+          const next = translateText(saved[attribute], language);
+          if (element.getAttribute(attribute) !== next) element.setAttribute(attribute, next);
         }
       });
     });
@@ -2038,7 +2040,8 @@
           if (!trimmed) return;
           const leading = original.match(/^\s*/)?.[0] || '';
           const trailing = original.match(/\s*$/)?.[0] || '';
-          textNode.nodeValue = leading + translateText(trimmed, currentLanguage) + trailing;
+          const next = leading + translateText(trimmed, currentLanguage) + trailing;
+          if (textNode.nodeValue !== next) textNode.nodeValue = next;
         };
 
         if (node.nodeType === Node.TEXT_NODE) {

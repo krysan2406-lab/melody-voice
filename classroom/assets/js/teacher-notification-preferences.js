@@ -1,4 +1,4 @@
-import { supabase } from "./core/supabase-client.js?v=20261209-2";
+import { supabase } from "./core/supabase-client.js";
 
 const input = document.getElementById("teacherEmailMessagesEnabled");
 const status = document.getElementById("teacherEmailNotificationStatus");

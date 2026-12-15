@@ -28,6 +28,48 @@ const editSaveButton = $("saveStudentProfileEdit");
 let students = [];
 let currentQuery = "";
 let currentStudioId = null;
+let studioTimezone = "Europe/Oslo";
+let lessonSummary = null;
+let activePackageCount = null;
+
+// Read small, ordered pages so PostgREST's row limit does not silently truncate history.
+async function readPages(makeQuery) {
+  const result = [];
+  const size = 500;
+  for (let offset = 0; ; offset += size) {
+    const { data, error } = await makeQuery().range(offset, offset + size - 1);
+    if (error) throw error;
+    result.push(...(data || []));
+    if (!data || data.length < size) return result;
+  }
+}
+
+async function loadRosterSummary(studioId, activeStudents) {
+  const ids = new Set(activeStudents.map(student => student.id));
+  const now = new Date().toISOString();
+  const [completed, upcoming, packages] = await Promise.all([
+    readPages(() => supabase.from("lessons").select("id, student_profile_id").eq("studio_id", studioId).eq("status", "completed").order("id")),
+    readPages(() => supabase.from("lessons").select("id, student_profile_id, starts_at").eq("studio_id", studioId).eq("status", "scheduled").gte("starts_at", now).order("starts_at").order("id")),
+    readPages(() => supabase.from("lesson_packages").select("id, student_profile_id, total_lessons").eq("studio_id", studioId).eq("status", "active").eq("payment_status", "paid").order("id"))
+  ]);
+  const counts = new Map(), next = new Map();
+  for (const lesson of completed) {
+    if (ids.has(lesson.student_profile_id)) counts.set(lesson.student_profile_id, (counts.get(lesson.student_profile_id) || 0) + 1);
+  }
+  for (const lesson of upcoming) {
+    if (ids.has(lesson.student_profile_id) && !next.has(lesson.student_profile_id)) next.set(lesson.student_profile_id, lesson.starts_at);
+  }
+  const active = packages.filter(pkg => ids.has(pkg.student_profile_id));
+  const balances = new Map(active.map(pkg => [pkg.id, Number(pkg.total_lessons)]));
+  // Chunk IN filters to avoid long request URLs.
+  for (let offset = 0; offset < active.length; offset += 100) {
+    const batch = active.slice(offset, offset + 100).map(pkg => pkg.id);
+    const ledger = await readPages(() => supabase.from("lesson_package_ledger").select("id, package_id, entry_type, quantity").eq("studio_id", studioId).in("package_id", batch).order("id"));
+    for (const entry of ledger) balances.set(entry.package_id, balances.get(entry.package_id) + (entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity)));
+  }
+  lessonSummary = { counts, next };
+  activePackageCount = [...balances.values()].filter(balance => balance > 0).length;
+}
 let editingStudent = null;
 let returnFocusTarget = null;
 
@@ -119,6 +161,9 @@ function render() {
       ? new Date(student.created_at).toLocaleDateString("no-NO", { day: "numeric", month: "short", year: "numeric" })
       : "Dato ikke tilgjengelig";
 
+    const completed = lessonSummary ? lessonSummary.counts.get(student.id) || 0 : "—";
+    const next = lessonSummary?.next.get(student.id);
+    const nextLabel = next ? new Intl.DateTimeFormat("nb-NO", {timeZone: studioTimezone, dateStyle: "short", timeStyle: "short"}).format(new Date(next)) : lessonSummary ? "Ikke planlagt" : "—";
     return `<tr>
       <td>
         <div class="student-identity">
@@ -128,8 +173,8 @@ function render() {
       </td>
       <td><div class="student-subject-tags">${studentSubjectTags(student)}</div></td>
       <td><span class="student-duration">${student.default_lesson_duration_minutes ? `${Number(student.default_lesson_duration_minutes)} min` : "—"}</span></td>
-      <td><span class="student-progress"><strong>—</strong><small>Ingen historikk ennå</small></span></td>
-      <td class="student-next-lesson">Ikke planlagt</td>
+      <td><span class="student-progress"><strong>${completed}</strong><small>Gjennomførte timer</small></span></td>
+      <td class="student-next-lesson">${escapeHtml(nextLabel)}</td>
       <td><span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small></td>
       <td><button class="student-edit-button" type="button" data-edit-student="${escapeHtml(student.id)}" aria-label="Rediger elevprofil for ${escapeHtml(name)}">Rediger</button></td>
     </tr>`;
@@ -143,8 +188,8 @@ function render() {
   }
 
   renderStudentCountOdometer(students.length);
-  setMetric("completedLessonCount", "—");
-  setMetric("oneLessonLeftCount", "—");
+  setMetric("completedLessonCount", lessonSummary ? String([...lessonSummary.counts.values()].reduce((sum, count) => sum + count, 0)) : "—");
+  setMetric("oneLessonLeftCount", activePackageCount === null ? "—" : String(activePackageCount));
   setMetric("teacherActiveNavCount", String(students.length));
   if (countLabel) {
     countLabel.textContent = query
@@ -314,6 +359,14 @@ async function loadTeacherRoster() {
       data = profiles || [];
     }
     students = data;
+    try {
+      const { data: studio, error } = await supabase.from("studios").select("timezone").eq("id", currentStudioId).maybeSingle();
+      if (error) throw error;
+      studioTimezone = studio?.timezone || "Europe/Oslo";
+      await loadRosterSummary(currentStudioId, students);
+    } catch (error) {
+      console.error("Could not load roster lesson and package summary", error?.message);
+    }
     render();
 
     const addDemoButton = $("openStudentCreate");
@@ -321,7 +374,7 @@ async function loadTeacherRoster() {
 
     const demoNote = document.querySelector(".students-demo-note");
     if (demoNote) {
-      demoNote.textContent = "Elevlisten viser kontoer som er knyttet til studioet via Supabase. Undervisningsfag, pakker og timehistorikk blir synlige når disse modulene er koblet til.";
+      demoNote.textContent = "Elevlisten viser aktive elevkontoer, undervisningsfag og registrert timehistorikk.";
     }
 
     const previewPill = document.querySelector(".preview-pill");

@@ -1,5 +1,5 @@
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
-import { supabase } from "./core/supabase-client.js?v=20261209-2";
+import { supabase } from "./core/supabase-client.js";
 import {
   createMaterialId, makeMaterialStoragePath, inspectMaterialFile,
   uploadMaterialFile, downloadMaterialFile, removeMaterialFile,

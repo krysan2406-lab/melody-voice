@@ -1,4 +1,4 @@
-import { supabase } from "./core/supabase-client.js?v=20261209-2";
+import { supabase } from "./core/supabase-client.js";
 
 const logoutSelectors = [".signout-link", ".teacher-profile-logout", "[data-classroom-logout]"];
 const logoutLinks = document.querySelectorAll(logoutSelectors.join(","));
