@@ -5,7 +5,8 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 export function initLanguage() {
 function applyLanguage(lang) {
-    const t = translations[lang] || translations.no;
+    if (!Object.hasOwn(translations, lang)) lang = 'no';
+    const t = translations[lang];
     document.documentElement.lang = lang;
     document.title = lang === 'no' ? 'Melody Voice | Sangundervisning i Oslo med Alona Krysan' : lang === 'uk' ? 'Melody Voice — Уроки вокалу в Осло' : 'Melody Voice — Уроки вокала в Осло';
     $$('.links a').forEach((el,i) => el.textContent = t.nav[i]);
@@ -56,6 +57,19 @@ function applyLanguage(lang) {
     $$('#bookingForm [data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
     $$('#bookingForm [data-i18n-placeholder]').forEach(el => { const key = el.dataset.i18nPlaceholder; if (t[key] !== undefined) el.placeholder = t[key]; });
     $$('#bookingForm option[data-i18n]').forEach(el => { const key = el.dataset.i18n; if (t[key] !== undefined) el.textContent = t[key]; });
+    // Apply explicit bindings outside the original section-specific selectors too.
+    $('[data-i18n]').forEach(el => {
+      const key=el.dataset.i18n;
+      if(key!=='mapRoute' && typeof t[key]==='string') el.textContent=t[key];
+    });
+    $('[data-i18n-html]').forEach(el=>{
+      const value=t[el.dataset.i18nHtml];
+      if(typeof value==='string')el.innerHTML=value;
+    });
+    $('[data-i18n-placeholder]').forEach(el=>{
+      const value=t[el.dataset.i18nPlaceholder];
+      if(typeof value==='string')el.placeholder=value;
+    });
     const experienceSelect = $('#experience');
     if (experienceSelect) {
       const selected = experienceSelect.options[experienceSelect.selectedIndex];
@@ -77,6 +91,12 @@ function applyLanguage(lang) {
     const instagram = $('.contact-social a[href*="instagram"]'); if (instagram) instagram.setAttribute('aria-label', t.instagramLabel);
     const facebook = $('.contact-social a[href*="facebook"]'); if (facebook) facebook.setAttribute('aria-label', t.facebookLabel);
     const appleMaps = $('.map-secondary-link'); if (appleMaps) appleMaps.setAttribute('aria-label', t.appleMapsLabel);
+    const privacy=$('.footer-privacy-link');
+    if(privacy)privacy.textContent=({no:'Personvern',uk:'Конфіденційність',ru:'Конфиденциальность'})[lang];
+    if(trigger)trigger.setAttribute('aria-label',({no:'Velg språk',uk:'Вибрати мову',ru:'Выбрать язык'})[lang]);
+    const logo=$('.logo');if(logo)logo.setAttribute('aria-label',t.logoLabel);
+    const description=document.querySelector('meta[name="description"]');
+    if(description)description.content=({no:'Personlig sangundervisning i Oslo for barn, ungdom og voksne. Utvikle teknikk, musikalitet og ditt eget musikalske uttrykk med vokalpedagog Alona Krysan.',uk:'Індивідуальні уроки вокалу в Осло для дітей, підлітків і дорослих. Розвивайте техніку, музикальність та власне музичне вираження з викладачкою Алоною Крисан.',ru:'Индивидуальные уроки вокала в Осло для детей, подростков и взрослых. Развивайте технику, музыкальность и собственное музыкальное выражение с преподавателем Алоной Крысан.'})[lang];
     const footerLogo = $('.footer-logo'); if (footerLogo) footerLogo.setAttribute('aria-label', t.logoLabel);
     const mapFrame = $('.studio-map-frame iframe'); if (mapFrame) mapFrame.title = t.mapFrameTitle;
     const honeypotLabel = $('.form-honeypot label'); if (honeypotLabel && t.formHoneypot) honeypotLabel.firstChild.textContent = t.formHoneypot;

@@ -3364,6 +3364,8 @@
   "Venter på lærer": "Ожидание преподавателя",
   "Teacher Studio": "Teacher Studio"
 });
+  Object.assign(dictionaries.uk, {"Foreløpig personverninformasjon for Melody Voice Classroom.":"Попередня інформація про конфіденційність Melody Voice Classroom.","Innstillinger for Melody Voice Lærerstudio.":"Налаштування кабінету викладача Melody Voice.","Abonnement og planoversikt for Melody Voice Classroom.":"Підписка та огляд тарифів Melody Voice Classroom."});
+  Object.assign(dictionaries.ru, {"Foreløpig personverninformasjon for Melody Voice Classroom.":"Предварительная информация о конфиденциальности Melody Voice Classroom.","Innstillinger for Melody Voice Lærerstudio.":"Настройки кабинета преподавателя Melody Voice.","Abonnement og planoversikt for Melody Voice Classroom.":"Подписка и обзор тарифов Melody Voice Classroom."});
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
@@ -3400,7 +3402,12 @@
     const count=clean.match(/^(\d+)\s+(TIMER|TIME|RESSURSER|NYE|MINUTTER|DAGER|ELEVER|MELDINGER|PAKKER)$/i);
     if(count){
       const words={uk:{timer:'уроків',time:'урок',ressurser:'матеріалів',nye:'нових',minutter:'хв',dager:'днів',elever:'учнів',meldinger:'повідомлень',pakker:'пакетів'},ru:{timer:'уроков',time:'урок',ressurser:'материалов',nye:'новых',minutter:'мин',dager:'дней',elever:'учеников',meldinger:'сообщений',pakker:'пакетов'}};
-      const label=words[language][count[2].toLowerCase()];
+      const number=Number(count[1]),unit=count[2].toLowerCase(),plural=new Intl.PluralRules(language).select(number);
+      const forms={
+        uk:{timer:{one:'урок',few:'уроки'},time:{one:'урок',few:'уроки',many:'уроків'},ressurser:{one:'матеріал',few:'матеріали'},nye:{one:'новий',few:'нові'},dager:{one:'день',few:'дні'},elever:{one:'учень',few:'учні'},meldinger:{one:'повідомлення',few:'повідомлення'},pakker:{one:'пакет',few:'пакети'}},
+        ru:{timer:{one:'урок',few:'урока'},time:{one:'урок',few:'урока',many:'уроков'},ressurser:{one:'материал',few:'материала'},nye:{one:'новое',few:'новых'},dager:{one:'день',few:'дня'},elever:{one:'ученик',few:'ученика'},meldinger:{one:'сообщение',few:'сообщения'},pakker:{one:'пакет',few:'пакета'}}
+      };
+      const label=forms[language][unit]?.[plural]||words[language][unit];
       return count[1]+' '+(count[2]===count[2].toUpperCase()?label.toLocaleUpperCase(language):label);
     }
     const page=clean.match(/^SIDE\s+(\d+)\s*\/\s*(\d+)$/i);
@@ -3417,7 +3424,14 @@
     if(option&&!option.hasAttribute('value'))option.value=option.textContent.trim();
     const previous=textOriginals.get(node);
     const original=previous&&node.nodeValue===previous.rendered?previous.source:node.nodeValue;
-    const next=original.replace(/\S[\s\S]*\S|\S/, value=>translateText(value,language));
+    const next=original.replace(/\S[\s\S]*\S|\S/, value=>{
+      const hours=option?.dataset.i18nUnit==='hour'&&value.match(/^(\d+) timer$/i);
+      if(hours&&language!=='no'){
+        const plural=new Intl.PluralRules(language).select(Number(hours[1]));
+        return hours[1]+' '+(language==='uk'?({one:'година',few:'години',many:'годин'}[plural]||'годин'):({one:'час',few:'часа',many:'часов'}[plural]||'часов'));
+      }
+      return translateText(value,language);
+    });
     textOriginals.set(node,{source:original,rendered:next});
     if(node.nodeValue!==next)node.nodeValue=next;
   }
