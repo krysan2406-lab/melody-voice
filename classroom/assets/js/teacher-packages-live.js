@@ -1,3 +1,4 @@
+import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
@@ -26,64 +27,7 @@ function showFeedback(message, isError = false) {
   node.dataset.error = isError ? "true" : "false";
 }
 
-function renderPackageOdometer(element, value) {
-  if (!element) return;
-  const nextValue = Math.max(0, Math.trunc(Number(value) || 0));
-  const previousValue = Number(element.dataset.odometerValue ?? 0);
-  const nextText = String(nextValue);
-  const previousText = String(previousValue).padStart(nextText.length, "0");
-  const startText = previousText.length > nextText.length
-    ? previousText.slice(-nextText.length)
-    : previousText.padStart(nextText.length, "0");
-
-  element.dataset.odometerValue = String(nextValue);
-  element.setAttribute("aria-label", String(nextValue));
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || nextValue === previousValue) {
-    element.textContent = String(nextValue);
-    return;
-  }
-
-  const increasing = nextValue >= previousValue;
-  const reels = [...nextText].map((digit, index) => {
-    const start = Number(startText[index] || 0);
-    const end = Number(digit);
-    const steps = increasing ? (end - start + 10) % 10 : (start - end + 10) % 10;
-    const sequence = Array.from({ length: steps + 1 }, (_, step) =>
-      (start + (increasing ? step : -step) + 10) % 10
-    );
-    return `<span class="package-stat-digit" aria-hidden="true"><span class="package-stat-reel" data-steps="${steps}" style="--digit-delay:${index * 55}ms"><span class="package-stat-spacer"></span>${sequence.map((n) => `<span class="package-stat-cell">${n}</span>`).join("")}</span></span>`;
-  });
-  element.innerHTML = reels.join("");
-
-  const rollingReels = [...element.querySelectorAll(".package-stat-reel")];
-  // Measure the actual rendered glyph row in pixels. Font metrics can differ
-  // slightly from 1em, which caused a sliver of the previous digit to show.
-  rollingReels.forEach((reel) => {
-    const digitWindow = reel.parentElement;
-    const row = reel.querySelector(":scope > .package-stat-cell");
-    const rowHeight = row?.getBoundingClientRect().height || digitWindow.getBoundingClientRect().height;
-    digitWindow.style.height = `${rowHeight}px`;
-    digitWindow.style.maxHeight = `${rowHeight}px`;
-    reel.querySelectorAll(":scope > span").forEach((cell) => {
-      cell.style.height = `${rowHeight}px`;
-      cell.style.lineHeight = `${rowHeight}px`;
-    });
-    reel.dataset.rowHeight = String(rowHeight);
-    reel.style.transform = "translateY(0)";
-  });
-  rollingReels.forEach((reel) => void reel.getBoundingClientRect());
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      rollingReels.forEach((reel) => {
-        reel.classList.add("is-rolling");
-        const distance = (Number(reel.dataset.steps || 0) + 1) * Number(reel.dataset.rowHeight || 0);
-        reel.style.transform = `translateY(-${distance}px)`;
-      });
-    });
-  });
-}
+function renderPackageOdometer(element, value) { renderSharedOdometer(element, value); }
 
 function updateSummary() {
   const activePaid = state.packages.filter((pkg) =>
