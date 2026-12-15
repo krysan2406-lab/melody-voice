@@ -1,3 +1,5 @@
+function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
+function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
@@ -239,7 +241,7 @@ async function loadCalendarData() {
       .order("created_at", { ascending: false })
       .limit(300),
     supabase.from("lessons")
-      .select("id, studio_id, student_profile_id, teacher_user_id, package_id, subject, starts_at, duration_minutes, delivery_mode, topic, status, cancelled_at, completed_at, created_at")
+      .select("id, studio_id, student_profile_id, teacher_user_id, package_id, subject, starts_at, duration_minutes, delivery_mode, location, topic, status, cancelled_at, completed_at, created_at")
       .eq("studio_id", state.studioId)
       .order("starts_at", { ascending: true })
       .limit(1000),
@@ -313,7 +315,7 @@ function eventCard(lesson, compact = false) {
     ${canDrag ? 'draggable="true" title="Dra til en annen dato for å flytte timen"' : ""}>
     <strong>${escapeHtml(name)}</strong>
     <span>${escapeHtml(time)}–${escapeHtml(endTime)}</span>
-    <small>${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${escapeHtml(lesson.delivery_mode === "online" ? "Online" : lesson.delivery_mode)}</small>
+    <small>${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${escapeHtml(modeLabel(lesson.delivery_mode))} ${modeIcon(lesson.delivery_mode)}</small>
     ${compact ? "" : `<em>${escapeHtml(statusLabel(lesson.status))} · ${escapeHtml(packageText)}</em>`}
   </button>`;
 }
@@ -343,7 +345,7 @@ function renderMonth() {
       <span class="calendar-day-events">${entries.slice(0, 3).map((lesson) =>
         `<span class="calendar-mini-event ${lesson.subject === "piano" ? "subject-piano" : "subject-voice"} ${lesson.status === "cancelled" ? "is-cancelled" : ""} ${lesson.status === "completed" ? "is-completed" : ""}"
           ${lesson.status === "scheduled" ? 'draggable="true" data-event-id="' + escapeHtml(lesson.id) + '"' : ""}>
-          ${escapeHtml(localTimeValue(lesson.starts_at))} · ${subjectLabel(lesson.subject)} · ${escapeHtml(fullName(studentFor(lesson.student_profile_id)))}
+          ${escapeHtml(localTimeValue(lesson.starts_at))} · ${subjectLabel(lesson.subject)} · ${escapeHtml(fullName(studentFor(lesson.student_profile_id)))} ${modeIcon(lesson.delivery_mode)}
         </span>`
       ).join("")}${entries.length > 3 ? `<small>+${entries.length - 3}</small>` : ""}</span>
     </button>`;
@@ -400,7 +402,7 @@ function renderUpcoming() {
       <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : ""}</div>
       <div class="upcoming-info">
         <strong>${escapeHtml(fullName(student))}</strong>
-        <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · Online · <b>${pkg ? `${balance} igjen` : "Uten pakke"}</b></span>
+        <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${modeLabel(lesson.delivery_mode)} · <b>${pkg ? `${balance} igjen` : "Uten pakke"}</b></span>
         ${lesson.topic ? `<small>${escapeHtml(lesson.topic)}</small>` : ""}
       </div>
       <div class="upcoming-action-group">
@@ -656,7 +658,7 @@ function openLessonModal(lesson = null, dateKey = state.selectedDate) {
     joinRoom.hidden = !(lesson?.id && lesson.status === "scheduled" && lesson.delivery_mode === "online");
     joinRoom.href = lesson?.id ? `./lesson.html?lesson_id=${encodeURIComponent(lesson.id)}` : "./lesson.html";
   }
-  $("lessonModalTitle").textContent = lesson ? "Rediger online-time" : "Legg til online-time";
+  $("lessonModalTitle").textContent = lesson ? "Rediger time" : "Legg til time";
   $("saveLessonButton").textContent = lesson ? "Lagre endringer" : "Lagre time";
 
   $("lessonStudent").value = lesson?.student_profile_id || "";
@@ -670,7 +672,7 @@ function openLessonModal(lesson = null, dateKey = state.selectedDate) {
   $("lessonDuration").value = String(
     lesson?.duration_minutes || state.studio?.default_lesson_duration_minutes || 45
   );
-  $("lessonTopic").value = lesson?.topic || "";
+  $("lessonTopic").value = lesson?.topic || ""; $("lessonDeliveryMode").value = lesson?.delivery_mode || "online"; $("lessonLocation").value = lesson?.location || ""; $("lessonLocationField").hidden = $("lessonDeliveryMode").value !== "in_person";
   $("lessonDate").value = lesson ? localDateKey(lesson.starts_at) : (dateKey || localDateKey(new Date()));
   $("lessonTime").value = lesson ? localTimeValue(lesson.starts_at) : "10:00";
 
@@ -752,7 +754,8 @@ async function saveLesson(event) {
     subject,
     starts_at: startsAt,
     duration_minutes: duration,
-    delivery_mode: "online",
+    delivery_mode: $("lessonDeliveryMode").value,
+    location: $("lessonDeliveryMode").value === "in_person" ? $("lessonLocation").value.trim() || null : null,
     topic: $("lessonTopic").value.trim(),
     created_by: state.session.user.id
   };
@@ -975,6 +978,7 @@ function bindForm() {
     refreshPackageOptions();
   });
 
+  $("lessonDeliveryMode").addEventListener("change", () => { $("lessonLocationField").hidden = $("lessonDeliveryMode").value !== "in_person"; });
   $("lessonSubject").addEventListener("change", refreshPackageOptions);
   $("lessonDuration").addEventListener("change", refreshPackageOptions);
   document.querySelectorAll("[data-duration]").forEach((button) => button.addEventListener("click", () => {
