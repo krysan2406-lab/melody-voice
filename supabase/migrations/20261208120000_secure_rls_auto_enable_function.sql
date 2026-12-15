@@ -58,3 +58,13 @@ begin
   end if;
 end
 $bootstrap$;
+
+-- The hosted development project opts out of default API data grants.
+-- Local CLI templates may grant CRUD/EXECUTE automatically. Reproduce the
+-- hosted defaults before any application tables or functions are created.
+alter default privileges for role postgres in schema public
+  revoke select, insert, update, delete on tables from anon, authenticated, service_role;
+alter default privileges for role postgres in schema public
+  revoke usage, select, update on sequences from anon, authenticated, service_role;
+alter default privileges for role postgres in schema public
+  revoke execute on functions from anon, authenticated, service_role;

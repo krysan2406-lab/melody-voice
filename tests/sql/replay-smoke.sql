@@ -16,6 +16,8 @@ begin
       raise exception 'Unexpected truncate grant: %', t;
     end if;
   end loop;
+  if exists(select 1 from information_schema.columns where table_schema='public' and table_name='student_profiles' and column_name='teacher_notes') then raise exception 'Legacy teacher notes column still exists'; end if;
+  if not exists(select 1 from pg_class where oid='private.studio_invitations'::regclass and relrowsecurity) then raise exception 'Invitation table missing RLS'; end if;
   if not exists(select 1 from storage.buckets where id='classroom-materials' and not public) then raise exception 'Missing private materials bucket'; end if;
   if not exists(select 1 from pg_event_trigger where evtfoid=to_regprocedure('public.rls_auto_enable()') and evtenabled <> 'D') then raise exception 'Missing automatic RLS event trigger'; end if;
   if has_function_privilege('authenticated','public.rls_auto_enable()','EXECUTE') or has_function_privilege('anon','public.rls_auto_enable()','EXECUTE') then raise exception 'RLS event helper executable by API roles'; end if;

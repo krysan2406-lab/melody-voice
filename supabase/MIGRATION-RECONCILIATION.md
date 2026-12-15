@@ -11,3 +11,5 @@ The original 2026-12-15 audit found 22 same-version file differences. The clean 
 ## Release gate
 
 The isolated CI workflow starts a disposable Supabase instance, resets it locally without seeds, and runs rollback-only schema and RLS/lesson lifecycle checks. Never use --linked or a hosted database URL for this workflow. A successful replay is necessary but does not by itself prove full schema equivalence or reconcile the two unrecorded versions. Do not run db push or migration repair against development until schema and history reconciliation has been separately verified.
+
+The bootstrap additionally mirrors the hosted postgres role's public-schema default API privileges (no implicit CRUD, sequence or named-role function grants). The student invitation migration explicitly enables RLS on private.studio_invitations, matching the live catalog. Both original recorded statements remain in migration-audit/applied. These are replay portability corrections, not changes to the hosted database.

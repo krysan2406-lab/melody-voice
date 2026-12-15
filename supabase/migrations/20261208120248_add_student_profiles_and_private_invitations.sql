@@ -146,3 +146,7 @@ comment on table public.student_profiles is
   'Studio-specific student details; access is restricted to the student and active studio staff.';
 comment on table private.studio_invitations is
   'Private invitation records; raw invitation tokens must never be stored or exposed.';
+
+-- The hosted private invitation table has RLS enabled. Explicitly reproduce
+-- that setting on fresh databases as well; no API policies are added.
+alter table private.studio_invitations enable row level security;
