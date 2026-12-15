@@ -574,8 +574,7 @@ async function initialize() {
   }
 }
 
-$("openMaterialModal").addEventListener("click", () => openModal());
-$("emptyAddMaterial").addEventListener("click", () => openModal());
+$("emptyAddMaterial")?.addEventListener("click", () => openModal());
 $("closeMaterialModal").addEventListener("click", closeModal);
 $("cancelMaterialModal").addEventListener("click", closeModal);
 $("materialForm").addEventListener("submit", submitMaterial);
