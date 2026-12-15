@@ -246,6 +246,7 @@ function renderMaterialStats() {
   $("totalMaterials").textContent = String(state.materials.length);
   $("assignedMaterials").textContent = String(sharedWithStudents);
   $("pendingSubmissions").textContent = String(pendingSubmissions);
+  document.querySelector(".materials-stats")?.classList.add("is-ready");
 }
 
 function renderMaterials() {
