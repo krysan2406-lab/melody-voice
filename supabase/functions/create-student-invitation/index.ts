@@ -116,18 +116,18 @@ Deno.serve(async (req: Request) => {
       method: "POST",
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: sender, to: [email], subject: `Invitation to Melody Voice Classroom — ${subjectLabel}, ${durationLabel}`,
+        from: sender, to: [email], subject: `Invitasjon til Melody Voice Classroom — ${subjectLabel}, ${durationLabel}`,
         html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#222">
-          <h2>You've been invited to Melody Voice</h2>
-          <p>An invitation was created for <strong>${safeEmail}</strong>.</p>
+          <h2>Du er invitert til Melody Voice</h2>
+          <p>En invitasjon er opprettet for <strong>${safeEmail}</strong>.</p>
           <div style="margin:20px 0;padding:16px 18px;border:1px solid #e7dfd3;border-radius:10px;background:#faf8f4">
-            <p style="margin:0 0 6px;color:#87775e;font-size:11px;letter-spacing:.12em;text-transform:uppercase">Your teaching plan</p>
+            <p style="margin:0 0 6px;color:#87775e;font-size:11px;letter-spacing:.12em;text-transform:uppercase">Din undervisningsplan</p>
             <p style="margin:0;color:#292722;font-size:16px"><strong>${safeSubjectLabel}</strong></p>
-            <p style="margin:6px 0 0;color:#6e685f;font-size:14px">${durationLabel} per lesson</p>
+            <p style="margin:6px 0 0;color:#6e685f;font-size:14px">${durationLabel} per undervisningstime</p>
           </div>
-          <p>Open the secure link, then create your account or sign in using this email address. You will be asked to complete your student profile.</p>
-          <p><a href="${safeUrl}" style="display:inline-block;padding:13px 22px;background:#171717;color:#fff;text-decoration:none;border-radius:8px">Accept invitation</a></p>
-          <p>This link can be used once and expires in 7 days. If you weren't expecting it, ignore this email.</p>
+          <p>Åpne den sikre lenken for å opprette en konto eller logge inn med denne e-postadressen. Deretter fyller du ut elevprofilen din.</p>
+          <p><a href="${safeUrl}" style="display:inline-block;padding:13px 22px;background:#171717;color:#fff;text-decoration:none;border-radius:8px">Åpne invitasjonen</a></p>
+          <p>Lenken kan brukes én gang og utløper etter 7 dager. Ignorer denne e-posten dersom du ikke forventet invitasjonen.</p>
         </div>`,
       }),
     });
