@@ -18,6 +18,9 @@ const editName = $("studentEditPreferredName");
 const editEmail = $("studentEditEmail");
 const editPhone = $("studentEditPhone");
 const editParentContact = $("studentEditParentContact");
+const editSubjectVoice = $("studentEditSubjectVoice");
+const editSubjectPiano = $("studentEditSubjectPiano");
+const editDefaultDuration = $("studentEditDefaultDuration");
 const editAvatar = $("studentEditAvatar");
 const editFeedback = $("studentProfileEditFeedback");
 const editSaveButton = $("saveStudentProfileEdit");
@@ -113,6 +116,10 @@ function openStudentEditor(student, trigger) {
   editEmail.value = student.email || "";
   editPhone.value = student.phone || "";
   editParentContact.value = student.parent_contact || "";
+  const subjects = Array.isArray(student.subjects) ? student.subjects : [];
+  if (editSubjectVoice) editSubjectVoice.checked = subjects.includes("voice");
+  if (editSubjectPiano) editSubjectPiano.checked = subjects.includes("piano");
+  if (editDefaultDuration) editDefaultDuration.value = student.default_lesson_duration_minutes ? String(student.default_lesson_duration_minutes) : "";
   editAvatar.textContent = name.trim().charAt(0).toLocaleUpperCase("no") || "E";
   editFeedback.textContent = "";
   editFeedback.classList.remove("is-success", "is-error");
@@ -149,13 +156,20 @@ async function saveStudentProfile(event) {
   const preferredName = editName.value.trim();
   const phone = editPhone.value.trim();
   const parentContact = editParentContact.value.trim();
+  const subjects = [
+    ...(editSubjectVoice?.checked ? ["voice"] : []),
+    ...(editSubjectPiano?.checked ? ["piano"] : [])
+  ];
+  const durationValue = editDefaultDuration?.value || "";
+  const defaultLessonDuration = durationValue ? Number(durationValue) : null;
 
   if (!preferredName) {
     setEditFeedback("Skriv inn elevens navn.", "error");
     editName.focus();
     return;
   }
-  if (preferredName.length > 120 || phone.length > 40 || parentContact.length > 160) {
+  if (preferredName.length > 120 || phone.length > 40 || parentContact.length > 160
+      || (defaultLessonDuration !== null && ![30, 45, 60].includes(defaultLessonDuration))) {
     setEditFeedback("Kontroller lengden på feltene og prøv igjen.", "error");
     return;
   }
@@ -170,12 +184,14 @@ async function saveStudentProfile(event) {
       .update({
         preferred_name: preferredName,
         phone: phone || null,
-        parent_contact: parentContact || null
+        parent_contact: parentContact || null,
+        subjects,
+        default_lesson_duration_minutes: defaultLessonDuration
       })
       .eq("id", editingStudent.id)
       .eq("studio_id", currentStudioId)
       .eq("studio_member_id", editingStudent.studio_member_id)
-      .select("id, studio_member_id, preferred_name, email, phone, parent_contact, subjects, created_at, updated_at")
+      .select("id, studio_member_id, preferred_name, email, phone, parent_contact, subjects, default_lesson_duration_minutes, created_at, updated_at")
       .single();
 
     if (error) throw error;
