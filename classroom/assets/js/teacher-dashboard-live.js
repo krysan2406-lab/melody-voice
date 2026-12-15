@@ -1,3 +1,4 @@
+import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
@@ -15,50 +16,7 @@ function setText(id, value) {
   if (node) node.textContent = value;
 }
 
-const dashboardStatRuns = new WeakMap();
-function renderDashboardStat(element, value) {
-  if (!element) return;
-  const raw = String(value ?? "").trim();
-  const prior = dashboardStatRuns.get(element);
-  if (prior?.value === raw) return;
-  prior?.animations.forEach(animation => animation.cancel());
-  const run = {value:raw, animations:[]};
-  dashboardStatRuns.set(element, run);
-  if (!/^[0-9]+$/.test(raw)) {
-    element.textContent = raw;
-    element.removeAttribute("aria-label");
-    return;
-  }
-  const target = String(Number(raw));
-  element.setAttribute("aria-label", target);
-  element.textContent = target;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || target === "0" || !element.animate) return;
-  element.replaceChildren();
-  for (const digit of target) {
-    const windowEl = document.createElement("span");
-    windowEl.className = "dashboard-stat-digit";
-    windowEl.setAttribute("aria-hidden","true");
-    const reel = document.createElement("span");
-    reel.className = "dashboard-stat-reel";
-    const steps = Number(digit) + 10;
-    for (let i=0;i<=steps;i++) {
-      const cell = document.createElement("span");
-      cell.className = "dashboard-stat-cell";
-      cell.textContent = String(i % 10);
-      reel.append(cell);
-    }
-    windowEl.append(reel);
-    element.append(windowEl);
-    const animation = reel.animate([{transform:"translateY(0)"},{transform:"translateY(-"+(steps*1.25)+"em)"}],{duration:1100,easing:"cubic-bezier(.16,1,.3,1)",fill:"forwards"});
-    run.animations.push(animation);
-  }
-  Promise.all(run.animations.map(animation=>animation.finished)).then(()=>{
-    if (dashboardStatRuns.get(element) === run) {
-      element.textContent = target;
-      run.animations.forEach(animation=>animation.cancel());
-    }
-  }).catch(()=>{});
-}
+function renderDashboardStat(element, value) { renderSharedOdometer(element, value); }
 
 function getLocalDateKey(date, timezone) {
   const parts = new Intl.DateTimeFormat("en-CA", {
