@@ -17,10 +17,11 @@ function setText(id, value) {
 
 function renderDashboardStat(element, value) {
   if (!element) return;
-  const textValue = String(value ?? "");
-  if (textValue.trim() === "" || !Number.isSafeInteger(Number(textValue))) {
+  const textValue = String(value ?? "").trim();
+  if (textValue === "" || !/^\d+$/.test(textValue)) {
     element.textContent = textValue;
     element.removeAttribute("aria-label");
+    delete element.dataset.odometerValue;
     return;
   }
 
@@ -34,26 +35,21 @@ function renderDashboardStat(element, value) {
     return;
   }
 
-  const nextText = String(nextValue);
-  const previousText = String(previousValue).padStart(nextText.length, "0").slice(-nextText.length);
-  const reels = [...nextText].map((digit, index) => {
-    const start = Number(previousText[index] || 0);
-    const end = Number(digit);
-    const steps = nextValue >= previousValue ? (end - start + 10) % 10 : (start - end + 10) % 10;
-    const sequence = Array.from({ length: steps + 1 }, (_, step) =>
-      (start + (nextValue >= previousValue ? step : -step) + 10) % 10
-    );
-    return `<span class="dashboard-stat-digit" aria-hidden="true"><span class="dashboard-stat-reel" data-steps="${steps}"><span class="dashboard-stat-spacer"></span>${sequence.map((number) => `<span class="dashboard-stat-cell">${number}</span>`).join("")}</span></span>`;
-  });
-  element.innerHTML = reels.join("");
+  // Use a complete 0–9 reel for each place. This avoids spacer/previous-row
+  // fragments and guarantees that only one digit can be visible at rest.
+  const digits = String(nextValue).split("");
+  element.innerHTML = digits.map((digit, index) =>
+    `<span class="dashboard-stat-digit" aria-hidden="true"><span class="dashboard-stat-reel" data-target="${digit}" style="--digit-delay:${index * 65}ms">${Array.from({length:10}, (_, number) => `<span class="dashboard-stat-cell">${number}</span>`).join("")}</span></span>`
+  ).join("");
 
-  const rollingReels = [...element.querySelectorAll(".dashboard-stat-reel")];
-  rollingReels.forEach((reel) => {
+  const reels = [...element.querySelectorAll(".dashboard-stat-reel")];
+  reels.forEach((reel) => {
     const viewport = reel.parentElement;
     const cell = reel.querySelector(".dashboard-stat-cell");
-    const rowHeight = cell?.getBoundingClientRect().height || parseFloat(getComputedStyle(element).fontSize);
+    const rowHeight = cell?.getBoundingClientRect().height || parseFloat(getComputedStyle(element).fontSize) || 24;
     viewport.style.height = `${rowHeight}px`;
-    reel.querySelectorAll(":scope > span").forEach((row) => {
+    viewport.style.width = `${cell?.getBoundingClientRect().width || rowHeight * 0.62}px`;
+    reel.querySelectorAll(".dashboard-stat-cell").forEach((row) => {
       row.style.height = `${rowHeight}px`;
       row.style.minHeight = `${rowHeight}px`;
       row.style.lineHeight = `${rowHeight}px`;
@@ -61,12 +57,12 @@ function renderDashboardStat(element, value) {
     reel.dataset.rowHeight = String(rowHeight);
     reel.style.transform = "translateY(0)";
   });
-  rollingReels.forEach((reel) => void reel.getBoundingClientRect());
+  reels.forEach((reel) => void reel.getBoundingClientRect());
 
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    rollingReels.forEach((reel) => {
+    reels.forEach((reel) => {
       reel.classList.add("is-rolling");
-      const distance = (Number(reel.dataset.steps || 0) + 1) * Number(reel.dataset.rowHeight || 0);
+      const distance = Number(reel.dataset.target || 0) * Number(reel.dataset.rowHeight || 0);
       reel.style.transform = `translateY(-${distance}px)`;
     });
   }));
