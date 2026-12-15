@@ -214,6 +214,15 @@
           </div>
           <small>Velg ett eller begge fag. Valget lagres i elevens profil.</small>
         </fieldset>
+        <div class="student-invite-duration-field">
+          <label for="studentInviteDuration">Varighet per undervisningstime</label>
+          <select id="studentInviteDuration" name="lesson_duration_minutes" required>
+            <option value="30">30 minutter</option>
+            <option value="45" selected>45 minutter</option>
+            <option value="60">60 minutter</option>
+          </select>
+          <small>Dette blir elevens standardvarighet når du planlegger nye timer.</small>
+        </div>
         <p class="student-invite-feedback" id="studentInviteFeedback" role="status" aria-live="polite"></p>
         <div class="student-invite-actions"><button class="student-secondary-button" type="button" data-close-invite>Avbryt</button><button class="teacher-primary-button" id="sendStudentInvite" type="submit">Send invitasjon</button></div>
       </form>
