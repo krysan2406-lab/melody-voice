@@ -57,11 +57,12 @@ Deno.serve(async (req: Request) => {
   const { data: { user }, error: userError } = await caller.auth.getUser();
   if (userError || !user) return json({ error: "Unauthorized" }, 401);
 
-  let body: { studio_id?: string; email?: string; subjects?: string[] };
+  let body: { studio_id?: string; email?: string; subjects?: string[]; lesson_duration_minutes?: number };
   try { body = await req.json(); } catch { return json({ error: "Invalid request body" }, 400); }
   const studioId = body.studio_id?.trim();
   const email = body.email?.trim().toLowerCase();
   const requestedSubjects = body.subjects;
+  const lessonDurationMinutes = Number(body.lesson_duration_minutes);
   const validSubjects = Array.isArray(requestedSubjects)
     && requestedSubjects.length >= 1
     && requestedSubjects.length <= 2
@@ -76,6 +77,9 @@ Deno.serve(async (req: Request) => {
   if (!validSubjects) {
     return json({ error: "Choose Vokal, Piano or both teaching subjects" }, 400);
   }
+  if (![30, 45, 60].includes(lessonDurationMinutes)) {
+    return json({ error: "Choose a lesson duration of 30, 45 or 60 minutes" }, 400);
+  }
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -85,6 +89,7 @@ Deno.serve(async (req: Request) => {
   const { data: invitationId, error: createError } = await admin.rpc("create_student_invitation", {
     p_studio_id: studioId, p_invited_email: email, p_token: token,
     p_invited_by: user.id, p_expires_at: expiresAt, p_subjects: subjects,
+    p_lesson_duration_minutes: lessonDurationMinutes,
   });
   if (createError || !invitationId) {
     const isForbidden = createError?.code === "42501";
@@ -101,6 +106,9 @@ Deno.serve(async (req: Request) => {
   const invitationUrl = `${parsedBase.origin}/classroom/accept-invitation.html?token=${token}`;
   const safeUrl = escapeHtml(invitationUrl);
   const safeEmail = escapeHtml(email);
+  const subjectLabel = subjects.map((subject) => subject === "voice" ? "Vocal" : "Piano").join(" + ");
+  const safeSubjectLabel = escapeHtml(subjectLabel);
+  const durationLabel = `${lessonDurationMinutes} minutes`;
   let mailResponse: Response;
   let resendErrorBody = "";
   try {
@@ -108,11 +116,12 @@ Deno.serve(async (req: Request) => {
       method: "POST",
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: sender, to: [email], subject: "Invitation to Melody Voice Classroom",
+        from: sender, to: [email], subject: `Invitation to Melody Voice Classroom — ${subjectLabel}, ${durationLabel}`,
         html: `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#222">
           <h2>You've been invited to Melody Voice</h2>
           <p>An invitation was created for <strong>${safeEmail}</strong>.</p>
-          <p>Open the secure link, then create your account or sign in using this email address.</p>
+          <div style="margin:20px 0;padding:16px 18px;border:1px solid #e7dfd3;border-radius:10px;background:#faf8f4">\n            <p style="margin:0 0 6px;color:#87775e;font-size:11px;letter-spacing:.12em;text-transform:uppercase">Your teaching plan</p>\n            <p style="margin:0;color:#292722;font-size:16px"><strong>${safeSubjectLabel}</strong></p>\n            <p style="margin:6px 0 0;color:#6e685f;font-size:14px">${durationLabel} per lesson</p>\n          </div>
+          <p>Open the secure link, then create your account or sign in using this email address. You will be asked to complete your student profile.</p>
           <p><a href="${safeUrl}" style="display:inline-block;padding:13px 22px;background:#171717;color:#fff;text-decoration:none;border-radius:8px">Accept invitation</a></p>
           <p>This link can be used once and expires in 7 days. If you weren't expecting it, ignore this email.</p>
         </div>`,
@@ -145,5 +154,5 @@ Deno.serve(async (req: Request) => {
     }
     return json({ error: "The invitation could not be emailed. Please try again later." }, 502);
   }
-  return json({ success: true, expires_at: expiresAt });
+  return json({ success: true, expires_at: expiresAt, subjects, lesson_duration_minutes: lessonDurationMinutes });
 });
