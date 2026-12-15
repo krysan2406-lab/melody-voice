@@ -91,8 +91,6 @@
 #workspace-content .studio-file-row{min-width:0;grid-template-columns:minmax(0,1fr) auto}
 #workspace-content .studio-piano-instructions{flex:0 0 auto!important;white-space:normal!important}
 #workspace-content #studio-link-panel>*{flex-shrink:0}
-#lesson-workspace-frame[data-layout="video-piano"] #workspace-content>#lesson-studio-workspace{grid-template-rows:auto minmax(220px,1fr) auto}
-#lesson-workspace-frame[data-layout="video-piano"] #workspace-content #studio-piano-panel{grid-row:3}
 #lesson-workspace-frame[data-layout="video-notes"] #workspace-content>#lesson-studio-workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
 #lesson-workspace-frame[data-layout="video-notes"] #workspace-content #studio-score-panel{grid-column:2}
 #lesson-workspace-frame #jitsi-container[data-room-grid][data-layout]>#lesson-tools-toolbar{
@@ -121,7 +119,6 @@
 #lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-score-panel{min-height:310px!important}
 #lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-link-panel{min-height:250px!important}
 #lesson-workspace-frame #workspace-content>#lesson-studio-workspace{grid-template-rows:auto minmax(0,1fr)}
-#lesson-workspace-frame[data-layout="video-piano"] #workspace-content>#lesson-studio-workspace{grid-template-rows:auto minmax(310px,1fr) auto}
 @media(max-width:760px){
   #lesson-workspace-frame[data-layout="video-notes"] #workspace-content>#lesson-studio-workspace{grid-template-rows:auto auto auto}
 }
@@ -149,8 +146,16 @@
 #lesson-workspace-frame[data-layout="notes-piano"] #workspace-content #studio-piano-panel .studio-piano-keyboard{height:clamp(135px,24vh,260px)!important}
 #lesson-workspace-frame[data-layout="notes-piano"] #workspace-content #studio-piano-panel .studio-piano-range-controls{max-width:100%;flex-wrap:wrap!important}
 #lesson-workspace-frame[data-layout="video-piano"] #workspace-content>#lesson-studio-workspace{
-  grid-template-rows:auto minmax(250px,1fr) minmax(215px,auto);
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  grid-template-rows:auto minmax(310px,1fr);
+  align-items:stretch;
 }
+#lesson-workspace-frame[data-layout="video-piano"] #workspace-content #studio-link-panel{grid-column:1;grid-row:2}
+#lesson-workspace-frame[data-layout="video-piano"] #workspace-content #studio-piano-panel{grid-column:2;grid-row:2}
+#lesson-workspace-frame[data-layout="video-piano"] #workspace-content #studio-piano-panel .studio-piano-range-controls{max-width:100%;flex-wrap:wrap!important}
+#lesson-workspace-frame[data-layout="video-piano"] #workspace-content #studio-piano-panel .studio-piano-actions{min-width:0;gap:6px}
+#lesson-workspace-frame[data-layout="video-piano"] #workspace-content #studio-link-panel .studio-link-form{min-width:0}
+#lesson-workspace-frame[data-layout="video-piano"] #workspace-content #studio-link-panel .studio-link-frame-wrap{max-width:100%;box-sizing:border-box}
 #lesson-workspace-frame[data-layout="video-notes"] #workspace-content>#lesson-studio-workspace{
   grid-template-rows:auto minmax(310px,1fr);
 }
@@ -174,7 +179,11 @@
     grid-template-rows:auto auto auto;
   }
   #lesson-workspace-frame[data-layout="notes-piano"] #workspace-content #studio-piano-panel{grid-column:1;grid-row:3}
-  #lesson-workspace-frame[data-layout="video-piano"] #workspace-content>#lesson-studio-workspace,
+  #lesson-workspace-frame[data-layout="video-piano"] #workspace-content>#lesson-studio-workspace{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+  }
+  #lesson-workspace-frame[data-layout="video-piano"] #workspace-content #studio-piano-panel{grid-column:1;grid-row:3}
   #lesson-workspace-frame[data-layout="video-notes"] #workspace-content>#lesson-studio-workspace{
     grid-template-rows:auto auto auto;
   }
