@@ -532,3 +532,44 @@
 @media(prefers-reduced-motion:reduce){
   .materials-stats.is-ready article strong{animation:none!important}
 }
+
+
+/* Casino-style rolling digits for the three live material counters. */
+.materials-stats article strong{
+  display:flex;
+  align-items:baseline;
+  min-height:1em;
+  overflow:hidden;
+  font-variant-numeric:tabular-nums;
+}
+.materials-stat-digit{
+  display:inline-block;
+  height:1em;
+  overflow:hidden;
+  line-height:1em;
+  vertical-align:top;
+}
+.materials-stat-reel{
+  display:flex;
+  flex-direction:column;
+  line-height:1em;
+  transform:translateY(0);
+  transition:none;
+  will-change:transform;
+}
+.materials-stat-reel.is-rolling{
+  transition:transform 1.05s cubic-bezier(.16,1,.3,1);
+  transition-delay:var(--digit-delay,0ms);
+}
+.materials-stat-reel>span{
+  display:block;
+  height:1em;
+  line-height:1em;
+}
+@media(prefers-reduced-motion:reduce){
+  .materials-stat-reel,
+  .materials-stat-reel.is-rolling{
+    transition:none!important;
+    transform:translateY(0)!important;
+  }
+}
