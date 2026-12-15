@@ -26,14 +26,52 @@ function showFeedback(message, isError = false) {
   node.dataset.error = isError ? "true" : "false";
 }
 
+function renderPackageOdometer(element, value) {
+  if (!element) return;
+  const nextValue = Math.max(0, Math.trunc(Number(value) || 0));
+  const previousValue = Number(element.dataset.odometerValue ?? 0);
+  const nextText = String(nextValue);
+  const previousText = String(previousValue).padStart(nextText.length, "0");
+  const startText = previousText.length > nextText.length
+    ? previousText.slice(-nextText.length)
+    : previousText.padStart(nextText.length, "0");
+
+  element.dataset.odometerValue = String(nextValue);
+  element.setAttribute("aria-label", String(nextValue));
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || nextValue === previousValue) {
+    element.textContent = String(nextValue);
+    return;
+  }
+
+  const increasing = nextValue >= previousValue;
+  const reels = [...nextText].map((digit, index) => {
+    const start = Number(startText[index] || 0);
+    const end = Number(digit);
+    const steps = increasing ? (end - start + 10) % 10 : (start - end + 10) % 10;
+    const sequence = Array.from({ length: steps + 1 }, (_, step) =>
+      (start + (increasing ? step : -step) + 10) % 10
+    );
+    return `<span class="package-stat-digit" aria-hidden="true"><span class="package-stat-reel" data-steps="${steps}" style="--digit-delay:${index * 55}ms">${sequence.map((n) => `<span>${n}</span>`).join("")}</span></span>`;
+  });
+  element.innerHTML = reels.join("");
+
+  requestAnimationFrame(() => {
+    element.querySelectorAll(".package-stat-reel").forEach((reel) => {
+      reel.style.transform = `translateY(-${Number(reel.dataset.steps || 0)}em)`;
+      reel.classList.add("is-rolling");
+    });
+  });
+}
+
 function updateSummary() {
   const activePaid = state.packages.filter((pkg) =>
     pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0
   );
-  $("activePackageCount").textContent = String(activePaid.length);
-  $("remainingLessonCount").textContent = String(activePaid.reduce((sum, pkg) => sum + remaining(pkg), 0));
-  $("renewalPackageCount").textContent = String(activePaid.filter((pkg) => remaining(pkg) === 1).length);
-  $("completedPackageCount").textContent = String(state.packages.filter((pkg) =>
+  renderPackageOdometer($("activePackageCount"), activePaid.length);
+  renderPackageOdometer($("remainingLessonCount"), activePaid.reduce((sum, pkg) => sum + remaining(pkg), 0));
+  renderPackageOdometer($("renewalPackageCount"), activePaid.filter((pkg) => remaining(pkg) === 1).length);
+  renderPackageOdometer($("completedPackageCount"), state.packages.filter((pkg) =>
     pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0)
   ).length);
 }
