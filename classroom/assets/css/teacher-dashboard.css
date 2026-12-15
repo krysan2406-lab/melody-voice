@@ -1711,3 +1711,5 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .teacher-students-panel .teacher-table-wrap::-webkit-scrollbar-thumb{background:#9c805c}
 .teacher-students-panel .teacher-table-wrap::-webkit-scrollbar-thumb:hover{background:#b99a6e}
 .teacher-students-panel .teacher-table-wrap::-webkit-scrollbar-button{display:none;width:0;height:0}
+
+.teacher-students-panel .student-cell strong{font-size:12px;line-height:1.35}
