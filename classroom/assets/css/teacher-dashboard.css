@@ -168,7 +168,7 @@ body.modal-open{overflow:hidden}
  .teacher-app-shell{display:block}
  .teacher-app-shell .sidebar{position:fixed;top:0;bottom:0;left:0;width:255px;height:100vh;min-height:0;align-items:stretch;padding:22px 17px 16px;transform:translateX(-105%);transition:transform .28s ease;box-shadow:15px 0 45px rgba(25,22,18,.18)}
  .teacher-app-shell .sidebar.is-open{transform:translateX(0)}
- .teacher-app-shell .sidebar-brand{justify-content:flex-start;width:auto;padding:0 10px 20px}
+ .teacher-app-shell .sidebar-brand{justify-content:flex-start;width:auto;}
  .teacher-app-shell .brand-mark img{width:47px;height:47px}
  .teacher-app-shell .brand-caption{display:block}
  .teacher-sidebar-user{justify-content:flex-start;width:auto;margin:19px 4px 24px;padding:10px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045)}
@@ -346,7 +346,7 @@ body.modal-open{overflow:hidden}
 .teacher-inbox-row .message-avatar{width:30px;height:30px;flex:0 0 30px}
 .teacher-inbox-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
 .teacher-inbox-copy strong{color:#50493f;font-size:8px;font-weight:600}
-.teacher-inbox-copy small{overflow:hidden;color:#91877b;font-size:7px;text-overflow:ellipsis;white-space:nowrap}
+.teacher-inbox-copy small{overflow:hidden;color:#91877b;text-overflow:ellipsis;white-space:nowrap}
 .teacher-inbox-row time{color:#a69b8e;font-size:6px;white-space:nowrap}
 .teacher-inbox-row>i{color:#a18a6b;font-size:11px;font-style:normal}
 .teacher-inbox-preview .teacher-inline-link{margin-top:10px}
@@ -414,9 +414,9 @@ body.modal-open{overflow:hidden}
 .teacher-dashboard-widget[data-size="medium"]{grid-column:span 2}
 .teacher-dashboard-widget[data-size="large"]{grid-column:span 3}
 .teacher-dashboard-widget[data-size="full"]{grid-column:1/-1}
-.teacher-dashboard-widget>.stat-card,.teacher-dashboard-widget>.panel,.teacher-dashboard-widget>.teacher-plan-card{width:100%;height:calc(100% - 27px);min-width:0;margin:0;border-top-left-radius:0;border-top-right-radius:0}
-.teacher-dashboard-widget>.stat-card{min-height:129px}
-.teacher-dashboard-widget>.teacher-students-panel{overflow:hidden}
+.teacher-dashboard-widget>.stat-card,.teacher-dashboard-widget>.panel,.teacher-dashboard-widget>.teacher-plan-card{height:calc(100% - 27px);border-top-left-radius:0;border-top-right-radius:0}
+
+
 .teacher-dashboard-widget.drop-target{border-color:#b99b71;box-shadow:0 0 0 2px rgba(185,155,113,.17)}
 @media(max-width:1100px){
  .teacher-dashboard-canvas{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -430,7 +430,7 @@ body.modal-open{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){.teacher-dashboard-widget{transition:none;animation:none}}
 
-.teacher-dashboard-widget>.stat-card,.teacher-dashboard-widget>.panel,.teacher-dashboard-widget>.teacher-plan-card{height:auto;flex:1}
+.teacher-dashboard-widget>.stat-card,.teacher-dashboard-widget>.panel,.teacher-dashboard-widget>.teacher-plan-card{flex:1}
 
 
 /* Editorial widget controls — discreet, floating and integrated with the card */
@@ -447,7 +447,7 @@ body.modal-open{overflow:hidden}
 
 
 /* Fixed subscription placement: a permanent product reminder beside today's schedule */
-.teacher-plan-fixed{grid-column:span 1;align-self:start;min-width:0;position:relative}
+.teacher-plan-fixed{align-self:start;min-width:0;position:relative}
 .teacher-plan-fixed>.teacher-plan-card{width:100%;min-height:0;margin:0;padding:16px 15px;border:1px solid #e4dacb;border-radius:5px;background:linear-gradient(145deg,#f1eade 0%,#f8f4ec 100%);box-shadow:0 5px 18px rgba(66,53,36,.035)}
 .teacher-plan-fixed .teacher-plan-card h3{font-size:23px}
 .teacher-plan-fixed .teacher-plan-card>p{font-size:8px;line-height:1.55}
@@ -525,14 +525,14 @@ body.modal-open{overflow:hidden}
 .teacher-calendar-overview-head h2{margin:3px 0;color:var(--ink);font:500 29px/1.05 'Cormorant Garamond',Georgia,serif}
 .teacher-calendar-subtitle{margin:5px 0 0;color:var(--muted);font-size:10px}
 .teacher-calendar-toolbar{margin-bottom:14px}
-.teacher-calendar-period{justify-content:flex-start;gap:9px}
+
 .teacher-calendar-period h3{min-width:150px;margin:0;color:var(--ink);font:500 20px 'Cormorant Garamond',Georgia,serif;text-transform:capitalize}
 .teacher-calendar-nav,.teacher-calendar-today,.teacher-calendar-view-switch button{
   min-height:31px;border:1px solid var(--line);border-radius:4px;background:#fffdfa;color:#8d7556;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;
 }
 .teacher-calendar-nav{display:grid;place-items:center;width:32px;padding:0;font-size:20px;line-height:1}
 .teacher-calendar-today{padding:0 11px;font-size:9px;font-weight:700}
-.teacher-calendar-view-switch{display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:5px;background:#f8f5ef}
+.teacher-calendar-view-switch{display:flex;padding:3px;border:1px solid var(--line);border-radius:5px;background:#f8f5ef}
 .teacher-calendar-view-switch button{min-height:27px;padding:0 13px;border-color:transparent;background:transparent;font-size:9px;font-weight:700}
 .teacher-calendar-view-switch button.is-active{border-color:#e3d5c1;background:#fffdfa;color:#6f5637;box-shadow:0 2px 6px rgba(60,45,25,.06)}
 .teacher-calendar-nav:hover,.teacher-calendar-today:hover{border-color:#b99a70;background:#f4ede2}
@@ -572,9 +572,9 @@ body.modal-open{overflow:hidden}
  .teacher-calendar-overview{padding:16px 13px}
  .teacher-calendar-overview-head{align-items:flex-start;flex-direction:column;gap:8px}
  .teacher-calendar-overview-head h2{font-size:25px}
- .teacher-calendar-toolbar{align-items:flex-start;flex-direction:column}
- .teacher-calendar-period{width:100%;gap:6px}
- .teacher-calendar-period h3{min-width:0;flex:1;font-size:18px}
+ .teacher-calendar-toolbar{flex-direction:column}
+ .teacher-calendar-period{gap:6px}
+ .teacher-calendar-period h3{flex:1;font-size:18px}
  .teacher-calendar-day{min-height:42px}
  .teacher-calendar-weekdays{gap:2px}
  .teacher-calendar-days{gap:3px}
@@ -588,7 +588,7 @@ body.modal-open{overflow:hidden}
 
 /* Dashboard composition: calendar on the left, messages and plan stacked on the right */
 .teacher-dashboard-overview-layout{
-  display:grid;
+  
   grid-template-columns:minmax(0,1.62fr) minmax(285px,.72fr);
   align-items:start;
   gap:15px;
@@ -686,9 +686,9 @@ body.modal-open{overflow:hidden}
 
 
 /* Calendar data freshness indicator */
-.teacher-calendar-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}
+.teacher-calendar-toolbar-actions{gap:10px;}
 .teacher-calendar-sync{
-  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:7px;
   color:#8b816f;font-size:8px;font-weight:700;letter-spacing:.09em;text-transform:uppercase
 }
 .teacher-calendar-sync i{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#b89a72}
@@ -700,7 +700,7 @@ body.modal-open{overflow:hidden}
 .teacher-calendar-sync.is-error i{background:#b9685b}
 .teacher-dashboard-overview-layout{margin-top:4px}
 @media(max-width:720px){
- .teacher-calendar-toolbar-actions{width:100%;justify-content:space-between;flex-wrap:wrap}
+ .teacher-calendar-toolbar-actions{flex-wrap:wrap}
  .teacher-calendar-sync{font-size:7px}
 }
 
@@ -1023,15 +1023,15 @@ body.modal-open{overflow:hidden}
    Statistics and the calendar row now share exactly the same parent width. */
 @media(min-width:901px){
   .teacher-app-shell main.main-area>.content-wrap.teacher-content{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr)!important;
+    
+    
     grid-auto-flow:row;
-    justify-items:stretch!important;
-    align-items:start!important;
-    width:100%!important;
-    max-width:1900px!important;
+    
+    
+    
+    
     margin-inline:0!important;
-    box-sizing:border-box!important;
+    
   }
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-welcome,
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-tools,
@@ -1049,30 +1049,15 @@ body.modal-open{overflow:hidden}
     box-sizing:border-box!important;
   }
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas{
-    display:grid!important;
-    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    
+    
     gap:14px;
   }
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
-    display:grid!important;
-    grid-template-columns:minmax(0,2fr) minmax(340px,.92fr)!important;
-    column-gap:16px!important;
-    row-gap:16px!important;
-    align-items:stretch!important;
-  }
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-calendar-column,
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
-    width:100%!important;
-    max-width:none!important;
-    min-width:0!important;
-    justify-self:stretch!important;
-  }
+  
+  
 }
 @media(min-width:901px) and (max-width:1240px){
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
-    grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr)!important;
-    column-gap:13px!important;
-  }
+  
 }
 @media(max-width:900px){
   .teacher-app-shell main.main-area>.content-wrap.teacher-content{
@@ -1119,10 +1104,10 @@ body.modal-open{overflow:hidden}
     grid-template-columns:minmax(0,1fr)!important;
     justify-items:stretch!important;
     align-items:start!important;
-    width:100%!important;
-    max-width:1900px!important;
-    margin-inline:auto!important;
-    box-sizing:border-box!important;
+    
+    
+    
+    
   }
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas,
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
@@ -1135,49 +1120,29 @@ body.modal-open{overflow:hidden}
     margin-inline:0!important;
     box-sizing:border-box!important;
   }
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas{
-    display:grid!important;
-    grid-template-columns:repeat(4,minmax(0,1fr))!important;
-    gap:14px!important;
-  }
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
-    display:grid!important;
-    grid-template-columns:minmax(0,2fr) minmax(340px,.92fr)!important;
-    column-gap:16px!important;
-    row-gap:16px!important;
-    align-items:stretch!important;
-  }
+  
+  
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-calendar-column,
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout>.teacher-dashboard-overview-side{
-    width:100%!important;
-    max-width:none!important;
-    min-width:0!important;
+    
+    
+    
     justify-self:stretch!important;
-    box-sizing:border-box!important;
+    
   }
 }
 @media(min-width:901px) and (max-width:1240px){
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
-    grid-template-columns:minmax(0,1.55fr) minmax(300px,.95fr)!important;
-    column-gap:13px!important;
-  }
+  
 }
 @media(max-width:900px){
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content{
-    display:block!important;
-    width:100%!important;
-    max-width:none!important;
-  }
+  
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas,
   .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
     width:100%!important;
     max-width:none!important;
     min-width:0!important;
   }
-  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout{
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr)!important;
-  }
+  
 }
 
 
@@ -1589,7 +1554,7 @@ body.modal-open{overflow:hidden}
 
 
 /* Counters live in movable widgets, not necessarily in the original stat grid. */
-.stat-value .dashboard-stat-digit{display:inline-block;vertical-align:middle;height:1.25em;overflow:hidden;line-height:1.25; font:inherit;}
+.stat-value .dashboard-stat-digit{display:inline-block;vertical-align:middle;overflow:hidden; font:inherit;}
 .stat-value .dashboard-stat-reel{display:flex;flex-direction:column;font:inherit;line-height:1.25;}
 .stat-value .dashboard-stat-cell{display:block;flex:0 0 1.25em;height:1.25em;line-height:1.25;font-family:inherit;font-size:inherit;color:inherit;margin:0;padding:0;}
 :root[data-theme="dark"] .teacher-dashboard-stats-canvas .stat-card,

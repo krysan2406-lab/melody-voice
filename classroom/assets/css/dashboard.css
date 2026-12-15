@@ -658,7 +658,7 @@ body{font-size:15px;line-height:1.7}
  .app-shell.sidebar-is-collapsed .side-nav{align-items:center;width:100%}
  .app-shell.sidebar-is-collapsed .nav-label-spaced{display:none}
  .app-shell.sidebar-is-collapsed .sidebar-bottom{display:flex;width:100%;justify-content:center}
- .app-shell.sidebar-is-collapsed .sidebar-bottom>.nav-link{margin:0}
+ 
 }
 @media(min-width:721px) and (max-width:960px){
  .app-shell.sidebar-is-expanded{grid-template-columns:244px minmax(0,1fr)}
@@ -919,7 +919,7 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
  .teacher-app-shell .sidebar .nav-link{box-sizing:border-box;width:100%;min-height:45px;justify-content:flex-start;padding:0 11px;gap:12px;overflow:hidden;flex-shrink:0;transition:padding .54s cubic-bezier(.25,.72,.25,1),background-color .2s,color .2s}
  .teacher-app-shell .sidebar .sidebar-bottom>.nav-link{margin:0 0 12px}
  .teacher-app-shell .sidebar .nav-link>span:not(.nav-count){display:block!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;max-height:none!important;white-space:nowrap;opacity:1;visibility:visible;transform:none;transition:opacity .26s ease .21s,transform .32s ease .18s,visibility 0s}
- .teacher-app-shell .sidebar .nav-label{display:block!important;flex:none!important;width:100%!important;max-width:none!important;height:24px;max-height:24px!important;margin:0!important;padding:5px 11px!important;white-space:nowrap;opacity:1;visibility:visible;transition:opacity .2s ease .2s,visibility 0s}
+ .teacher-app-shell .sidebar .nav-label{display:block!important;flex:none!important;width:100%!important;max-width:none!important;height:24px;margin:0!important;padding:5px 11px!important;white-space:nowrap;opacity:1;visibility:visible;transition:opacity .2s ease .2s,visibility 0s}
  .teacher-app-shell .sidebar .nav-label-spaced{margin-top:20px!important}
  :is(.teacher-app-shell.sidebar-is-collapsed,html.teacher-sidebar-compact .teacher-app-shell) .sidebar .nav-link{padding:0 20px;gap:12px;justify-content:flex-start;width:100%}
  :is(.teacher-app-shell.sidebar-is-collapsed,html.teacher-sidebar-compact .teacher-app-shell) .sidebar .nav-link>span:not(.nav-count){opacity:0;visibility:hidden;transform:translateX(-4px);transition:opacity .16s ease,transform .18s ease,visibility 0s .16s}

@@ -4,7 +4,7 @@
   --sage:#394438;--lilac:#403a50;--rose:#4b3933;--sand:#4a4031;--shadow:0 14px 35px rgba(0,0,0,.22)
 }
 :root[data-theme="dark"] body{color:var(--ink);background:var(--cream)}
-:root[data-theme="dark"] .topbar{border-color:var(--line);background:rgba(33,31,28,.94)}
+
 :root[data-theme="dark"] .topbar-context,:root[data-theme="dark"] .topbar-context span{color:#b5aa9b}
 :root[data-theme="dark"] .topbar-context .context-overline{color:var(--bronze)}
 :root[data-theme="dark"] .search-box{border-color:var(--line);color:#b9afa1;background:#302c26}
