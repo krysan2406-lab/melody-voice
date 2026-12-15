@@ -816,3 +816,78 @@
   -webkit-box-shadow:0 0 0 1000px #24211d inset;
   caret-color:#eee6da;
 }
+
+
+/* Upcoming lessons: keep student details together in one calm metadata line. */
+.upcoming-row{
+  display:grid;
+  grid-template-columns:82px minmax(0,1fr) auto;
+  align-items:center;
+  gap:18px;
+}
+.upcoming-info{
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:4px;
+}
+.upcoming-info .upcoming-meta{
+  display:block;
+  max-width:100%;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.45;
+  white-space:nowrap;
+}
+.upcoming-info .upcoming-meta b{
+  color:var(--bronze-dark);
+  font-weight:700;
+}
+.upcoming-info>small{
+  color:var(--muted);
+  font-size:9px;
+}
+.upcoming-action-group{
+  justify-content:flex-end;
+  flex-wrap:nowrap;
+}
+:root[data-theme="dark"] .upcoming-row{
+  grid-template-columns:82px minmax(0,1fr) auto;
+  gap:18px;
+}
+:root[data-theme="dark"] .upcoming-info .upcoming-meta{
+  color:#c1b5a5;
+  font-size:11px;
+}
+:root[data-theme="dark"] .upcoming-info .upcoming-meta b{
+  color:#d7bd98;
+}
+@media(max-width:900px){
+  .upcoming-row,
+  :root[data-theme="dark"] .upcoming-row{
+    grid-template-columns:66px minmax(0,1fr);
+    gap:10px 14px;
+  }
+  .upcoming-action-group{
+    grid-column:2;
+    justify-content:flex-start;
+  }
+}
+@media(max-width:600px){
+  .upcoming-row,
+  :root[data-theme="dark"] .upcoming-row{
+    grid-template-columns:54px minmax(0,1fr);
+    gap:8px 10px;
+    padding:13px;
+  }
+  .upcoming-info .upcoming-meta{
+    white-space:normal;
+    font-size:9px;
+  }
+  .upcoming-action-group{
+    grid-column:2;
+    flex-wrap:wrap;
+    padding-left:0;
+  }
+}
