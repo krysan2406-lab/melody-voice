@@ -22,6 +22,31 @@
 body:not([data-teacher-calendar-ready="true"]) .calendar-content{visibility:hidden}
 body[data-teacher-calendar-ready="error"] .calendar-content{visibility:visible}
 </style>
+<style>
+.mv-select{position:relative;min-width:0;width:100%;color:inherit}
+.mv-select>select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.mv-select-trigger{width:100%;min-height:46px;border:1px solid #d8cfc0;border-radius:20px;background:#f4efe6;color:#302b24;display:flex;align-items:center;justify-content:space-between;padding:10px 22px 10px 14px;font:inherit;text-align:left;cursor:pointer;gap:12px}
+.mv-select-trigger svg{width:15px;height:15px;flex:none;stroke:#ad9068;transition:transform .28s ease}
+.mv-select-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.mv-select-trigger:focus-visible,.mv-select-trigger[aria-expanded=true]{outline:none;border-color:#b69a72;box-shadow:0 0 0 2px #b69a7226}
+.mv-select-menu{position:fixed;z-index:9999;box-sizing:border-box;padding:6px;border:1px solid #d8cfc0;border-radius:16px;background:#faf7f0;color:#302b24;box-shadow:0 12px 32px #0002;overflow:auto;opacity:0;transform:translateY(-5px);pointer-events:none;transition:opacity .24s ease,transform .28s cubic-bezier(.2,.7,.2,1)}
+.mv-select-menu.is-open{opacity:1;transform:translateY(0);pointer-events:auto}
+.mv-select-menu[hidden]{display:none}
+.mv-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:1px solid transparent;border-radius:10px;padding:10px 12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.mv-select-trigger,.mv-select-menu,.mv-select-option{font-size:13px;line-height:1.45;font-weight:500;font-family:Manrope,sans-serif}
+.mv-select-option:hover,.mv-select-option:focus-visible{background:#b69a7220;outline:none}
+.mv-select-option[aria-selected=true]{background:#b69a7230;border-color:#b69a7255}
+.mv-select-option span:last-child{color:#b69a72}
+.mv-select-option:disabled{opacity:.4;cursor:default}
+html[data-theme=dark] .mv-select-trigger,html[data-theme=dark] .mv-select-menu{background:#24211d;color:#eee9df;border-color:#51483b}
+html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
+@media(prefers-reduced-motion:reduce){.mv-select-menu,.mv-select-trigger svg,.mv-select-option{transition:none}}
+#addLessonForm .mv-select-trigger{min-height:46px;border-radius:20px;box-sizing:border-box;font-size:12px}
+#addLessonForm .student-picker-trigger,#addLessonForm .date-picker-trigger,#addLessonForm .time-picker-trigger,#addLessonForm #lessonLocation,#addLessonForm #lessonTopic{border-radius:20px}
+#addLessonForm .student-picker-options,#addLessonForm .date-picker-popover,#addLessonForm .time-picker-popover{border-radius:16px}
+#addLessonForm .mv-select-trigger svg{fill:none;stroke:#ad9068;stroke-linecap:round;stroke-linejoin:round}
+#addLessonForm .mv-select-trigger:disabled{opacity:.5;cursor:default}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -156,5 +181,18 @@ body[data-teacher-calendar-ready="error"] .calendar-content{visibility:visible}
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-message-count.js?v=20261209-1"></script>
+<script>
+(()=>{let active=null;let serial=0;
+function enhance(select){const wrap=document.createElement('div');wrap.className='mv-select';select.before(wrap);wrap.append(select);select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+const trigger=document.createElement('button');trigger.type='button';trigger.className='mv-select-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');const label=document.createElement('span');trigger.append(label);trigger.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');wrap.append(trigger);
+const menu=document.createElement('div');menu.className='mv-select-menu';menu.id='mv-calendar-options-'+(++serial);menu.setAttribute('role','listbox');menu.hidden=true;document.body.append(menu);trigger.setAttribute('aria-controls',menu.id);let timer;
+const sync=()=>{label.textContent=select.selectedOptions[0]?.textContent||'';trigger.disabled=select.disabled;const name=select.labels?.[0]?.childNodes;const caption=name?[...name].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).filter(Boolean).join(' '):'';trigger.setAttribute('aria-label',[caption,label.textContent].filter(Boolean).join(': '));};
+function close(focus=false){if(active===api)active=null;trigger.setAttribute('aria-expanded','false');menu.classList.remove('is-open');clearTimeout(timer);timer=setTimeout(()=>{menu.hidden=true},280);if(focus)trigger.focus();}
+function position(){const r=trigger.getBoundingClientRect();const below=innerHeight-r.bottom-12;const above=r.top-12;const up=below<180&&above>below;menu.style.width=r.width+'px';menu.style.left=r.left+'px';menu.style.maxHeight=Math.max(60,Math.min(320,up?above:below))+'px';menu.style.top=up?'auto':(r.bottom+6)+'px';menu.style.bottom=up?(innerHeight-r.top+6)+'px':'auto';}
+function open(){if(active&&active!==api)active.close();clearTimeout(timer);sync();menu.replaceChildren();[...select.options].forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='mv-select-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===select.selectedIndex));b.disabled=o.disabled;const t=document.createElement('span');t.textContent=o.textContent;const mark=document.createElement('span');mark.textContent=i===select.selectedIndex?'✓':'';b.append(t,mark);b.addEventListener('click',()=>{select.selectedIndex=i;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));sync();close(true)});menu.append(b)});menu.hidden=false;position();active=api;trigger.setAttribute('aria-expanded','true');requestAnimationFrame(()=>{if(active===api)menu.classList.add('is-open')});(menu.querySelector('[aria-selected=true]:not(:disabled)')||menu.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});}
+const api={close,position,wrap,menu};trigger.addEventListener('click',()=>active===api?close(true):open());trigger.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open()}});menu.addEventListener('keydown',e=>{const items=[...menu.querySelectorAll('button:not(:disabled)')];const i=items.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();close(true)}else if(e.key==='Tab'){close(true)}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();items[e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus()}});select.addEventListener('change',sync);document.getElementById('addLessonForm').addEventListener('reset',()=>{close();requestAnimationFrame(sync)});new MutationObserver(()=>{if(document.getElementById('lessonModal').hidden)close();else requestAnimationFrame(sync)}).observe(document.getElementById('lessonModal'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(sync).observe(select,{subtree:true,childList:true,characterData:true,attributes:true});sync();window.addEventListener('load',sync,{once:true});}
+document.querySelectorAll('#addLessonForm select.lesson-form-select').forEach(enhance);document.addEventListener('pointerdown',e=>{if(active&&!active.wrap.contains(e.target)&&!active.menu.contains(e.target))active.close()});window.addEventListener('resize',()=>active?.position());window.addEventListener('scroll',()=>active?.position(),true);
+})();
+</script>
 </body>
 </html>
