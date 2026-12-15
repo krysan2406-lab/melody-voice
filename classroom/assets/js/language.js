@@ -4,6 +4,12 @@
 
   const dictionaries = {
   "no": {
+    "Videolenke": "Videolenke",
+    "Lim inn YouTube-lenke …": "Lim inn YouTube-lenke …",
+    "Vis video": "Vis video",
+    "Videoen vises her": "Videoen vises her",
+    "Lim inn en YouTube-lenke for å starte.": "Lim inn en YouTube-lenke for å starte.",
+    "Åpne i ny fane": "Åpne i ny fane",
     "Velg noter …": "Velg noter …",
     "Last opp noter": "Last opp noter",
     "Forrige side": "Forrige side",
@@ -75,6 +81,12 @@
     "timer": "timer"
   },
   "uk": {
+    "Videolenke": "Посилання на відео",
+    "Lim inn YouTube-lenke …": "Вставте посилання YouTube…",
+    "Vis video": "Відкрити відео",
+    "Videoen vises her": "Тут з’явиться відео",
+    "Lim inn en YouTube-lenke for å starte.": "Вставте посилання YouTube, щоб почати.",
+    "Åpne i ny fane": "Відкрити в новій вкладці",
     "Velg noter …": "Виберіть ноти…",
     "Last opp noter": "Завантажити ноти",
     "Forrige side": "Попередня сторінка",
@@ -655,6 +667,12 @@
 
   },
   "ru": {
+    "Videolenke": "Ссылка на видео",
+    "Lim inn YouTube-lenke …": "Вставьте ссылку YouTube…",
+    "Vis video": "Открыть видео",
+    "Videoen vises her": "Здесь появится видео",
+    "Lim inn en YouTube-lenke for å starte.": "Вставьте ссылку YouTube, чтобы начать.",
+    "Åpne i ny fane": "Открыть в новой вкладке",
     "Velg noter …": "Выберите ноты…",
     "Last opp noter": "Загрузить ноты",
     "Forrige side": "Предыдущая страница",

@@ -260,3 +260,63 @@
 @media(max-width:760px){
   #lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-score-panel:not([hidden]){min-height:340px!important}
 }
+
+/* Shared video desk across all room presets. Saved files belong to Materiell. */
+#workspace-content #studio-link-panel [data-material-library-only][hidden]{display:none!important}
+#workspace-content #studio-link-panel[data-resource-view="video"] [data-material-library-only],
+#workspace-content #studio-link-panel[data-resource-view="video"] #studio-material-preview-wrap{display:none!important}
+#lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-link-panel:not([hidden]){
+  gap:8px!important;min-height:250px!important;
+}
+#workspace-content #studio-link-panel .studio-video-bar{
+  display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0;
+}
+#workspace-content #studio-link-panel .studio-video-url{
+  display:flex;align-items:center;gap:7px;flex:1 1 0;min-width:0;
+  border:1px solid #76654e;border-radius:5px;background:#292620;color:#ddc9aa;
+  padding:0 8px;
+}
+#workspace-content #studio-link-panel .studio-video-url input{
+  flex:1 1 0;width:100%;min-width:0;min-height:36px;border:0;padding:0 3px;
+  background:transparent;color:#f3e9da;font:500 12px Manrope,sans-serif;
+}
+#workspace-content #studio-link-panel .studio-video-url input::placeholder{color:#b7aa96}
+#workspace-content #studio-link-panel .studio-video-url:focus-within{border-color:#c5a577}
+#workspace-content #studio-link-panel .studio-video-bar svg,
+#workspace-content #studio-link-panel .studio-link-actions button svg{
+  width:17px;height:17px;flex:0 0 17px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+#workspace-content #studio-link-panel .studio-video-open{
+  display:flex;align-items:center;justify-content:center;gap:5px;flex:0 0 auto;
+  min-height:38px;border:1px solid #b69a72;border-radius:5px;padding:0 10px;
+  background:#e9dfd0;color:#53412d;font:700 10px Manrope,sans-serif;cursor:pointer;
+  transition:background .2s ease,border-color .2s ease;
+}
+#workspace-content #studio-link-panel .studio-video-open:hover{background:#f7eee1}
+#workspace-content #studio-link-panel .studio-link-empty{
+  flex:1 0 145px;min-height:145px;max-height:none;box-sizing:border-box;
+  padding:16px;background:#191815;border:1px solid rgba(221,202,172,.18);border-radius:5px;
+  color:#a99a84;gap:8px;
+}
+#workspace-content #studio-link-panel .studio-link-empty svg{width:42px;height:42px;stroke:#b49a76;stroke-width:1.4;stroke-linejoin:round}
+#workspace-content #studio-link-panel .studio-link-empty strong{font-size:21px;color:#e8dac7}
+#workspace-content #studio-link-panel .studio-link-empty small{font-size:11px;line-height:1.5}
+#workspace-content #studio-link-panel .studio-link-frame-wrap{
+  position:relative;flex:0 0 auto!important;width:100%;min-height:0!important;
+  aspect-ratio:16/9;box-sizing:border-box;background:#111;overflow:hidden;border-radius:5px;
+}
+#workspace-content #studio-link-panel .studio-link-frame-wrap iframe{
+  position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;display:block;border:0;background:#111;
+}
+#workspace-content #studio-link-panel .studio-link-actions{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;
+}
+#workspace-content #studio-link-panel .studio-link-actions span{font-size:10px;line-height:1.4;overflow-wrap:anywhere;color:#b6a68e}
+#workspace-content #studio-link-panel .studio-link-actions button{
+  display:grid;place-items:center;flex:0 0 32px;width:32px;min-height:32px;padding:0;border-radius:4px;
+}
+#workspace-content #studio-link-panel .studio-link-actions button:disabled{display:none}
+#workspace-content #studio-link-panel .studio-link-actions:has(span:empty):has(button:disabled){display:none}
+#workspace-content #studio-link-panel :is(.studio-link-frame-wrap,.studio-link-empty)[hidden]{display:none!important}
+#workspace-content #studio-link-panel[data-resource-view="video"]:has(#studio-material-preview-wrap:not([hidden])):has(#studio-link-frame-wrap[hidden]) #studio-link-empty{display:flex!important}
+@media(max-width:420px){#workspace-content #studio-link-panel .studio-video-open{padding:0 8px}}

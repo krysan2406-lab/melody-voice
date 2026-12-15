@@ -16,8 +16,8 @@
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=d277162202a5">
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=b51dc866fb54">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=b7987c54ed85">
-  <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-video-piano1">
-  <script src="./assets/js/language.js?v=20261215-score1" defer></script>
+  <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-resource2">
+  <script src="./assets/js/language.js?v=20261215-resource2" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
 </head>
@@ -214,10 +214,10 @@
           </section>
 
                 <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Video og eksterne undervisningsressurser">
-                  <div class="studio-link-intro">
-                    <p class="eyebrow">VIDEO OG RESSURSER</p>
+                  <div class="studio-link-intro" data-material-library-only>
+                    <p class="eyebrow">MATERIELL</p>
                   </div>
-                  <section class="studio-material-library" aria-label="Alle tilgjengelige materialer">
+                  <section class="studio-material-library" data-material-library-only aria-label="Alle tilgjengelige materialer">
                     <div class="studio-material-library-head">
                       <span id="studio-library-count">0 RESSURSER</span>
                       <span>NYESTE FØRST</span>
@@ -225,6 +225,13 @@
                     <div class="studio-material-library-list" id="studio-material-library-list" role="list"></div>
                     <p class="studio-material-library-empty" id="studio-material-library-empty">Det finnes ingen ressurser i elevens bibliotek ennå.</p>
                   </section>
+                  <form class="studio-link-form studio-video-bar" id="studio-link-form">
+                    <label class="studio-video-url" for="studio-link-url">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg>
+                      <input id="studio-link-url" type="url" inputmode="url" autocomplete="url" aria-label="Videolenke" placeholder="Lim inn YouTube-lenke …" required>
+                    </label>
+                    <button type="submit" class="studio-video-open" aria-label="Vis video" title="Vis video"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 12 7-12 7z"/></svg><span>Vis video</span></button>
+                  </form>
                   <section class="studio-material-preview" id="studio-material-preview-wrap" hidden aria-live="polite">
                     <div class="studio-material-preview-head">
                       <strong id="studio-material-preview-title"></strong>
@@ -232,27 +239,17 @@
                     </div>
                     <div class="studio-material-preview-content" id="studio-material-preview-content"></div>
                   </section>
-                  <details class="studio-link-manual" open>
-                    <summary>Lim inn videolenke eller nettressurs</summary>
-                    <form class="studio-link-form" id="studio-link-form">
-                      <label for="studio-link-url">YOUTUBE ELLER VIDEO-URL</label>
-                      <div class="studio-file-row">
-                        <input id="studio-link-url" type="url" inputmode="url" autocomplete="url" placeholder="Lim inn videolenke …" required>
-                        <button type="submit">VIS VIDEO ↗</button>
-                      </div>
-                    </form>
-                  </details>
-                  <div class="studio-link-actions">
-                    <span id="studio-link-status" role="status" aria-live="polite">Velg en ressurs fra biblioteket eller lim inn en videolenke.</span>
-                    <button type="button" id="studio-link-new-tab" disabled>ÅPNE I NY FANE ↗</button>
-                  </div>
                   <div class="studio-link-frame-wrap" id="studio-link-frame-wrap" hidden>
                     <iframe id="studio-resource-frame" title="Ekstern undervisningsressurs" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-forms allow-presentation" allowfullscreen></iframe>
                   </div>
-                  <div class="studio-link-empty" id="studio-link-empty" hidden>
-                    <span>↗</span>
-                    <strong>Videoen vises her.</strong>
-                    <small>YouTube og andre HTTPS-lenker kan åpnes her når nettstedet tillater innebygging. Ellers kan de åpnes i en ny fane.</small>
+                  <div class="studio-link-empty" id="studio-link-empty">
+                    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="7"/><path d="m20 17 12 7-12 7z"/></svg>
+                    <strong>Videoen vises her</strong>
+                    <small>Lim inn en YouTube-lenke for å starte.</small>
+                  </div>
+                  <div class="studio-link-actions">
+                    <span id="studio-link-status" role="status" aria-live="polite"></span>
+                    <button type="button" id="studio-link-new-tab" disabled aria-label="Åpne i ny fane" title="Åpne i ny fane"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 13v6H5V5h6"/></svg></button>
                   </div>
                 </section>
               </aside>
@@ -301,6 +298,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261215-score2"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261215-resource2"></script>
 </body>
 </html>

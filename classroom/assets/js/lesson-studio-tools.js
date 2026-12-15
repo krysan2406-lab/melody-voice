@@ -10,7 +10,7 @@ const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
-import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20261215-layout4";
+import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20261215-resource2";
 
 function hasNotesPane(layout = state.currentLayout) {
   return WORKSPACE_LAYOUTS[layout]?.notes === true;
@@ -243,11 +243,12 @@ function clearExternalResourceState() {
   const frameWrap = $("studio-link-frame-wrap");
   if (frameWrap) frameWrap.hidden = true;
   const empty = $("studio-link-empty");
-  if (empty) empty.hidden = true;
+  if (empty) empty.hidden = false;
   const newTab = $("studio-link-new-tab");
   if (newTab) newTab.disabled = true;
   const status = $("studio-link-status");
-  if (status) status.textContent = "Velg en ressurs fra biblioteket eller åpne en ekstern lenke.";
+  if (status) status.textContent = "";
+  const input=$("studio-link-url");if(input)input.value="";
 }
 
 function youtubePlayerState() {
@@ -634,7 +635,7 @@ async function connectWorkspaceChannel() {
       }
       if (!material) { setStatus("Denne filen er ikke tilgjengelig for elevkontoen.", "warning"); return; }
       try {
-        if (!hasVideoResourcePane()) {
+        if (state.currentLayout !== "materials") {
           window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
         }
         await openStoredMaterialPreview(material, { announce: false });
@@ -1042,6 +1043,7 @@ async function openStoredMaterialPreview(material, { announce = true } = {}) {
   }
   content.append(preview);
   $("studio-material-preview-wrap").hidden = false;
+  $("studio-link-empty").hidden = true;
 
   if (announce) {
     await broadcast("material-file-open", { materialId: material.id, userId: state.userId, role: state.role });
@@ -1070,7 +1072,7 @@ async function openRoomMaterial(material, { announce = true } = {}) {
   }
 
   if (material.storage_path && ["audio", "video", "image"].includes(material.resource_type)) {
-    if (!hasVideoResourcePane()) window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+    if (state.currentLayout !== "materials") window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
     return openStoredMaterialPreview(material, { announce });
   }
 
@@ -1707,13 +1709,6 @@ function attachKeyboardShortcuts() {
 }
 
 async function applyResourceLink(value, { announce = true, sourceUserId = null, materialId = null } = {}) {
-  clearStoredMaterialPreview();
-  if (materialId) {
-    state.activeMaterial = state.materials.find((item) => item.id === materialId) || null;
-  } else if (announce) {
-    state.activeMaterial = null;
-  }
-  renderRoomMaterialLibrary();
   let resource;
   try {
     resource = resolveResourceEmbed(value);
@@ -1724,6 +1719,10 @@ async function applyResourceLink(value, { announce = true, sourceUserId = null, 
   }
 
   const { url, embedUrl, type, videoId } = resource;
+  clearStoredMaterialPreview();
+  if (materialId) state.activeMaterial=state.materials.find(item=>item.id===materialId)||null;
+  else if(announce)state.activeMaterial=null;
+  renderRoomMaterialLibrary();
   clearYouTubePlayer();
   state.currentResourceUrl = url;
   state.currentResourceType = type;

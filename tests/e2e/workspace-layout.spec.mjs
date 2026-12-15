@@ -43,6 +43,18 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
     await expect(page.locator("#jitsi-container")).toHaveAttribute("data-layout",id);
     await expect(menu.locator('[data-workspace-layout="'+id+'"]')).toHaveAttribute("aria-pressed","true");
     await expect(page.locator("#meeting-grid")).toBeVisible();
+    if(["video-notes","video-piano","materials"].includes(id)){
+      const resource=page.locator("#studio-link-panel");
+      const library=resource.locator(".studio-material-library");
+      await expect(resource.locator("#studio-link-url")).toBeVisible();
+      await expect(resource.locator("details")).toHaveCount(0);
+      if(id==="materials")await expect(library).toBeVisible();
+      else{
+        await expect(library).toBeHidden();
+        expect(await library.evaluate(el=>({hidden:el.hidden,inert:el.inert,rects:el.getClientRects().length}))).toEqual({hidden:true,inert:true,rects:0});
+        await expect(resource.locator("#studio-link-empty")).toBeVisible();
+      }
+    }
     for(const tool of ["score","piano","link"]){
       const panel=page.locator("#studio-"+tool+"-panel");
       if(expected[id].includes(tool)){

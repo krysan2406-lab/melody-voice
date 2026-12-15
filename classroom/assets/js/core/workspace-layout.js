@@ -37,6 +37,12 @@ export function applyWorkspacePreset(layout, root=document) {
     tool.hidden=!visible;
     tool.inert=!visible;
   }
+  const resourcePanel=get("studio-link-panel");
+  resourcePanel.dataset.resourceView=config.resource?"video":"materials";
+  for(const node of resourcePanel.querySelectorAll("[data-material-library-only]")){
+    node.hidden=!config.materials;
+    node.inert=!config.materials;
+  }
   if(changed){content.scrollTop=0;panel.scrollTop=0;}
   const title=get("workspace-panel-title");if(title)title.textContent=config.label;
   const splitter=get("workspace-splitter");if(splitter)splitter.hidden=true;
