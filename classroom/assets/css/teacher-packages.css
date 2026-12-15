@@ -513,3 +513,9 @@
 
 /* Keep the footer clear of the last package card. */
 .packages-page-content > .main-footer { margin-top: 28px; }
+
+/* Interactive package summary filters. */
+button.packages-summary-card{font:inherit;text-align:left;cursor:pointer;appearance:none;transition:border-color .25s ease,box-shadow .25s ease;}
+button.packages-summary-card:hover,button.packages-summary-card[aria-pressed="true"]{border-color:var(--bronze);}
+button.packages-summary-card[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--bronze);}
+button.packages-summary-card:focus-visible{outline:2px solid var(--bronze);outline-offset:3px;}
