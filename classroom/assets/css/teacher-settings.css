@@ -180,3 +180,7 @@
 
 /* Reset legacy generic span styling: the status indicator is only the first dot */
 #privacy .data-status-list>div>span:nth-child(2){width:auto;height:auto;min-width:0;flex:initial;border-radius:0;background:transparent;box-shadow:none}
+
+.teacher-settings-nav a>span{display:grid;place-items:center;flex:0 0 18px;width:18px;height:18px;color:var(--bronze)}
+.teacher-settings-nav a>span svg,.settings-card-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.settings-card-icon svg{width:20px;height:20px}
