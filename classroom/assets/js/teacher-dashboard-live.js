@@ -16,6 +16,24 @@ function setText(id, value) {
   if (node) node.textContent = value;
 }
 
+let welcomeTimer;
+function startWelcomeClock(timezone, user) {
+  const metadata = user?.user_metadata || {};
+  const name = String(metadata.full_name || metadata.display_name || metadata.name || document.querySelector(".teacher-top-copy strong")?.textContent || "").trim().split(/\s+/)[0];
+  let clock;
+  try { clock = new Intl.DateTimeFormat("nb-NO", {timeZone: timezone, hour:"2-digit", hourCycle:"h23"}); }
+  catch { clock = new Intl.DateTimeFormat("nb-NO", {timeZone:"Europe/Oslo", hour:"2-digit", hourCycle:"h23"}); }
+  const update = () => {
+    const hour = Number(clock.formatToParts(new Date()).find(part => part.type === "hour")?.value);
+    const greeting = hour < 5 || hour >= 22 ? "God natt" : hour < 11 ? "God morgen" : hour < 17 ? "God dag" : "God kveld";
+    setText("teacherGreeting", name ? greeting + ", " + name : greeting);
+  };
+  update();
+  clearInterval(welcomeTimer);
+  welcomeTimer = setInterval(update, 1000 * 15);
+  document.addEventListener("visibilitychange", update);
+}
+
 function renderDashboardStat(element, value) { renderSharedOdometer(element, value); }
 
 function getLocalDateKey(date, timezone) {
@@ -284,10 +302,7 @@ async function loadTeacherDashboard() {
     const studioName = studio?.name?.trim() || "Lærerstudio";
     const timezone = studio?.timezone || "Europe/Oslo";
     const range = weekRange(timezone);
-    setText("teacherStudioName", studioName);
-    setText("teacherWeekLabel", `${formatLocalDate(range.monday, timezone, { day: "2-digit", month: "short" })} – ${formatLocalDate(range.sunday, timezone, { day: "2-digit", month: "short" })} · Din undervisningsuke`);
-    const todayLabel = formatLocalDate(range.today, timezone, { weekday: "long", day: "numeric", month: "long" });
-    setText("teacherWelcomeDate", todayLabel.toLocaleUpperCase("nb-NO") + " · LÆREROVERSIKT");
+    startWelcomeClock(timezone, session.user);
 
     const { data: studentMemberships, error: studentMembershipError } = await supabase
       .from("studio_members")
