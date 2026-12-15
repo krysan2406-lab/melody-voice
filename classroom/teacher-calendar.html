@@ -77,6 +77,10 @@ html[data-theme="dark"] #addLessonForm .student-option>i{color:#c5a578}
 #addLessonForm .date-picker-trigger-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 18px;width:18px;height:18px;color:#ad9068;line-height:1}
 #addLessonForm .date-picker-trigger-icon svg{display:block;width:18px;height:18px;fill:none;stroke:currentColor}
 </style>
+<style>
+.calendar-page-title::after{content:".";color:#b99a6e}
+.calendar-page-description.teacher-welcome-copy{font-size:13px;line-height:1.55}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -122,7 +126,7 @@ html[data-theme="dark"] #addLessonForm .student-option>i{color:#c5a578}
       </header>
       <div class="content-wrap teacher-content calendar-content">
         <section class="teacher-welcome calendar-welcome">
-          <div><p class="eyebrow">FULL KALENDER</p><h1 data-i18n>Timeplan for undervisningen</h1><p class="teacher-welcome-copy" data-i18n>Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.</p></div>
+          <div><h1 class="calendar-page-title" data-i18n>Timeplan for undervisningen</h1><p class="teacher-welcome-copy calendar-page-description" data-i18n>Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.</p></div>
         </section>
         <section class="panel calendar-panel">
           <div class="calendar-toolbar"><div class="calendar-month-control"><button id="calendarPrev" type="button" aria-label="Forrige måned">‹</button><h2 id="calendarHeading">Desember 2026</h2><button id="calendarNext" type="button" aria-label="Neste måned">›</button></div><div class="calendar-toolbar-actions"><button class="calendar-add-button" id="openLessonModal" type="button">+ Legg til time</button><div class="calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" class="is-active" data-view="month" data-i18n>Måned</button><button type="button" data-view="week" data-i18n>Uke</button><button type="button" data-view="day" data-i18n>Dag</button></div></div></div>
