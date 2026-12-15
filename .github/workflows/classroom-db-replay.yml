@@ -6,6 +6,7 @@ on:
     paths:
       - 'supabase/migrations/**'
       - '.github/workflows/classroom-db-replay.yml'
+      - 'tests/sql/**'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +29,11 @@ jobs:
         run: supabase start
       - name: Replay migrations locally
         run: supabase db reset --local --no-seed
+      - name: Verify schema, RLS and lesson lifecycle
+        run: |
+          db="$(docker ps --filter 'name=^/supabase_db_' --format '{{.Names}}')"
+          test "$(printf '%s\n' "$db" | grep -c '^supabase_db_')" -eq 1
+          docker exec -i "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < tests/sql/replay-smoke.sql
       - name: Stop disposable stack
         if: always()
         run: supabase stop --no-backup
