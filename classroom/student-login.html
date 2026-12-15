@@ -9,10 +9,12 @@
 <style>
 .student-login-main{width:min(560px,calc(100% - 32px));margin:7vh auto 48px}.student-login-card{background:#fff;border:1px solid rgba(45,39,30,.1);border-radius:22px;padding:clamp(24px,5vw,44px);box-shadow:0 22px 70px rgba(40,32,20,.08)}.student-login-card h1{font:500 clamp(36px,6vw,52px)/1.05 'Cormorant Garamond',serif;margin:8px 0 12px}.student-login-card p{color:#777;line-height:1.65}.student-login-field{display:grid;gap:7px;margin:18px 0}.student-login-field label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#716b61}.student-login-field input{width:100%;border:1px solid #ded9d0;border-radius:10px;padding:14px;font:inherit;background:#fff;color:#24211d}.student-login-submit{width:100%;border:0;border-radius:999px;padding:15px 20px;background:#292722;color:#fff;font:600 13px Manrope;cursor:pointer;margin-top:12px}.student-login-submit:disabled{opacity:.6;cursor:wait}.student-login-status{margin-top:18px;padding:13px 15px;border-radius:10px;background:#f4f1eb;color:#4e493f;font-size:13px;line-height:1.6}.student-login-status[hidden]{display:none}.student-login-back{display:inline-block;margin-bottom:14px;color:#74644c;text-decoration:underline;font-size:13px}
 </style>
+  <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
+  <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
 </head>
 <body class="login-page">
 <main class="student-login-main">
-<a class="student-login-back" href="./login.html">← Tilbake til Classroom</a>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><a class="student-login-back" href="./login.html">← Tilbake til Classroom</a><div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button><div class="language-menu" hidden><button type="button" data-lang="no">Norsk</button><button type="button" data-lang="uk">Українська</button><button type="button" data-lang="ru">Русский</button></div></div></div>
 <section class="student-login-card">
 <div class="account-mark">MELODY VOICE · STUDENT ACCESS</div>
 <h1>Velkommen tilbake.</h1>

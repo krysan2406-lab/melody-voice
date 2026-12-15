@@ -317,3 +317,9 @@
 #lesson-workspace-frame #studio-piano-panel .studio-midi-controls select[hidden]{display:none!important}
 #lesson-workspace-frame #studio-piano-panel .studio-midi-controls small{flex:1 0 100%;font-size:10px;overflow-wrap:anywhere}
 #lesson-workspace-frame #studio-piano-panel #studio-midi-connect[data-connected="true"]{border-color:#78916e;color:#bad0af}
+
+/* Participant placeholders are CSS-generated, so the DOM dictionary cannot translate them. */
+html[lang="uk"] #workspace-content>#meeting-grid::before{content:"ВИКЛАДАЧ"}
+html[lang="uk"] #workspace-content>#meeting-grid::after{content:"УЧЕНЬ"}
+html[lang="ru"] #workspace-content>#meeting-grid::before{content:"ПРЕПОДАВАТЕЛЬ"}
+html[lang="ru"] #workspace-content>#meeting-grid::after{content:"УЧЕНИК"}

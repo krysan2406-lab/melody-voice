@@ -3308,6 +3308,62 @@
   "TEACHER STUDIO / 01": "КАБИНЕТ ПРЕПОДАВАТЕЛЯ / 01",
   "OSLO · ONLINE STUDIO": "ОСЛО · ОНЛАЙН-СТУДИЯ"
 });
+  Object.assign(dictionaries.uk, {
+  "Denne kontoen er registrert som lærer. Bruk «Jeg er lærer» for å logge inn.": "Цей акаунт зареєстровано як акаунт викладача. Для входу виберіть «Я викладач».",
+  "Kontoen har ikke et aktivt elevmedlemskap. Åpne invitasjonslenken fra læreren din eller kontakt læreren.": "Акаунт не має активного членства учня. Відкрийте запрошення викладача або зверніться до нього.",
+  "Bekreft e-postadressen din før du logger inn.": "Підтвердьте електронну пошту перед входом.",
+  "Elevkontoen kunne ikke aktiveres i denne nettleseren. Prøv å logge inn på nytt.": "Не вдалося активувати акаунт учня в цьому браузері. Спробуйте увійти знову.",
+  "Kunne ikke logge inn. Kontroller e-postadresse og passord.": "Не вдалося увійти. Перевірте електронну пошту й пароль.",
+  "Ingen meldinger ennå. Skriv til læreren din for å starte samtalen.": "Поки немає повідомлень. Напишіть викладачеві, щоб почати розмову.",
+  "Meldingen er sendt.": "Повідомлення надіслано.",
+  "Meldingen kunne ikke sendes. Kontroller tilkoblingen og prøv igjen.": "Не вдалося надіслати повідомлення. Перевірте з’єднання й повторіть спробу.",
+  "Meldingene kunne ikke lastes. Oppdater siden og prøv igjen.": "Не вдалося завантажити повідомлення. Оновіть сторінку й повторіть спробу.",
+  "Ingen elever funnet.": "Учнів не знайдено.",
+  "Ingen aktive elever i studioet ennå.": "У студії поки немає активних учнів.",
+  "Elev · privat samtale": "Учень · приватна розмова",
+  "Ingen meldinger ennå. Skriv en melding for å starte samtalen.": "Поки немає повідомлень. Напишіть повідомлення, щоб почати розмову.",
+  "Meldinger kunne ikke lastes fra Supabase. Oppdater siden og prøv igjen.": "Не вдалося завантажити повідомлення із Supabase. Оновіть сторінку й повторіть спробу.",
+  "Undervisningstimen er avlyst": "Урок скасовано",
+  "Undervisningstimen er flyttet": "Урок перенесено",
+  "Kunne ikke oppdatere": "Не вдалося оновити",
+  "Supabase sin standard e-posttjeneste tillater foreløpig bare utsending til prosjektets teammedlemmer. Kontoen ble ikke opprettet. Vi må konfigurere egen SMTP før du kan registrere deg med Gmail.": "Стандартна пошта Supabase поки дозволяє надсилання лише учасникам команди проєкту. Акаунт не створено. Для реєстрації через Gmail потрібно налаштувати власний SMTP.",
+  "Vi kunne ikke bekrefte at kontoen ble opprettet. Prøv igjen.": "Не вдалося підтвердити створення акаунта. Повторіть спробу.",
+  "← Tilbake til Classroom": "← Назад до Classroom",
+  "Velkommen tilbake.": "Вітаємо з поверненням.",
+  "E-postadresse": "Електронна пошта",
+  "Passord": "Пароль",
+  "Venter på elev": "Очікування учня",
+  "Venter på lærer": "Очікування викладача",
+  "Teacher Studio": "Teacher Studio"
+});
+  Object.assign(dictionaries.ru, {
+  "Denne kontoen er registrert som lærer. Bruk «Jeg er lærer» for å logge inn.": "Этот аккаунт зарегистрирован как аккаунт преподавателя. Для входа выберите «Я преподаватель».",
+  "Kontoen har ikke et aktivt elevmedlemskap. Åpne invitasjonslenken fra læreren din eller kontakt læreren.": "У аккаунта нет активного членства ученика. Откройте приглашение преподавателя или обратитесь к нему.",
+  "Bekreft e-postadressen din før du logger inn.": "Подтвердите электронную почту перед входом.",
+  "Elevkontoen kunne ikke aktiveres i denne nettleseren. Prøv å logge inn på nytt.": "Не удалось активировать аккаунт ученика в этом браузере. Попробуйте войти снова.",
+  "Kunne ikke logge inn. Kontroller e-postadresse og passord.": "Не удалось войти. Проверьте электронную почту и пароль.",
+  "Ingen meldinger ennå. Skriv til læreren din for å starte samtalen.": "Пока нет сообщений. Напишите преподавателю, чтобы начать разговор.",
+  "Meldingen er sendt.": "Сообщение отправлено.",
+  "Meldingen kunne ikke sendes. Kontroller tilkoblingen og prøv igjen.": "Не удалось отправить сообщение. Проверьте соединение и повторите попытку.",
+  "Meldingene kunne ikke lastes. Oppdater siden og prøv igjen.": "Не удалось загрузить сообщения. Обновите страницу и повторите попытку.",
+  "Ingen elever funnet.": "Ученики не найдены.",
+  "Ingen aktive elever i studioet ennå.": "В студии пока нет активных учеников.",
+  "Elev · privat samtale": "Ученик · личный разговор",
+  "Ingen meldinger ennå. Skriv en melding for å starte samtalen.": "Пока нет сообщений. Напишите сообщение, чтобы начать разговор.",
+  "Meldinger kunne ikke lastes fra Supabase. Oppdater siden og prøv igjen.": "Не удалось загрузить сообщения из Supabase. Обновите страницу и повторите попытку.",
+  "Undervisningstimen er avlyst": "Урок отменён",
+  "Undervisningstimen er flyttet": "Урок перенесён",
+  "Kunne ikke oppdatere": "Не удалось обновить",
+  "Supabase sin standard e-posttjeneste tillater foreløpig bare utsending til prosjektets teammedlemmer. Kontoen ble ikke opprettet. Vi må konfigurere egen SMTP før du kan registrere deg med Gmail.": "Стандартная почта Supabase пока позволяет отправку только участникам команды проекта. Аккаунт не создан. Для регистрации через Gmail необходимо настроить собственный SMTP.",
+  "Vi kunne ikke bekrefte at kontoen ble opprettet. Prøv igjen.": "Не удалось подтвердить создание аккаунта. Повторите попытку.",
+  "← Tilbake til Classroom": "← Назад в Classroom",
+  "Velkommen tilbake.": "С возвращением.",
+  "E-postadresse": "Электронная почта",
+  "Passord": "Пароль",
+  "Venter på elev": "Ожидание ученика",
+  "Venter på lærer": "Ожидание преподавателя",
+  "Teacher Studio": "Teacher Studio"
+});
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
@@ -3356,6 +3412,9 @@
   const excluded='script,style,noscript,svg,[data-no-i18n],[translate="no"],.message-bubble,textarea,[contenteditable="true"]';
   function translateTextNode(node,language){
     if(!node.parentElement||node.parentElement.closest(excluded)||!node.nodeValue.trim())return;
+    // Preserve implicit option values before translating display labels.
+    const option=node.parentElement.closest('option');
+    if(option&&!option.hasAttribute('value'))option.value=option.textContent.trim();
     const previous=textOriginals.get(node);
     const original=previous&&node.nodeValue===previous.rendered?previous.source:node.nodeValue;
     const next=original.replace(/\S[\s\S]*\S|\S/, value=>translateText(value,language));
@@ -3451,6 +3510,7 @@
     translatePageText(language);
     translateAttributes(language);
     window.classroomRenderCalendar?.();
+    window.dispatchEvent(new CustomEvent('classroom-language-change',{detail:{language}}));
 
     if (persist) saveLanguage(language);
   }
