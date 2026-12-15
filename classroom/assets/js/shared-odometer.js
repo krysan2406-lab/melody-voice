@@ -13,16 +13,16 @@ export function renderSharedOdometer(element, value) {
   if (!/^[0-9]+$/.test(target)) return;
   const size = parseFloat(getComputedStyle(element).fontSize);
   const height = Math.ceil(size * 1.25);
-  Object.assign(element.style,{display:"flex",alignItems:"center",height:height+"px",minHeight:height+"px",lineHeight:height+"px",overflow:"hidden",flexShrink:"0"});
+  Object.assign(element.style,{display:"flex",alignItems:"center",height:height+"px",minHeight:height+"px",lineHeight:height+"px",overflow:"hidden",flexShrink:"0",fontVariantNumeric:"tabular-nums"});
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || target === "0" || !element.animate) return;
   element.replaceChildren();
   for (const digit of target) {
     const viewport = document.createElement("span");
     viewport.setAttribute("aria-hidden","true");
-    Object.assign(viewport.style,{display:"block",height:height+"px",overflow:"hidden",clipPath:"inset(0)",flex:"0 0 auto",font:"inherit"});
+    Object.assign(viewport.style,{display:"block",height:height+"px",overflow:"hidden",clipPath:"inset(0)",flex:"0 0 auto",font:"inherit",width:"1ch",textAlign:"center",fontVariantNumeric:"tabular-nums"});
     const reel = document.createElement("span");
     Object.assign(reel.style,{display:"flex",flexDirection:"column",font:"inherit",margin:"0",padding:"0"});
-    const steps = 10 + Number(digit);
+    const steps = Number(digit);
     for(let i=0;i<=steps;i++){
       const cell = document.createElement("span");
       cell.textContent = String(i%10);
@@ -35,7 +35,11 @@ export function renderSharedOdometer(element, value) {
   }
   Promise.all(run.animations.map(a=>a.finished)).then(()=>{
     if(runs.get(element)!==run)return;
-    element.textContent=target;
+    for (const viewport of element.children) {
+      const reel = viewport.firstElementChild;
+      const finalCell = reel?.lastElementChild;
+      if (finalCell) viewport.replaceChildren(finalCell);
+    }
     run.animations.forEach(a=>a.cancel());
   }).catch(()=>{});
 }
