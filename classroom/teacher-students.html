@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="./assets/css/language.css">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261207-8">
   <link rel="stylesheet" href="./assets/css/teacher-students.css?v=20261215-2">
-  <link rel="stylesheet" href="./assets/css/student-invitations.css?v=20261215-1">
+  <link rel="stylesheet" href="./assets/css/student-invitations.css?v=20261215-2">
   <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=20261207-1">
   <script src="./assets/js/language.js?v=20261215-1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
@@ -193,7 +193,7 @@
     <button class="student-invite-backdrop" type="button" data-close-invite aria-label="Lukk"></button>
     <section class="student-invite-card" role="dialog" aria-modal="true" aria-labelledby="studentInviteTitle">
       <button class="student-invite-close" type="button" data-close-invite aria-label="Lukk">×</button>
-      <p class="eyebrow">MELODY VOICE · STUDENT ACCESS</p>
+      <p class="eyebrow">TEACHER STUDIO · ELEVINVITASJON</p>
       <h2 id="studentInviteTitle">Inviter en elev</h2>
       <p>Eleven får en personlig invitasjon på e-post og oppretter sin egen konto. Bruk e-postadressen eleven skal logge inn med.</p>
       <form id="studentInviteForm">
@@ -304,7 +304,7 @@
 
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
-<script type="module" src="./assets/js/student-invitation.js?v=20261215-1"></script>
+<script type="module" src="./assets/js/student-invitation.js?v=20261215-2"></script>
 <script type="module" src="./assets/js/student-roster.js?v=20261215-2"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261208-2"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261211-1"></script>
