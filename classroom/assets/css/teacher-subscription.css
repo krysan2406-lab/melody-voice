@@ -182,3 +182,16 @@
 .subscription-upgrade-link{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #cdbda7;border-radius:3px;color:#705b3d;text-decoration:none;font-size:9px;font-weight:700;transition:background .2s,color .2s,border-color .2s,transform .2s}
 .subscription-upgrade-link:hover{transform:translateY(-2px);border-color:#a88962;color:#fff;background:#a88962}
 @media(max-width:600px){.subscription-validity{grid-template-columns:1fr 1fr;gap:6px 12px}.subscription-upgrade-link{width:100%;justify-content:space-between}}
+
+/* Recommended tier remains distinct independently of selection. */
+.subscription-plan-card.is-recommended{border-color:#b99a70;background:linear-gradient(145deg,#f4ebdc,#fffdfa 85%);box-shadow:0 8px 28px rgba(166,138,102,.12)}
+.subscription-plan-card{overflow:hidden}
+:root[data-theme="dark"] .subscription-plan-card.is-selected{background:var(--white);border-color:var(--bronze)}
+:root[data-theme="dark"] .subscription-plan-card.is-recommended{background:linear-gradient(145deg,#3c3428,#2e2922 80%);border-color:#b99a70;box-shadow:0 8px 28px rgba(0,0,0,.2)}
+:root[data-theme="dark"] .subscription-plan-card.is-recommended .subscription-plan-name{color:#f4e7d3}
+:root[data-theme="dark"] .subscription-plan-price strong{color:#d2b58c}
+:root[data-theme="dark"] .subscription-select-button{color:#d2b58c;border-color:#78654b}
+:root[data-theme="dark"] .subscription-select-button:hover,
+:root[data-theme="dark"] .subscription-plan-card.is-selected .subscription-select-button{color:#211f1c;background:#c1a27a;border-color:#c1a27a}
+:root[data-theme="dark"] .subscription-plan-card:after{background:linear-gradient(115deg,transparent 20%,rgba(193,162,122,.08) 48%,transparent 72%)}
+.subscription-recommended-label{color:#211f1c;background:#c1a27a}
