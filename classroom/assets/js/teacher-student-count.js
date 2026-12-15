@@ -9,7 +9,11 @@ function renderCount(value) {
       node.removeAttribute("data-count-ready");
       return;
     }
-    node.textContent = String(value);
+    // Always render a plain integer: never show padded values such as "01".
+    const numericValue = Number(value);
+    node.textContent = Number.isFinite(numericValue)
+      ? String(Math.max(0, Math.trunc(numericValue)))
+      : "";
     node.dataset.countReady = "true";
   });
 }
