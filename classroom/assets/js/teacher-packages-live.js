@@ -68,7 +68,7 @@ function renderPackageOdometer(element, value) {
     requestAnimationFrame(() => {
       rollingReels.forEach((reel) => {
         reel.classList.add("is-rolling");
-        reel.style.transform = `translateY(calc(-${Number(reel.dataset.steps || 0)} * 1.16em))`;
+        reel.style.transform = `translateY(-${Number(reel.dataset.steps || 0)}em)`;
       });
     });
   });
