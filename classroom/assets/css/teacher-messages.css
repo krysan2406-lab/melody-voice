@@ -264,3 +264,15 @@
   background:#393126;
 }
 :root[data-theme="dark"] .messages-empty-list{color:var(--muted)}
+
+/* Theme-aware conversation scrollbars; native scrolling remains intact. */
+:is(.messages-chat-feed,.student-message-feed,.messages-thread-list){--chat-scroll-thumb:#b5a18a;--chat-scroll-hover:#92734f;scrollbar-width:thin;scrollbar-color:var(--chat-scroll-thumb) transparent;}
+:root[data-theme="dark"] :is(.messages-chat-feed,.student-message-feed,.messages-thread-list){--chat-scroll-thumb:#665641;--chat-scroll-hover:#ad9068;color-scheme:dark;}
+@supports selector(::-webkit-scrollbar){
+:is(.messages-chat-feed,.student-message-feed,.messages-thread-list){scrollbar-width:auto;scrollbar-color:auto;}
+:is(.messages-chat-feed,.student-message-feed,.messages-thread-list)::-webkit-scrollbar{width:9px;height:9px;background:transparent;}
+:is(.messages-chat-feed,.student-message-feed,.messages-thread-list)::-webkit-scrollbar-track{background:transparent;}
+:is(.messages-chat-feed,.student-message-feed,.messages-thread-list)::-webkit-scrollbar-thumb{background:var(--chat-scroll-thumb);border:2px solid transparent;background-clip:padding-box;border-radius:20px;}
+:is(.messages-chat-feed,.student-message-feed,.messages-thread-list)::-webkit-scrollbar-thumb:hover{background-color:var(--chat-scroll-hover);}
+:is(.messages-chat-feed,.student-message-feed,.messages-thread-list)::-webkit-scrollbar-button{display:none;width:0;height:0;}
+}
