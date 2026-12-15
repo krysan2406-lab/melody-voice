@@ -917,6 +917,17 @@ async function loadAvailableMaterials() {
   if (state.activeMaterial?.id) {
     state.activeMaterial = state.materials.find((item) => item.id === state.activeMaterial.id) || null;
   }
+  if(state.activePdfMaterial?.id && !state.pdfOpening){
+    const current=pdfMaterials.find(item=>item.id===state.activePdfMaterial.id);
+    if(current)state.activePdfMaterial=current;
+    else{
+      state.renderVersion++;state.renderTask?.cancel?.();
+      const previous=state.pdf;state.pdf=null;state.activePdfMaterial=null;state.strokes=[];state.activeStroke=null;state.remoteActiveStrokes.clear();
+      $("studio-pdf-page-shell").hidden=true;$("studio-score-empty").hidden=false;
+      $("studio-pdf-viewport").scrollTop=0;setPageLabel();
+      if(previous)await previous.destroy().catch(()=>{});
+    }
+  }
 }
 
 function scheduleMaterialRefresh() {
@@ -1363,24 +1374,20 @@ async function finishStroke() {
 
 async function clearCurrentPage() {
   if (!state.activePdfMaterial || state.pdfOpening || state.role !== "teacher") return;
+  const materialId=state.activePdfMaterial.id;
+  const pageNumber=state.pageNumber;
   const { error } = await supabase.from("lesson_workspace_strokes")
     .delete()
-    .eq("lesson_id", state.lessonId)
-    .eq("material_id", state.activePdfMaterial.id)
-    .eq("page_number", state.pageNumber);
-  if (error) {
-    setStatus("Kunne ikke rydde siden.", "error");
-    return;
+    .eq("lesson_id",state.lessonId)
+    .eq("material_id",materialId)
+    .eq("page_number",pageNumber);
+  if(error){setStatus("Kunne ikke rydde siden.","error");return;}
+  if(state.destroyed)return;
+  if(state.activePdfMaterial?.id===materialId&&state.pageNumber===pageNumber){
+    state.strokes=[];state.remoteActiveStrokes.clear();redrawAnnotations();
   }
-  state.strokes = [];
-  state.remoteActiveStrokes.clear();
-  redrawAnnotations();
-  await broadcast("pdf-clear-page", {
-    materialId: state.activePdfMaterial.id,
-    pageNumber: state.pageNumber,
-    userId: state.userId
-  });
-  setStatus("Markeringene på siden er fjernet.", "success");
+  await broadcast("pdf-clear-page",{materialId,pageNumber,userId:state.userId});
+  setStatus("Markeringene på siden er fjernet.","success");
 }
 
 async function ensureAudio() {

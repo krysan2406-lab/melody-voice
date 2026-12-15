@@ -93,3 +93,48 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
   }
   await toggle.click();await expect(menu).toBeVisible();await page.keyboard.press("Escape");await expect(menu).toBeHidden();
 });
+
+test("score library opens saved notes directly without a separate Open action",async({page})=>{
+  await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    if(url.origin!=="http://127.0.0.1:8765")return route.abort();
+    if(url.pathname.endsWith("/lesson-native-room.js")||url.pathname.endsWith("/auth-logout.js"))return route.fulfill({contentType:"application/javascript",body:"export {};"});
+    return route.continue();
+  });
+  await page.goto("/classroom/lesson.html");
+  await page.evaluate(async()=>{
+    const {applyWorkspacePreset}=await import("/classroom/assets/js/core/workspace-layout.js");
+    const {renderScoreLibrary,bindScoreLibrary}=await import("/classroom/assets/js/core/score-library.js");
+    document.getElementById("lesson-room-placeholder").hidden=true;
+    document.getElementById("lesson-prejoin").hidden=true;
+    applyWorkspacePreset("notes-piano");
+    const items=[{id:"a",title:"Bach – Prelude"},{id:"b",title:"<img src=x onerror=alert(1)>"}];
+    window.scoreOpenRequests=[];
+    renderScoreLibrary(document,items);
+    bindScoreLibrary(document,id=>{
+      window.scoreOpenRequests.push(id);
+      renderScoreLibrary(document,items,id);
+      document.getElementById("studio-score-empty").hidden=true;
+      document.getElementById("studio-pdf-page-shell").hidden=false;
+      document.getElementById("studio-score-tool-bar").hidden=false;
+    },(target,event,handler)=>target?.addEventListener(event,handler));
+  });
+  const library=page.locator("#studio-score-library-list");
+  await expect(library.locator("img")).toHaveCount(0);
+  await expect(library.locator("button")).toHaveCount(2);
+  await expect(page.locator("#studio-score-tool-bar")).toBeHidden();
+  await library.getByRole("button",{name:/Bach/}).click();
+  expect(await page.evaluate(()=>window.scoreOpenRequests)).toEqual(["a"]);
+  await expect(page.locator("#studio-score-empty")).toBeHidden();
+  await expect(page.locator("#studio-score-tool-bar")).toBeVisible();
+  await expect(page.locator("#studio-material-select")).toHaveValue("a");
+  await page.locator("#studio-material-select").selectOption("b");
+  expect(await page.evaluate(()=>window.scoreOpenRequests)).toEqual(["a","b"]);
+  await expect(page.locator("#studio-material-select")).toHaveValue("b");
+  await expect(page.locator("#studio-open-pdf")).toHaveCount(0);
+  expect(await page.locator("#studio-score-panel").evaluate(el=>getComputedStyle(el).display)).toBe("grid");
+  const controls=await page.locator(".studio-score-controls").boundingBox();
+  const viewer=await page.locator("#studio-pdf-viewport").boundingBox();
+  expect(viewer.y).toBeGreaterThanOrEqual(controls.y+controls.height-1);
+  expect(viewer.height).toBeGreaterThan(80);
+});

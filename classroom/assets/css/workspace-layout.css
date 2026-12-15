@@ -181,8 +181,8 @@
 }
 
 /* Score desk: compact controls remain above a separately scrollable document. */
-#lesson-workspace-frame #workspace-content #studio-score-panel:not([hidden]){
-  display:grid!important;grid-template-columns:minmax(0,1fr);
+#lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-score-panel:not([hidden]){
+  display:grid!important;min-height:310px!important;grid-template-columns:minmax(0,1fr);
   grid-template-rows:auto minmax(0,1fr);align-content:stretch;
   gap:8px!important;overflow:hidden!important;
 }
@@ -242,5 +242,12 @@
 #studio-score-panel .studio-score-library-item span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #studio-score-panel .studio-score-library-arrow{flex:0 0 auto;color:#8a6d4b}
 @media(max-width:760px){
-  #lesson-workspace-frame #workspace-content #studio-score-panel:not([hidden]){grid-template-rows:auto minmax(230px,1fr)}
+  #lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-score-panel:not([hidden]){grid-template-rows:auto minmax(230px,1fr)}
+}
+
+/* Explicit visible-panel minimums override the earlier common flex rule. */
+#lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-piano-panel:not([hidden]){min-height:215px!important}
+#lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-link-panel:not([hidden]){min-height:250px!important}
+@media(max-width:760px){
+  #lesson-workspace-frame #workspace-content #lesson-studio-workspace>#studio-score-panel:not([hidden]){min-height:340px!important}
 }
