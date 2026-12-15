@@ -1,36 +1,189 @@
 import { supabase } from "./core/supabase-client.js";
-const $=id=>document.getElementById(id);
-const token=new URLSearchParams(location.search).get("token")||"";
-let mode="login",busy=false;
-function status(message){$("inviteStatus").textContent=message;$("inviteStatus").hidden=false;}
-function setMode(next){mode=next;const signup=mode==="signup";$("inviteSignupExtra").hidden=!signup;$("inviteName").required=signup;$("invitePassword").autocomplete=signup?"new-password":"current-password";$("inviteSubmit").textContent=signup?"Opprett konto og fortsett":"Logg inn og godta invitasjon";$("inviteStatus").hidden=true;}
-async function accept(){
- if(busy)return;busy=true;$("inviteSubmit").disabled=true;
- try{
-  const {data,error}=await supabase.rpc("accept_student_invitation",{p_token:token});
-  if(error)throw error;
-  status("Invitasjonen er godtatt. Kontoen din er nå koblet til studioet.");
-  setTimeout(()=>location.href="./dashboard.html",900);
- }catch(error){status(error.message||"Kunne ikke godta invitasjonen. Kontroller at du bruker riktig e-postadresse.");}
- finally{busy=false;$("inviteSubmit").disabled=false;}
+
+const $ = (id) => document.getElementById(id);
+const token = new URLSearchParams(location.search).get("token") || "";
+
+let mode = "login";
+let busy = false;
+let invitationValid = false;
+
+function status(message) {
+  $("inviteStatus").textContent = message;
+  $("inviteStatus").hidden = false;
 }
-$("inviteShowSignup").addEventListener("click",()=>setMode("signup"));
-$("inviteShowLogin").addEventListener("click",()=>setMode("login"));
-$("inviteAuthForm").addEventListener("submit",async event=>{
- event.preventDefault();if(!token){status("Invitasjonslenken mangler eller er ugyldig.");return;}
- const email=$("inviteEmail").value.trim().toLowerCase(),password=$("invitePassword").value;
- $("inviteSubmit").disabled=true;
- try{
-  if(mode==="signup"){
-   const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name:$("inviteName").value.trim()},emailRedirectTo:location.href}});
-   if(error)throw error;
-   if(!data.session){status("Vi har sendt en bekreftelseslenke til e-posten din. Åpne den på denne enheten for å fullføre invitasjonen.");return;}
-  }else{
-   const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;
+
+function setMode(next) {
+  mode = next;
+  const complete = mode === "complete";
+  const passwordField = $("invitePasswordField");
+  const password = $("invitePassword");
+
+  passwordField.hidden = complete;
+  password.required = !complete;
+  password.autocomplete = mode === "signup" ? "new-password" : "current-password";
+
+  $("inviteSubmit").textContent = complete
+    ? "Fullfør registreringen"
+    : mode === "signup"
+      ? "Opprett konto og fortsett"
+      : "Logg inn og godta invitasjon";
+  $("inviteStatus").hidden = true;
+}
+
+function showInvitationDetails(details) {
+  const subjects = Array.isArray(details.subjects) ? details.subjects : [];
+  const labels = ["voice", "piano"]
+    .filter((subject) => subjects.includes(subject))
+    .map((subject) => subject === "voice" ? "Vokal" : "Piano");
+
+  $("inviteCourseSubjects").textContent = labels.length
+    ? labels.join(" og ")
+    : "Undervisningsfag ikke spesifisert";
+  $("inviteCourseDuration").textContent = [30, 45, 60].includes(Number(details.lesson_duration_minutes))
+    ? Number(details.lesson_duration_minutes) + " minutter per undervisningstime"
+    : "Varighet avtales med læreren";
+  $("inviteCourseStudio").textContent = details.studio_name ? "Studio: " + details.studio_name : "";
+  $("inviteCourseDetails").hidden = false;
+}
+
+async function loadInvitationDetails() {
+  if (!token) throw new Error("Invitasjonslenken mangler eller er ugyldig.");
+  const { data, error } = await supabase.rpc("get_student_invitation_details", {
+    p_token: token
+  });
+  if (error) throw error;
+  if (!data) throw new Error("Invitasjonen er utløpt, allerede brukt eller tilbakekalt. Be læreren sende en ny invitasjon.");
+  showInvitationDetails(data);
+  invitationValid = true;
+}
+
+function fillStudentDetails(user) {
+  const metadata = user?.user_metadata || {};
+  if (user?.email) $("inviteEmail").value = user.email;
+  if (metadata.display_name && !$("inviteName").value) $("inviteName").value = metadata.display_name;
+  if (metadata.phone && !$("invitePhone").value) $("invitePhone").value = metadata.phone;
+  if (metadata.parent_contact && !$("inviteParentContact").value) {
+    $("inviteParentContact").value = metadata.parent_contact;
   }
-  await accept();
- }catch(error){status(error.message||"Kunne ikke logge inn eller opprette kontoen.");}
- finally{$("inviteSubmit").disabled=false;}
-});
-supabase.auth.getSession().then(({data})=>{if(data.session&&token)accept();});
-if(!token){$("inviteSubmit").disabled=true;status("Invitasjonslenken mangler token. Be læreren sende en ny invitasjon.");}
+}
+
+async function saveStudentDetailsToAccount() {
+  const displayName = $("inviteName").value.trim();
+  const phone = $("invitePhone").value.trim();
+  const parentContact = $("inviteParentContact").value.trim();
+
+  if (!displayName) throw new Error("Skriv inn navnet ditt før du fortsetter.");
+  if (displayName.length > 120 || phone.length > 40 || parentContact.length > 160) {
+    throw new Error("Kontroller lengden på profilfeltene og prøv igjen.");
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    data: {
+      display_name: displayName,
+      phone: phone || null,
+      parent_contact: parentContact || null
+    }
+  });
+  if (error) throw error;
+}
+
+async function acceptInvitation() {
+  if (busy) return;
+  busy = true;
+  $("inviteSubmit").disabled = true;
+  try {
+    const { data, error } = await supabase.rpc("accept_student_invitation", {
+      p_token: token
+    });
+    if (error) throw error;
+    status("Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.");
+    setTimeout(() => location.href = "./dashboard.html", 1000);
+    return data;
+  } finally {
+    busy = false;
+    $("inviteSubmit").disabled = false;
+  }
+}
+
+async function submitInvitation(event) {
+  event.preventDefault();
+  if (busy) return;
+  if (!invitationValid) {
+    status("Invitasjonen kunne ikke verifiseres. Be læreren sende en ny invitasjon.");
+    return;
+  }
+
+  const email = $("inviteEmail").value.trim().toLowerCase();
+  const password = $("invitePassword").value;
+
+  if (!email) return;
+  busy = true;
+  $("inviteSubmit").disabled = true;
+  $("inviteStatus").hidden = true;
+
+  try {
+    if (mode === "signup") {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            display_name: $("inviteName").value.trim(),
+            phone: $("invitePhone").value.trim() || null,
+            parent_contact: $("inviteParentContact").value.trim() || null
+          },
+          emailRedirectTo: location.href
+        }
+      });
+      if (error) throw error;
+      if (!data.session) {
+        status("Vi har sendt en bekreftelseslenke til e-posten din. Åpne den for å bekrefte kontoen, og kom deretter tilbake hit for å fullføre registreringen.");
+        return;
+      }
+    } else if (mode === "login") {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData.session) {
+      status("Kontoen er opprettet. Bekreft e-postadressen din, og åpne lenken på nytt for å fullføre registreringen.");
+      return;
+    }
+    if (sessionData.session.user.email?.toLowerCase() !== email) {
+      throw new Error("Bruk den samme e-postadressen som mottok invitasjonen.");
+    }
+
+    await saveStudentDetailsToAccount();
+    await acceptInvitation();
+  } catch (error) {
+    status(error?.message || "Kunne ikke fullføre invitasjonen. Kontroller opplysningene og prøv igjen.");
+  } finally {
+    busy = false;
+    $("inviteSubmit").disabled = false;
+  }
+}
+
+$("inviteShowSignup").addEventListener("click", () => setMode("signup"));
+$("inviteShowLogin").addEventListener("click", () => setMode("login"));
+$("inviteAuthForm").addEventListener("submit", submitInvitation);
+
+async function initialize() {
+  try {
+    await loadInvitationDetails();
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    if (data.session) {
+      fillStudentDetails(data.session.user);
+      setMode("complete");
+    } else {
+      setMode("login");
+    }
+  } catch (error) {
+    status(error?.message || "Kunne ikke laste invitasjonen.");
+    $("inviteSubmit").disabled = true;
+  }
+}
+
+initialize();
