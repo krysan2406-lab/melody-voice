@@ -283,3 +283,25 @@
 @media(prefers-reduced-motion:reduce){
   #lesson-workspace-frame #lesson-prejoin,#lesson-workspace-frame #lesson-prejoin *{animation:none!important;transition:none!important}
 }
+
+/* Five equal quick tools plus one dedicated call-control row on phones.
+   Keep the labels and 36px targets instead of wrapping a third row. */
+@media(max-width:760px){
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker,
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.lesson-toolbar-tool{
+    flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
+  }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle{
+    flex:1 1 100%!important;width:100%!important;min-width:0!important;
+  }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle,
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.lesson-toolbar-tool{
+    flex-direction:column!important;gap:2px!important;padding:2px!important;
+  }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(.workspace-layout-toggle,.lesson-toolbar-tool)>span:last-child{
+    max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls{
+    flex:1 0 100%!important;
+  }
+}
