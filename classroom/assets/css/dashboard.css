@@ -930,3 +930,15 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
 @media(min-width:721px) and (prefers-reduced-motion:reduce){
  .teacher-app-shell,.teacher-app-shell .sidebar,.teacher-app-shell .sidebar *{transition:none!important}
 }
+
+/* Keep teacher navigation on the same vertical grid in both sidebar states. */
+@media(min-width:721px){
+ .teacher-app-shell .sidebar{box-sizing:border-box;padding-top:27px!important;padding-bottom:18px!important}
+ .teacher-app-shell .sidebar .sidebar-brand{box-sizing:border-box;height:148px!important;min-height:148px!important;max-height:148px!important;padding:0 0 18px!important;margin:0!important}
+ .teacher-app-shell .sidebar .side-nav{margin-top:14px!important;gap:4px!important;flex-shrink:0}
+ .teacher-app-shell .sidebar .nav-label{box-sizing:border-box;height:24px!important;min-height:24px!important;max-height:24px!important;flex:0 0 24px!important}
+ .teacher-app-shell .sidebar .nav-link{height:50px!important;min-height:50px!important;max-height:50px!important;flex:0 0 50px!important;padding-block:0!important;margin-block:0!important}
+ .teacher-app-shell .sidebar .nav-link>svg{flex:0 0 18px!important;width:18px!important;height:18px!important;margin:0!important;align-self:center}
+ .teacher-app-shell .sidebar .sidebar-bottom{margin-top:auto!important;gap:12px!important;flex-shrink:0}
+ .teacher-app-shell .sidebar .sidebar-bottom>.nav-link{margin:0!important}
+}
