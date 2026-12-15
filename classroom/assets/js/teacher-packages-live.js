@@ -57,9 +57,19 @@ function renderPackageOdometer(element, value) {
   element.innerHTML = reels.join("");
 
   const rollingReels = [...element.querySelectorAll(".package-stat-reel")];
-  // Establish the starting position before enabling transitions. This avoids
-  // browsers batching the initial and final transforms into one paint.
+  // Measure the actual rendered glyph row in pixels. Font metrics can differ
+  // slightly from 1em, which caused a sliver of the previous digit to show.
   rollingReels.forEach((reel) => {
+    const digitWindow = reel.parentElement;
+    const row = reel.querySelector(":scope > span");
+    const rowHeight = row?.getBoundingClientRect().height || digitWindow.getBoundingClientRect().height;
+    digitWindow.style.height = `${rowHeight}px`;
+    digitWindow.style.maxHeight = `${rowHeight}px`;
+    reel.querySelectorAll(":scope > span").forEach((cell) => {
+      cell.style.height = `${rowHeight}px`;
+      cell.style.lineHeight = `${rowHeight}px`;
+    });
+    reel.dataset.rowHeight = String(rowHeight);
     reel.style.transform = "translateY(0)";
   });
   rollingReels.forEach((reel) => void reel.getBoundingClientRect());
@@ -68,7 +78,8 @@ function renderPackageOdometer(element, value) {
     requestAnimationFrame(() => {
       rollingReels.forEach((reel) => {
         reel.classList.add("is-rolling");
-        reel.style.transform = `translateY(-${Number(reel.dataset.steps || 0)}em)`;
+        const distance = Number(reel.dataset.steps || 0) * Number(reel.dataset.rowHeight || 0);
+        reel.style.transform = `translateY(-${distance}px)`;
       });
     });
   });
