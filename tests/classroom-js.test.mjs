@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readPages, readInBatches } from '../classroom/assets/js/core/query-pages.js';
-import { createQueuedRefresh } from '../classroom/assets/js/core/refresh-lifecycle.js';
+import { createQueuedRefresh, bindRefreshLifecycle } from '../classroom/assets/js/core/refresh-lifecycle.js';
 
 const deferred = () => {
   let resolve, reject;
@@ -65,4 +65,31 @@ test('queued refresh can recover after a failed request', async () => {
   await assert.rejects(refresh(),/offline/);
   await refresh();
   assert.equal(calls,2);
+});
+
+test('page lifecycle retains channel for BFCache and removes it on real navigation', async () => {
+  const oldWindow=globalThis.window, oldDocument=globalThis.document;
+  const fakeWindow=new EventTarget(), fakeDocument=new EventTarget();
+  fakeDocument.visibilityState='visible';
+  globalThis.window=fakeWindow; globalThis.document=fakeDocument;
+  let removed=0, refreshed=0;
+  const channel={};
+  try {
+    bindRefreshLifecycle({removeChannel: async actual=>{assert.equal(actual,channel);removed++;}},channel,()=>{refreshed++;});
+    const cached=new Event('pagehide'); Object.defineProperty(cached,'persisted',{value:true});
+    fakeWindow.dispatchEvent(cached);
+    assert.equal(removed,0);
+    const restored=new Event('pageshow'); Object.defineProperty(restored,'persisted',{value:true});
+    fakeWindow.dispatchEvent(restored);
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(refreshed,1);
+    fakeWindow.dispatchEvent(new Event('pagehide'));
+    assert.equal(removed,1);
+    fakeWindow.dispatchEvent(new Event('focus'));
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(refreshed,1);
+  } finally {
+    if(oldWindow===undefined) delete globalThis.window; else globalThis.window=oldWindow;
+    if(oldDocument===undefined) delete globalThis.document; else globalThis.document=oldDocument;
+  }
 });

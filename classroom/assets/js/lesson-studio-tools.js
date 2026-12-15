@@ -1143,6 +1143,7 @@ async function renderPage(pageNumber, { announce = false } = {}) {
   state.pageNumber = pageNumber;
   setPageLabel();
   await loadPageStrokes();
+  if (state.destroyed || version !== state.renderVersion || !state.activeMaterial) return;
   if (announce) {
     await broadcast("pdf-page", {
       materialId: state.activeMaterial.id,
