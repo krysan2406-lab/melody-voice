@@ -388,7 +388,6 @@ function renderUpcoming() {
   const planned = state.lessons
     .filter((lesson) => lesson.status === "scheduled")
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  setText("upcomingCount", String(planned.length));
   const host = $("upcomingList");
   host.innerHTML = planned.length ? planned.slice(0, 40).map((lesson) => {
     const student = studentFor(lesson.student_profile_id);
