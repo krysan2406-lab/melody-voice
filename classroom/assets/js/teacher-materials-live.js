@@ -225,6 +225,53 @@ function visibleTeacherMaterials() {
     return dateValue(b) - dateValue(a) || String(a.id).localeCompare(String(b.id));
   });
 }
+function renderStatOdometer(element, value) {
+  if (!element) return;
+  const nextValue = Math.max(0, Number(value) || 0);
+  const previousValue = Number(element.dataset.statValue ?? 0);
+  const nextText = String(nextValue);
+  const previousText = String(previousValue).padStart(nextText.length, "0");
+  const startText = previousText.length > nextText.length
+    ? previousText.slice(-nextText.length)
+    : previousText.padStart(nextText.length, "0");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  element.dataset.statValue = String(nextValue);
+  element.setAttribute("aria-label", String(nextValue));
+
+  if (reducedMotion || nextValue === previousValue) {
+    element.textContent = String(nextValue);
+    return;
+  }
+
+  const digits = [...nextText].map((digit, index) => {
+    const startDigit = Number(startText[index] || 0);
+    const endDigit = Number(digit);
+    const steps = nextValue > previousValue
+      ? (endDigit - startDigit + 10) % 10
+      : (startDigit - endDigit + 10) % 10;
+    const sequence = Array.from({ length: steps + 1 }, (_, step) =>
+      (startDigit + (nextValue > previousValue ? step : -step) + 10) % 10
+    );
+    return { sequence, steps, index };
+  });
+
+  element.innerHTML = digits.map(({ sequence, steps, index }) => `
+    <span class="materials-stat-digit" aria-hidden="true">
+      <span class="materials-stat-reel" data-steps="${steps}" style="--digit-delay:${index * 55}ms">
+        ${sequence.map((number) => `<span>${number}</span>`).join("")}
+      </span>
+    </span>`).join("");
+
+  requestAnimationFrame(() => {
+    element.querySelectorAll(".materials-stat-reel").forEach((reel) => {
+      const steps = Number(reel.dataset.steps || 0);
+      reel.style.transform = `translateY(${nextValue >= previousValue ? -steps : -steps}em)`;
+      reel.classList.add("is-rolling");
+    });
+  });
+}
+
 function renderMaterialStats() {
   const activeStudentIds = new Set(state.students.map((student) => student.id));
   const assignedMaterialIds = new Set(
@@ -242,10 +289,10 @@ function renderMaterialStats() {
     item.uploader_role === "student" && !item.reviewed_at
   ).length;
 
-  // Keep counts numeric and unpadded (1, not 01).
-  $("totalMaterials").textContent = String(state.materials.length);
-  $("assignedMaterials").textContent = String(sharedWithStudents);
-  $("pendingSubmissions").textContent = String(pendingSubmissions);
+  // Roll each live count from its previous value to the latest total.
+  renderStatOdometer($("totalMaterials"), state.materials.length);
+  renderStatOdometer($("assignedMaterials"), sharedWithStudents);
+  renderStatOdometer($("pendingSubmissions"), pendingSubmissions);
   document.querySelector(".materials-stats")?.classList.add("is-ready");
 }
 
