@@ -7,6 +7,7 @@ import { supabase } from "./core/supabase-client.js";
   const email = document.getElementById("studentInviteEmail");
   const feedback = document.getElementById("studentInviteFeedback");
   const submit = document.getElementById("sendStudentInvite");
+  const durationInput = document.getElementById("studentInviteDuration");
   const subjectInputs = [...form?.querySelectorAll('input[name="subjects"]') || []];
 
   if (!modal || !open || !form || !subjectInputs.length) return;
@@ -36,7 +37,7 @@ import { supabase } from "./core/supabase-client.js";
     }
 
     const { data: studio, error: studioError } = await supabase.from("studios")
-      .select("teaching_subjects")
+      .select("teaching_subjects, default_lesson_duration_minutes")
       .eq("id", membership.studio_id)
       .single();
     if (studioError) throw studioError;
@@ -50,6 +51,9 @@ import { supabase } from "./core/supabase-client.js";
 
     studioId = membership.studio_id;
     availableSubjects = enabled;
+    if (durationInput && [30, 45, 60].includes(Number(studio?.default_lesson_duration_minutes))) {
+      durationInput.value = String(studio.default_lesson_duration_minutes);
+    }
 
     subjectInputs.forEach((input) => {
       const option = input.closest("[data-subject-option]");
@@ -91,6 +95,7 @@ import { supabase } from "./core/supabase-client.js";
     const subjects = ["voice", "piano"].filter((subject) =>
       subjectInputs.some((input) => input.value === subject && input.checked && !input.disabled)
     );
+    const lessonDurationMinutes = Number(durationInput?.value);
 
     if (!address) return;
     if (!studioId || !availableSubjects.length) {
@@ -101,17 +106,21 @@ import { supabase } from "./core/supabase-client.js";
       feedback.textContent = "Velg Vokal, Piano eller begge fag før du sender invitasjonen.";
       return;
     }
+    if (![30, 45, 60].includes(lessonDurationMinutes)) {
+      feedback.textContent = "Velg en undervisningsvarighet på 30, 45 eller 60 minutter.";
+      return;
+    }
 
     submit.disabled = true;
     feedback.textContent = "Sender invitasjonen …";
     try {
       const { data, error } = await supabase.functions.invoke("create-student-invitation", {
-        body: { studio_id: studioId, email: address, subjects }
+        body: { studio_id: studioId, email: address, subjects, lesson_duration_minutes: lessonDurationMinutes }
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      feedback.textContent = "Invitasjonen er sendt. Undervisningsfagene lagres på elevprofilen når eleven aktiverer kontoen.";
+      feedback.textContent = "Invitasjonen er sendt. Undervisningsfag og varighet lagres på elevprofilen når eleven aktiverer kontoen.";
       form.reset();
     } catch (error) {
       feedback.textContent = error?.message || "Kunne ikke sende invitasjonen. Prøv igjen.";
