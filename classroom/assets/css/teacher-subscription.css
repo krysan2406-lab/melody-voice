@@ -220,3 +220,7 @@
 .subscription-detail-card:hover .subscription-detail-icon{transform:none;color:#b99a70;border-color:#b99a70;background:rgba(185,154,112,.08)}
 .subscription-detail-card:hover .subscription-detail-icon svg{transform:none}
 @media(prefers-reduced-motion:reduce){.subscription-detail-icon{transition:none}}
+
+/* Keep breathing room below the final FAQ card without a footer. */
+.subscription-wrap{padding-bottom:40px}
+@media(max-width:600px){.subscription-wrap{padding-bottom:28px}}
