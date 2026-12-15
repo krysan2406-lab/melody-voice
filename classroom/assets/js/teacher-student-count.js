@@ -1,3 +1,4 @@
+import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { supabase } from "./core/supabase-client.js";
 
 const countNodes = () => document.querySelectorAll("#teacherActiveNavCount");
@@ -41,28 +42,12 @@ async function loadActiveStudentCount() {
       return;
     }
 
-    const { data: studentMemberships, error: studentsError } = await supabase
-      .from("studio_members")
-      .select("id")
-      .eq("studio_id", studioId)
-      .eq("role", "student")
-      .eq("status", "active");
-    if (studentsError) throw studentsError;
-
-    const memberIds = (studentMemberships || []).map((member) => member.id);
-    if (!memberIds.length) {
-      renderCount(0);
-      return;
-    }
-
-    const { data: profiles, error: profilesError } = await supabase
-      .from("student_profiles")
-      .select("id")
-      .eq("studio_id", studioId)
-      .in("studio_member_id", memberIds);
+    // The student_profiles SELECT policy already filters inactive memberships.
+    const { count, error: profilesError } = await supabase
+      .from("student_profiles").select("id", { count: "exact", head: true })
+      .eq("studio_id", studioId);
     if (profilesError) throw profilesError;
-
-    renderCount(profiles?.length || 0);
+    renderCount(count ?? 0);
   } catch (error) {
     console.error("Could not load active student navigation count", {
       message: error?.message || "Unknown error",
@@ -72,8 +57,6 @@ async function loadActiveStudentCount() {
   }
 }
 
-loadActiveStudentCount();
-window.addEventListener("focus", loadActiveStudentCount);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") loadActiveStudentCount();
-});
+const refresh = createQueuedRefresh(loadActiveStudentCount);
+refresh();
+bindRefreshLifecycle(supabase, null, refresh);

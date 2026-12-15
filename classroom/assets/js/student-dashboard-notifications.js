@@ -1,3 +1,4 @@
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 
@@ -48,22 +49,21 @@ function render(rows) {
     const heading = document.createElement("div");
     heading.className = "student-notification-heading";
     const title = document.createElement("strong");
-    title.textContent = item.title ||
-      (cancelled ? "Undervisningstimen er avlyst" : "Undervisningstimen er flyttet");
+    title.textContent = cancelled ? "Undervisningstimen er avlyst" : "Undervisningstimen er flyttet";
     const stateLabel = document.createElement("span");
     stateLabel.className = "student-notification-state";
     stateLabel.textContent = item.read_at ? "Lest" : "Ny";
     heading.append(title, stateLabel);
 
     const body = document.createElement("p");
-    body.textContent = item.body || (
+    body.textContent = (
       cancelled
         ? "Læreren har avlyst en planlagt undervisningstime."
         : "Læreren har endret tidspunktet for en planlagt undervisningstime."
     );
 
     const meta = document.createElement("small");
-    const dateText = dateLabel(item.related_date);
+    const dateText = dateLabel(cancelled ? item.previous_starts_at : item.new_starts_at);
     meta.textContent = dateText
       ? "Berørt time: " + dateText
       : dateLabel(item.created_at);
@@ -76,7 +76,7 @@ function render(rows) {
       action.type = "button";
       action.className = "student-notification-read";
       action.textContent = "Marker som lest";
-      action.addEventListener("click", () => markRead(item.id, action), { once: true });
+      action.addEventListener("click", () => markRead(item.id, action));
       card.append(action);
     }
 
@@ -119,7 +119,7 @@ async function loadNotifications() {
       state.pending = false;
       const { data, error } = await supabase
         .from("student_notifications")
-        .select("id, notification_type, title, body, related_date, metadata, created_at, read_at")
+        .select("id, notification_type, subject, previous_starts_at, new_starts_at, created_at, read_at")
         .eq("studio_id", state.context.studioId)
         .eq("student_profile_id", state.context.studentId)
         .in("notification_type", ["lesson_cancelled", "lesson_rescheduled"])
@@ -150,6 +150,7 @@ function subscribe() {
       filter: "student_profile_id=eq." + state.context.studentId
     }, () => loadNotifications())
     .subscribe((status) => {
+      if (status === "SUBSCRIBED") loadNotifications();
       if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
         console.warn("Student lesson notification sync interrupted");
       }
@@ -164,10 +165,7 @@ async function init() {
     if (!state.context) return;
     await loadNotifications();
     subscribe();
-    window.addEventListener("focus", loadNotifications);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") loadNotifications();
-    });
+    bindRefreshLifecycle(supabase, state.channel, loadNotifications);
   } catch (error) {
     console.error("Student notifications initialization failed", {
       message: error?.message || "Unknown error", code: error?.code || null

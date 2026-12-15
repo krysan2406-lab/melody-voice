@@ -1,3 +1,4 @@
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { supabase } from "./core/supabase-client.js";
 
 const nodes = () => document.querySelectorAll("#teacherMessageNavCount");
@@ -157,24 +158,22 @@ async function init() {
   studioId = data[0].studio_id;
 
   await refreshCount();
-  supabase
+  const channel = supabase
     .channel("teacher-unread-message-count:" + studioId)
     .on("postgres_changes", {
       event: "*",
       schema: "public",
       table: "classroom_messages",
       filter: "studio_id=eq." + studioId
-    }, refreshCount)
+    }, () => refreshCount().catch(error => console.warn("Message count refresh failed", { message: error?.message })))
     .subscribe((status) => {
+      if (status === "SUBSCRIBED") refreshCount().catch(error => console.warn("Message count refresh failed", { message: error?.message }));
       if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
         console.warn("Teacher unread message count realtime connection interrupted");
       }
     });
 
-  window.addEventListener("focus", refreshCount);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refreshCount();
-  });
+  bindRefreshLifecycle(supabase, channel, refreshCount);
 }
 
 init().catch((error) => {

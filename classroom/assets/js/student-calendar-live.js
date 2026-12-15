@@ -1,3 +1,4 @@
+import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
@@ -430,15 +431,9 @@ async function markAllStudentNotificationsRead() {
   renderStudentNotifications();
 }
 
-async function refreshStudentData() {
-  if (state.refreshing) return;
-  state.refreshing = true;
-  try {
-    await Promise.all([loadStudentLessons(), loadStudentPackages(), loadStudentNotifications()]);
-  } finally {
-    state.refreshing = false;
-  }
-}
+const refreshStudentData = createQueuedRefresh(async () => {
+  await Promise.all([loadStudentLessons(), loadStudentPackages(), loadStudentNotifications()]);
+});
 
 function subscribeStudentUpdates() {
   if (!state.student || state.realtimeChannel) return;
@@ -448,8 +443,8 @@ function subscribeStudentUpdates() {
     .on("postgres_changes", { event: "*", schema: "public", table: "lessons", filter: "student_profile_id=eq." + state.student.id }, refresh)
     .on("postgres_changes", { event: "*", schema: "public", table: "lesson_packages", filter: "student_profile_id=eq." + state.student.id }, refresh)
     .on("postgres_changes", { event: "*", schema: "public", table: "lesson_package_ledger", filter: "studio_id=eq." + state.studioId }, refresh)
-    .on("postgres_changes", { event: "*", schema: "public", table: "student_notifications", filter: "student_profile_id=eq." + state.student.id }, loadStudentNotifications)
-    .subscribe();
+    .on("postgres_changes", { event: "*", schema: "public", table: "student_notifications", filter: "student_profile_id=eq." + state.student.id }, refresh)
+    .subscribe(status => { if (status === "SUBSCRIBED") refresh(); });
 }
 
 function lessonClasses(lesson) {
@@ -678,18 +673,7 @@ async function init() {
     document.body.dataset.studentCalendarReady = "true";
     subscribeStudentUpdates();
 
-    window.addEventListener("focus", () => {
-      refreshStudentData().catch((error) => {
-        console.error("Student dashboard refresh failed", { message: error?.message || "Unknown error" });
-      });
-    });
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        refreshStudentData().catch((error) => {
-          console.error("Student dashboard refresh failed", { message: error?.message || "Unknown error" });
-        });
-      }
-    });
+    bindRefreshLifecycle(supabase, state.realtimeChannel, refreshStudentData);
   } catch (error) {
     console.error("Student calendar initialization failed", {
       message: error?.message || "Unknown error"

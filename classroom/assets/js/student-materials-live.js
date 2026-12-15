@@ -1,3 +1,4 @@
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
@@ -174,12 +175,10 @@ async function initialize() {
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.context.studioId }, loadMaterials)
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.context.studioId }, loadMaterials)
       .subscribe((status) => {
+        if (status === "SUBSCRIBED") loadMaterials();
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.warn("Student materials realtime sync interrupted");
       });
-    window.addEventListener("focus", loadMaterials);
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") loadMaterials();
-    });
+    bindRefreshLifecycle(supabase, state.channel, loadMaterials);
   } catch (error) {
     console.error("Student materials initialization failed", { message: error?.message || "Unknown error", code: error?.code || null });
     feedback(explainMaterialError(error), true);

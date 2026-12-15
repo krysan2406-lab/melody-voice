@@ -1,3 +1,4 @@
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 
@@ -146,24 +147,22 @@ async function init() {
   studentProfileId = context.studentId;
 
   await refreshCount();
-  supabase
+  const channel = supabase
     .channel("student-unread-message-count:" + studentProfileId)
     .on("postgres_changes", {
       event: "*",
       schema: "public",
       table: "classroom_messages",
       filter: "student_profile_id=eq." + studentProfileId
-    }, refreshCount)
+    }, () => refreshCount().catch(error => console.warn("Message count refresh failed", { message: error?.message })))
     .subscribe((status) => {
+      if (status === "SUBSCRIBED") refreshCount().catch(error => console.warn("Message count refresh failed", { message: error?.message }));
       if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
         console.warn("Student unread message count realtime connection interrupted");
       }
     });
 
-  window.addEventListener("focus", refreshCount);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") refreshCount();
-  });
+  bindRefreshLifecycle(supabase, channel, refreshCount);
 }
 
 init().catch((error) => {

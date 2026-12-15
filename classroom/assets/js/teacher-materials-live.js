@@ -1,3 +1,4 @@
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
@@ -553,11 +554,11 @@ async function initialize() {
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.studioId }, loadMaterials)
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.studioId }, loadMaterials)
       .subscribe((status) => {
+        if (status === "SUBSCRIBED") loadMaterials();
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.warn("Teacher materials realtime sync interrupted");
       });
     state.channel = channel;
-    window.addEventListener("focus", loadMaterials);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") loadMaterials(); });
+    bindRefreshLifecycle(supabase, state.channel, loadMaterials);
   } catch (error) {
     console.error("Teacher materials initialization failed", { message: error?.message || "Unknown error", code: error?.code || null });
     setFeedback(explainMaterialError(error), true);
