@@ -871,14 +871,15 @@
   }
   .upcoming-action-group{
     grid-column:2;
-    width:auto;
+    width:100%;
     min-width:0;
     max-width:100%;
     box-sizing:border-box;
     padding-left:0;
+    padding-right:0;
     justify-content:flex-start;
     flex-wrap:wrap;
-    justify-self:start;
+    justify-self:stretch;
   }
 }
 @media(max-width:600px){
