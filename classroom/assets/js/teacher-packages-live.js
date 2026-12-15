@@ -118,11 +118,12 @@ function render() {
   renderFilters();
   updateSummary();
 
-  $("packageViewTitle").textContent = packageViewTitles[selectedPackageView];
+  const viewTitle = $("packageViewTitle") || document.querySelector(".packages-toolbar h2");
+  if (viewTitle) viewTitle.textContent = packageViewTitles[selectedPackageView];
   document.querySelectorAll("[data-package-view]").forEach(card => card.setAttribute("aria-pressed", String(card.dataset.packageView === selectedPackageView)));
   const studentId = $("packageStudentFilter").value;
   const subject = $("packageSubjectFilter").value;
-  const statusFilter = $("packageStatusFilter").value;
+  const statusFilter = selectedPackageView === "remaining" ? "active" : selectedPackageView;
   const query = $("packageSearch").value.trim().toLocaleLowerCase("no");
 
   const filtered = state.packages.filter((pkg) => {
@@ -131,8 +132,8 @@ function render() {
     const student = state.students.find((item) => item.id === pkg.student_profile_id);
     const text = `${nameOf(student)} ${student?.email || ""} ${subjectName(pkg.subject)}`.toLocaleLowerCase("no");
     const statusMatches = statusFilter === "all" ||
-      (statusFilter === "active" && pkg.status === "active" && pkg.payment_status === "paid" && left > 0) ||
-      (statusFilter === "ending" && pkg.status === "active" && pkg.payment_status === "paid" && left === 1) ||
+      (statusFilter === "active" && isActivePaid(pkg)) ||
+      (statusFilter === "ending" && isActivePaid(pkg) && left === 1) ||
       (statusFilter === "completed" && isCompleted(pkg)) ||
       (statusFilter === "unpaid" && pkg.payment_status !== "paid");
     return (studentId === "all" || pkg.student_profile_id === studentId) &&
@@ -407,10 +408,10 @@ function bind() {
   document.querySelectorAll("[data-package-view]").forEach(card => card.addEventListener("click", () => {
     const mode = card.dataset.packageView;
     selectedPackageView = selectedPackageView === mode ? "all" : mode;
-    $("packageStatusFilter").value = selectedPackageView === "remaining" ? "active" : selectedPackageView;
-    $("packageSearch").value = "";
+    const search = $("packageSearch");
+    if (search) search.value = "";
     render();
-    $("packageViewTitle").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",block:"nearest"});
+    ($("packageViewTitle") || $("packagesGrid"))?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",block:"nearest"});
   }));
   $("openPackageCreate").addEventListener("click", () => openModal());
   $("packageModal").querySelectorAll("[data-close-package]").forEach((button) => button.addEventListener("click", closeModal));
@@ -447,11 +448,15 @@ async function init() {
     const ready = await loadData();
     if (!ready) return;
     bind();
-    render();
   } catch (error) {
     console.error("Teacher package data could not load", { message: error?.message || "Unknown error" });
     $("packagesGrid").innerHTML = '<p class="packages-error">Kunne ikke hente pakker fra Supabase. Oppdater siden eller prøv igjen.</p>';
     document.body.dataset.packagesReady = "true";
+    return;
+  }
+  try { render(); } catch (error) {
+    console.error("Package rendering failed", error);
+    $("packagesGrid").innerHTML = '<p class="packages-error">Kunne ikke vise pakker. Oppdater siden og prøv igjen.</p>';
   }
 }
 
