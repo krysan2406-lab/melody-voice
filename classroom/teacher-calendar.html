@@ -55,6 +55,13 @@ html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
 #addLessonForm .student-picker-options[hidden]{display:none}
 #addLessonForm .student-picker-trigger:focus-visible{outline:2px solid #b69a72;outline-offset:2px}
 </style>
+<style>
+#addLessonForm :is(.student-picker-trigger,.date-picker-trigger,.time-picker-trigger,.mv-select-trigger){position:relative;align-items:center;padding-right:48px}
+#addLessonForm :is(.student-picker-chevron,.date-picker-trigger-chevron,.time-input-chevron,.mv-select-trigger > svg){position:absolute;right:22px;top:50%;bottom:auto;left:auto;margin:0;width:15px;height:15px;display:grid;place-items:center;line-height:1;transform:translateY(-50%);color:#ad9068;pointer-events:none}
+#addLessonForm :is(.student-picker-chevron,.date-picker-trigger-chevron,.time-input-chevron) svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;transition:transform .28s ease}
+#addLessonForm [aria-expanded=true] :is(.student-picker-chevron,.date-picker-trigger-chevron,.time-input-chevron) svg{transform:rotate(180deg)}
+#addLessonForm .mv-select-trigger[aria-expanded=true] > svg{transform:translateY(-50%) rotate(180deg)}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -128,7 +135,7 @@ html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
               <button class="student-picker-trigger" id="studentPickerTrigger" type="button" aria-expanded="false" aria-haspopup="listbox">
                 <span class="student-avatar student-avatar-empty" id="selectedStudentAvatar">♫</span>
                 <span class="student-picker-copy"><strong id="selectedStudentName">Velg elev</strong><small id="selectedStudentMeta">Velg hvem timen er for</small></span>
-                <span class="student-picker-chevron">⌄</span>
+                <span class="student-picker-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
               </button>
               <div class="student-picker-options" id="studentPickerOptions" role="listbox" aria-label="Velg elev" hidden><p class="student-picker-empty">Laster aktive elever …</p></div>
               <input id="lessonStudent" name="student" type="hidden" required>
@@ -157,7 +164,7 @@ html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
               <div class="date-picker-field"><label for="datePickerTrigger">Dato</label>
                 <div class="date-picker-wrap" id="datePickerWrap">
                   <button class="date-picker-trigger" id="datePickerTrigger" type="button" aria-expanded="false" aria-haspopup="dialog">
-                    <span class="date-picker-trigger-icon">▦</span><span id="datePickerValue">Velg dato</span><span class="date-picker-trigger-chevron">⌄</span>
+                    <span class="date-picker-trigger-icon">▦</span><span id="datePickerValue">Velg dato</span><span class="date-picker-trigger-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
                   </button>
                   <div class="date-picker-popover" id="datePickerPopover" role="dialog" aria-label="Velg dato" hidden>
                     <div class="date-picker-header"><button type="button" id="datePickerPrev" aria-label="Forrige måned">‹</button><strong id="datePickerMonth"></strong><button type="button" id="datePickerNext" aria-label="Neste måned">›</button></div>
@@ -172,7 +179,7 @@ html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
             <label for="lessonTime">Starttid</label>
             <div class="time-picker-wrap" id="timePickerWrap">
               <button class="time-picker-trigger" id="timePickerTrigger" type="button" aria-expanded="false" aria-haspopup="listbox">
-                <span class="time-input-icon">◷</span><span id="timePickerValue">10:00</span><span class="time-input-chevron">⌄</span>
+                <span class="time-input-icon">◷</span><span id="timePickerValue">10:00</span><span class="time-input-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
               </button>
               <div class="time-picker-options" id="timePickerOptions" role="listbox" aria-label="Velg starttid" hidden></div>
               <input id="lessonTime" name="time" type="hidden" value="10:00" required>
