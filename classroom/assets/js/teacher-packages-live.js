@@ -29,15 +29,19 @@ function showFeedback(message, isError = false) {
 
 function renderPackageOdometer(element, value) { renderSharedOdometer(element, value); }
 
+const isActivePaid = pkg => pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0;
+const isCompleted = pkg => pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0);
+let selectedPackageView = "all";
+const packageViewTitles = {all:"Alle pakker",active:"Aktive pakker",remaining:"Pakker med gjenstående timer",ending:"Pakker med én time igjen",completed:"Fullførte pakker"};
 function updateSummary() {
   const activePaid = state.packages.filter((pkg) =>
-    pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0
+    isActivePaid(pkg)
   );
   renderPackageOdometer($("activePackageCount"), activePaid.length);
   renderPackageOdometer($("remainingLessonCount"), activePaid.reduce((sum, pkg) => sum + remaining(pkg), 0));
   renderPackageOdometer($("renewalPackageCount"), activePaid.filter((pkg) => remaining(pkg) === 1).length);
   renderPackageOdometer($("completedPackageCount"), state.packages.filter((pkg) =>
-    pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0)
+    isCompleted(pkg)
   ).length);
 }
 
@@ -114,6 +118,8 @@ function render() {
   renderFilters();
   updateSummary();
 
+  $("packageViewTitle").textContent = packageViewTitles[selectedPackageView];
+  document.querySelectorAll("[data-package-view]").forEach(card => card.setAttribute("aria-pressed", String(card.dataset.packageView === selectedPackageView)));
   const studentId = $("packageStudentFilter").value;
   const subject = $("packageSubjectFilter").value;
   const statusFilter = $("packageStatusFilter").value;
@@ -127,7 +133,7 @@ function render() {
     const statusMatches = statusFilter === "all" ||
       (statusFilter === "active" && pkg.status === "active" && pkg.payment_status === "paid" && left > 0) ||
       (statusFilter === "ending" && pkg.status === "active" && pkg.payment_status === "paid" && left === 1) ||
-      (statusFilter === "completed" && (pkg.status === "completed" || left === 0)) ||
+      (statusFilter === "completed" && isCompleted(pkg)) ||
       (statusFilter === "unpaid" && pkg.payment_status !== "paid");
     return (studentId === "all" || pkg.student_profile_id === studentId) &&
       (subject === "all" || pkg.subject === subject) && statusMatches && text.includes(query);
@@ -398,6 +404,14 @@ async function markPaid(packageId, button) {
 }
 
 function bind() {
+  document.querySelectorAll("[data-package-view]").forEach(card => card.addEventListener("click", () => {
+    const mode = card.dataset.packageView;
+    selectedPackageView = selectedPackageView === mode ? "all" : mode;
+    $("packageStatusFilter").value = selectedPackageView === "remaining" ? "active" : selectedPackageView;
+    $("packageSearch").value = "";
+    render();
+    $("packageViewTitle").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",block:"nearest"});
+  }));
   $("openPackageCreate").addEventListener("click", () => openModal());
   $("packageModal").querySelectorAll("[data-close-package]").forEach((button) => button.addEventListener("click", closeModal));
   $("packageForm").addEventListener("submit", savePackage);
