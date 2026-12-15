@@ -597,3 +597,5 @@
 
 /* Muted bronze avatars on dark surfaces, in both student selection and profile. */
 :root[data-theme="dark"] body :is(.student-result-avatar,.materials-profile-avatar){background:#39332b;color:#c6a77e;border-color:#66543e;}
+
+.materials-info-icon svg{display:block;width:19px;height:19px;flex:none;}
