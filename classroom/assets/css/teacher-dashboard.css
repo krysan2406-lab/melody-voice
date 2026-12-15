@@ -1696,3 +1696,7 @@ body.modal-open{overflow:hidden}
 .teacher-content .teacher-dashboard-widget > .stat-card,.teacher-content .teacher-dashboard-widget > .panel,
 .teacher-content .teacher-calendar-overview,.teacher-content .teacher-inbox-preview,.teacher-content .teacher-plan-card{transition:none}
 }
+
+/* Package summary counter spacing and contrast */
+.teacher-packages-panel .package-breakdown-row>b{margin-inline-end:14px;flex-shrink:0;min-width:1.5ch;text-align:right;font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] .teacher-packages-panel .package-breakdown-row>b{color:#d2b58a}
