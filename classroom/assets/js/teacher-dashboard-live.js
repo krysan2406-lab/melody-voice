@@ -141,10 +141,18 @@ function renderTeacherCalendar(host, lessons, students, timezone, state) {
     Number(firstOfMonth.slice(0,4)), Number(firstOfMonth.slice(5,7)), 0, 12
   )).getUTCDate())) / 7) * 7;
 
+  const previousPeriodLabel = label.textContent;
   label.textContent = state.view === "week"
     ? `${formatLocalDate(weekStart, timezone, { day:"numeric", month:"short" })} – ${formatLocalDate(addDays(weekStart,6), timezone, { day:"numeric", month:"short", year:"numeric" })}`
     : monthTitle(firstOfMonth);
 
+  const periodChanged = previousPeriodLabel !== label.textContent;
+  if (periodChanged && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (const node of [label, daysHost]) {
+      node.getAnimations?.().forEach(animation => animation.cancel());
+      node.animate?.([{opacity:0.55},{opacity:1}], {duration:280,easing:"cubic-bezier(.22,1,.36,1)"});
+    }
+  }
   daysHost.innerHTML = Array.from({length:visibleCount},(_,index)=>{
     const date=addDays(visibleStart,index);
     const dayLessons=lessons.filter(lesson=>getLocalDateKey(new Date(lesson.starts_at),timezone)===date && lesson.status!=="cancelled");
