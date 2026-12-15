@@ -1897,9 +1897,12 @@
     }
   }
 
-  function translateAttributes(language) {
+  function translateAttributes(language, scope = document) {
     const attributes = ['placeholder', 'aria-label', 'title', 'alt'];
-    document.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(element => {
+    const selector = '[placeholder],[aria-label],[title],[alt]';
+    const elements = [...scope.querySelectorAll(selector)];
+    if (scope instanceof Element && scope.matches(selector)) elements.unshift(scope);
+    elements.forEach(element => {
       let saved = attributeOriginals.get(element);
       if (!saved) {
         saved = {};
@@ -2023,11 +2026,12 @@
   // Translate calendar rows and other content inserted after the initial page load.
   const translationObserver = new MutationObserver(records => {
     if (!currentLanguage || currentLanguage === 'no') return;
-    let attributesNeedTranslation = false;
+    const addedElements = new Set();
 
     for (const record of records) {
       for (const node of record.addedNodes) {
         const translateAddedText = textNode => {
+          if (!textNode.parentElement || textNode.parentElement.closest('script,style,noscript,svg')) return;
           if (!textOriginals.has(textNode)) textOriginals.set(textNode, textNode.nodeValue);
           const original = textOriginals.get(textNode);
           const trimmed = original.trim();
@@ -2043,12 +2047,14 @@
           const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
           let child;
           while ((child = walker.nextNode())) translateAddedText(child);
-          attributesNeedTranslation = true;
+          addedElements.add(node);
         }
       }
     }
 
-    if (attributesNeedTranslation) translateAttributes(currentLanguage);
+    for (const element of addedElements) {
+      if (element.isConnected) translateAttributes(currentLanguage, element);
+    }
   });
   translationObserver.observe(document.body, { childList: true, subtree: true });
 })();
