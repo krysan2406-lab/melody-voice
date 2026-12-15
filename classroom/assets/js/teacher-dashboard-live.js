@@ -217,7 +217,7 @@ function nameOf(student) {
   return student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
 }
 
-function renderStudentRows(students) {
+function renderStudentRows(students, packages = [], balances = new Map(), upcoming = [], timezone = "Europe/Oslo") {
   const body = $("teacherStudentsBody");
   if (!body) return;
   if (!students.length) {
@@ -228,12 +228,14 @@ function renderStudentRows(students) {
   }
   body.innerHTML = students.map((student) => {
     const name = nameOf(student);
+    const active = packages.filter(p => p.student_profile_id === student.id && p.status === "active" && p.payment_status === "paid" && (balances.get(p.id)||0)>0);
+    const next = upcoming.find(l => l.student_profile_id === student.id);
     return `<tr class="teacher-student-row">
       <td><span class="student-cell"><i class="student-avatar">${escapeHtml(initials(name))}</i>
       <span><strong>${escapeHtml(name)}</strong></span></span></td>
-      <td><span class="student-subject-tag">Ikke registrert</span></td>
-      <td>—</td><td><span class="lesson-balance"><b>—</b></span></td>
-      <td>Ikke planlagt</td><td><span class="student-status status-active">AKTIV</span></td>
+      <td>${["voice","piano"].filter(subject => student.subjects?.includes(subject)).map(subject => `<span class="student-subject-tag is-${subject}">${subject === "voice" ? "Vokal" : "Piano"}</span>`).join(" ") || '<span class="student-subject-tag">Ikke registrert</span>'}</td>
+      <td>${active.length || "—"}</td><td><span class="lesson-balance"><b>${active.length ? active.reduce((sum,p)=>sum+(balances.get(p.id)||0),0) : "—"}</b></span></td>
+      <td>${next ? escapeHtml(new Intl.DateTimeFormat("nb-NO",{timeZone:timezone,dateStyle:"short",timeStyle:"short"}).format(new Date(next.starts_at))) : "Ikke planlagt"}</td><td><span class="student-status status-active">AKTIV</span></td>
     </tr>`;
   }).join("");
 }
@@ -316,7 +318,7 @@ async function loadTeacherDashboard() {
     let students = [];
     if (memberIds.length) {
       const { data, error } = await supabase.from("student_profiles")
-        .select("id, studio_member_id, preferred_name, email, created_at")
+        .select("id, studio_member_id, preferred_name, email, subjects, created_at")
         .eq("studio_id", staff.studio_id)
         .in("studio_member_id", memberIds)
         .order("created_at", { ascending: false });
@@ -590,6 +592,9 @@ async function loadTeacherDashboard() {
       ? "Elever bør følges opp før neste time."
       : "Ingen betalte pakker med én time igjen.");
     renderPackageSummary(packages, balances);
+    const {data: upcoming, error: upcomingError} = await supabase.from("lessons").select("student_profile_id, starts_at").eq("studio_id",staff.studio_id).eq("status","scheduled").gte("starts_at",new Date().toISOString()).order("starts_at",{ascending:true}).limit(1000);
+    if (upcomingError) console.error("Could not load upcoming lessons",upcomingError.message);
+    renderStudentRows(students, packages, balances, upcoming || [], timezone);
 
     const pill = document.querySelector(".preview-pill");
     if (pill) pill.innerHTML = "<i></i> LIVE-STUDIO";
