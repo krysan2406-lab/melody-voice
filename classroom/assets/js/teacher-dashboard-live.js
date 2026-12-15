@@ -15,57 +15,49 @@ function setText(id, value) {
   if (node) node.textContent = value;
 }
 
+const dashboardStatRuns = new WeakMap();
 function renderDashboardStat(element, value) {
   if (!element) return;
-  const textValue = String(value ?? "").trim();
-  if (textValue === "" || !/^\d+$/.test(textValue)) {
-    element.textContent = textValue;
+  const raw = String(value ?? "").trim();
+  const prior = dashboardStatRuns.get(element);
+  if (prior?.value === raw) return;
+  prior?.animations.forEach(animation => animation.cancel());
+  const run = {value:raw, animations:[]};
+  dashboardStatRuns.set(element, run);
+  if (!/^[0-9]+$/.test(raw)) {
+    element.textContent = raw;
     element.removeAttribute("aria-label");
-    delete element.dataset.odometerValue;
     return;
   }
-
-  const nextValue = Math.max(0, Math.trunc(Number(textValue)));
-  const previousValue = Number(element.dataset.odometerValue ?? 0);
-  element.dataset.odometerValue = String(nextValue);
-  element.setAttribute("aria-label", String(nextValue));
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || nextValue === previousValue) {
-    element.textContent = String(nextValue);
-    return;
+  const target = String(Number(raw));
+  element.setAttribute("aria-label", target);
+  element.textContent = target;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || target === "0" || !element.animate) return;
+  element.replaceChildren();
+  for (const digit of target) {
+    const windowEl = document.createElement("span");
+    windowEl.className = "dashboard-stat-digit";
+    windowEl.setAttribute("aria-hidden","true");
+    const reel = document.createElement("span");
+    reel.className = "dashboard-stat-reel";
+    const steps = Number(digit) + 10;
+    for (let i=0;i<=steps;i++) {
+      const cell = document.createElement("span");
+      cell.className = "dashboard-stat-cell";
+      cell.textContent = String(i % 10);
+      reel.append(cell);
+    }
+    windowEl.append(reel);
+    element.append(windowEl);
+    const animation = reel.animate([{transform:"translateY(0)"},{transform:"translateY(-"+(steps*1.25)+"em)"}],{duration:1100,easing:"cubic-bezier(.16,1,.3,1)",fill:"forwards"});
+    run.animations.push(animation);
   }
-
-  // Use a complete 0–9 reel for each place. This avoids spacer/previous-row
-  // fragments and guarantees that only one digit can be visible at rest.
-  const digits = String(nextValue).split("");
-  element.innerHTML = digits.map((digit, index) =>
-    `<span class="dashboard-stat-digit" aria-hidden="true"><span class="dashboard-stat-reel" data-target="${digit}" style="--digit-delay:${index * 65}ms">${Array.from({length:10}, (_, number) => `<span class="dashboard-stat-cell">${number}</span>`).join("")}</span></span>`
-  ).join("");
-
-  const reels = [...element.querySelectorAll(".dashboard-stat-reel")];
-  reels.forEach((reel) => {
-    const viewport = reel.parentElement;
-    const cell = reel.querySelector(".dashboard-stat-cell");
-    const rowHeight = cell?.getBoundingClientRect().height || parseFloat(getComputedStyle(element).fontSize) || 24;
-    viewport.style.height = `${rowHeight}px`;
-    viewport.style.width = `${cell?.getBoundingClientRect().width || rowHeight * 0.62}px`;
-    reel.querySelectorAll(".dashboard-stat-cell").forEach((row) => {
-      row.style.height = `${rowHeight}px`;
-      row.style.minHeight = `${rowHeight}px`;
-      row.style.lineHeight = `${rowHeight}px`;
-    });
-    reel.dataset.rowHeight = String(rowHeight);
-    reel.style.transform = "translateY(0)";
-  });
-  reels.forEach((reel) => void reel.getBoundingClientRect());
-
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    reels.forEach((reel) => {
-      reel.classList.add("is-rolling");
-      const distance = Number(reel.dataset.target || 0) * Number(reel.dataset.rowHeight || 0);
-      reel.style.transform = `translateY(-${distance}px)`;
-    });
-  }));
+  Promise.all(run.animations.map(animation=>animation.finished)).then(()=>{
+    if (dashboardStatRuns.get(element) === run) {
+      element.textContent = target;
+      run.animations.forEach(animation=>animation.cancel());
+    }
+  }).catch(()=>{});
 }
 
 function getLocalDateKey(date, timezone) {
