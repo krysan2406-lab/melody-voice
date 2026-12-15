@@ -11,12 +11,12 @@
 .settings-demo-note p{margin:3px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
 .demo-note-tag,.profile-demo-badge{padding:5px 8px;border:1px solid var(--line);color:var(--bronze-dark);font-size:8px;letter-spacing:.12em}
 .teacher-settings-layout{display:grid;grid-template-columns:220px minmax(0,1fr);align-items:start;gap:18px}
-.teacher-settings-nav{position:sticky;top:88px;display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:5px;background:var(--white)}
+.teacher-settings-nav{position:sticky;top:88px;display:grid;gap:4px;padding:10px;border:1px solid var(--line);background:var(--white)}
 .teacher-settings-nav a{display:flex;align-items:center;gap:10px;min-height:39px;padding:0 10px;border-radius:3px;color:var(--muted);font-size:11px;transition:background .2s,color .2s}
-.teacher-settings-nav a>span{width:17px;color:var(--bronze);font-size:14px;text-align:center}
+.teacher-settings-nav a>span{width:17px;font-size:14px;text-align:center}
 .teacher-settings-nav a:hover,.teacher-settings-nav a.is-current{color:var(--ink);background:var(--cream)}
 .teacher-settings-sections{display:grid;gap:14px;min-width:0}
-.teacher-settings-card{scroll-margin-top:90px;padding:23px 25px;border:1px solid var(--line);border-radius:5px;background:var(--white);box-shadow:0 3px 12px rgba(55,43,29,.025)}
+.teacher-settings-card{scroll-margin-top:90px;padding:23px 25px;border:1px solid var(--line);background:var(--white);box-shadow:0 3px 12px rgba(55,43,29,.025)}
 .teacher-settings-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:19px}
 .teacher-settings-card-head h2{margin:4px 0;color:var(--ink);font:500 28px/1.05 'Cormorant Garamond',Georgia,serif}
 .teacher-settings-card-head p:last-child{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.6}
@@ -30,7 +30,7 @@
 .teacher-profile-preview>div:nth-child(2) span{color:var(--muted);font-size:10px}
 .teacher-settings-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .teacher-field{display:grid;gap:7px;min-width:0;color:var(--muted);font-size:10px;font-weight:700}
-.teacher-field input,.teacher-field select,.teacher-field textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:calc(var(--classroom-search-radius, 14px) + 4px);outline:none;color:var(--ink);background:var(--paper);font:500 12px Manrope,Arial,sans-serif;transition:border-color .2s,box-shadow .2s}
+.teacher-field input,.teacher-field select,.teacher-field textarea{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);outline:none;color:var(--ink);background:var(--paper);font:500 12px Manrope,Arial,sans-serif;transition:border-color .2s,box-shadow .2s}
 .teacher-field input:focus,.teacher-field select:focus,.teacher-field textarea:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(166,138,102,.1)}
 .teacher-field textarea{resize:vertical;line-height:1.65}
 .field-wide{grid-column:1/-1}
@@ -85,8 +85,8 @@
 .teacher-settings-savebar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 14px;border:1px solid var(--line);background:var(--white);box-shadow:0 5px 24px rgba(40,32,24,.1)}
 .teacher-settings-savebar span{color:var(--muted);font-size:10px}
 .teacher-settings-savebar button{padding:11px 19px;border:1px solid #a98b65;border-radius:3px;color:#fff;background:#a98b65;font:700 10px Manrope,sans-serif;cursor:pointer}
-.teacher-settings-savebar button:hover{background:#8f714d}
-@media(max-width:1000px){.teacher-settings-layout{grid-template-columns:1fr}.teacher-settings-nav{position:static;grid-template-columns:repeat(3,minmax(0,1fr))}.teacher-settings-nav a{font-size:10px}}
+
+@media(max-width:1000px){.teacher-settings-nav a{font-size:10px}}
 @media(max-width:650px){.teacher-settings-wrap{padding:20px 14px}.teacher-settings-heading h1{font-size:39px}.settings-heading-mark{width:43px;height:43px;font-size:25px}.settings-demo-note{align-items:flex-start}.demo-note-tag{display:none}.teacher-settings-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}.teacher-settings-nav a{min-height:37px;padding:0 6px;font-size:9px}.teacher-settings-card{padding:17px 14px}.teacher-settings-card-head h2{font-size:25px}.teacher-settings-form-grid,.teacher-check-grid{grid-template-columns:1fr}.field-wide{grid-column:auto}.availability-grid{gap:4px}.availability-grid label span{font-size:9px}.profile-demo-badge{font-size:7px}.teacher-settings-savebar{bottom:5px;padding:9px}.teacher-settings-savebar span{font-size:8px}.teacher-settings-savebar button{padding:10px 12px;font-size:9px}}
 
 
@@ -157,7 +157,7 @@
 #privacy .data-status-list>div:hover{padding-right:17px;padding-left:17px;background:var(--cream)}
 #privacy .data-status-list>div>.data-status-dot{display:block;width:8px;height:8px;flex:none;border-radius:50%;background:#829477;box-shadow:0 0 0 4px rgba(130,148,119,.13)}
 #privacy .data-status-list>div>.data-status-dot.is-pending{background:#b89a70;box-shadow:0 0 0 4px rgba(184,154,112,.14)}
-#privacy .data-status-list>div>span:nth-child(2){display:grid;min-width:0;gap:4px;flex:initial}
+#privacy .data-status-list>div>span:nth-child(2){display:grid;gap:4px;}
 #privacy .data-status-list strong{color:var(--ink);font-size:12px;font-weight:700;line-height:1.4}
 #privacy .data-status-list small{color:var(--muted);font-size:11px;line-height:1.5}
 #privacy .data-status-list b{justify-self:end;min-width:76px;padding:6px 9px;border:1px solid var(--line);border-radius:3px;text-align:center;font-size:8px;font-weight:700;letter-spacing:.12em}

@@ -42,7 +42,7 @@
 .package-balance{padding:10px 0;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
 .package-balance strong{color:var(--ink);font:500 22px 'Cormorant Garamond',Georgia,serif}
 .package-card-meta{padding:9px 0 13px;color:var(--soft-muted);font-size:9px}
-.package-card-actions{justify-content:flex-start;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line);margin-top:auto}
+.package-card-actions{justify-content:flex-start;padding-top:12px;border-top:1px solid var(--line);margin-top:auto}
 .package-action-primary,.package-action-secondary{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:transparent;font:inherit;font-size:10px;cursor:pointer;transition:transform .25s ease,border-color .25s ease,background .25s ease,color .25s ease}
 .package-action-primary{border-color:var(--bronze);color:#fff;background:var(--bronze)}
 .package-action-primary:hover{transform:translateY(-2px);background:#92734f;box-shadow:0 5px 13px rgba(143,113,77,.17)}
@@ -53,33 +53,33 @@
 .packages-empty p{color:var(--muted);font-size:12px}
 .packages-demo-note{display:flex;gap:9px;margin:16px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
 .packages-demo-note>span{color:var(--bronze)}
-.package-modal{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:20px}
+.package-modal{position:fixed;z-index:100;inset:0;padding:20px}
 .package-modal[hidden]{display:none}
 .package-modal-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(24,22,19,.62);backdrop-filter:blur(5px);cursor:pointer}
-.package-modal-card{position:relative;width:min(100%,540px);max-height:min(90vh,820px);overflow:auto;padding:31px;border:1px solid var(--line);border-radius:7px;background:var(--white);box-shadow:0 24px 80px rgba(0,0,0,.2);animation:package-modal-in .35s cubic-bezier(.2,.7,.25,1) both}
-.package-modal-close{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--ink);background:transparent;font-size:20px;cursor:pointer;transition:transform .25s ease,background .25s ease}
+.package-modal-card{position:relative;width:min(100%,540px);max-height:min(90vh,820px);overflow:auto;padding:31px;border:1px solid var(--line);background:var(--white);box-shadow:0 24px 80px rgba(0,0,0,.2);animation:package-modal-in .35s cubic-bezier(.2,.7,.25,1) both}
+.package-modal-close{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--ink);font-size:20px;cursor:pointer;transition:transform .25s ease,background .25s ease}
 .package-modal-close:hover{transform:rotate(90deg);background:var(--cream)}
 .package-modal-card h2{margin:7px 0;color:var(--ink);font:500 35px/1.05 'Cormorant Garamond',Georgia,serif}
 .package-modal-intro{margin:0 0 20px;color:var(--muted);font-size:12px;line-height:1.7}
-.package-modal-card form{display:grid;gap:10px}
+.package-modal-card form{gap:10px}
 .package-modal-card label,.package-modal-card legend{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.07em}
 .package-modal-card input:not([type=checkbox]),.package-modal-card select{width:100%;height:43px;padding:0 11px;border:1px solid var(--line);border-radius:3px;outline:0;color:var(--ink);background:var(--cream);font:inherit;font-size:12px}
 .package-modal-card input:focus,.package-modal-card select:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(166,138,102,.1)}
-.package-selected-student{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:4px;background:var(--paper)}
+.package-selected-student{gap:10px;padding:11px;border:1px solid var(--line);background:var(--paper)}
 .package-selected-student>span:last-child{display:flex;flex-direction:column;gap:3px}
-.package-selected-student strong{color:var(--ink);font-size:12px}
+.package-selected-student strong{color:var(--ink);}
 .package-selected-student small{color:var(--muted);font-size:10px}
 .package-modal-card fieldset{margin:5px 0 0;padding:0;border:0}
 .package-modal-card fieldset legend{margin-bottom:9px}
-.package-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.package-form-grid>div{display:grid;gap:7px}
-.package-paid-toggle{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.package-form-grid{grid-template-columns:1fr 1fr;}
+
+.package-paid-toggle{gap:10px;padding:11px;border:1px solid var(--line);cursor:pointer}
 .package-paid-toggle input{accent-color:var(--bronze)}
 .package-paid-toggle span{display:flex;flex-direction:column;gap:3px}
-.package-paid-toggle strong{color:var(--ink);font-size:11px}
-.package-paid-toggle small{color:var(--muted);font-size:9px;font-weight:400}
-.package-form-feedback{min-height:15px;margin:0;color:#9b594d;font-size:10px}
-.package-modal-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:12px;border-top:1px solid var(--line);margin-top:8px}
+.package-paid-toggle strong{color:var(--ink);}
+.package-paid-toggle small{color:var(--muted);font-weight:400}
+.package-form-feedback{color:#9b594d;}
+.package-modal-actions{padding-top:12px;border-top:1px solid var(--line);margin-top:8px}
 @keyframes package-rise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
 @keyframes package-modal-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(min-width:1600px){.packages-page-content{max-width:1900px;padding-top:38px}.packages-summary-card{padding:23px 25px}.packages-summary-card strong{font-size:42px}.packages-toolbar{padding:25px 28px}.package-card{padding:24px 25px 20px}.package-card-student h3{font-size:26px}}
@@ -92,8 +92,8 @@
 .package-form-grid>div{display:grid;gap:7px;min-width:0}
 .package-form-grid select,.package-form-grid input{width:100%;min-width:0;min-height:42px;padding:0 11px;border:1px solid var(--line,#e5dbce);border-radius:4px;background:#fffdfa;color:#3a322a;font:400 10px Manrope,Arial,sans-serif}
 .package-form-feedback[data-error="true"]{color:#a24e3d}
-.package-form-feedback{min-height:18px;color:#7c765e;font-size:10px;line-height:1.6}
-.package-selected-student small{display:block;color:#948777;font-size:9px}
+.package-form-feedback{min-height:18px;color:#7c765e;line-height:1.6}
+.package-selected-student small{display:block;color:#948777;}
 .package-card-student small{display:block;margin-top:3px;color:#968b7c;font-size:9px}
 .package-card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .package-action-primary{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 12px;border:1px solid #b99b73;border-radius:3px;background:#2d2a25;color:#f9f5ee;font-size:9px;font-weight:600;letter-spacing:.02em}
@@ -340,8 +340,8 @@
 .packages-summary-card strong{
   display:flex;
   align-items:baseline;
-  min-height:1em;
-  overflow:hidden;
+  
+  
   font-variant-numeric:tabular-nums;
 }
 .package-stat-digit{
@@ -396,9 +396,9 @@
 .packages-summary-card strong .package-stat-digit{
   height:1.16em;
   line-height:1.16em;
-  overflow:hidden;
+  
   overflow:clip;
-  contain:paint;
+  
 }
 .packages-summary-card strong .package-stat-reel{
   line-height:1.16em;
@@ -420,49 +420,49 @@
   clip-path:inset(0);
 }
 .packages-summary-card strong .package-stat-digit{
-  display:block;
+  
   flex:0 0 1em;
   width:auto;
   height:1em;
   min-height:1em;
   max-height:1em;
   line-height:1em;
-  overflow:hidden;
-  clip-path:inset(0);
+  
+  
   contain:strict;
   vertical-align:top;
 }
 .packages-summary-card strong .package-stat-reel{
-  display:flex;
-  flex-direction:column;
+  
+  
   height:auto;
   line-height:1em;
 }
 .packages-summary-card strong .package-stat-reel>span{
-  display:block;
+  
   flex:0 0 1em;
   height:1em;
   min-height:1em;
   max-height:1em;
   line-height:1em;
-  padding:0;
-  margin:0;
+  
+  
 }
 
 
 /* Pixel-measured digit window is sized by the odometer script at runtime. */
 .packages-summary-card strong .package-stat-digit{
-  display:block;
-  flex:0 0 auto;
+  
+  
   min-height:0;
   overflow:hidden;
   clip-path:inset(0);
-  contain:paint;
+  
   line-height:1;
 }
 .packages-summary-card strong .package-stat-reel{
-  display:flex;
-  flex-direction:column;
+  
+  
   line-height:1;
 }
 .packages-summary-card strong .package-stat-reel>span{
