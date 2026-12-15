@@ -1152,18 +1152,22 @@ async function renderPage(pageNumber, { announce = false } = {}) {
   }
 }
 
+let strokeLoadSequence = 0;
 async function loadPageStrokes() {
-  if (!state.activeMaterial) return;
-  const { data, error } = await supabase
+  if (!state.activeMaterial || state.destroyed) return;
+  const sequence = ++strokeLoadSequence;
+  const materialId = state.activeMaterial.id;
+  const pageNumber = state.pageNumber;
+  const data = await readPages(() => supabase
     .from("lesson_workspace_strokes")
     .select("id, lesson_id, material_id, page_number, user_id, tool, color, size, points, created_at")
     .eq("lesson_id", state.lessonId)
-    .eq("material_id", state.activeMaterial.id)
-    .eq("page_number", state.pageNumber)
-    .order("created_at", { ascending: true })
-    .limit(1000);
-  if (error) throw error;
-  state.strokes = data || [];
+    .eq("material_id", materialId)
+    .eq("page_number", pageNumber)
+    .order("created_at", { ascending: true }).order("id"));
+  if (state.destroyed || sequence !== strokeLoadSequence ||
+      state.activeMaterial?.id !== materialId || state.pageNumber !== pageNumber) return;
+  state.strokes = data;
   redrawAnnotations();
 }
 

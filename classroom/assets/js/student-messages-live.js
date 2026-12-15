@@ -1,3 +1,5 @@
+import { readPages } from "./core/query-pages.js";
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 
@@ -78,16 +80,21 @@ async function markTeacherMessagesRead() {
     .filter((message) => message.sender_user_id !== state.userId && !message.read_at)
     .map((message) => message.id);
   if (!ids.length) return;
-  const { error } = await supabase
-    .from("classroom_messages")
-    .update({ read_at: new Date().toISOString() })
-    .in("id", ids);
-  if (error) {
-    console.error("Could not mark student messages as read", { message: error.message });
-    return;
-  }
   const now = new Date().toISOString();
-  const selected = new Set(ids);
+  const selected = new Set();
+  for (let offset = 0; offset < ids.length; offset += 100) {
+    const { data, error } = await supabase
+      .from("classroom_messages")
+      .update({ read_at: now })
+      .in("id", ids.slice(offset, offset + 100))
+      .is("read_at", null)
+      .select("id");
+    if (error) {
+      console.error("Could not mark student messages as read", { message: error.message });
+      break;
+    }
+    for (const row of data || []) selected.add(row.id);
+  }
   state.messages = state.messages.map((message) =>
     selected.has(message.id) ? { ...message, read_at: now } : message
   );
@@ -101,14 +108,12 @@ async function loadMessages({ markRead = true } = {}) {
   try {
     do {
       state.pendingRefresh = false;
-      const { data, error } = await supabase
+      const data = await readPages(() => supabase
         .from("classroom_messages")
         .select("id, studio_id, student_profile_id, sender_user_id, body, created_at, read_at")
         .eq("studio_id", state.studioId)
         .eq("student_profile_id", state.studentId)
-        .order("created_at", { ascending: true })
-        .limit(1000);
-      if (error) throw error;
+        .order("created_at", { ascending: true }).order("id"));
       state.messages = data || [];
       renderConversation();
       if (markRead) await markTeacherMessagesRead();
@@ -173,7 +178,10 @@ function subscribeToMessages() {
       });
     })
     .subscribe((status) => {
-      if (status === "SUBSCRIBED") setSyncStatus("Synkronisert", true);
+      if (status === "SUBSCRIBED") {
+        setSyncStatus("Synkronisert", true);
+        loadMessages().catch(error => console.warn("Message reconnect refresh failed", { message: error?.message }));
+      }
       else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
         setSyncStatus("Tilkoblingen ble avbrutt");
       }
@@ -196,14 +204,7 @@ async function init() {
       menu.setAttribute("aria-expanded", String(open));
     });
 
-    window.addEventListener("focus", () => loadMessages().catch((error) => {
-      console.error("Student message refresh failed", { message: error?.message || "Unknown error" });
-    }));
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        loadMessages().catch((error) => console.error("Student message refresh failed", { message: error?.message || "Unknown error" }));
-      }
-    });
+    bindRefreshLifecycle(supabase, state.channel, loadMessages);
   } catch (error) {
     console.error("Student messages initialization failed", { message: error?.message || "Unknown error" });
     setSyncStatus("Kunne ikke koble til");
