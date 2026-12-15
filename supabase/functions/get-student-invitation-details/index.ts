@@ -19,7 +19,7 @@ const corsHeaders = {
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
 
@@ -52,6 +52,12 @@ Deno.serve(async (req: Request) => {
   const { data, error } = await admin.rpc("get_student_invitation_details", {
     p_token: token,
   });
+  if (error?.code === "PT429") {
+    return new Response(JSON.stringify({ error: "Too many invitation lookups. Please try again shortly." }), {
+      status: 429,
+      headers: { ...corsHeaders, "Content-Type": "application/json", "Retry-After": "60", "Cache-Control": "no-store" },
+    });
+  }
   if (error) {
     console.error("Could not load student invitation details", {
       code: error.code ?? null,
