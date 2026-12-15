@@ -273,6 +273,22 @@
             <input id="studentEditParentContact" name="parent_contact" type="text" maxlength="160" placeholder="Navn, telefon eller e-post">
           </div>
         </div>
+        <div class="student-profile-course-grid">
+          <fieldset class="student-profile-course-field">
+            <legend>Undervisningsfag</legend>
+            <label><input id="studentEditSubjectVoice" type="checkbox"> <span>♫ Vokal</span></label>
+            <label><input id="studentEditSubjectPiano" type="checkbox"> <span>♬ Piano</span></label>
+          </fieldset>
+          <div class="student-form-field">
+            <label for="studentEditDefaultDuration">Standard varighet per time</label>
+            <select id="studentEditDefaultDuration">
+              <option value="">Ikke angitt</option>
+              <option value="30">30 minutter</option>
+              <option value="45">45 minutter</option>
+              <option value="60">60 minutter</option>
+            </select>
+          </div>
+        </div>
         <p class="student-profile-edit-feedback" id="studentProfileEditFeedback" role="status" aria-live="polite"></p>
         <div class="student-modal-actions">
           <button class="student-secondary-button" type="button" data-close-student-profile-edit>Avbryt</button>
