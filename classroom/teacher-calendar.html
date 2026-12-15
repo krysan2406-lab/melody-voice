@@ -47,6 +47,14 @@ html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
 #addLessonForm .mv-select-trigger svg{fill:none;stroke:#ad9068;stroke-linecap:round;stroke-linejoin:round}
 #addLessonForm .mv-select-trigger:disabled{opacity:.5;cursor:default}
 </style>
+<style>
+/* Keep the student list above animated sibling fields in the lesson dialog. */
+#addLessonForm > .student-picker{position:relative;z-index:2}
+#addLessonForm > .student-picker.is-open{z-index:50}
+#addLessonForm .student-picker-options{z-index:51;max-height:220px;overflow-y:auto;overscroll-behavior:contain}
+#addLessonForm .student-picker-options[hidden]{display:none}
+#addLessonForm .student-picker-trigger:focus-visible{outline:2px solid #b69a72;outline-offset:2px}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
