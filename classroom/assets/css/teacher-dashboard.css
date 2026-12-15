@@ -1626,3 +1626,16 @@ body.modal-open{overflow:hidden}
 .stat-value .dashboard-stat-cell{display:block;flex:0 0 1.25em;height:1.25em;line-height:1.25;font-family:inherit;font-size:inherit;color:inherit;margin:0;padding:0;}
 :root[data-theme="dark"] .teacher-dashboard-stats-canvas .stat-card,
 :root[data-theme="dark"] .teacher-dashboard-canvas .stat-card{background:var(--white);border-color:var(--line);color:var(--ink);}
+
+/* Reserve identical metric space during and after the rolling animation. */
+.teacher-dashboard-stats-canvas .stat-value,
+.teacher-dashboard-canvas .stat-value,
+.teacher-stat-grid .stat-value{
+  display:flex;
+  align-items:center;
+  height:1.25em;
+  min-height:1.25em;
+  line-height:1.25;
+  flex-shrink:0;
+}
+.stat-value .dashboard-stat-digit{display:block;flex:0 0 auto;height:1.25em;line-height:1.25;vertical-align:top;}
