@@ -224,3 +224,18 @@
 /* Keep breathing room below the final FAQ card without a footer. */
 .subscription-wrap{padding-bottom:40px}
 @media(max-width:600px){.subscription-wrap{padding-bottom:28px}}
+
+/* Selected plan — dark theme only. */
+:root[data-theme="dark"] .subscription-current-plan{background:linear-gradient(115deg,#342e25 0%,#292621 58%,#2e2922 100%);border-color:#66553e;border-radius:10px;padding:24px;gap:24px}
+:root[data-theme="dark"] .subscription-current-plan-copy h2{color:#f2e9dc}
+:root[data-theme="dark"] .subscription-current-plan-copy p,
+:root[data-theme="dark"] .subscription-validity span{color:#c0b5a5}
+:root[data-theme="dark"] .subscription-validity{border-color:#51483b}
+:root[data-theme="dark"] .subscription-validity strong{color:#eee5d8}
+:root[data-theme="dark"] .subscription-current-plan-meta{color:#d3b78f;flex-wrap:wrap}
+:root[data-theme="dark"] #selectedPlanPrice{font-size:17px;color:#d3b78f}
+:root[data-theme="dark"] .subscription-current-plan .subscription-status{background:#383229;border-color:#62533f;color:#d0bea5;border-radius:6px;align-self:center}
+:root[data-theme="dark"] .subscription-upgrade-link{color:#e1c49b;background:#302a22;border-color:#a88b65;border-radius:8px;min-height:40px;padding:10px 16px;box-sizing:border-box}
+:root[data-theme="dark"] .subscription-upgrade-link:hover{background:#c1a27a;color:#211f1c;transform:none}
+:root[data-theme="dark"] .subscription-upgrade-link:focus-visible{outline:2px solid #d3b78f;outline-offset:3px}
+@media(max-width:600px){:root[data-theme="dark"] .subscription-current-plan{padding:18px;gap:18px}:root[data-theme="dark"] .subscription-current-plan-meta{width:100%}:root[data-theme="dark"] .subscription-current-plan .subscription-status{align-self:flex-start}}
