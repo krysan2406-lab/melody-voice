@@ -45,7 +45,7 @@
 .material-card-actions a,.material-card-actions button{padding:0;border:0;color:var(--ink);background:none;font:700 9px Manrope,sans-serif;text-decoration:none;cursor:pointer}
 .material-card-actions a{color:var(--bronze-dark)}
 .material-card-actions button:hover,.material-card-actions a:hover{text-decoration:underline}
-.material-card-actions .delete-material{margin-left:auto;color:#a16e65}
+.material-card-actions .delete-material{color:#a16e65}
 .no-file{color:var(--muted);font-size:9px}
 .materials-empty{padding:46px 15px;text-align:center}
 .materials-empty>span{color:var(--bronze);font-size:32px}
@@ -105,8 +105,8 @@
 .materials-student-search label{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
 .materials-student-search input,.materials-student-search select{width:100%;height:40px;padding:0 11px;border:1px solid var(--line);border-radius:3px;color:var(--ink);background:var(--paper);font:11px Manrope,sans-serif;outline:0}
 .materials-student-search input:focus,.materials-student-search select:focus{border-color:var(--bronze);box-shadow:0 0 0 3px rgba(166,138,102,.1)}
-.materials-student-results{grid-column:1;display:grid;gap:6px;max-height:220px;overflow:auto}
-.materials-student-results:empty{display:none}
+.materials-student-results{overflow:auto}
+
 .materials-student-results>p{margin:0;padding:9px;color:var(--muted);font-size:10px}
 .materials-student-results button{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid transparent;border-radius:3px;text-align:left;background:var(--cream);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
 .materials-student-results button:hover,.materials-student-results button[aria-selected=true]{border-color:var(--line);background:#f0e8dc;transform:translateX(2px)}
@@ -121,7 +121,7 @@
 .materials-profile-main .eyebrow{margin:0 0 3px;color:var(--bronze);font-size:8px;letter-spacing:.15em}
 .materials-profile-main h3{margin:0;color:var(--ink);font:500 25px/1.05 'Cormorant Garamond',serif}
 .materials-profile-main p:last-child{margin:4px 0 0;color:var(--muted);font-size:9px}
-.materials-profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.materials-profile-stats{display:grid;gap:12px}
 .materials-profile-stats>div{display:grid;gap:4px;padding-left:13px;border-left:1px solid var(--line)}
 .materials-profile-stats span{color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.1em}
 .materials-profile-stats strong{color:var(--ink);font:500 19px 'Cormorant Garamond',serif;overflow-wrap:anywhere}
@@ -132,7 +132,7 @@
 .materials-student-materials-toolbar .materials-tools select:disabled,.materials-student-materials-toolbar input:disabled{opacity:.45;cursor:not-allowed}
 .materials-empty[hidden],.materials-card-grid[hidden]{display:none!important}
 @keyframes materials-profile-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:900px){.materials-student-select{grid-template-columns:1fr;gap:14px}.materials-student-results{grid-column:1}.materials-selected-student{grid-template-columns:1fr;gap:14px}.materials-selected-student .materials-primary-btn{justify-self:start}}
+@media(max-width:900px){.materials-student-select{grid-template-columns:1fr;gap:14px}.materials-selected-student{grid-template-columns:1fr;gap:14px}.materials-selected-student .materials-primary-btn{justify-self:start}}
 @media(max-width:560px){.materials-student-select,.materials-selected-student{padding:16px}.materials-profile-stats{gap:7px}.materials-profile-stats>div{padding-left:8px}.materials-profile-stats strong{font-size:16px}.materials-student-materials-toolbar{align-items:flex-start;flex-direction:column}.materials-student-materials-toolbar .materials-tools{width:100%}}
 @media(prefers-reduced-motion:reduce){.materials-student-results button,.materials-selected-student{animation:none!important;transition:none!important}}
 
@@ -199,7 +199,7 @@
 .student-inbox-empty[hidden]{display:none}
 @media(max-width:700px){.student-inbox-item{align-items:flex-start;flex-wrap:wrap}.student-inbox-actions{width:100%;justify-content:flex-start;padding-left:55px}}
 
-.material-file-meta{display:block;margin-top:8px;color:var(--muted);font-size:8px;line-height:1.5;overflow-wrap:anywhere}
+.material-file-meta{display:block;margin-top:8px;color:var(--muted);font-size:8px;line-height:1.5;}
 .material-form-feedback[data-state="error"]{color:#a45f52}
 .material-form-feedback[data-state="success"]{color:var(--bronze-dark)}
 
