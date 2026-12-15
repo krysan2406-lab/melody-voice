@@ -1,10 +1,10 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261215-layout2";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261215-layout4";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
-import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu } from "./core/workspace-layout.js";
+import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu } from "./core/workspace-layout.js?v=20261215-layout4";
 
 const state = {
   roomData: null,

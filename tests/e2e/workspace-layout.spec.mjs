@@ -22,6 +22,11 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
       const tile=document.createElement("div");tile.className="native-video-tile is-"+role;
       const video=document.createElement("video");tile.append(video);meeting.append(tile);
     }
+    const keys=document.getElementById("studio-piano-keys");
+    for(let i=0;i<52;i++){const key=document.createElement("button");key.type="button";key.className="studio-piano-key studio-piano-key-white";keys.append(key);}
+    const library=document.getElementById("studio-material-library-list");
+    for(let i=0;i<4;i++){const item=document.createElement("button");item.className="studio-material-item";item.textContent="Example material "+i;library.append(item);}
+    document.getElementById("studio-material-library-empty").hidden=true;
     const toggle=document.getElementById("workspace-layout-toggle");toggle.disabled=false;toggle.setAttribute("aria-disabled","false");
     bindWorkspaceLayoutMenu({canChange:()=>true,onChange:layout=>applyWorkspacePreset(layout)});
     applyWorkspacePreset("notes");
@@ -30,7 +35,7 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
   const menu=page.locator("#workspace-layout-menu");
   const expected={video:[],notes:["score"],piano:["piano"],materials:["link"],"video-notes":["score","link"],"video-piano":["piano","link"],"notes-piano":["score","piano"]};
   const overlap=(a,b)=>a&&b&&Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
-  for(const id of ["video","notes","piano","notes-piano","materials","video-notes","video-piano","notes"]){
+  for(const id of ["video","notes","piano","notes-piano","materials","video-notes","video-piano","notes","materials","piano","video"]){
     await toggle.click();
     await expect(menu).toBeVisible();
     await menu.locator('[data-workspace-layout="'+id+'"]').click();
@@ -40,7 +45,13 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
     await expect(page.locator("#meeting-grid")).toBeVisible();
     for(const tool of ["score","piano","link"]){
       const panel=page.locator("#studio-"+tool+"-panel");
-      if(expected[id].includes(tool))await expect(panel).toBeVisible();else await expect(panel).toBeHidden();
+      if(expected[id].includes(tool)){
+        await expect(panel,id+" "+tool).toBeVisible();
+        expect(await panel.evaluate(el=>el.inert)).toBe(false);
+      }else{
+        await expect(panel,id+" "+tool+" must be absent").toBeHidden();
+        expect(await panel.evaluate(el=>({display:getComputedStyle(el).display,rects:el.getClientRects().length,inert:el.inert}))).toEqual({display:"none",rects:0,inert:true});
+      }
     }
     const camera=await page.locator("#meeting-grid").boundingBox();
     const toolbar=await page.locator("#lesson-tools-toolbar").boundingBox();

@@ -16,6 +16,7 @@ export function applyWorkspacePreset(layout, root=document) {
   const get=id=>root.getElementById(id);
   const frame=get("lesson-workspace-frame"),container=get("jitsi-container"),panel=get("lesson-studio-workspace"),meetingGrid=get("meeting-grid"),content=get("workspace-content");
   if(!frame||!container||!panel||!meetingGrid||!content)return false;
+  const changed=frame.dataset.layout!==layout;
   frame.dataset.layout=layout;
   frame.dataset.videoVisible="true";
   frame.dataset.mode=layout==="video"?"video":"layout";
@@ -27,9 +28,16 @@ export function applyWorkspacePreset(layout, root=document) {
   panel.hidden=layout==="video";
   meetingGrid.hidden=false;
   const videoStage=root.querySelector(".video-stage");if(videoStage)videoStage.hidden=false;
-  get("studio-score-panel").hidden=!config.notes;
-  get("studio-piano-panel").hidden=!config.piano;
-  get("studio-link-panel").hidden=!(config.resource||config.materials);
+  for(const [id,visible] of [
+    ["studio-score-panel",config.notes],
+    ["studio-piano-panel",config.piano],
+    ["studio-link-panel",config.resource||config.materials]
+  ]){
+    const tool=get(id);
+    tool.hidden=!visible;
+    tool.inert=!visible;
+  }
+  if(changed){content.scrollTop=0;panel.scrollTop=0;}
   const title=get("workspace-panel-title");if(title)title.textContent=config.label;
   const splitter=get("workspace-splitter");if(splitter)splitter.hidden=true;
   const returnButton=panel.querySelector(".studio-return-video");if(returnButton)returnButton.hidden=true;
