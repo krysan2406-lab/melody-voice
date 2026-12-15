@@ -1,3 +1,4 @@
+import { readPages } from "./core/query-pages.js";
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { supabase } from "./core/supabase-client.js";
 
@@ -34,15 +35,13 @@ async function renderDashboardPreview() {
   if (!host || !studioId || !currentUserId) return;
 
   // Metadata only: the dashboard deliberately never requests message bodies.
-  const { data: unread, error } = await supabase
+  const unread = await readPages(() => supabase
     .from("classroom_messages")
     .select("id, student_profile_id, created_at, read_at")
     .eq("studio_id", studioId)
     .neq("sender_user_id", currentUserId)
     .is("read_at", null)
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (error) throw error;
+    .order("created_at", { ascending: false }).order("id"));
 
   const grouped = new Map();
   for (const message of unread || []) {
@@ -55,7 +54,6 @@ async function renderDashboardPreview() {
     });
   }
 
-  host.replaceChildren();
   const rows = [...grouped.values()].slice(0, 4);
   if (!rows.length) {
     renderEmpty(host);
@@ -71,6 +69,7 @@ async function renderDashboardPreview() {
   if (profileError) throw profileError;
   const profileMap = new Map((profiles || []).map((profile) => [profile.id, profile]));
 
+  host.replaceChildren();
   for (const item of rows) {
     const student = profileMap.get(item.studentId);
     const name = student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
@@ -134,8 +133,7 @@ async function refreshCount() {
       message: error?.message || "Unknown error",
       code: error?.code || null
     });
-    const host = document.getElementById("teacherUnreadMessages");
-    if (host) renderEmpty(host);
+    // Keep the last successfully rendered preview on transient network errors.
   } finally {
     loading = false;
   }

@@ -146,7 +146,7 @@ async function init() {
   studioId = context.studioId;
   studentProfileId = context.studentId;
 
-  await refreshCount();
+  await refreshCount().catch(error => console.warn("Initial student message count refresh failed", { message: error?.message }));
   const channel = supabase
     .channel("student-unread-message-count:" + studentProfileId)
     .on("postgres_changes", {

@@ -172,15 +172,13 @@ function lessonsFor(key) {
 async function loadStudentPackages() {
   const host = document.getElementById("studentPackageContent");
   if (!host || !state.student) return;
-  const { data: packages, error: packageError } = await supabase
+  const packages = await readPages(() => supabase
     .from("lesson_packages")
     .select("id, subject, duration_minutes, total_lessons, status, payment_status, purchased_at, created_at")
     .eq("studio_id", state.studioId)
     .eq("student_profile_id", state.student.id)
-    .order("created_at", { ascending: false })
-    .limit(20);
-  if (packageError) throw packageError;
-  const rows = packages || [];
+    .order("created_at", { ascending: false }).order("id"));
+  const rows = packages;
   const ids = rows.map((pkg) => pkg.id);
   let ledger = [];
   if (ids.length) {
