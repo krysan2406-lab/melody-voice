@@ -1,0 +1,43 @@
+/* Student settings use the same layout, glyphs and card motion as teacher-settings.css. */
+.student-settings-wrap .account-profile{margin-bottom:0;min-width:0}
+.student-settings-wrap .account-avatar{width:52px;height:52px;flex-basis:52px;overflow:hidden}
+.student-settings-wrap .avatar img{width:100%;height:100%;object-fit:cover}
+.student-settings-wrap .account-profile-copy{min-width:0}
+.student-settings-wrap .account-profile-copy span,.student-settings-wrap .account-details strong{overflow-wrap:anywhere}
+.student-settings-wrap .account-details>div{border-radius:4px;padding:12px 14px;min-width:0}
+.student-settings-wrap .account-details span{font-size:11px}
+.student-settings-wrap .account-details strong{font-size:13px}
+.student-settings-wrap .settings-anchor-nav a:focus-visible,.student-settings-wrap .student-settings-actions button:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.student-settings-wrap .teacher-setting-toggle input:disabled+i{opacity:.5;cursor:wait}
+.student-settings-wrap .teacher-setting-toggle:has(input:disabled){cursor:wait}
+.student-settings-wrap [data-error="true"]{color:#a84939}
+html[data-theme="dark"] .student-settings-wrap [data-error="true"]{color:#f3a99b}
+.student-settings-wrap #language{scroll-margin-top:105px}
+.student-settings-wrap .teacher-settings-card{scroll-margin-top:96px}
+.student-settings-wrap .student-settings-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.student-settings-wrap [hidden]{display:none!important}
+@media(max-width:1000px){.student-settings-wrap .settings-anchor-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.student-settings-wrap .settings-anchor-nav a{justify-content:flex-start}}
+@media(max-width:650px){.student-settings-wrap .account-details{grid-template-columns:1fr}.student-settings-wrap .account-profile{flex-wrap:wrap}.student-settings-wrap .account-status{flex:none}.student-settings-wrap .student-settings-actions{display:grid}}
+.mv-select{position:relative;min-width:0;width:100%;color:inherit}
+.mv-select>select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.mv-select-trigger{width:100%;min-height:46px;border:1px solid #d8cfc0;border-radius:20px;background:#f4efe6;color:#302b24;display:flex;align-items:center;justify-content:space-between;padding:10px 22px 10px 14px;font:inherit;text-align:left;cursor:pointer;gap:12px}
+.mv-select-trigger svg{width:15px;height:15px;flex:none;stroke:#ad9068;transition:transform .28s ease}
+.mv-select-trigger[aria-expanded=true] svg{transform:rotate(180deg)}
+.mv-select-trigger:focus-visible,.mv-select-trigger[aria-expanded=true]{outline:none;border-color:#b69a72;box-shadow:0 0 0 2px #b69a7226}
+.mv-select-menu{position:fixed;z-index:9999;box-sizing:border-box;padding:6px;border:1px solid #d8cfc0;border-radius:16px;background:#faf7f0;color:#302b24;box-shadow:0 12px 32px #0002;overflow:auto;opacity:0;transform:translateY(-5px);pointer-events:none;transition:opacity .24s ease,transform .28s cubic-bezier(.2,.7,.2,1)}
+.mv-select-menu.is-open{opacity:1;transform:translateY(0);pointer-events:auto}
+.mv-select-menu[hidden]{display:none}
+.mv-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:1px solid transparent;border-radius:10px;padding:10px 12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.mv-select-trigger,.mv-select-menu,.mv-select-option{font-size:13px;line-height:1.45;font-weight:500;font-family:Manrope,sans-serif}
+.mv-select-option:hover,.mv-select-option:focus-visible{background:#b69a7220;outline:none}
+.mv-select-option[aria-selected=true]{background:#b69a7230;border-color:#b69a7255}
+.mv-select-option span:last-child{color:#b69a72}
+.mv-select-option:disabled{opacity:.4;cursor:default}
+html[data-theme=dark] .mv-select-trigger,html[data-theme=dark] .mv-select-menu{background:#24211d;color:#eee9df;border-color:#51483b}
+html[data-theme=dark] .mv-select-menu{box-shadow:0 12px 32px #0006}
+@media(prefers-reduced-motion:reduce){.mv-select-menu,.mv-select-trigger svg,.mv-select-option{transition:none}}
+
+.mv-select-trigger:disabled{opacity:.6;cursor:not-allowed}
+@media(forced-colors:active){.mv-select-trigger:focus-visible,.mv-select-option:focus-visible{outline:2px solid Highlight}}
+
+.student-app-shell .profile-dropdown .dropdown-icon svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}

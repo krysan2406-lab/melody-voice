@@ -11,10 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/css/dashboard.css?v=abbae11a3c3b">
   <link rel="stylesheet" href="./assets/css/settings.css?v=da79b5296114">
+  <link rel="stylesheet" href="./assets/css/teacher-settings.css?v=57b55f87429c">
+  <link rel="stylesheet" href="./assets/css/student-settings.css?v=20261216-settings1">
   <link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d">
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
-  <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
+  <script src="./assets/js/language.js?v=20261216-settings1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
+  <script src="./assets/js/student-settings.js?v=20261216-settings1" defer></script>
   <script src="./assets/js/student-sidebar.js?v=20261216-sidebar1"></script>
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-sidebar1">
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
@@ -50,7 +53,7 @@
         <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
         <div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>INNSTILLINGER</span></div>
         <div class="topbar-actions">
-          <span class="preview-pill"><i></i> DEMO-KONTO</span>
+          
           <div class="languages">
   <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
   <div class="language-menu" role="menu" hidden>
@@ -67,87 +70,82 @@
             </button>
             <div class="profile-dropdown" id="profileDropdown" role="menu" hidden>
               <div class="dropdown-user"><span class="avatar">E</span><span><strong>Elev</strong><small>e-post</small></span></div>
-              <a href="./settings.html#account" role="menuitem"><span class="dropdown-icon">◉</span> Kontoinnstillinger</a>
-              <a href="./settings.html#appearance" role="menuitem"><span class="dropdown-icon">◐</span> Personlige innstillinger</a>
+              <a href="./settings.html#account" role="menuitem"><span class="dropdown-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span> Kontoinnstillinger</a>
+              <a href="./settings.html#appearance" role="menuitem"><span class="dropdown-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/></svg></span> Personlige innstillinger</a>
               <div class="dropdown-divider"></div>
-              <a href="./index.html" role="menuitem" data-classroom-logout><span class="dropdown-icon">↪</span> Logg ut</a>
+              <a href="./index.html" role="menuitem" data-classroom-logout><span class="dropdown-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span> Logg ut</a>
             </div>
           </div>
         </div>
       </header>
 
-      <div class="content-wrap settings-wrap">
-        <section class="settings-heading">
+      <div class="content-wrap settings-wrap teacher-settings-wrap student-settings-wrap">
+        <section class="settings-heading teacher-settings-heading">
           <div><p class="eyebrow">DIN KONTO · DINE VALG</p><h1>Innstillinger<span>.</span></h1><p>Tilpass Classroom slik at det passer måten du liker å lære på.</p></div>
           <span class="settings-heading-mark">M</span>
         </section>
 
-        <div class="settings-layout">
-          <nav class="settings-anchor-nav" aria-label="Innstillingsmeny">
-            <a href="#account" class="is-current"><span>◉</span> Konto og profil</a>
-            <a href="#appearance"><span>◐</span> Utseende</a>
-            <a href="#notifications"><span>♧</span> Varsler</a>
-            <a href="#language"><span>文</span> Språk</a>
-            <a href="#privacy"><span>⌑</span> Personvern</a>
+        <div class="settings-layout teacher-settings-layout">
+          <nav class="settings-anchor-nav teacher-settings-nav" aria-label="Innstillingsmeny">
+            <a href="#account" class="is-current" aria-current="location"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span> Konto og profil</a>
+            <a href="#notifications"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span> Varsler</a>
+            <a href="#appearance"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/></svg></span> Utseende og språk</a>
+            <a href="#privacy"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> Personvern og data</a>
           </nav>
 
-          <div class="settings-sections">
-            <section class="settings-card" id="account">
-              <div class="settings-card-heading"><div><p class="eyebrow">PERSONLIG INFORMASJON</p><h2>Konto og profil</h2><p>Se kontoinformasjonen som er knyttet til elevprofilen.</p></div><span class="settings-card-icon">◉</span></div>
-              <div class="account-profile">
+          <div class="settings-sections teacher-settings-sections">
+            <section class="settings-card teacher-settings-card" id="account">
+              <div class="settings-card-heading teacher-settings-card-head"><div><p class="eyebrow">PERSONLIG INFORMASJON</p><h2>Konto og profil</h2><p>Se kontoinformasjonen som er knyttet til elevprofilen.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span></div>
+              <div class="account-profile teacher-profile-preview">
                 <div class="avatar account-avatar">E</div>
                 <div class="account-profile-copy"><strong>Elev</strong><span>Elevkonto</span></div>
-                <span class="account-status" id="studentAccountStatus">AKTIV KONTO</span>
+                <span class="account-status" id="studentAccountStatus">Laster…</span>
               </div>
               <div class="account-details">
                 <div><span>Visningsnavn</span><strong id="studentAccountDisplayName">Elev</strong></div>
                 <div><span>Kontotype</span><strong id="studentAccountType">Elevkonto</strong></div>
                 <div><span>E-postadresse</span><strong class="muted-value" id="studentAccountEmail">Henter e-postadresse…</strong></div>
-                <div><span>Passord</span><strong class="muted-value">Ikke aktivert</strong></div>
+                <div><span>Innlogging</span><strong>E-post og passord</strong></div>
               </div>
-              <p class="settings-footnote">Kontoinformasjonen hentes automatisk fra den aktive elevkontoen din.</p>
+              <p class="settings-footnote">Kontoinformasjonen hentes automatisk fra den aktive elevkontoen din. Kontakt læreren din hvis elevprofilen må korrigeres.</p>
             </section>
 
-            <section class="settings-card" id="appearance">
-              <div class="settings-card-heading"><div><p class="eyebrow">VISUELL OPPLEVELSE</p><h2>Utseende</h2><p>Velg hvordan Melody Voice Classroom skal vises på denne enheten.</p></div><span class="settings-card-icon">◐</span></div>
-              <div class="theme-options" role="group" aria-label="Velg fargetema">
-                <button class="theme-option" type="button" data-theme-choice="light" aria-pressed="true">
-                  <span class="theme-preview theme-preview-light"><i></i><b></b><em></em><small></small></span>
-                  <span class="theme-option-copy"><strong>Lyst tema</strong><small>Myke, lyse flater</small></span>
-                  <span class="theme-radio"></span>
-                </button>
-                <button class="theme-option" type="button" data-theme-choice="dark" aria-pressed="false">
-                  <span class="theme-preview theme-preview-dark"><i></i><b></b><em></em><small></small></span>
-                  <span class="theme-option-copy"><strong>Mørkt tema</strong><small>Dempet og behagelig</small></span>
-                  <span class="theme-radio"></span>
-                </button>
-              </div>
-              <p class="settings-footnote" id="themeStatus" aria-live="polite">Valget lagres automatisk i denne nettleseren.</p>
-            </section>
-
-            <section class="settings-card" id="notifications">
-              <div class="settings-card-heading"><div><p class="eyebrow">HOLD DEG OPPDATERT</p><h2>Varsler</h2><p>Velg hvordan du vil få beskjed når læreren kontakter deg.</p></div><span class="settings-card-icon">♧</span></div>
-              <label class="setting-toggle">
+            <section class="settings-card teacher-settings-card" id="notifications">
+              <div class="settings-card-heading teacher-settings-card-head"><div><p class="eyebrow">HOLD DEG OPPDATERT</p><h2>Varsler</h2><p>Velg hvordan du vil få beskjed når læreren kontakter deg.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span></div>
+              <label class="teacher-setting-toggle">
                 <span><strong>Nye meldinger på e-post</strong><small>Få hele meldingen fra læreren på e-post med en lenke til Classroom.</small></span>
-                <input id="studentEmailMessagesEnabled" type="checkbox" checked disabled>
-                <span class="toggle-ui"></span>
+                <input id="studentEmailMessagesEnabled" type="checkbox" disabled role="switch">
+                <i aria-hidden="true"></i>
               </label>
               <p class="settings-footnote" id="studentEmailNotificationStatus" role="status" aria-live="polite">Laster varslingsvalg fra kontoen…</p>
             </section>
 
-            <section class="settings-card" id="language">
-              <div class="settings-card-heading"><div><p class="eyebrow">SPRÅK I CLASSROOM</p><h2>Språk</h2><p>Språkvalg for grensesnittet.</p></div><span class="settings-card-icon">文</span></div>
-              <div class="language-current"><span><strong id="activeLanguageName">Norsk bokmål</strong><small id="activeLanguageNote">Aktivt demospråk</small></span><span class="language-tag" id="activeLanguageTag">AKTIVT</span></div>
-              <p class="settings-footnote">Velg NO, UA eller RU fra språkmenyen øverst på siden. Språkvalget synkroniseres mellom Classroom-sidene i denne nettleseren.</p>
+            <section class="settings-card teacher-settings-card" id="appearance">
+              <div class="settings-card-heading teacher-settings-card-head"><div><p class="eyebrow">VISUELL OPPLEVELSE</p><h2>Utseende og språk</h2><p>Tilpass grensesnittet til hvordan du lærer.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/></svg></span></div>
+              <div class="teacher-settings-form-grid compact-grid">
+                <label class="teacher-field">Fargetema<select id="studentThemeSetting" name="theme"><option value="light">Lyst tema</option><option value="dark">Mørkt tema</option></select></label>
+                <label class="teacher-field" id="language">Språk<select id="studentLanguageSetting" name="language"><option value="no" translate="no">Norsk bokmål</option><option value="uk" translate="no">Українська</option><option value="ru" translate="no">Русский</option></select></label>
+              </div>
+              <p class="settings-footnote">Tema og språk lagres i denne nettleseren. Språket kan også endres fra menyen øverst.</p>
+              <p class="settings-footnote" id="studentSettingsStatus" role="status" aria-live="polite" hidden></p>
             </section>
 
-            <section class="settings-card privacy-card" id="privacy">
-              <div class="settings-card-heading"><div><p class="eyebrow">KONTO OG DATA</p><h2>Personvern</h2><p>En tydelig oversikt over hvordan demoversjonen fungerer.</p></div><span class="settings-card-icon">⌑</span></div>
-              <p class="privacy-copy">Dette er en demonstrasjonskonto. Tema og varslingsvalg lagres kun lokalt i nettleseren. Det finnes ennå ingen ekte elevkonto, og ingen personlige data eller innstillinger synkroniseres med en server.</p>
+            <section class="settings-card teacher-settings-card privacy-card" id="privacy">
+              <div class="settings-card-heading teacher-settings-card-head"><div><p class="eyebrow">KONTO OG DATA</p><h2>Personvern og data</h2><p>Se hvor innstillingene dine lagres.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
+              <div class="data-status-list">
+                <div><span class="data-status-dot"></span><span><strong>Innlogging og tilgangskontroll</strong><small>Du har tilgang til din egen elevprofil med en aktiv elevkonto.</small></span><b class="status-active">AKTIV</b></div>
+                <div><span class="data-status-dot"></span><span><strong>Varslingsvalg</strong><small>E-postvarsler lagres på elevkontoen din.</small></span><b>KONTO</b></div>
+                <div><span class="data-status-dot"></span><span><strong>Lokale innstillinger</strong><small>Tema og språk lagres i denne nettleseren.</small></span><b>NETTLESER</b></div>
+              </div>
+              <div class="student-settings-actions">
+                <button type="button" class="teacher-secondary-button" id="exportStudentSettings">Eksporter lokale innstillinger (JSON)</button>
+                <button type="button" class="teacher-text-button" id="resetStudentSettings">Tilbakestill lokale innstillinger</button>
+              </div>
+              <p id="studentPrivacyStatus" class="settings-footnote" role="status" aria-live="polite" hidden></p>
             </section>
           </div>
         </div>
-        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>ET PERSONLIG ROM FOR UTVIKLING <b>·</b> OSLO</span></footer>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span></footer>
       </div>
     </main>
   </div>
@@ -184,18 +182,12 @@
           profileButton?.setAttribute('aria-expanded','false');
         }
       });
-      document.querySelectorAll('.settings-anchor-nav a').forEach(link=>{
-        link.addEventListener('click',()=>{
-          document.querySelectorAll('.settings-anchor-nav a').forEach(item=>item.classList.remove('is-current'));
-          link.classList.add('is-current');
-        });
-      });
     })();
   </script>
 
 
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-3"></script>
-  <script type="module" src="./assets/js/student-notification-preferences.js?v=20261215-audit1"></script>
+  <script type="module" src="./assets/js/student-notification-preferences.js?v=20261216-settings1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261215-jsref1"></script>
 </body>

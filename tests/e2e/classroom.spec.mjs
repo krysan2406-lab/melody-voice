@@ -193,3 +193,59 @@ test('student odometer spins every digit, preserves exact values and skips uncha
   });
   await expect(page.locator('#student-odometer-test')).toHaveText('2');
 });
+
+test('student settings use real-profile semantics and persist theme, language and email preferences', async ({ page }) => {
+  await page.route('**/core/supabase-client.js*', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `const user = { id: 'student-user', email: 'student@example.test' };
+      const rows = { studio_members: {id:'membership',studio_id:'studio-test',role:'student',status:'active'}, profiles:{display_name:'Test Student',locale:'no'}, student_profiles:{id:'student-test',studio_id:'studio-test',preferred_name:'Test Student',email:user.email}, studios:{id:'studio-test',name:'Test Studio',timezone:'Europe/Oslo'} };
+      export const supabase = {
+        auth:{getSession:async()=>({data:{session:{user}},error:null}),getUser:async()=>({data:{user},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
+        from(table){
+          const q={select(){return q},eq(){return q},neq(){return q},is(){return q},order(){return q},limit(){return q},maybeSingle(){return Promise.resolve({data:table==='notification_preferences'?{email_messages_enabled:localStorage.getItem('mockEmailPreference')!=='false'}:rows[table]||null,error:null})},upsert(values){if(values.user_id!==user.id)return Promise.resolve({error:{message:'Wrong user'}});localStorage.setItem('mockEmailPreference',String(values.email_messages_enabled));return Promise.resolve({error:null})},then(resolve,reject){return Promise.resolve({data:[],count:0,error:null}).then(resolve,reject)}};
+          return q;
+        },channel(){const c={on(){return c},subscribe(){return c}};return c},removeChannel(){}
+      };`
+  }));
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto('/classroom/settings.html');
+  await expect(page.locator('#studentAccountDisplayName')).toHaveText('Test Student');
+  await expect(page.locator('#studentAccountEmail')).toHaveText('student@example.test');
+  await expect(page.locator('#studentAccountStatus')).toHaveText('AKTIV KONTO');
+  await expect(page.locator('.settings-card-icon svg')).toHaveCount(4);
+  await expect(page.locator('.preview-pill')).toHaveCount(0);
+
+  const notifications = page.locator('#studentEmailMessagesEnabled');
+  await expect(notifications).toBeEnabled();
+  await expect(notifications).toBeChecked();
+  await page.locator('.teacher-setting-toggle').click();
+  await expect(notifications).not.toBeChecked();
+  await expect(notifications).toBeEnabled();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('mockEmailPreference'))).toBe('false');
+
+  const trigger = name => page.locator('#'+name+' + .mv-select-trigger');
+  await trigger('studentThemeSetting').click();
+  await page.getByRole('option',{name:'Mørkt tema'}).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await expect(page.locator('#studentThemeSetting')).toHaveValue('dark');
+
+  await trigger('studentLanguageSetting').click();
+  await page.getByRole('option',{name:'Українська'}).click();
+  await expect(page.locator('html')).toHaveAttribute('lang','uk');
+  await expect(page.locator('#studentLanguageSetting')).toHaveValue('uk');
+  await expect(page.locator('#appearance h2')).toHaveText('Вигляд і мова');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await expect(page.locator('html')).toHaveAttribute('lang','uk');
+  await expect(notifications).not.toBeChecked();
+  await expect(notifications).toBeEnabled();
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#resetStudentSettings').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await expect(page.locator('html')).toHaveAttribute('lang','no');
+  await expect(notifications).not.toBeChecked();
+  const download = page.waitForEvent('download');
+  await page.locator('#exportStudentSettings').click();
+  expect((await download).suggestedFilename()).toBe('melody-voice-student-settings.json');
+});

@@ -7,9 +7,7 @@ let userId = null;
 
 function show(message, error = false) {
   if (!status) return;
-  status.textContent = window.classroomTranslateText
-    ? window.classroomTranslateText(message)
-    : message;
+  status.textContent = message;
   status.dataset.error = error ? "true" : "false";
 }
 
