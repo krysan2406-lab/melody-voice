@@ -1,4 +1,5 @@
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
+import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-metrics1";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 
@@ -77,6 +78,22 @@ function updateDashboardPreview(host, message, unreadCount) {
   host.append(row);
 }
 
+async function refreshTotalMessageMetric() {
+  const id = "studentTotalMessageCount";
+  if (!document.getElementById(id)) return;
+  try {
+    const { count, error } = await supabase.from("classroom_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("studio_id", studioId)
+      .eq("student_profile_id", studentProfileId);
+    if (error) throw error;
+    setStudentMetric(id, count);
+  } catch (error) {
+    markStudentMetricError(id);
+    console.warn("Student total message metric refresh failed", { message: error?.message });
+  }
+}
+
 async function refreshCount() {
   if (!userId || !studioId || !studentProfileId) return;
   if (loading) {
@@ -87,13 +104,15 @@ async function refreshCount() {
   try {
     do {
       pending = false;
-      const { count, error } = await supabase
-        .from("classroom_messages")
-        .select("id", { count: "exact", head: true })
-        .eq("studio_id", studioId)
-        .eq("student_profile_id", studentProfileId)
-        .neq("sender_user_id", userId)
-        .is("read_at", null);
+      const [{ count, error }] = await Promise.all([
+        supabase.from("classroom_messages")
+          .select("id", { count: "exact", head: true })
+          .eq("studio_id", studioId)
+          .eq("student_profile_id", studentProfileId)
+          .neq("sender_user_id", userId)
+          .is("read_at", null),
+        refreshTotalMessageMetric()
+      ]);
       if (error) throw error;
       renderCount(count || 0);
 

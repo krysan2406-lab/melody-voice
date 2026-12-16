@@ -94,9 +94,11 @@ test('student dashboard compact calendar shows selected lessons without leaving 
   await page.route('**/core/supabase-client.js*', route => route.fulfill({
     contentType: 'application/javascript',
     body: `const lesson = { id: 'lesson-test', student_profile_id: 'student-test', subject: 'voice', starts_at: new Date().toISOString(), duration_minutes: 30, delivery_mode: 'online', topic: 'Test lesson', status: 'scheduled' };
+      const metricState = { lessonStatus: 'scheduled', materials: 2, messages: 8 };
+      window.__studentMetricTest = metricState;
       export const supabase = { from(table) {
-        const rows = table === 'lessons' ? [lesson] : [];
-        const q = { select(){return q}, eq(){return q}, neq(){return q}, is(){return q}, order(){return q}, limit(){return q}, range(){return Promise.resolve({data:rows,error:null})}, maybeSingle(){return Promise.resolve({data:null,error:null})}, then(resolve,reject){return Promise.resolve({data:rows,count:0,error:null}).then(resolve,reject)} };
+        const rows = table === 'lessons' ? [{...lesson, status: metricState.lessonStatus}] : table === 'classroom_materials' ? Array(metricState.materials).fill({}) : table === 'classroom_messages' ? Array(metricState.messages).fill({}) : [];
+        const q = { select(){return q}, eq(){return q}, neq(){return q}, is(){return q}, order(){return q}, limit(){return q}, range(){return Promise.resolve({data:rows,error:null})}, maybeSingle(){return Promise.resolve({data:null,error:null})}, then(resolve,reject){return Promise.resolve({data:rows,count:rows.length,error:null}).then(resolve,reject)} };
         return q;
       }, channel(){const channel = { on(){return channel}, subscribe(){return channel} }; return channel;}, removeChannel(){} };`
   }));
@@ -104,6 +106,10 @@ test('student dashboard compact calendar shows selected lessons without leaving 
   const overview = page.locator('#studentCalendarGrid');
   const selection = page.locator('#studentCalendarSelection');
   await expect(selection).toBeVisible();
+  await expect(page.locator('#studentRegisteredLessonCount')).toHaveText('1');
+  await expect(page.locator('#studentCompletedLessonCount')).toHaveText('0');
+  await expect(page.locator('#studentMaterialCount')).toHaveText('2');
+  await expect(page.locator('#studentTotalMessageCount')).toHaveText('8');
   await expect(overview.locator('.student-overview-calendar-day.is-today')).toHaveAttribute('aria-pressed', 'true');
   await expect(selection.locator('[data-student-event="lesson-test"]')).toBeVisible();
   await expect(page.locator('#studentCalendarCount')).toHaveText('1 TIME');
@@ -122,4 +128,12 @@ test('student dashboard compact calendar shows selected lessons without leaving 
   await expect(selection.locator('[data-student-event="lesson-test"]')).toBeVisible();
   await page.locator('[data-student-view="month"]').click();
   await expect(page.locator('[data-student-view="month"]')).toHaveAttribute('aria-pressed','true');
+  await page.evaluate(() => {
+    Object.assign(window.__studentMetricTest, {lessonStatus: 'completed', materials: 3, messages: 9});
+    window.dispatchEvent(new Event('focus'));
+  });
+  await expect(page.locator('#studentRegisteredLessonCount')).toHaveText('1');
+  await expect(page.locator('#studentCompletedLessonCount')).toHaveText('1');
+  await expect(page.locator('#studentMaterialCount')).toHaveText('3');
+  await expect(page.locator('#studentTotalMessageCount')).toHaveText('9');
 });

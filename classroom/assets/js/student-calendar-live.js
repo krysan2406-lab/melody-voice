@@ -1,4 +1,5 @@
 import { escapeHtml } from "./core/security.js";
+import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-metrics1";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
@@ -159,7 +160,13 @@ async function loadStudentLessons() {
       .eq("student_profile_id", state.student.id)
       .order("starts_at", { ascending: true }).order("id"));
     state.lessons = normalizeLessons(data);
+    setStudentMetric("studentRegisteredLessonCount", state.lessons.length);
+    setStudentMetric("studentCompletedLessonCount", state.lessons.filter(lesson => lesson.status === "completed").length);
     render();
+  } catch (error) {
+    markStudentMetricError("studentRegisteredLessonCount");
+    markStudentMetricError("studentCompletedLessonCount");
+    throw error;
   } finally {
     state.loading = false;
   }

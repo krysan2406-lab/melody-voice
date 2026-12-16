@@ -3366,6 +3366,8 @@
 });
   Object.assign(dictionaries.uk, {"Foreløpig personverninformasjon for Melody Voice Classroom.":"Попередня інформація про конфіденційність Melody Voice Classroom.","Innstillinger for Melody Voice Lærerstudio.":"Налаштування кабінету викладача Melody Voice.","Abonnement og planoversikt for Melody Voice Classroom.":"Підписка та огляд тарифів Melody Voice Classroom."});
   Object.assign(dictionaries.ru, {"Foreløpig personverninformasjon for Melody Voice Classroom.":"Предварительная информация о конфиденциальности Melody Voice Classroom.","Innstillinger for Melody Voice Lærerstudio.":"Настройки кабинета преподавателя Melody Voice.","Abonnement og planoversikt for Melody Voice Classroom.":"Подписка и обзор тарифов Melody Voice Classroom."});
+  Object.assign(dictionaries.uk, {"MELDINGER":"ПОВІДОМЛЕННЯ","MATERIELL":"МАТЕРІАЛИ","Registrerte undervisningstimer":"Зареєстровані уроки","Gjennomførte undervisningstimer":"Проведені уроки","Tilgjengelige materialer":"Доступні матеріали","Sendte og mottatte meldinger":"Надіслані й отримані повідомлення"});
+  Object.assign(dictionaries.ru, {"MELDINGER":"СООБЩЕНИЯ","MATERIELL":"МАТЕРИАЛЫ","Registrerte undervisningstimer":"Зарегистрированные уроки","Gjennomførte undervisningstimer":"Проведённые уроки","Tilgjengelige materialer":"Доступные материалы","Sendte og mottatte meldinger":"Отправленные и полученные сообщения"});
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
