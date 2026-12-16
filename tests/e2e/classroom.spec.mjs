@@ -136,6 +136,34 @@ test('student dashboard compact calendar shows selected lessons without leaving 
   await expect(page.locator('#studentCompletedLessonCount')).toHaveText('1');
   await expect(page.locator('#studentMaterialCount')).toHaveText('3');
   await expect(page.locator('#studentTotalMessageCount')).toHaveText('9');
+  // Student navigation uses the teacher timing, stable row positions, and persistent desktop state.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const sidebar = page.locator('.student-app-shell .sidebar');
+  const toggle = sidebar.locator('[data-sidebar-toggle]');
+  const row = sidebar.locator('.side-nav .nav-link').first();
+  const label = row.locator('span').first();
+  await expect(sidebar.locator('.brand-caption')).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar).toHaveCSS('width', '244px');
+  await expect(sidebar).toHaveCSS('transition-duration', '0.54s, 0.54s');
+  const rowY = (await row.boundingBox()).y;
+  const toggleY = (await toggle.boundingBox()).y;
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toHaveCSS('width', '78px');
+  await expect(label).toHaveCSS('visibility', 'hidden');
+  expect((await row.boundingBox()).y).toBeCloseTo(rowY, 0);
+  expect((await toggle.boundingBox()).y).toBeCloseTo(toggleY, 0);
+  await expect(toggle.locator('path')).toHaveAttribute('d', 'm9 5 7 7-7 7');
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toHaveCSS('width', '78px');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar).toHaveCSS('width', '244px');
+  await expect(label).toHaveCSS('opacity', '1');
+  await expect(toggle.locator('path')).toHaveAttribute('d', 'm15 5-7 7 7 7');
 });
 
 
