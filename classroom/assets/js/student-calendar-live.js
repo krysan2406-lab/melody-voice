@@ -1,5 +1,5 @@
 import { escapeHtml } from "./core/security.js";
-import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-metrics1";
+import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-roll1";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }

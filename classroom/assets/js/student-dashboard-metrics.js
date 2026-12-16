@@ -1,6 +1,7 @@
 // Dashboard metrics share the student's authenticated context. Only the materials
 // metric needs its own read and subscription; lessons and messages reuse their loaders.
 import { supabase } from "./core/supabase-client.js";
+import { renderSharedOdometer } from "./shared-odometer.js?v=20261216-student1";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 
@@ -11,7 +12,7 @@ export function setStudentMetric(id, value) {
     markStudentMetricError(id);
     return;
   }
-  node.textContent = String(value);
+  renderSharedOdometer(node, value, { fullCycle: true });
   node.dataset.metricState = "ready";
   node.setAttribute("aria-busy", "false");
   node.removeAttribute("title");

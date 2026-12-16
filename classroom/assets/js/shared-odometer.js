@@ -1,5 +1,5 @@
 const runs = new WeakMap();
-export function renderSharedOdometer(element, value) {
+export function renderSharedOdometer(element, value, { fullCycle = false } = {}) {
   if (!element) return;
   const raw = String(value ?? "").trim();
   const target = /^[0-9]+$/.test(raw) ? String(Number(raw)) : raw;
@@ -14,7 +14,7 @@ export function renderSharedOdometer(element, value) {
   const size = parseFloat(getComputedStyle(element).fontSize);
   const height = Math.ceil(size * 1.25);
   Object.assign(element.style,{display:"flex",alignItems:"center",height:height+"px",minHeight:height+"px",lineHeight:height+"px",overflow:"hidden",flexShrink:"0",fontVariantNumeric:"tabular-nums"});
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || target === "0" || !element.animate) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || (target === "0" && !fullCycle) || !element.animate) return;
   element.replaceChildren();
   for (const digit of target) {
     const viewport = document.createElement("span");
@@ -22,7 +22,7 @@ export function renderSharedOdometer(element, value) {
     Object.assign(viewport.style,{display:"block",height:height+"px",overflow:"hidden",clipPath:"inset(0)",flex:"0 0 auto",font:"inherit",width:"1ch",textAlign:"center",fontVariantNumeric:"tabular-nums"});
     const reel = document.createElement("span");
     Object.assign(reel.style,{display:"flex",flexDirection:"column",font:"inherit",margin:"0",padding:"0"});
-    const steps = Number(digit);
+    const steps = Number(digit) + (fullCycle ? 10 : 0);
     for(let i=0;i<=steps;i++){
       const cell = document.createElement("span");
       cell.textContent = String(i%10);

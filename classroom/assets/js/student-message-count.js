@@ -1,5 +1,5 @@
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
-import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-metrics1";
+import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-roll1";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 

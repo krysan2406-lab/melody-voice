@@ -137,3 +137,31 @@ test('student dashboard compact calendar shows selected lessons without leaving 
   await expect(page.locator('#studentMaterialCount')).toHaveText('3');
   await expect(page.locator('#studentTotalMessageCount')).toHaveText('9');
 });
+
+
+test('student odometer spins every digit, preserves exact values and skips unchanged counts', async ({ page }) => {
+  await page.goto('/classroom/index.html');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const result = await page.evaluate(async () => {
+    const { renderSharedOdometer } = await import('/classroom/assets/js/shared-odometer.js?v=20261216-student1');
+    const node = document.createElement('strong');
+    node.id = 'student-odometer-test';
+    node.style.fontSize = '38px';
+    document.body.append(node);
+    renderSharedOdometer(node, 0, { fullCycle: true });
+    const zeroSpins = node.getAnimations({subtree:true}).length > 0;
+    renderSharedOdometer(node, 10, { fullCycle: true });
+    const animations = node.getAnimations({subtree:true});
+    renderSharedOdometer(node, 10, { fullCycle: true });
+    const sameAnimation = animations[0] === node.getAnimations({subtree:true})[0];
+    return { zeroSpins, sameAnimation, label: node.getAttribute('aria-label') };
+  });
+  expect(result).toEqual({zeroSpins:true, sameAnimation:true, label:'10'});
+  await expect(page.locator('#student-odometer-test')).toHaveText('10');
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  await page.evaluate(async () => {
+    const { renderSharedOdometer } = await import('/classroom/assets/js/shared-odometer.js?v=20261216-student1');
+    renderSharedOdometer(document.getElementById('student-odometer-test'), 2, {fullCycle:true});
+  });
+  await expect(page.locator('#student-odometer-test')).toHaveText('2');
+});
