@@ -136,3 +136,13 @@
 @media(prefers-reduced-motion:reduce){
  .student-app-shell,.student-app-shell .sidebar,.student-app-shell .sidebar *{transition:none!important}
 }
+
+/* One fixed-size line glyph for every student navigation state and breakpoint. */
+.student-app-shell .sidebar .nav-link > .student-nav-icon{
+ display:block;width:18px!important;height:18px!important;flex:0 0 18px!important;
+ fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;
+ transform:none!important;align-self:center;transition:color .22s ease;
+}
+.student-app-shell .sidebar .nav-link.is-active > .student-nav-icon{color:#d2b48a}
+.student-app-shell .sidebar .nav-link:not(.is-active) > .student-nav-icon{color:inherit}
+@media(prefers-reduced-motion:reduce){.student-app-shell .sidebar .nav-link > .student-nav-icon{transition:none!important}}

@@ -27,6 +27,28 @@
       toggle.querySelector('path')?.setAttribute('d', collapsed ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7');
     }
     apply();
+    // Derive the current page from the URL, never from a clicked/transient item.
+    // This also preserves the correct menu item for a direct practice deep link.
+    const links = [...shell.querySelectorAll('.sidebar .nav-link:not(.signout-link)')];
+    const normalizePath = path => path.replace(/\/$/, '').replace(/\.html$/i, '');
+    function updateCurrentLink() {
+      const page = normalizePath(location.pathname);
+      const matches = links.filter(link => normalizePath(new URL(link.href).pathname) === page);
+      const current = matches.find(link => new URL(link.href).hash === location.hash) ||
+        matches.find(link => new URL(link.href).hash === '#overview') || matches[0];
+      // The lesson room has its own layout; retain the server-rendered selection
+      // for any later page that uses a different URL format.
+      if (!current) return;
+      for (const link of links) {
+        const selected = link === current;
+        link.classList.toggle('is-active', selected);
+        if (selected) link.setAttribute('aria-current', new URL(link.href).hash === '#practice' ? 'location' : 'page');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    updateCurrentLink();
+    window.addEventListener('hashchange', updateCurrentLink);
+    window.addEventListener('pageshow', updateCurrentLink);
     toggle.addEventListener('click', () => {
       if (!desktop.matches) return;
       saved = !saved;
