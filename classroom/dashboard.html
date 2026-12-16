@@ -133,39 +133,12 @@
       </header>
 
       <div class="content-wrap">
-        <section class="student-notifications-panel" id="studentNotificationsPanel" aria-label="Oppdateringer fra læreren" hidden>
-          <div class="student-notifications-title">
-            <div>
-              <p class="eyebrow">OPPDATERINGER</p>
-              <h2>Endringer i timeplanen</h2>
-              <p>Her får du beskjed når læreren avlyser eller flytter en undervisningstime.</p>
-            </div>
-            <span class="student-notification-total" id="studentNotificationCount">—</span>
-          </div>
-          <div class="student-notification-list" id="studentNotificationList" aria-live="polite"></div>
-        </section>
-
         <section class="welcome-row" id="overview">
           <div>
             <p class="eyebrow">DIN PERSONLIGE LÆRINGSOVERSIKT</p>
             <h1>Hei <em>♡</em></h1>
             <p class="welcome-copy">Her får du oversikt over sangtimene dine, øvelsene og fremgangen din.</p>
           </div>
-        </section>
-
-        <section class="student-notifications-panel" id="studentLessonNotifications" aria-live="polite" hidden>
-          <header class="student-notifications-heading">
-            <div>
-              <p class="eyebrow">TIMEPLAN · OPPDATERINGER</p>
-              <h2>Endringer i undervisningen</h2>
-              <p>Her ser du når læreren avlyser eller flytter en time.</p>
-            </div>
-            <div class="student-notifications-actions">
-              <span class="student-notifications-count" id="studentLessonNotificationCount">—</span>
-              <button type="button" id="studentNotificationsMarkAllRead" hidden>Marker alle som lest</button>
-            </div>
-          </header>
-          <div class="student-notifications-list" id="studentLessonNotificationList"></div>
         </section>
 
         <section class="dashboard-grid">
@@ -212,6 +185,21 @@
               </div>
             </article>
           </div>
+        </section>
+
+        <section class="student-notifications-panel" id="studentLessonNotifications" aria-live="polite" hidden>
+          <header class="student-notifications-heading">
+            <div>
+              <p class="eyebrow">TIMEPLAN · OPPDATERINGER</p>
+              <h2>Endringer i undervisningen</h2>
+              <p>Her ser du når læreren avlyser eller flytter en time.</p>
+            </div>
+            <div class="student-notifications-actions">
+              <span class="student-notifications-count" id="studentLessonNotificationCount">—</span>
+              <button type="button" id="studentNotificationsMarkAllRead" hidden>Marker alle som lest</button>
+            </div>
+          </header>
+          <div class="student-notifications-list" id="studentLessonNotificationList"></div>
         </section>
 
         <section class="student-overview-grid" aria-label="Personlig oversikt">
@@ -326,6 +314,5 @@
   <script type="module" src="./assets/js/student-calendar-live.js?v=20261215-jsref1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261215-jsref1"></script>
-  <script type="module" src="./assets/js/student-dashboard-notifications.js?v=20261215-jsref1"></script>
 </body>
 </html>
