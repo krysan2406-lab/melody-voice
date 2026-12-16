@@ -91,14 +91,21 @@ test('student dashboard compact calendar shows selected lessons without leaving 
     body: `export async function getStudentContext() { return { student: { id: 'student-test' }, studentId: 'student-test', studioId: 'studio-test', userId: 'user-test', name: 'Test Student', studioName: 'Test Studio', timezone: 'Europe/Oslo' }; }
       export async function initializeStudentPage() {}`
   }));
+  await page.route('**/classroom-materials-common.js*', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `export const materialIcon=()=>''; export const materialTypeLabel=()=> 'PDF'; export async function downloadMaterialFile() { window.__materialDownloads=(window.__materialDownloads||0)+1; }`
+  }));
   await page.route('**/core/supabase-client.js*', route => route.fulfill({
     contentType: 'application/javascript',
     body: `const lesson = { id: 'lesson-test', student_profile_id: 'student-test', subject: 'voice', starts_at: new Date().toISOString(), duration_minutes: 30, delivery_mode: 'online', topic: 'Test lesson', status: 'scheduled' };
       const metricState = { lessonStatus: 'scheduled', materials: 2, messages: 8 };
       window.__studentMetricTest = metricState;
+      const readIds = ['read-material'];
+      const shared = {uploader_role:'teacher',is_published:true,resource_type:'document',file_name:'lesson.pdf',storage_path:'test/lesson.pdf'};
+      const materialRows = [{...shared,id:'new-material',title:'New teacher PDF'},{...shared,id:'read-material',title:'Already opened PDF'},{...shared,id:'own-material',title:'Own upload',uploader_role:'student'},{...shared,id:'draft-material',title:'Unpublished draft',is_published:false}];
       export const supabase = { from(table) {
         const rows = table === 'lessons' ? [{...lesson, status: metricState.lessonStatus}] : table === 'classroom_materials' ? Array(metricState.materials).fill({}) : table === 'classroom_messages' ? Array(metricState.messages).fill({}) : [];
-        const q = { select(){return q}, eq(){return q}, neq(){return q}, is(){return q}, order(){return q}, limit(){return q}, range(){return Promise.resolve({data:rows,error:null})}, maybeSingle(){return Promise.resolve({data:null,error:null})}, then(resolve,reject){return Promise.resolve({data:rows,count:rows.length,error:null}).then(resolve,reject)} };
+        let selected = ''; const q = { select(cols){selected=cols;return q}, insert(row){if(table==='student_material_reads') readIds.push(row.material_id);return Promise.resolve({error:null})}, eq(){return q}, neq(){return q}, is(){return q}, order(){return q}, limit(){return q}, range(){return Promise.resolve({data:table==='student_material_reads'?readIds.map(material_id=>({material_id})):table==='classroom_materials'&&selected.includes('uploader_role')?materialRows:rows,error:null})}, maybeSingle(){return Promise.resolve({data:null,error:null})}, then(resolve,reject){return Promise.resolve({data:rows,count:rows.length,error:null}).then(resolve,reject)} };
         return q;
       }, channel(){const channel = { on(){return channel}, subscribe(){return channel} }; return channel;}, removeChannel(){} };`
   }));
@@ -110,6 +117,17 @@ test('student dashboard compact calendar shows selected lessons without leaving 
   await expect(page.locator('#studentCompletedLessonCount')).toHaveText('0');
   await expect(page.locator('#studentMaterialCount')).toHaveText('2');
   await expect(page.locator('#studentTotalMessageCount')).toHaveText('8');
+  const newMaterials = page.locator('#studentNewMaterials');
+  await expect(newMaterials.locator('.student-new-material-row')).toHaveCount(1);
+  await expect(newMaterials).toContainText('New teacher PDF');
+  await expect(newMaterials).not.toContainText('Already opened PDF');
+  await expect(newMaterials).not.toContainText('Own upload');
+  await expect(newMaterials).not.toContainText('Unpublished draft');
+  await newMaterials.locator('[data-material-file="new-material"]').click();
+  await expect(newMaterials).toContainText('Ingen nye materialer');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(newMaterials.locator('.student-new-material-row')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__materialDownloads)).toBe(1);
   await expect(overview.locator('.student-overview-calendar-day.is-today')).toHaveAttribute('aria-pressed', 'true');
   await expect(selection.locator('[data-student-event="lesson-test"]')).toBeVisible();
   await expect(page.locator('#studentCalendarCount')).toHaveText('1 TIME');

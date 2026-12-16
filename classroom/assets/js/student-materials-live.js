@@ -1,6 +1,7 @@
 import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages } from "./core/query-pages.js";
+import { getMaterialReadIds, markMaterialRead, isTeacherMaterial } from "./student-material-reads.js?v=20261216-1";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 import {
@@ -10,7 +11,7 @@ import {
 } from "./classroom-materials-common.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { context: null, materials: [], channel: null, loading: false, refreshPending: false };
+const state = { context: null, materials: [], readIds: null, channel: null, loading: false, refreshPending: false };
 
 
 function dateLabel(value) {
@@ -28,9 +29,8 @@ function feedback(message, error = false) {
 function render() {
   const feed = $("studentMaterialFeed");
   const empty = $("studentMaterialEmpty");
-  const teacherItems = state.materials.filter((item) =>
-    item.uploader_role === "teacher" && item.is_published
-  );
+  const teacherItems = state.materials.filter(isTeacherMaterial);
+  const fresh = ({uk:"Новий",ru:"Новый",no:"Ny"})[document.documentElement.lang] || "Ny";
   const ownItems = state.materials.filter((item) => item.uploader_role === "student")
     .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
@@ -42,14 +42,14 @@ function render() {
       <span class="student-shared-icon ${item.subject === "piano" ? "piano" : "voice"}">${materialIcon(item.resource_type, item.subject, item.external_url)}</span>
       <span class="student-shared-copy">
         <small>${subject} · ${esc(type)}${item.category ? " · " + esc(item.category) : ""}</small>
-        <strong>${esc(item.title)}</strong>
+        <strong>${esc(item.title)}${state.readIds && !state.readIds.has(item.id) ? ` <span class="student-material-unread" data-no-i18n>${fresh}</span>` : ""}</strong>
         <span>${esc(item.description || item.file_name || "Delt av læreren din")}</span>
       </span>
       <span class="student-shared-open">${item.storage_path ? "Last ned ↓" : (isYouTubeUrl(item.external_url) ? "Se YouTube-video ↗" : "Åpne lenke ↗")}</span>`;
     if (!item.storage_path && !externalUrl) return `<div class="student-shared-material" aria-disabled="true">${body.replace(/<span class="student-shared-open">[\s\S]*?<\/span>/, '<span class="student-shared-open">Lenken er ikke tilgjengelig</span>')}</div>`;
     return item.storage_path
       ? `<button type="button" class="student-shared-material student-shared-material-button" data-student-material-download="${esc(item.id)}">${body}</button>`
-      : `<a class="student-shared-material" href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${body}</a>`;
+      : `<a class="student-shared-material" data-student-material-link="${esc(item.id)}" href="${esc(externalUrl)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${body}</a>`;
   }).join("");
   feed.hidden = teacherItems.length === 0;
   empty.hidden = teacherItems.length > 0;
@@ -72,6 +72,10 @@ function render() {
     button.addEventListener("click", () => download(button.dataset.studentMaterialDownload))
   );
 
+  feed.querySelectorAll("[data-student-material-link]").forEach(link => {
+    link.addEventListener("click", () => recordRead(state.materials.find(item => item.id === link.dataset.studentMaterialLink)));
+  });
+
   const notice = document.querySelector(".demo-notice");
   if (notice) {
     const label = notice.querySelector(".notice-tag");
@@ -80,10 +84,21 @@ function render() {
     if (copy) copy.innerHTML = "<strong>Ditt personlige læringsbibliotek.</strong> Materiell fra læreren og filer du sender inn, lagres sikkert og synkroniseres mellom kontoene.";
   }
 }
+async function recordRead(item) {
+  if (!isTeacherMaterial(item) || state.readIds?.has(item.id)) return;
+  try {
+    await markMaterialRead(state.context, item);
+    state.readIds?.add(item.id);
+    render();
+  } catch (error) {
+    console.warn("Could not save material read status", error?.message);
+    feedback(({uk:"Не вдалося зберегти статус перегляду.",ru:"Не удалось сохранить статус просмотра.",no:"Kunne ikke lagre lesestatus."})[document.documentElement.lang] || "Kunne ikke lagre lesestatus.", true);
+  }
+}
 async function download(id) {
   const item = state.materials.find((entry) => entry.id === id);
   if (!item?.storage_path) return;
-  try { await downloadMaterialFile(item.storage_path, item.file_name); }
+  try { await downloadMaterialFile(item.storage_path, item.file_name); await recordRead(item); }
   catch (error) { feedback(explainMaterialError(error), true); }
 }
 async function loadMaterials() {
@@ -101,6 +116,8 @@ async function loadMaterials() {
         .eq("studio_id", state.context.studioId)
         .order("created_at", { ascending: false }).order("id"));
       state.materials = data || [];
+      try { state.readIds = await getMaterialReadIds(state.context); }
+      catch (error) { state.readIds = null; console.warn("Could not load material read status", error?.message); }
       render();
     } while (state.refreshPending);
   } catch (error) {
@@ -173,6 +190,7 @@ async function initialize() {
     state.channel = supabase.channel("student-materials:" + state.context.studentId)
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.context.studioId }, loadMaterials)
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.context.studioId }, loadMaterials)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "student_material_reads", filter: "student_profile_id=eq." + state.context.studentId }, loadMaterials)
       .subscribe((status) => {
         if (status === "SUBSCRIBED") loadMaterials();
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.warn("Student materials realtime sync interrupted");
@@ -214,4 +232,5 @@ uploadDrop?.addEventListener("drop", (event) => {
   uploadInput.dispatchEvent(new Event("change", { bubbles: true }));
 });
 uploadForm.addEventListener("submit", submitUpload);
+window.addEventListener("classroom-language-change", () => { if (state.context && state.materials.length) render(); });
 initialize();

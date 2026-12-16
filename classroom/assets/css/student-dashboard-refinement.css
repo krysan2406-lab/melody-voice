@@ -290,3 +290,25 @@
 }
 @media(prefers-reduced-motion:reduce){.student-history-body,.student-history-inner,.student-history-chevron,.student-history-symbol{transition:none}}
 @media(forced-colors:active){.student-history-field select{appearance:auto;background-image:none}}
+
+/* Unread teacher material, using the existing Classroom palette. */
+.student-new-materials-panel .compact-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.student-new-materials-panel .compact-heading h2{margin:0}
+.student-new-materials-count{display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border:1px solid var(--line);border-radius:50%;color:var(--bronze-dark);font:600 12px Manrope,sans-serif}
+.student-new-materials-panel [hidden]{display:none!important}
+.student-new-materials-rows{display:grid;gap:8px;max-height:310px;overflow:auto;padding:2px}
+.student-new-material-row{display:flex;align-items:center;width:100%;min-width:0;gap:10px;padding:12px;border:1px solid var(--line);border-left:2px solid var(--bronze);border-radius:5px;background:color-mix(in srgb,var(--paper) 65%,var(--white));color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer;transition:background .3s,border-color .3s,transform .3s}
+.student-new-material-row:hover{border-color:var(--bronze);background:var(--white);transform:translateY(-1px)}
+.student-new-material-row:focus-visible,.student-new-materials-all:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.student-new-material-row[aria-disabled="true"]{cursor:default}
+.student-new-material-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border:1px solid var(--line);border-radius:50%;color:var(--bronze)}
+.student-new-material-icon svg,.student-new-materials-panel .student-empty-icon svg{width:21px;height:21px}
+.student-new-material-copy{display:grid;gap:4px;flex:1;min-width:0}
+.student-new-material-copy strong,.student-new-material-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.student-new-material-copy strong{font:600 11px/1.4 Manrope,sans-serif;color:var(--ink)}
+.student-new-material-copy small{font:400 9px/1.4 Manrope,sans-serif;color:var(--muted)}
+.student-new-material-label{color:var(--bronze-dark);background:color-mix(in srgb,var(--bronze) 15%,var(--white));padding:4px 6px;border-radius:3px;font:700 8px/1 Manrope,sans-serif;text-transform:uppercase}
+.student-new-materials-status{font-size:11px;color:var(--muted);margin:8px 0}
+.student-new-materials-all{display:inline-block;margin-top:12px;color:var(--bronze-dark);font:600 10px Manrope,sans-serif;text-decoration:none}
+.student-new-materials-all:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.student-new-material-row{transition:none}.student-new-material-row:hover{transform:none}}

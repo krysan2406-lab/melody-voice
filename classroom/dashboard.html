@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
   <script src="./assets/js/language.js?v=20261216-history1" defer></script>
   <script src="./assets/js/preferences.js?v=20261216-studenttheme1" defer></script>
-  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261216-history1">
+  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261216-materials1">
   <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261216-overview2">
   <script src="./assets/js/student-sidebar.js?v=20261216-icons2"></script>
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-studenttheme1">
@@ -186,13 +186,10 @@
               <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
             </article>
 
-            <article class="panel tasks-panel student-empty-panel search-item" id="practice" data-search="oppgaver hjemmelekser øvelser">
-              <div class="panel-heading compact-heading"><div><p class="eyebrow">HUSK Å ØVE</p><h2>Oppgaver</h2></div></div>
-              <div class="student-empty-state student-empty-state-compact">
-                <span class="student-empty-icon" aria-hidden="true">♫</span>
-                <strong>Ingen oppgaver ennå</strong>
-                <p>Oppgaver fra læreren din vises her.</p>
-              </div>
+            <article class="panel tasks-panel student-empty-panel search-item student-new-materials-panel" id="studentNewMaterials" data-search="materiell materialer nye filer" data-no-i18n>
+              <div class="panel-heading compact-heading"><h2 id="studentNewMaterialsTitle">Nye materialer</h2><span class="student-new-materials-count" id="studentNewMaterialsCount" hidden></span></div>
+              <div id="studentNewMaterialsList" aria-live="polite" aria-busy="true"><p class="student-new-materials-status">Laster materialer …</p></div>
+              <p id="studentNewMaterialsError" class="student-new-materials-status" role="status" hidden></p>
             </article>
           </div>
         </section>
@@ -319,5 +316,6 @@
   <script type="module" src="./assets/js/student-calendar-live.js?v=20261216-history1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261216-roll1"></script>
+  <script type="module" src="./assets/js/student-new-materials.js?v=20261216-materials1"></script>
 </body>
 </html>

@@ -72,3 +72,5 @@
   width:18px;
   height:18px;
 }
+
+.student-material-unread{display:inline-block;vertical-align:middle;margin-inline-start:5px;padding:3px 6px;border-radius:3px;background:color-mix(in srgb,var(--bronze) 16%,var(--white));color:var(--bronze-dark);font:700 9px/1.1 Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase}
