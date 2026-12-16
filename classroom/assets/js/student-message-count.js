@@ -73,11 +73,7 @@ function updateDashboardPreview(host, message, unreadCount) {
   }).format(new Date(message.created_at));
   trailing.append(time);
 
-  const arrow = document.createElement("span");
-  arrow.className = "student-message-preview-arrow";
-  arrow.setAttribute("aria-hidden", "true");
-  arrow.textContent = "↗";
-  row.append(avatar, copy, trailing, arrow);
+  row.append(avatar, copy, trailing);
   host.append(row);
 }
 
@@ -100,8 +96,6 @@ async function refreshCount() {
         .is("read_at", null);
       if (error) throw error;
       renderCount(count || 0);
-      const unreadLabel = document.getElementById("studentMessageUnreadLabel");
-      if (unreadLabel) unreadLabel.textContent = String(count || 0) + " NYE";
 
       const host = document.getElementById("studentMessagePreviewList");
       if (!host) continue;

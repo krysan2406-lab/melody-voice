@@ -54,7 +54,8 @@
 .student-empty-state p{max-width:340px;margin:0;color:#827c73;font-size:12px;line-height:1.7}
 .student-empty-state-compact{padding:18px}
 .student-empty-state-compact strong{font-size:20px}
-.student-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}
+.student-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 20px}
+.student-overview-grid .stat-icon svg{width:15px;height:15px;display:block}
 .student-empty-metric{min-height:160px}
 .student-empty-metric>strong{display:block;margin:14px 0 7px;font:500 38px/1 'Cormorant Garamond',serif;color:#a88b65}
 .student-empty-metric>p{margin:0;color:#827c73;font-size:11px;line-height:1.6}
@@ -140,7 +141,7 @@
 /* Dashboard message preview: sender identity only, never the message body */
 .student-message-preview-list{display:grid;gap:0}
 .student-message-preview-row{
-  display:grid;grid-template-columns:38px minmax(0,1fr) auto 16px;align-items:center;gap:11px;
+  display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:11px;
   min-width:0;padding:14px 12px;border:1px solid var(--line);border-radius:4px;
   background:linear-gradient(110deg,rgba(241,236,227,.64),rgba(255,253,250,.92));
   text-decoration:none;transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease,background .24s ease
@@ -155,11 +156,9 @@
 .student-message-preview-copy small{color:var(--muted);font-size:8px}
 .student-message-preview-meta{display:grid;justify-items:end;gap:4px;color:var(--soft-muted);font-size:7px;white-space:nowrap}
 .student-message-preview-meta i{padding:3px 6px;border-radius:2px;color:#fffaf2;background:var(--bronze);font-size:6px;font-style:normal;font-weight:700;letter-spacing:.08em}
-.student-message-preview-arrow{color:var(--bronze);font-size:15px;transition:transform .2s ease}
-.student-message-preview-row:hover .student-message-preview-arrow{transform:translate(2px,-2px)}
 .student-message-preview-list .student-message-empty{margin:0}
-@media(max-width:650px){.student-message-preview-row{grid-template-columns:34px minmax(0,1fr) auto 12px;gap:8px;padding:11px 9px}.student-message-preview-avatar{width:34px;height:34px}}
-@media(prefers-reduced-motion:reduce){.student-message-preview-row,.student-message-preview-arrow{transition:none}}
+@media(max-width:650px){.student-message-preview-row{grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:11px 9px}.student-message-preview-avatar{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.student-message-preview-row{transition:none}}
 
 
 /* Student dashboard communication card — aligned with the teacher's right rail */
@@ -179,19 +178,6 @@
 .student-dashboard .student-message-dashboard-panel .panel-heading h2{
   max-width:none;
   font-size:24px;
-}
-.student-dashboard .student-message-dashboard-panel .message-unread{
-  display:grid;
-  place-items:center;
-  min-width:26px;
-  height:26px;
-  padding:0 6px;
-  border:1px solid #eadbc5;
-  border-radius:50%;
-  color:#9b805c;
-  background:#f7f1e7;
-  font:500 13px 'Cormorant Garamond',Georgia,serif;
-  letter-spacing:0;
 }
 .student-dashboard .student-message-preview-list{display:grid;min-width:0;gap:0}
 .student-dashboard .student-message-empty{
@@ -228,18 +214,6 @@
   color:var(--muted);
   font-size:9px;
   line-height:1.65;
-}
-.student-dashboard .student-message-dashboard-panel .message-open-link{
-  display:inline-flex;
-  align-items:center;
-  gap:5px;
-  margin-top:10px;
-  color:#8d704d;
-  font-size:8px;
-  font-weight:700;
-}
-.student-dashboard .student-message-dashboard-panel .message-open-link:hover{
-  color:#5e4930;
 }
 .student-dashboard .student-bottom-note{
   grid-template-columns:minmax(0,1fr);

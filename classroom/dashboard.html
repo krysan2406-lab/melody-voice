@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
   <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
-  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=d94e8b002cd6">
+  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261216-msg1">
   <link rel="stylesheet" href="./assets/css/student-calendar.css?v=85a72ce8620a">
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=0d8c047387ff">
   <style>
@@ -141,6 +141,13 @@
           </div>
         </section>
 
+        <section class="student-overview-grid" aria-label="Personlig oversikt">
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>UNDERVISNING</span><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4"/></svg></span></div><strong>—</strong><p>Timer vises når undervisningen er registrert.</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>ØVELSER</span><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></svg></span></div><strong>—</strong><p>Din øvingshistorikk vises her etter hvert.</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>MATERIELL</span><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h6"/></svg></span></div><strong>—</strong><p>Materialer deles av læreren din.</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>AKTIVITET</span><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span></div><strong>—</strong><p>Din personlige aktivitet vises her.</p></article>
+        </section>
+
         <section class="dashboard-grid">
           <article class="panel calendar-panel student-calendar-panel search-item" id="calendar" data-search="kalender ukeplan time sangtime timeplan">
             <div class="student-calendar-heading">
@@ -170,9 +177,8 @@
             </article>
 
             <article class="panel message-panel student-message-dashboard-panel search-item" id="messages" data-search="meldinger kommunikasjon lærer">
-              <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Meldinger fra læreren</h2></div><span class="message-unread" id="studentMessageUnreadLabel">0 NYE</span></div>
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Meldinger fra læreren</h2></div></div>
               <div class="student-message-preview-list" id="studentMessagePreviewList" aria-live="polite"><div class="student-empty-state student-message-empty"><span class="student-empty-icon" aria-hidden="true">✉</span><strong>Ingen nye meldinger</strong><p>Her vises navnet på læreren når du mottar en melding.</p></div></div>
-              <a class="message-open-link" href="./student-messages.html">Åpne meldinger <span>↗</span></a>
               <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
             </article>
 
@@ -201,16 +207,6 @@
           </header>
           <div class="student-notifications-list" id="studentLessonNotificationList"></div>
         </section>
-
-        <section class="student-overview-grid" aria-label="Personlig oversikt">
-          <article class="stat-card student-empty-metric"><div class="stat-top"><span>UNDERVISNING</span><span class="stat-icon">◷</span></div><strong>—</strong><p>Timer vises når undervisningen er registrert.</p></article>
-          <article class="stat-card student-empty-metric"><div class="stat-top"><span>ØVELSER</span><span class="stat-icon">♪</span></div><strong>—</strong><p>Din øvingshistorikk vises her etter hvert.</p></article>
-          <article class="stat-card student-empty-metric"><div class="stat-top"><span>MATERIELL</span><span class="stat-icon">▤</span></div><strong>—</strong><p>Materialer deles av læreren din.</p></article>
-          <article class="stat-card student-empty-metric"><div class="stat-top"><span>AKTIVITET</span><span class="stat-icon">✳</span></div><strong>—</strong><p>Din personlige aktivitet vises her.</p></article>
-        </section>
-
-
-
 
         <section class="bottom-grid student-bottom-note">
           <article class="panel encouragement-panel">
@@ -313,6 +309,6 @@
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-3"></script>
   <script type="module" src="./assets/js/student-calendar-live.js?v=20261215-jsref1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/student-message-count.js?v=20261215-jsref1"></script>
+  <script type="module" src="./assets/js/student-message-count.js?v=20261216-msg1"></script>
 </body>
 </html>
