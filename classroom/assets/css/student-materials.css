@@ -1,76 +1,72 @@
-.student-library-count{color:var(--muted);font-size:9px;letter-spacing:.12em}
-.student-material-feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.student-shared-material{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:4px;background:var(--white);text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
-.student-shared-material:hover{transform:translateY(-2px);border-color:#d4c3ac;box-shadow:0 8px 20px rgba(44,39,32,.06)}
-.student-shared-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:4px;font:25px 'Cormorant Garamond',serif}
-.student-shared-icon.voice{color:#866b4b;background:#f2eadd}.student-shared-icon.piano{color:#766c91;background:#ece9f4}
-.student-shared-copy{display:grid;gap:3px;min-width:0;flex:1}
-.student-shared-copy small{color:var(--muted);font-size:8px;letter-spacing:.08em}
-.student-shared-copy strong{color:var(--ink);font:500 21px 'Cormorant Garamond',serif}
-.student-shared-copy>span{overflow:hidden;color:var(--muted);font-size:9px;text-overflow:ellipsis;white-space:nowrap}
-.student-shared-open{color:var(--bronze-dark);font-size:9px;font-weight:700;white-space:nowrap}
-.student-material-empty{padding:27px 15px;border:1px dashed var(--line);border-radius:4px;text-align:center}
-.student-material-empty[hidden]{display:none}
-.student-material-empty>span{color:var(--bronze);font-size:25px}
-.student-material-empty h3{margin:6px 0;color:var(--ink);font:500 24px 'Cormorant Garamond',serif}
-.student-material-empty p{margin:0;color:var(--muted);font-size:10px}
-@media(max-width:700px){.student-material-feed{grid-template-columns:1fr}}
-
-/* Student-to-teacher material hand-in */
-.student-upload-panel{display:grid;grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr);gap:24px;margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:5px;background:var(--cream);animation:student-material-enter .4s ease both}
-.student-upload-copy h3{margin:5px 0 7px;color:var(--ink);font:500 27px 'Cormorant Garamond',Georgia,serif}
-.student-upload-copy>p:last-child{max-width:300px;margin:0;color:var(--muted);font-size:9px;line-height:1.7}
-.student-upload-form{display:grid;gap:11px;min-width:0}
-.student-upload-drop{display:grid;justify-items:center;gap:5px;padding:17px;border:1px dashed #cbb99f;border-radius:4px;background:rgba(255,255,255,.55);text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
-.student-upload-drop:hover{border-color:var(--bronze);background:var(--white)}
-.student-upload-symbol{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;color:var(--bronze);font-size:18px}
-.student-upload-drop strong{color:var(--ink);font-size:10px}.student-upload-drop small{color:var(--muted);font-size:8px}.student-upload-drop input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
-.student-upload-fields{display:grid;grid-template-columns:.8fr 1.2fr;gap:10px}
-.student-upload-fields label{display:grid;gap:5px;color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-.student-upload-fields input,.student-upload-fields textarea{width:100%;min-height:36px;padding:9px;border:1px solid var(--line);border-radius:3px;outline:none;color:var(--ink);background:var(--white);font:10px 'Manrope',sans-serif;resize:vertical}
-.student-upload-fields input:focus,.student-upload-fields textarea:focus{border-color:var(--bronze)}
-.student-upload-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.student-upload-footer>span{color:var(--muted);font-size:8px;line-height:1.5}
-.student-upload-submit{min-height:37px;padding:0 14px;border:1px solid var(--bronze);border-radius:3px;color:#fff;background:var(--bronze);font:700 9px 'Manrope',sans-serif;cursor:pointer;transition:transform .2s,background .2s}.student-upload-submit:hover{transform:translateY(-1px);background:var(--bronze-dark)}.student-upload-submit:disabled{opacity:.5;cursor:wait}
-.student-submissions{margin-top:20px;padding-top:15px;border-top:1px solid var(--line)}.student-submissions>.eyebrow{margin:0 0 8px}
-.student-submission-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.student-submission-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:var(--bronze);background:var(--paper)}.student-submission-row>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}.student-submission-row strong{overflow:hidden;color:var(--ink);font-size:9px;text-overflow:ellipsis;white-space:nowrap}.student-submission-row small,.student-submission-empty{color:var(--muted);font-size:8px}.student-submission-row>b{color:var(--bronze-dark);font-size:7px;letter-spacing:.1em}.student-submission-row>b:first-letter{color:#8c9a80}
-@keyframes student-material-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@media(max-width:800px){.student-upload-panel{grid-template-columns:1fr;gap:14px}.student-upload-copy>p:last-child{max-width:none}}
-@media(max-width:560px){.student-upload-footer{align-items:flex-start;flex-direction:column}.student-upload-submit{width:100%}}
-
-.student-upload-drop.is-dragging{border-color:var(--bronze);background:var(--white);transform:scale(1.005)}
-
-.student-shared-material-button{width:100%;border:1px solid var(--line);font:inherit;text-align:left;cursor:pointer}
-.student-shared-material-button:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
-
-.student-upload-fields select{width:100%;min-height:36px;padding:9px;border:1px solid var(--line);border-radius:3px;outline:none;color:var(--ink);background:var(--white);font:10px 'Manrope',sans-serif}
-.student-upload-fields select:focus{border-color:var(--bronze)}
-#studentUploadFeedback[data-state="error"]{color:#a45f52}
-#studentUploadFeedback[data-state="success"]{color:var(--bronze-dark)}
-
-/* Three compact fields for student uploads: subject, title and teacher note. */
-.student-upload-fields{grid-template-columns:minmax(100px,.65fr) minmax(150px,.9fr) minmax(220px,1.45fr)}
-@media(max-width:800px){.student-upload-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.student-upload-fields{grid-template-columns:1fr}}
-
-.student-submission-open{flex:0 0 auto;padding:6px 9px;border:1px solid var(--line);border-radius:3px;color:var(--bronze-dark);background:transparent;font:700 8px Manrope,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
-.student-submission-open:hover{border-color:var(--bronze);background:var(--paper)}
-.student-submission-open:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
-
-
-/* Fine-line material type icons in the student resource library. */
-.student-shared-icon,
-.student-submission-icon{
-  line-height:0;
-}
-.student-shared-icon svg{
-  display:block;
-  width:26px;
-  height:26px;
-}
-.student-submission-icon svg{
-  display:block;
-  width:18px;
-  height:18px;
-}
-
-.student-material-unread{display:inline-block;vertical-align:middle;margin-inline-start:5px;padding:3px 6px;border-radius:3px;background:color-mix(in srgb,var(--bronze) 16%,var(--white));color:var(--bronze-dark);font:700 9px/1.1 Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+/* Compact, shared student library. All colors follow Classroom theme tokens. */
+.student-materials-page [hidden]{display:none!important}
+.student-library-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 22px}
+.student-library-heading h1{margin:0;color:var(--ink);font:500 clamp(36px,4vw,58px)/1.05 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em}
+.student-library-add,.student-upload-submit{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid var(--bronze);border-radius:5px;color:#fffdfa;background:#907450;font:700 12px Manrope,sans-serif;cursor:pointer;transition:background .28s,transform .28s}
+.student-library-add:hover,.student-upload-submit:hover{background:#755d40;transform:translateY(-1px)}
+.student-library-add svg,.student-library-search svg,.student-library-close svg,.student-upload-symbol svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.student-library-add:disabled,.student-upload-submit:disabled,.student-library-close:disabled,.student-library-action:disabled{opacity:.5;cursor:wait;transform:none}
+.student-library{border:1px solid var(--line);border-radius:7px;background:var(--white);padding:18px 20px 10px;min-width:0}
+.student-library-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.student-library-filters{display:flex;align-items:center;gap:3px;flex-wrap:wrap;padding:3px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.student-library-filters button{padding:8px 12px;min-height:36px;border:1px solid transparent;border-radius:4px;background:none;color:var(--muted);font:600 11px Manrope,sans-serif;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.student-library-filters button[aria-pressed="true"]{background:var(--white);border-color:var(--line);color:var(--ink);box-shadow:0 2px 5px rgba(0,0,0,.045)}
+.student-library-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.student-library-search{display:flex;align-items:center;gap:8px;padding:0 10px;min-width:0;border:1px solid var(--line);border-radius:5px;background:var(--cream);color:var(--muted);height:40px}
+.student-library-search input{border:0;background:transparent;color:var(--ink);min-width:0;width:150px;font:12px Manrope,sans-serif;outline:none}
+.student-library-tools select{height:40px;padding:0 10px;border:1px solid var(--line);border-radius:5px;color:var(--ink);background:var(--cream);font:11px Manrope,sans-serif}
+.student-library-search:focus-within{outline:2px solid var(--bronze);outline-offset:2px}
+.student-library-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:20px;margin-bottom:7px}
+.student-library-count,.student-library-meta p{margin:0;color:var(--muted);font:11px Manrope,sans-serif}
+.student-library-meta p[data-state="error"],#studentUploadFeedback[data-state="error"]{color:var(--ink);border-left:2px solid #b96956;padding-left:8px}
+.student-library-columns,.student-library-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,.24fr) minmax(100px,.21fr) minmax(104px,auto);align-items:center;gap:14px}
+.student-library-columns{padding:9px 12px;color:var(--muted);font:600 10px Manrope,sans-serif;border-bottom:1px solid var(--line)}
+.student-material-feed{display:grid;gap:0}
+.student-library-row{min-height:72px;padding:10px 12px;border-bottom:1px solid var(--line);transition:background .25s;min-width:0}
+.student-library-row:last-child{border-bottom:0}
+.student-library-row:hover{background:var(--cream)}
+.student-library-row.is-unread{box-shadow:inset 2px 0 var(--bronze)}
+.student-library-file{display:flex;align-items:center;gap:10px;min-width:0}
+.student-library-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);border-radius:6px;color:var(--bronze);background:var(--paper)}
+.student-library-icon svg{width:24px;height:24px}
+.student-library-file-copy{display:grid;gap:3px;min-width:0}
+.student-library-file-title{display:flex;align-items:center;gap:7px;min-width:0}
+.student-library-file-title strong{font:600 13px/1.4 Manrope,sans-serif;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+.student-library-file-copy small,.student-library-source small{font:10px/1.4 Manrope,sans-serif;color:var(--muted);overflow-wrap:anywhere}
+.student-library-description{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.student-library-source{display:grid;gap:3px;font:600 11px Manrope,sans-serif;color:var(--ink)}
+.student-library-date{font:11px Manrope,sans-serif;color:var(--muted)}
+.student-material-unread{flex:none;padding:3px 6px;border-radius:3px;background:color-mix(in srgb,var(--bronze) 16%,var(--white));color:var(--bronze-dark);font:700 9px Manrope,sans-serif;text-transform:uppercase}
+.student-library-action-cell{justify-self:end}
+.student-library-action{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:7px 10px;border:1px solid var(--line);border-radius:4px;background:var(--white);color:var(--ink);font:600 11px Manrope,sans-serif;text-decoration:none;cursor:pointer;transition:border-color .25s,background .25s}
+.student-library-action svg{width:15px;height:15px;color:var(--bronze)}
+.student-library-action:hover{background:var(--paper);border-color:var(--bronze)}
+.student-library-unavailable{color:var(--muted);font-size:10px}
+.student-material-empty{padding:27px 12px;text-align:center;color:var(--muted);font-size:12px}
+.student-material-empty p{margin:0}
+.student-library-dialog{width:min(590px,calc(100% - 24px));max-height:calc(100dvh - 30px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:9px;background:var(--white);color:var(--ink);box-shadow:0 18px 60px #0004}
+.student-library-dialog[open]{animation:student-library-in .35s cubic-bezier(.2,.7,.25,1) both}
+.student-library-dialog::backdrop{background:rgba(24,21,17,.48)}
+.student-library-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.student-library-dialog-head h2{margin:0;font:500 30px/1.1 'Cormorant Garamond',Georgia,serif}
+.student-library-close{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--cream);color:var(--ink);cursor:pointer}
+.student-upload-form{display:grid;gap:14px}
+.student-upload-drop{display:grid;justify-items:center;gap:8px;position:relative;padding:20px 12px;border:1px dashed var(--bronze);border-radius:6px;background:var(--cream);text-align:center;cursor:pointer;transition:background .3s,border-color .3s;overflow-wrap:anywhere;min-width:0}
+.student-upload-drop:hover,.student-upload-drop.is-dragging{background:var(--paper)}
+.student-upload-drop:focus-within{outline:2px solid var(--bronze);outline-offset:2px}
+.student-upload-symbol{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;color:var(--bronze)}
+.student-upload-drop strong{font-size:13px;color:var(--ink);max-width:100%}
+.student-upload-drop small{color:var(--muted);font-size:11px;line-height:1.5}
+.student-upload-drop input{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.student-upload-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px}
+.student-upload-fields label{display:grid;gap:6px;font:600 12px Manrope,sans-serif;color:var(--muted);min-width:0}
+.student-upload-fields label:last-child{grid-column:1/-1}
+.student-upload-fields select,.student-upload-fields input,.student-upload-fields textarea{width:100%;min-height:42px;padding:10px;border:1px solid var(--line);border-radius:5px;background:var(--cream);color:var(--ink);font:13px Manrope,sans-serif}
+.student-upload-fields textarea{resize:vertical}
+.student-upload-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.student-upload-footer span{font:11px/1.5 Manrope,sans-serif;color:var(--muted)}
+.student-library button:focus-visible,.student-library a:focus-visible,.student-library select:focus-visible,.student-library-heading button:focus-visible,.student-library-dialog :is(button,input,textarea,select):focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+@keyframes student-library-in{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:none}}
+@media(max-width:850px){.student-library-columns{display:none}.student-library-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 8px}.student-library-file{grid-column:1/-1}.student-library-source{grid-column:1;padding-left:48px}.student-library-date{grid-column:1;padding-left:48px}.student-library-action-cell{grid-column:2;grid-row:2/4}.student-library-toolbar{align-items:stretch}.student-library-tools{width:100%}.student-library-search{flex:1}.student-library-search input{width:100%}}
+@media(max-width:480px){.student-library-heading{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:14px}.student-library{padding:10px}.student-library-filters{width:100%}.student-library-filters button{flex:1;padding-inline:6px}.student-library-tools select{max-width:44%}.student-library-dialog{padding:16px}.student-upload-fields{grid-template-columns:1fr}.student-upload-footer{align-items:stretch;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.student-library-dialog[open]{animation:none}.student-library-row,.student-library-add,.student-upload-submit,.student-library-action,.student-library-filters button{transition:none}}

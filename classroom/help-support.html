@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
   <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
   <script src="./assets/js/preferences.js?v=20261216-studenttheme1" defer></script>
-  <link rel="stylesheet" href="./assets/css/help-support.css?v=67720f7ab98e">
+  <link rel="stylesheet" href="./assets/css/help-support.css?v=20261216-center1">
   <script src="./assets/js/student-sidebar.js?v=20261216-icons2"></script>
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-studenttheme1">
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
@@ -78,39 +78,24 @@
       </header>
 
       <div class="content-wrap settings-wrap support-wrap">
-        <section class="settings-heading support-heading">
-          <div><p class="eyebrow">MELODY VOICE · ELEVHJELP</p><h1>Hjelp og støtte<span>.</span></h1><p>Her finner du svar på vanlige spørsmål og hvordan du kontakter oss hvis du trenger hjelp.</p></div>
-          <span class="settings-heading-mark">?</span>
-        </section>
-
-        <section class="support-welcome">
-          <div><p class="eyebrow">VI HJELPER DEG VIDERE</p><h2>Trenger du en hånd?</h2><p>Velg temaet som passer best. Hvis du ikke finner svaret, kan du sende oss en e-post med en kort beskrivelse av problemet.</p></div>
-          <a class="support-contact-button" href="mailto:melodyvoice.no@mail.com?subject=Hjelp%20med%20Melody%20Voice%20Classroom">Kontakt support <span>↗</span></a>
-        </section>
-
-        <div class="support-layout">
-          <section class="support-faq">
-            <div class="support-section-heading"><div><p class="eyebrow">VANLIGE SPØRSMÅL</p><h2>Før du tar kontakt.</h2></div><span class="support-section-mark">01</span></div>
-            <details class="support-faq-item" open><summary><span><i>01</i> Jeg får ikke åpnet en side</span><b>＋</b></summary><div><p>Prøv først å laste siden på nytt. Hvis problemet fortsetter, lukk fanen og åpne Classroom igjen. Oppgi hvilken side du forsøkte å åpne og hvilken enhet og nettleser du bruker.</p></div></details>
-            <details class="support-faq-item"><summary><span><i>02</i> Jeg finner ikke en time i kalenderen</span><b>＋</b></summary><div><p>Kontroller at du ser på riktig uke eller måned. Kalenderen viser undervisning som er knyttet til elevprofilen din. Ta kontakt med læreren hvis en avtalt time mangler eller tidspunktet ser feil ut.</p></div></details>
-            <details class="support-faq-item"><summary><span><i>03</i> Jeg kan ikke åpne eller laste opp en fil</span><b>＋</b></summary><div><p>Kontroller filtypen og størrelsen, og prøv igjen med en stabil internettforbindelse. Hvis filen fortsatt ikke fungerer, send filnavnet og en kort forklaring til support. Ikke send passord eller andre hemmelige opplysninger.</p></div></details>
-            <details class="support-faq-item"><summary><span><i>04</i> Jeg ser ikke meldinger eller materiell fra læreren</span><b>＋</b></summary><div><p>Kontroller at du er inne på riktig elevkonto. Materiell og meldinger vises når læreren har delt dem med elevprofilen din. Kontakt læreren dersom du forventer å se noe som mangler.</p></div></details>
-            <details class="support-faq-item"><summary><span><i>05</i> Hvordan endrer jeg språk eller tema?</span><b>＋</b></summary><div><p>Du kan endre språk fra språkmenyen øverst. Lys og mørk visning og andre tilgjengelige valg finner du under Innstillinger i menyen.</p></div></details>
+        <section class="support-center" data-no-i18n>
+          <header class="support-heading"><h1 data-help-text="title">Hjelp og støtte</h1><label class="support-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="search" id="helpSearch" placeholder="Hva trenger du hjelp med?" aria-label="Søk i hjelpesenteret"></label></header>
+          <section class="support-faq" aria-labelledby="helpFaqTitle">
+            <div class="support-section-heading"><h2 id="helpFaqTitle" data-help-text="faq">Vanlige spørsmål</h2><span id="helpCount" aria-live="polite"></span></div>
+            <div class="support-filters" id="helpFilters" role="group" aria-label="Velg tema"></div>
+            <div id="helpFaqList"></div>
+            <div id="helpEmpty" class="support-empty" hidden><p data-help-text="empty">Ingen treff. Prøv et annet søkeord.</p><button id="helpReset" type="button" data-help-text="reset">Vis alle spørsmål</button></div>
           </section>
-
-          <aside class="support-side">
-            <article class="support-contact-card">
-              <span class="support-card-icon">✉</span><p class="eyebrow">DIREKTE KONTAKT</p><h3>Snakk med oss.</h3><p>Beskriv hva du prøvde å gjøre, hva som skjedde og hvilken side det gjelder.</p><a href="mailto:melodyvoice.no@mail.com?subject=Hjelp%20med%20Melody%20Voice%20Classroom">melodyvoice.no@mail.com <span>↗</span></a>
-            </article>
-            <article class="support-guidelines-card">
-              <p class="eyebrow">NÅR DU SENDER EN HENVENDELSE</p><h3>Dette hjelper oss å hjelpe deg.</h3>
-              <ul><li>Bruk emnefelt som beskriver problemet.</li><li>Fortell hvilken side og enhet du bruker.</li><li>Beskriv trinnene som førte til feilen.</li><li>Legg gjerne ved et skjermbilde uten sensitive opplysninger.</li></ul>
-              <div class="support-privacy-note"><strong>Personvern først.</strong> Ikke send passord, betalingsinformasjon eller andre sensitive personopplysninger på e-post.</div>
-            </article>
-          </aside>
-        </div>
-        <div class="support-demo-note"><span>✳</span><p><strong>Om denne forhåndsvisningen.</strong> Classroom er fortsatt under utvikling. E-post er den tilgjengelige kontaktmåten i denne versjonen. Vi viser ikke til en fast svartid før en egen supportordning er etablert.</p></div>
-        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>ET PERSONLIG ROM FOR UTVIKLING <b>·</b> OSLO</span></footer>
+          <section class="support-contact" aria-labelledby="helpContactTitle">
+            <h2 id="helpContactTitle" data-help-text="still">Fant du ikke svaret?</h2>
+            <div class="support-contact-options">
+              <article class="support-contact-option"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8m-8 4h5"/></svg><div><h3 data-help-text="teacher">Kontakt læreren</h3><p data-help-text="teacherDesc">For spørsmål om timer, pakker, undervisning eller delte materialer.</p><a href="./student-messages.html" data-help-text="messages">Åpne meldinger</a></div></article>
+              <article class="support-contact-option"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><div><h3 data-help-text="technical">Teknisk support</h3><p data-help-text="techDesc">For tekniske problemer som ikke ble løst med veiledningen.</p><a id="helpEmail" href="mailto:melodyvoice.no@mail.com" data-help-text="email">Send e-post</a><small>melodyvoice.no@mail.com</small></div></article>
+            </div>
+            <p class="support-privacy-note" data-help-text="privacy">Beskriv problemet, siden, enheten og nettleseren. Ikke send passord, betalingsopplysninger eller sensitive personopplysninger.</p>
+          </section>
+        </section>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span></footer>
       </div>
     </main>
   </div>
@@ -160,5 +145,6 @@
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-3"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261215-jsref1"></script>
+  <script type="module" src="./assets/js/student-help-center.js?v=20261216-center1"></script>
 </body>
 </html>

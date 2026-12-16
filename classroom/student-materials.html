@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#292722">
   <meta name="description" content="Melody Voice Classroom — ditt personlige rom for sangundervisning.">
-  <title>Elevoversikt | Melody Voice Classroom</title>
+  <title>Mitt materiell | Melody Voice Classroom</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
   <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
   <script src="./assets/js/preferences.js?v=20261216-studenttheme1" defer></script>
-<link rel="stylesheet" href="./assets/css/student-materials.css?v=20261216-materials1">
-  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=d94e8b002cd6">
+<link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=d94e8b002cd6">
+  <link rel="stylesheet" href="./assets/css/student-materials.css?v=20261216-library2">
 
   <script src="./assets/js/student-sidebar.js?v=20261216-icons2"></script>
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-studenttheme1">
@@ -121,34 +121,37 @@
       </header>
 
       <div class="content-wrap student-materials-page">
-        <section class="welcome-row">
-          <div>
-            <p class="eyebrow">LÆRINGSMATERIELL</p>
-            <h1>Materiell<em>.</em></h1>
-            <p class="welcome-copy">Noter, øvelser og ressurser fra læreren din — samlet på ett sted.</p>
-          </div>
-        </section>
-        <div class="demo-notice">
-          <span class="notice-icon">✳</span>
-          <p><strong>Ditt personlige læringsbibliotek.</strong> Her finner du materiell læreren din har delt med deg. Du kan også sende inn egne filer til læreren.</p>
-          <span class="notice-tag">LIVE</span>
+        <div class="student-library-heading" data-no-i18n>
+          <h1 data-library-text="title">Mitt materiell</h1>
+          <button type="button" class="student-library-add" id="studentOpenUpload" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-library-text="add">Legg til materiell</span></button>
         </div>
-        <section class="materials-section" id="materials">
-          <div class="section-heading"><div><p class="eyebrow">RESSURSER FRA LÆREREN</p><h2>Mitt materiell.</h2></div><span class="student-library-count" id="studentMaterialCount">00 RESSURSER</span></div>
-          <div class="student-material-feed" id="studentMaterialFeed" aria-live="polite"></div>
-          <div class="student-material-empty" id="studentMaterialEmpty" hidden><span>▤</span><h3>Ingen nye ressurser ennå</h3><p>Når læreren din deler øvelser, noter eller annet materiell med deg, vises det her.</p></div>
-          <div class="student-upload-panel">
-            <div class="student-upload-copy"><p class="eyebrow">DEL MED LÆREREN DIN</p><h3>Last opp eget materiell.</h3><p>Send inn noter, lydopptak, videoer eller øvingsfiler som læreren din kan se før neste time.</p></div>
-            <form id="studentMaterialUploadForm" class="student-upload-form">
-              <label class="student-upload-drop" for="studentMaterialFile"><span class="student-upload-symbol">↑</span><strong id="studentUploadFileName">Velg en fil eller dra den hit</strong><small>PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, lyd, video, bilder og ZIP · maks 50 MB</small><input id="studentMaterialFile" type="file" accept=".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.aiff,.aif,.opus,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp,.heic,.svg,.musicxml,.xml,.mxl,.mscz,.mscx,.sib,.mus,.musx,.ly,.abc,.gp,.gp3,.gp4,.gp5,.gp6,.gp7,.gp8,.mid,.midi,.zip,.rar,.7z" required></label>
-              <div class="student-upload-fields"><label>Fag<select name="subject" id="studentMaterialSubject"><option value="voice">Vokal</option><option value="piano">Piano</option></select></label><label>Tittel<input name="title" maxlength="90" placeholder="For eksempel: Øvingsopptak uke 2" required></label><label>Kommentar til læreren<textarea name="comment" rows="2" maxlength="300" placeholder="Hva ønsker du at læreren skal se på?"></textarea></label></div>
-              <div class="student-upload-footer"><span id="studentUploadFeedback" role="status" aria-live="polite">Filen deles bare med læreren din.</span><button type="submit" class="student-upload-submit">Send til læreren ↗</button></div>
-            </form>
+        <section class="materials-section student-library" id="materials" data-no-i18n aria-label="Mitt materiell">
+          <div class="student-library-toolbar">
+            <div class="student-library-filters" role="group" aria-label="Filtrer materialer">
+              <button type="button" data-library-filter="all" aria-pressed="true" data-library-text="all">Alle</button>
+              <button type="button" data-library-filter="teacher" aria-pressed="false" data-library-text="teacher">Fra læreren</button>
+              <button type="button" data-library-filter="own" aria-pressed="false" data-library-text="own">Mine filer</button>
+              <button type="button" data-library-filter="new" aria-pressed="false" data-library-text="newOnly">Nye</button>
+            </div>
+            <div class="student-library-tools">
+              <label class="student-library-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="studentLibrarySearch" type="search" placeholder="Søk i materiell" aria-label="Søk i materiell"></label>
+              <select id="studentLibrarySort" aria-label="Sorter materialer"><option value="newest" data-library-text="newest">Nyeste først</option><option value="oldest" data-library-text="oldest">Eldste først</option><option value="name" data-library-text="alphabetical">Navn A–Å</option></select>
+            </div>
           </div>
-          <div class="student-submissions" id="studentOwnSubmissions"><p class="eyebrow">SENDT TIL LÆREREN</p><div id="studentSubmissionList"></div></div>
+          <div class="student-library-meta"><span id="studentMaterialCount" class="student-library-count" aria-live="polite"></span><p id="studentLibraryFeedback" role="status" hidden></p></div>
+          <div class="student-library-columns" id="studentLibraryColumns" hidden><span data-library-text="material">Materiell</span><span data-library-text="source">Kilde</span><span data-library-text="date">Dato</span><span></span></div>
+          <div class="student-material-feed" id="studentMaterialFeed" aria-busy="true"></div>
+          <div class="student-material-empty" id="studentMaterialEmpty"><p id="studentMaterialEmptyText" role="status">Laster materialer …</p></div>
         </section>
-        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>ET PERSONLIG ROM FOR UTVIKLING <b>·</b> OSLO</span></footer>
-      </div>
+        <dialog class="student-library-dialog" id="studentUploadDialog" aria-labelledby="studentUploadTitle" data-no-i18n>
+          <div class="student-library-dialog-head"><h2 id="studentUploadTitle" data-library-text="add">Legg til materiell</h2><button type="button" id="studentCloseUpload" class="student-library-close" aria-label="Lukk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+          <form id="studentMaterialUploadForm" class="student-upload-form">
+              <label class="student-upload-drop" for="studentMaterialFile"><span class="student-upload-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg></span><strong id="studentUploadFileName">Velg en fil eller dra den hit</strong><small data-library-text="formats">PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, lyd, video, bilder og ZIP · maks 50 MB</small><input id="studentMaterialFile" type="file" accept=".pdf,.doc,.docx,.odt,.rtf,.txt,.md,.ppt,.pptx,.xls,.xlsx,.csv,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.aiff,.aif,.opus,.mp4,.mov,.m4v,.webm,.png,.jpg,.jpeg,.webp,.heic,.svg,.musicxml,.xml,.mxl,.mscz,.mscx,.sib,.mus,.musx,.ly,.abc,.gp,.gp3,.gp4,.gp5,.gp6,.gp7,.gp8,.mid,.midi,.zip,.rar,.7z" required></label>
+              <div class="student-upload-fields"><label><span data-library-text="subject">Fag</span><select name="subject" id="studentMaterialSubject"><option value="voice" data-library-text="voice">Vokal</option><option value="piano" data-library-text="piano">Piano</option></select></label><label><span data-library-text="name">Tittel</span><input name="title" maxlength="90" placeholder="For eksempel: Øvingsopptak uke 2" required></label><label><span data-library-text="comment">Kommentar til læreren</span><textarea name="comment" rows="2" maxlength="300" placeholder="Hva ønsker du at læreren skal se på?"></textarea></label></div>
+              <div class="student-upload-footer"><span id="studentUploadFeedback" role="status" aria-live="polite">Filen deles bare med læreren din.</span><button type="submit" class="student-upload-submit" data-library-text="send">Send til læreren</button></div>
+            </form>
+        </dialog>
+        <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span></footer>
       </div>
     </main>
   </div>
@@ -222,6 +225,6 @@
   <script type="module" src="./assets/js/student-message-count.js?v=20261215-jsref1"></script>
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-4"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/student-materials-live.js?v=20261216-materials1"></script>
+  <script type="module" src="./assets/js/student-materials-live.js?v=20261216-library2"></script>
 </body>
 </html>
