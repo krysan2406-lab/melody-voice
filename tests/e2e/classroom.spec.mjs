@@ -286,6 +286,20 @@ test('student settings use real-profile semantics and persist theme, language an
   const download = page.waitForEvent('download');
   await page.locator('#exportStudentSettings').click();
   expect((await download).suggestedFilename()).toBe('melody-voice-student-settings.json');
+  // Topbar and the settings select always represent the same persisted theme.
+  const quickTheme = page.locator('[data-student-theme-toggle]');
+  await expect(quickTheme).toHaveAttribute('aria-pressed','false');
+  await quickTheme.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await expect(quickTheme).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#studentThemeSetting')).toHaveValue('dark');
+  await page.reload();
+  await expect(quickTheme).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#studentThemeSetting')).toHaveValue('dark');
+  await trigger('studentThemeSetting').click();
+  await page.getByRole('option',{name:'Lyst tema'}).click();
+  await expect(quickTheme).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
 });
 
 test('every student page references the same shared navigation icon set', async ({ request }) => {
@@ -297,6 +311,7 @@ test('every student page references the same shared navigation icon set', async 
     const html = await response.text();
     const actual = [...html.matchAll(/<use href="\.\/assets\/icons\/student-navigation\.svg\?v=[^"#]+#([^"]+)"/g)].map(match => match[1]);
     expect(actual, page + ' icons').toEqual(expected);
+    expect((html.match(/data-student-theme-toggle/g)||[]).length, page + ' theme toggle').toBe(1);
   }
   const sprite = await request.get('/classroom/assets/icons/student-navigation.svg');
   expect(sprite.ok()).toBeTruthy();

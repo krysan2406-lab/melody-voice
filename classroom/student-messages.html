@@ -15,11 +15,11 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d">
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
   <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
-  <script src="./assets/js/preferences.js" defer></script>
+  <script src="./assets/js/preferences.js?v=20261216-studenttheme1" defer></script>
 <link rel="stylesheet" href="./assets/css/student-materials.css?v=372d4e23a2ff">
   <link rel="stylesheet" href="./assets/css/student-messages.css?v=f398bf5b8b58">
   <script src="./assets/js/student-sidebar.js?v=20261216-icons2"></script>
-  <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-icons1">
+  <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-studenttheme1">
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
 </head>
 <body>
@@ -93,7 +93,8 @@
             <input id="dashboardSearch" type="search" placeholder="Søk i Classroom" aria-label="Søk i Classroom">
             <span class="search-shortcut">⌘ K</span>
           </label>
-          <span class="preview-pill is-live-account"><i></i> PERSONLIG KONTO</span>
+          
+          <button type="button" class="student-theme-toggle" data-student-theme-toggle aria-label="Mørkt tema" aria-pressed="false" title="Mørkt tema"><svg class="student-theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><svg class="student-theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
           <div class="languages">
   <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
   <div class="language-menu" role="menu" hidden>

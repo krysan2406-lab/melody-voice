@@ -20,9 +20,22 @@
     }
   }
 
+  const studentThemeToggles = [...document.querySelectorAll('[data-student-theme-toggle]')];
+
+  function syncStudentThemeToggles() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    studentThemeToggles.forEach(button => {
+      button.setAttribute('aria-pressed', String(dark));
+      const title = dark ? 'Lyst tema' : 'Mørkt tema';
+      const translated = window.classroomTranslateText?.(title) || title;
+      if (button.title !== translated) button.title = translated;
+    });
+  }
+
   function applyTheme(theme) {
     const safeTheme = theme === 'dark' ? 'dark' : DEFAULT_THEME;
     document.documentElement.dataset.theme = safeTheme;
+    syncStudentThemeToggles();
     document.querySelectorAll('[data-theme-choice]').forEach(button => {
       const selected = button.dataset.themeChoice === safeTheme;
       button.setAttribute('aria-pressed', String(selected));
@@ -38,6 +51,21 @@
 
   const savedTheme = readStorage(THEME_KEY, DEFAULT_THEME);
   applyTheme(savedTheme);
+
+  // Keep the quick control synchronized with settings and with other tabs.
+  studentThemeToggles.forEach(button => {
+    button.addEventListener('click', () => {
+      const requested = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      writeStorage(THEME_KEY, requested);
+      applyTheme(requested);
+    });
+  });
+  if (studentThemeToggles.length) {
+    new MutationObserver(syncStudentThemeToggles).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme']
+    });
+    window.addEventListener('classroom-language-change', syncStudentThemeToggles);
+  }
 
   document.querySelectorAll('[data-theme-choice]').forEach(button => {
     button.addEventListener('click', () => {
