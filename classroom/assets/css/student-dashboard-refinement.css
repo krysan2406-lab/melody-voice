@@ -233,3 +233,60 @@
   .student-dashboard .student-message-dashboard-panel{padding:14px}
   .student-dashboard .student-message-empty{min-height:118px;padding:14px}
 }
+
+/* Student lesson history follows the teacher calendar accordion. */
+.student-history-panel{padding:20px 24px;margin:0 0 22px;border:1px solid var(--line);border-radius:6px;background:var(--white)}
+.student-history-heading{margin:0}
+.student-history-toggle{display:flex;align-items:center;gap:14px;width:100%;border:0;padding:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.student-history-toggle:focus-visible{outline:2px solid var(--bronze);outline-offset:5px;border-radius:5px}
+.student-history-heading-copy{display:grid;gap:3px;flex:1;min-width:0}
+.student-history-heading-copy strong{font:500 27px/1.15 'Cormorant Garamond',Georgia,serif;letter-spacing:-.025em}
+.student-history-heading-copy small{color:var(--muted);font:400 11px/1.5 Manrope,sans-serif}
+.student-history-symbol{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1px solid rgba(185,154,110,.3);background:rgba(185,154,110,.1);color:var(--bronze);transition:background-color .3s,border-color .3s}
+.student-history-toggle:hover .student-history-symbol{background:rgba(185,154,110,.18);border-color:var(--bronze)}
+.student-history-panel svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.student-history-chevron{color:var(--bronze);flex:0 0 18px;transition:transform .4s ease}
+.student-history-toggle[aria-expanded=true] .student-history-chevron{transform:rotate(180deg)}
+.student-history-panel .student-notifications-count{flex:0 0 auto;min-width:34px;height:34px;border-color:var(--line);font-size:13px;transition:background-color .25s,border-color .25s}
+.student-history-panel .student-notifications-count.has-unread{background:color-mix(in srgb,var(--bronze) 13%,var(--white));border-color:var(--bronze);color:var(--bronze-dark)}
+.student-history-body{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .48s cubic-bezier(.22,1,.36,1),opacity .32s ease}
+.student-history-body.is-open{grid-template-rows:1fr;opacity:1}
+.student-history-inner{min-height:0;overflow:hidden;transform:translateY(-5px);transition:transform .48s cubic-bezier(.22,1,.36,1)}
+.student-history-body.is-open .student-history-inner{transform:translateY(0)}
+.student-history-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:20px 0 14px}
+.student-history-field{display:grid;gap:5px;flex:0 1 220px;min-width:150px;color:var(--muted);font:600 10px Manrope,sans-serif}
+.student-history-field select{appearance:none;-webkit-appearance:none;width:100%;min-height:42px;border:1px solid var(--line);border-radius:20px;padding:10px 40px 10px 14px;background:var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23a68a66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right 15px center/16px no-repeat;color:var(--ink);font:500 12px Manrope,sans-serif;cursor:pointer;transition:border-color .25s,box-shadow .25s}
+.student-history-field select:hover,.student-history-field select:focus-visible{border-color:var(--bronze);outline:none;box-shadow:0 0 0 2px rgba(166,138,102,.12)}
+.student-history-action,.student-history-more{min-height:40px;border:1px solid var(--line);border-radius:20px;background:var(--white);color:var(--bronze-dark);padding:10px 16px;font:600 11px Manrope,sans-serif;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
+.student-history-action{margin-left:auto}
+.student-history-more{display:block;margin:14px auto 2px}
+.student-history-action:hover,.student-history-more:hover{border-color:var(--bronze);background:var(--cream)}
+.student-history-action:focus-visible,.student-history-more:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.student-history-action:disabled{opacity:.55;cursor:wait}
+.student-history-panel [hidden]{display:none!important}
+.student-history-status{margin:0 0 12px;font-size:11px;color:var(--muted)}
+.student-history-status[data-error=true]{color:#a66c5a}
+.student-history-empty{margin:0;padding:22px 12px;border:1px solid var(--line);border-radius:5px;text-align:center;color:var(--muted);font-size:12px}
+.student-history-panel .student-notification-icon{width:34px;height:34px}
+.student-history-panel .student-notification-icon svg{width:20px;height:20px}
+.student-history-panel .student-notification-card.is-read{opacity:1;background:var(--paper)}
+.student-history-panel .student-notification-card.is-read .student-notification-content{opacity:.8}
+:root[data-theme="dark"] .student-history-panel .student-notification-card.is-read{background:#302b24}
+:root[data-theme="dark"] .student-history-status[data-error=true]{color:#e7aa96}
+:root[data-theme="dark"] .student-history-field select{color-scheme:dark}
+@media(max-width:650px){
+ .student-history-panel{padding:16px 13px}
+ .student-history-toggle{gap:9px}
+ .student-history-symbol{width:36px;height:36px;flex-basis:36px}
+ .student-history-heading-copy strong{font-size:22px}
+ .student-history-heading-copy small{font-size:9px}
+ .student-history-panel .student-notifications-count{min-width:29px;height:29px;font-size:11px}
+ .student-history-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:15px}
+ .student-history-field{min-width:0}
+ .student-history-field select{font-size:11px;padding-left:10px}
+ .student-history-action{grid-column:1/-1;justify-self:start;margin-left:0}
+ .student-history-panel .student-notification-icon{width:27px;height:27px}
+ .student-history-panel .student-notification-icon svg{width:17px;height:17px}
+}
+@media(prefers-reduced-motion:reduce){.student-history-body,.student-history-inner,.student-history-chevron,.student-history-symbol{transition:none}}
+@media(forced-colors:active){.student-history-field select{appearance:auto;background-image:none}}

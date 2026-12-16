@@ -303,3 +303,67 @@ test('every student page references the same shared navigation icon set', async 
   const body = await sprite.text();
   expect([...body.matchAll(/<symbol id="([^"]+)"/g)].map(match => match[1])).toEqual(expected);
 });
+
+test('student lesson history is collapsed, filterable and keeps real unread state across refreshes', async ({ page }) => {
+  await page.route('**/student-auth-context.js*', route => route.fulfill({
+    contentType:'application/javascript',
+    body:`export async function getStudentContext(){return {student:{id:'student-test'},studentId:'student-test',studioId:'studio-test',userId:'user-test',name:'Test Student',timezone:'Europe/Oslo'};} export async function initializeStudentPage(){}`
+  }));
+  await page.route('**/core/supabase-client.js*', route => route.fulfill({
+    contentType:'application/javascript',
+    body:`const rows = Array.from({length:12},(_,i)=>({id:'notice-'+i,lesson_id:'lesson-test',notification_type:i%2?'lesson_cancelled':'lesson_rescheduled',subject:'voice',previous_starts_at:'2026-12-18T09:00:00Z',new_starts_at:i%2?null:'2026-12-19T09:00:00Z',created_at:new Date(Date.UTC(2026,11,16-i,8)).toISOString(),read_at:i%3===0?'2026-12-16T09:00:00Z':null}));
+      export const supabase = {from(table) {
+        let values, ids;
+        const q = { select(){return q},eq(){return q},neq(){return q},is(){return q},order(){return q},limit(){return q},
+          in(key,items){ids=items;return q},
+          update(next){values=next;return q},
+          range(start,end){return Promise.resolve({data:table==='student_notifications'?rows.slice(start,end+1).map(row=>({...row})):[],error:null})},
+          maybeSingle(){return Promise.resolve({data:null,error:null})},
+          then(resolve,reject){
+            if(table==='student_notifications'&&values)for(const row of rows)if(ids.includes(row.id)&&!row.read_at)row.read_at=values.read_at;
+            return Promise.resolve({data:[],count:0,error:null}).then(resolve,reject);
+          }
+        }; return q;},channel(){const c={on(){return c},subscribe(){return c}};return c},removeChannel(){} };`
+  }));
+  await page.goto('/classroom/dashboard.html');
+  const panel = page.locator('#studentLessonNotifications');
+  const toggle = page.locator('#studentHistoryToggle');
+  const body = page.locator('#studentHistoryBody');
+  const rows = panel.locator('.student-notification-card');
+  const count = page.locator('#studentLessonNotificationCount');
+  await expect(panel).toBeVisible();
+  await expect(count).toHaveText('8');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await expect(body).toHaveAttribute('inert','');
+  await expect(body).toHaveCSS('height','0px');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded','true');
+  await expect(body).not.toHaveAttribute('inert','');
+  await expect(rows).toHaveCount(10);
+  await page.locator('#studentHistoryMore').click();
+  await expect(rows).toHaveCount(12);
+  await page.locator('#studentHistoryType').selectOption('lesson_cancelled');
+  await expect(rows).toHaveCount(6);
+  await expect(panel.locator('.student-notification-card.is-rescheduled')).toHaveCount(0);
+  await expect(panel.locator('.is-cancelled .student-notification-icon svg')).toHaveCount(6);
+  await page.locator('#studentHistoryRead').selectOption('unread');
+  await expect(rows).toHaveCount(4);
+  await rows.first().locator('[data-mark-student-notification-read]').click();
+  await expect(count).toHaveText('7');
+  await expect(rows).toHaveCount(3);
+  await toggle.click();
+  await expect(body).toHaveAttribute('inert','');
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await expect(toggle).toHaveAttribute('aria-expanded','false');
+  await toggle.click();
+  await expect(page.locator('#studentHistoryType')).toHaveValue('lesson_cancelled');
+  await expect(page.locator('#studentHistoryRead')).toHaveValue('unread');
+  await page.locator('#studentNotificationsMarkAllRead').click();
+  await expect(count).toHaveText('0');
+  await expect(rows).toHaveCount(0);
+  await expect(panel.locator('.student-history-empty')).toBeVisible();
+  await page.locator('#studentHistoryType').selectOption('lesson_rescheduled');
+  await page.locator('#studentHistoryRead').selectOption('read');
+  await expect(rows).toHaveCount(6);
+  await expect(panel.locator('.is-rescheduled .student-notification-icon svg')).toHaveCount(6);
+});

@@ -26,6 +26,11 @@ const state = {
   packages: [],
   notifications: [],
   notificationLoading: false,
+  notificationLoaded: false,
+  notificationLoadError: false,
+  notificationActionError: false,
+  notificationUpdating: false,
+  notificationLimit: 10,
   realtimeChannel: null,
   refreshing: false,
   cursor: new Date(),
@@ -233,7 +238,11 @@ function notificationCopy(type) {
       markRead: "Marker som lest",
       markAll: "Marker alle som lest",
       unread: "uleste",
-      updated: "Oppdatert"
+      updated: "Oppdatert",
+      empty: "Ingen endringer i undervisningen ennå.",
+      noMatches: "Ingen hendelser funnet.",
+      loadError: "Kunne ikke hente endringer. Oppdater siden og prøv igjen.",
+      saveError: "Kunne ikke merke alle valgte varsler som lest. Prøv igjen."
     },
     uk: {
       cancelled: "Урок скасовано",
@@ -247,7 +256,11 @@ function notificationCopy(type) {
       markRead: "Позначити як прочитане",
       markAll: "Позначити всі як прочитані",
       unread: "непрочитаних",
-      updated: "Оновлено"
+      updated: "Оновлено",
+      empty: "Змін у заняттях ще немає.",
+      noMatches: "За вибраними фільтрами нічого не знайдено.",
+      loadError: "Не вдалося завантажити зміни. Оновіть сторінку та спробуйте ще раз.",
+      saveError: "Не вдалося позначити всі вибрані сповіщення як прочитані. Спробуйте ще раз."
     },
     ru: {
       cancelled: "Урок отменён",
@@ -261,7 +274,11 @@ function notificationCopy(type) {
       markRead: "Отметить как прочитанное",
       markAll: "Отметить все как прочитанные",
       unread: "непрочитанных",
-      updated: "Обновлено"
+      updated: "Обновлено",
+      empty: "Изменений в занятиях пока нет.",
+      noMatches: "По выбранным фильтрам ничего не найдено.",
+      loadError: "Не удалось загрузить изменения. Обновите страницу и попробуйте ещё раз.",
+      saveError: "Не удалось отметить все выбранные уведомления как прочитанные. Попробуйте ещё раз."
     }
   };
   return copy[language] || copy.no;
@@ -289,15 +306,45 @@ function renderStudentNotifications() {
 
   const copy = notificationCopy();
   const unread = state.notifications.filter((item) => !item.read_at);
-  panel.hidden = state.notifications.length === 0;
-  if (count) count.textContent = String(unread.length);
+  const more = $("#studentHistoryMore");
+  const status = $("#studentHistoryStatus");
+  const type = $("#studentHistoryType")?.value || "";
+  const readState = $("#studentHistoryRead")?.value || "";
+  const filtered = state.notifications.filter(item =>
+    (!type || item.notification_type === type) &&
+    (!readState || (readState === "read" ? Boolean(item.read_at) : !item.read_at))
+  );
+  panel.hidden = !state.notificationLoaded && !state.notificationLoadError;
+  if (count) {
+    const countText = state.notificationLoaded ? String(unread.length) : "—";
+    if (count.textContent !== countText) count.textContent = countText;
+    count.classList.toggle("has-unread", state.notificationLoaded && unread.length > 0);
+    const label = state.notificationLoaded ? unread.length + " " + copy.unread : copy.loadError;
+    count.setAttribute("aria-label", label);
+    count.title = label;
+  }
   if (markAll) {
-    markAll.hidden = unread.length === 0;
+    markAll.hidden = !state.notificationLoaded || unread.length === 0;
+    markAll.disabled = state.notificationUpdating;
     markAll.textContent = copy.markAll;
   }
-
+  if (more) more.hidden = !state.notificationLoaded || filtered.length <= state.notificationLimit;
+  if (status) {
+    const error = state.notificationActionError ? copy.saveError : state.notificationLoadError ? copy.loadError : "";
+    status.hidden = !error;
+    status.dataset.error = String(Boolean(error));
+    if (status.textContent !== error) status.textContent = error;
+  }
   host.replaceChildren();
-  for (const notification of state.notifications) {
+  if (!state.notificationLoaded) return;
+  if (!filtered.length) {
+    const empty = document.createElement("p");
+    empty.className = "student-history-empty";
+    empty.textContent = state.notifications.length ? copy.noMatches : copy.empty;
+    host.append(empty);
+    return;
+  }
+  for (const notification of filtered.slice(0, state.notificationLimit)) {
     const cancelled = notification.notification_type === "lesson_cancelled";
     const card = document.createElement("article");
     card.className = "student-notification-card " +
@@ -306,7 +353,9 @@ function renderStudentNotifications() {
 
     const icon = document.createElement("span");
     icon.className = "student-notification-icon";
-    icon.textContent = cancelled ? "×" : "↗";
+    // Same calendar-with-clock / calendar-with-cross glyphs as teacher history.
+    icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>' +
+      (cancelled ? '<path d="m9 12 6 6m0-6-6 6"/>' : '<circle cx="12" cy="15" r="4"/><path d="M12 13v2l2 1"/>') + '</svg>';
     icon.setAttribute("aria-hidden", "true");
 
     const content = document.createElement("div");
@@ -321,7 +370,7 @@ function renderStudentNotifications() {
     detail.className = "student-notification-detail";
     const previous = document.createElement("div");
     const previousLabel = document.createElement("span");
-    previousLabel.textContent = cancelled ? copy.previous : copy.previous;
+    previousLabel.textContent = copy.previous;
     const previousValue = document.createElement("strong");
     previousValue.textContent = formatNotificationDate(notification.previous_starts_at);
     previous.append(previousLabel, previousValue);
@@ -353,6 +402,7 @@ function renderStudentNotifications() {
       action.className = "student-notification-read";
       action.dataset.markStudentNotificationRead = notification.id;
       action.textContent = copy.markRead;
+      action.disabled = state.notificationUpdating;
       card.append(action);
     } else {
       const read = document.createElement("span");
@@ -367,73 +417,76 @@ function renderStudentNotifications() {
 
 async function loadStudentNotifications() {
   const panel = $("#studentLessonNotifications");
-  if (!panel || !state.student || state.notificationLoading) return;
+  if (!panel || !state.student || state.notificationLoading || state.notificationUpdating) return;
   state.notificationLoading = true;
   try {
-    const { data, error } = await supabase
+    // Read all pages, not just the latest ten rows, so both filters and the
+    // unread badge describe the student's actual complete change history.
+    state.notifications = await readPages(() => supabase
       .from("student_notifications")
       .select("id, lesson_id, notification_type, subject, previous_starts_at, new_starts_at, created_at, read_at")
       .eq("studio_id", state.studioId)
       .eq("student_profile_id", state.student.id)
       .order("created_at", { ascending: false })
-      .limit(10);
-    if (error) throw error;
-    state.notifications = data || [];
-    renderStudentNotifications();
+      .order("id", { ascending: false }));
+    state.notificationLoaded = true;
+    state.notificationLoadError = false;
   } catch (error) {
+    state.notificationLoadError = true;
     console.error("Student lesson notifications could not be loaded", {
       message: error?.message || "Unknown error",
       code: error?.code || null
     });
   } finally {
     state.notificationLoading = false;
+    renderStudentNotifications();
   }
 }
 
-async function markStudentNotificationRead(id) {
-  const { error } = await supabase
-    .from("student_notifications")
-    .update({ read_at: new Date().toISOString() })
-    .eq("id", id)
-    .eq("studio_id", state.studioId)
-    .eq("student_profile_id", state.student.id)
-    .is("read_at", null);
-  if (error) {
-    console.error("Student notification could not be marked as read", {
-      message: error.message,
-      code: error.code || null
-    });
-    return;
-  }
-  const now = new Date().toISOString();
-  state.notifications = state.notifications.map((item) =>
-    item.id === id && !item.read_at ? { ...item, read_at: now } : item
-  );
-  renderStudentNotifications();
-}
-
-async function markAllStudentNotificationsRead() {
-  const ids = state.notifications.filter((item) => !item.read_at).map((item) => item.id);
-  if (!ids.length) return;
-  const { error } = await supabase
-    .from("student_notifications")
-    .update({ read_at: new Date().toISOString() })
-    .in("id", ids)
-    .eq("studio_id", state.studioId)
-    .eq("student_profile_id", state.student.id)
-    .is("read_at", null);
-  if (error) {
+async function markStudentNotificationsRead(ids) {
+  if (!state.student || state.notificationUpdating || !ids.length) return;
+  state.notificationUpdating = true;
+  state.notificationActionError = false;
+  // Leave the accordion and filters mounted. Disable actions only until saving.
+  $("#studentNotificationsMarkAllRead")?.setAttribute("disabled", "");
+  $("#studentLessonNotificationList")?.querySelectorAll("[data-mark-student-notification-read]").forEach(button => { button.disabled = true; });
+  try {
+    for (let offset = 0; offset < ids.length; offset += 100) {
+      const batch = ids.slice(offset, offset + 100);
+      const now = new Date().toISOString();
+      const { error } = await supabase
+        .from("student_notifications")
+        .update({ read_at: now })
+        .in("id", batch)
+        .eq("studio_id", state.studioId)
+        .eq("student_profile_id", state.student.id)
+        .is("read_at", null);
+      if (error) throw error;
+      const saved = new Set(batch);
+      state.notifications = state.notifications.map(item =>
+        saved.has(item.id) && !item.read_at ? { ...item, read_at: now } : item
+      );
+    }
+  } catch (error) {
+    state.notificationActionError = true;
     console.error("Student notifications could not be marked as read", {
-      message: error.message,
-      code: error.code || null
+      message: error?.message || "Unknown error",
+      code: error?.code || null
     });
-    return;
+  } finally {
+    state.notificationUpdating = false;
+    renderStudentNotifications();
+    // Reconcile against the server even if an earlier batch succeeded and a later one failed.
+    refreshStudentData().catch(error => console.error("Student notification refresh failed", { message: error?.message || "Unknown error" }));
   }
-  const now = new Date().toISOString();
-  state.notifications = state.notifications.map((item) =>
-    item.read_at ? item : { ...item, read_at: now }
-  );
-  renderStudentNotifications();
+}
+
+function markStudentNotificationRead(id) {
+  if (state.notifications.some(item => item.id === id && !item.read_at)) return markStudentNotificationsRead([id]);
+}
+
+function markAllStudentNotificationsRead() {
+  return markStudentNotificationsRead(state.notifications.filter(item => !item.read_at).map(item => item.id));
 }
 
 const refreshStudentData = createQueuedRefresh(async () => {
@@ -714,6 +767,25 @@ function bindControls() {
     if (button) markStudentNotificationRead(button.dataset.markStudentNotificationRead);
   });
   $("#studentNotificationsMarkAllRead")?.addEventListener("click", markAllStudentNotificationsRead);
+  const historyToggle = $("#studentHistoryToggle");
+  const historyBody = $("#studentHistoryBody");
+  historyToggle?.addEventListener("click", () => {
+    const open = historyToggle.getAttribute("aria-expanded") !== "true";
+    historyToggle.setAttribute("aria-expanded", String(open));
+    historyBody?.classList.toggle("is-open", open);
+    if (historyBody) historyBody.inert = !open;
+  });
+  for (const filter of [$("#studentHistoryType"), $("#studentHistoryRead")]) {
+    filter?.addEventListener("change", () => {
+      state.notificationLimit = 10;
+      renderStudentNotifications();
+    });
+  }
+  $("#studentHistoryMore")?.addEventListener("click", () => {
+    state.notificationLimit += 10;
+    renderStudentNotifications();
+  });
+  window.addEventListener("classroom-language-change", renderStudentNotifications);
 
   detailDialog?.addEventListener("click", (event) => {
     if (event.target.closest("[data-close-student-lesson]")) closeLessonDetail();
