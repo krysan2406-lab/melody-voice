@@ -67,25 +67,55 @@ const lang=()=>document.documentElement.lang.split("-")[0];
 const t=()=>copy[lang()]||copy.no;
 const idx=()=>({no:0,uk:1,ru:2})[lang()]??0;
 const normalize=value=>String(value).toLocaleLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu,"");
-let category="all";
-const search=$("helpSearch"),list=$("helpFaqList"),filters=$("helpFilters");
-function render(){
+let category="all", expanded=false, openId=null, rendered=false, resultAnimation=null, contentAnimation=null;
+const search=$("helpSearch"),list=$("helpFaqList"),filters=$("helpFilters"),panel=$("helpFaqPanel"),toggle=$("helpFaqToggle"),results=$("helpFaqResults");
+const motion=()=>!window.matchMedia("(prefers-reduced-motion: reduce)").matches && typeof Element.prototype.animate==="function";
+function setExpanded(value){
+  expanded=value;
+  if(!value&&panel.contains(document.activeElement))toggle.focus();
+  toggle.setAttribute("aria-expanded",String(value));
+  panel.classList.toggle("is-expanded",value);
+  panel.inert=!value;
+  panel.setAttribute("aria-hidden",String(!value));
+}
+function setAnswer(id){
+  openId=openId===id?null:id;
+  list.querySelectorAll(".support-faq-item").forEach(item=>{
+    const active=item.dataset.faq===openId;
+    const button=item.querySelector(".support-question");
+    const answer=item.querySelector(".support-answer-frame");
+    button.setAttribute("aria-expanded",String(active));
+    item.classList.toggle("is-open",active);
+    answer.inert=!active;
+    answer.setAttribute("aria-hidden",String(!active));
+  });
+}
+function render({animate=false}={}){
   const c=t();
   const terms=normalize(search.value).trim().split(/\s+/).filter(Boolean);
-  const open=new Set([...list.querySelectorAll("details[open]")].map(node=>node.dataset.faq));
+  const previousHeight=results.getBoundingClientRect().height;
+  resultAnimation?.cancel();contentAnimation?.cancel();
   const shown=articles.filter(article=>{
     const [q,a,keywords]=article[3][idx()];
     const haystack=normalize([q,a,keywords,c[article[1]]].join(" "));
     return (category==="all"||category===article[1])&&terms.every(term=>haystack.includes(term));
   });
+  if(!shown.some(article=>article[0]===openId))openId=null;
   for(const button of filters.querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.category===category));
   list.innerHTML=shown.map(([id,cat,route,translations])=>{
-    const [question,answer]=translations[idx()];
+    const [question,answer]=translations[idx()],active=id===openId;
     const action=route?'<a class="support-article-link" href="'+routes[route]+'">'+esc(c[route])+'</a>':"";
-    return '<details class="support-faq-item" data-faq="'+id+'"'+(open.has(id)?" open":"")+'><summary><span>'+esc(question)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="support-answer"><p>'+esc(answer)+'</p>'+action+'</div></details>';
+    return '<article class="support-faq-item'+(active?' is-open':'')+'" data-faq="'+id+'"><h3><button type="button" class="support-question" id="help-question-'+id+'" aria-expanded="'+active+'" aria-controls="help-answer-'+id+'"><span>'+esc(question)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3><div class="support-answer-frame" id="help-answer-'+id+'" role="region" aria-labelledby="help-question-'+id+'" aria-hidden="'+(!active)+'"'+(active?'':' inert')+'><div class="support-answer-inner"><div class="support-answer"><p>'+esc(answer)+'</p>'+action+'</div></div></div></article>';
   }).join("");
   $("helpCount").textContent=c.count+": "+shown.length;
   $("helpEmpty").hidden=shown.length>0;
+  if(animate&&rendered&&expanded&&motion()){
+    const nextHeight=results.getBoundingClientRect().height;
+    if(previousHeight>0&&Math.abs(previousHeight-nextHeight)>1)resultAnimation=results.animate([{height:previousHeight+"px",overflow:"hidden"},{height:nextHeight+"px",overflow:"hidden"}],{duration:440,easing:"cubic-bezier(.22,.7,.25,1)"});
+    const content=shown.length?list:$("helpEmpty");
+    contentAnimation=content.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:340,easing:"cubic-bezier(.22,.7,.25,1)"});
+  }
+  rendered=true;
 }
 function localize(){
   const c=t();
@@ -97,8 +127,26 @@ function localize(){
   document.title=c.title+" | Melody Voice Classroom";
   render();
 }
-filters.addEventListener("click",event=>{const button=event.target.closest("[data-category]");if(button){category=button.dataset.category;render();}});
-search.addEventListener("input",render);
-$("helpReset").addEventListener("click",()=>{category="all";search.value="";render();search.focus();});
+toggle.addEventListener("click",()=>setExpanded(!expanded));
+filters.addEventListener("click",event=>{
+  const button=event.target.closest("[data-category]");
+  if(!button)return;
+  const changed=category!==button.dataset.category;
+  category=button.dataset.category;
+  if(changed){openId=null;render({animate:true});}
+  setExpanded(true);
+});
+list.addEventListener("click",event=>{
+  const button=event.target.closest(".support-question");
+  if(!button)return;
+  resultAnimation?.cancel();contentAnimation?.cancel();
+  setAnswer(button.closest("[data-faq]").dataset.faq);
+});
+search.addEventListener("input",()=>{
+  openId=null;
+  render({animate:true});
+  if(search.value.trim())setExpanded(true);
+});
+$("helpReset").addEventListener("click",()=>{category="all";search.value="";openId=null;render({animate:true});setExpanded(true);search.focus();});
 window.addEventListener("classroom-language-change",localize);
-localize();
+localize();setExpanded(false);
