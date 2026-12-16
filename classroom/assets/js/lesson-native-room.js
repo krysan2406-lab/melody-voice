@@ -792,14 +792,24 @@ function cleanupAudioGraph() {
 }
 
 async function startLessonRoom() {
-  if (!lessonId) {
-    showError("Åpne et planlagt undervisningsrom fra kalenderen.");
-    return;
-  }
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
   if (!sessionData?.session?.user) {
     window.location.replace("./index.html");
+    return;
+  }
+
+  if (!lessonId) {
+    const { data: membership, error: membershipError } = await supabase
+      .from("studio_members").select("role")
+      .eq("user_id", sessionData.session.user.id)
+      .eq("role", "student").eq("status", "active").limit(1).maybeSingle();
+    if (membershipError) throw membershipError;
+    if (membership) {
+      window.location.replace("./student-lesson-room.html");
+      return;
+    }
+    showError("Åpne et planlagt undervisningsrom fra kalenderen.");
     return;
   }
 

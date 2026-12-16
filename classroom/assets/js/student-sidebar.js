@@ -32,6 +32,11 @@
     const links = [...shell.querySelectorAll('.sidebar .nav-link:not(.signout-link)')];
     const normalizePath = path => path.replace(/\/$/, '').replace(/\.html$/i, '');
     function updateCurrentLink() {
+      for (const link of links) {
+        if (link.getAttribute("aria-labelledby") === "student-nav-label-3") {
+          link.href = "./student-lesson-room.html";
+        }
+      }
       const page = normalizePath(location.pathname);
       const matches = links.filter(link => normalizePath(new URL(link.href).pathname) === page);
       const current = matches.find(link => new URL(link.href).hash === location.hash) ||
