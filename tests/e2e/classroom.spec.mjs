@@ -321,7 +321,7 @@ test('student settings use real-profile semantics and persist theme, language an
 });
 
 test('every student page references the same shared navigation icon set', async ({ request }) => {
-  const pages = ['dashboard','student-calendar','student-materials','student-messages','settings','help-support'];
+  const pages = ['dashboard','student-calendar','student-lesson-room','student-materials','student-messages','settings','help-support'];
   const expected = ['overview','calendar','lesson','materials','messages','settings','help','logout'];
   for (const page of pages) {
     const response = await request.get('/classroom/' + page + '.html');
@@ -482,4 +482,31 @@ test('student help center searches, filters, expands answers and localizes', asy
   await expect(toggle).toHaveAttribute('aria-expanded','true');
   await expect(faq).toHaveCount(2);
   await expect(page.locator('#helpEmail')).toHaveAttribute('href',/^mailto:melodyvoice.no@mail.com\?subject=/);
+});
+
+test('student teaching room selects current or next authorized online lesson', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-16T12:15:00Z'));
+  await page.route('**/student-auth-context.js*',route=>route.fulfill({contentType:'application/javascript',body:`export async function getStudentContext(){return {studentId:'student-test',studioId:'studio-test',userId:'user-test',timezone:'Europe/Oslo'}} export async function initializeStudentPage(){}`}));
+  await page.route('**/core/supabase-client.js*',route=>route.fulfill({contentType:'application/javascript',body:`const base={studio_id:'studio-test',student_profile_id:'student-test',subject:'voice',delivery_mode:'online',status:'scheduled',duration_minutes:30};
+     const rows=[{...base,id:'past',starts_at:'2026-12-16T10:00:00Z'},{...base,id:'cancelled',starts_at:'2026-12-16T12:00:00Z',status:'cancelled'},{...base,id:'physical',starts_at:'2026-12-16T12:00:00Z',delivery_mode:'in_person'},{...base,id:'current',starts_at:'2026-12-16T12:00:00Z',topic:'Current vocal lesson'},{...base,id:'next',starts_at:'2026-12-17T13:00:00Z',topic:'Next vocal lesson'},{...base,id:'other',student_profile_id:'other-student',starts_at:'2026-12-16T12:10:00Z'}];
+     window.__roomRows=rows;
+     export const supabase={from(table){const q={select(){return q},eq(){return q},neq(){return q},is(){return q},order(){return q},limit(){return q},range(){return Promise.resolve({data:table==='lessons'?rows:[],error:null})},then(resolve,reject){return Promise.resolve({data:[],count:0,error:null}).then(resolve,reject)}};return q},channel(){const q={on(){return q},subscribe(){return q}};return q},removeChannel(){}};`}));
+  await page.goto('/classroom/student-lesson-room.html');
+  const card=page.locator('#studentRoomCard');
+  await expect(card).toBeVisible();
+  await expect(card).toHaveAttribute('data-lesson-id','current');
+  await expect(page.locator('#roomLessonState')).toHaveText('Planlagt nå');
+  await expect(page.locator('#roomLessonTime')).toContainText('13:00');
+  await expect(page.locator('a[href="./student-lesson-room.html"]')).toHaveAttribute('aria-current','page');
+  await page.evaluate(()=>{window.__roomRows.find(row=>row.id==='current').status='cancelled';window.dispatchEvent(new Event('focus'));});
+  await expect(card).toHaveAttribute('data-lesson-id','next');
+  await expect(page.locator('#roomLessonState')).toHaveText('Neste nettundervisning');
+  await page.evaluate(()=>{window.__roomRows.find(row=>row.id==='next').status='cancelled';window.dispatchEvent(new Event('focus'));});
+  await expect(card).not.toBeVisible();
+  await expect(page.locator('#roomEmptyTitle')).toHaveText('Ingen kommende nettundervisning');
+  await page.evaluate(()=>{window.__roomRows.find(row=>row.id==='next').status='scheduled';window.dispatchEvent(new Event('focus'));});
+  await expect(card).toHaveAttribute('data-lesson-id','next');
+  await page.route('**/lesson.html?lesson_id=*',route=>route.fulfill({contentType:'text/html',body:'<title>Test room</title>'}));
+  await page.locator('#roomJoinButton').click();
+  await expect(page).toHaveURL(/lesson\.html\?lesson_id=next$/);
 });

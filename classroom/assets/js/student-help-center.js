@@ -60,7 +60,7 @@ const articles=[
   ["Сторінка не відкривається або зависає","Оновіть сторінку. Перевірте інтернет-з’єднання і спробуйте актуальну версію браузера. Закрийте зайві вкладки, якщо пристрій працює повільно, і увійдіть повторно. Якщо помилка залишається, напишіть підтримці, указавши сторінку й текст помилки.","помилка зависає браузер"],
   ["Страница не открывается или зависает","Обновите страницу. Проверьте интернет-соединение и попробуйте актуальную версию браузера. Закройте лишние вкладки, если устройство работает медленно, и войдите снова. Если ошибка остаётся, напишите в поддержку, указав страницу и текст ошибки.","ошибка зависает браузер"]]]
 ];
-const routes={calendar:"./student-calendar.html",library:"./student-materials.html",messages:"./student-messages.html",room:"./lesson.html",settings:"./settings.html",overview:"./dashboard.html"};
+const routes={calendar:"./student-calendar.html",library:"./student-materials.html",messages:"./student-messages.html",room:"./student-lesson-room.html",settings:"./settings.html",overview:"./dashboard.html"};
 const categories=["all","account","lessons","materials","messagesCat","technicalCat"];
 const $=id=>document.getElementById(id);
 const lang=()=>document.documentElement.lang.split("-")[0];

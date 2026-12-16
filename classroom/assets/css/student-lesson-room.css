@@ -1,0 +1,33 @@
+.student-room-entry{max-width:1100px;min-width:0}
+.student-room-entry [hidden]{display:none!important}
+.student-room-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.student-room-heading h1{margin:0;color:var(--ink);font:500 clamp(36px,4vw,58px)/1.05 'Cormorant Garamond',Georgia,serif;letter-spacing:-.035em}
+.student-room-heading h1 em{color:var(--bronze);font-style:normal}
+.student-room-calendar,.student-room-empty button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:5px;background:var(--white);color:var(--ink);font:600 12px Manrope,sans-serif;text-decoration:none;cursor:pointer;transition:background .3s,border-color .3s;white-space:nowrap}
+.student-room-calendar:hover,.student-room-empty button:hover{border-color:var(--bronze);background:var(--paper)}
+.student-room-card,.student-room-empty{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px;border:1px solid var(--line);border-radius:7px;background:var(--white);margin-bottom:20px;animation:student-room-enter .5s cubic-bezier(.22,.7,.25,1) both}
+.student-room-card-content,.student-room-empty{display:flex;align-items:center;gap:17px;min-width:0}
+.student-room-empty{justify-content:flex-start}
+.student-room-icon{display:grid;place-items:center;flex:0 0 54px;height:54px;border:1px solid var(--line);border-radius:50%;color:var(--bronze);background:var(--paper)}
+.student-room-icon svg,.student-room-details svg,#roomJoinButton svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.student-room-copy{min-width:0}
+.student-room-state{display:inline-block;color:var(--bronze-dark);font:600 11px Manrope,sans-serif;margin-bottom:6px}
+.student-room-state[data-current="true"]{color:var(--ink);background:var(--paper);padding:4px 8px;border-radius:4px}
+.student-room-copy h2,.student-room-empty h2{margin:0;color:var(--ink);font:500 32px/1.1 'Cormorant Garamond',Georgia,serif}
+.student-room-copy p,.student-room-empty p{margin:6px 0 0;color:var(--muted);font:12px/1.6 Manrope,sans-serif;overflow-wrap:anywhere}
+.student-room-details{display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;margin-top:14px;color:var(--ink);font:600 12px/1.4 Manrope,sans-serif}
+.student-room-details>span{display:inline-flex;gap:6px;align-items:center}
+.student-room-details svg{width:16px;height:16px;color:var(--bronze)}
+.student-room-action{display:grid;justify-items:end;gap:8px;flex:none;max-width:260px}
+#roomJoinButton{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:11px 15px;border:1px solid var(--bronze);border-radius:5px;color:#fffdfa;background:#907450;font:700 12px Manrope,sans-serif;cursor:pointer;transition:background .28s,transform .28s}
+#roomJoinButton:hover{background:#755d40;transform:translateY(-1px)}
+#roomJoinButton:disabled{opacity:.6;cursor:wait;transform:none}
+#roomJoinButton svg{width:18px;height:18px}
+.student-room-action p{margin:0;text-align:right;font:10px/1.6 Manrope,sans-serif;color:var(--muted)}
+.student-room-empty button{margin-top:12px}
+.student-room-notice{font:12px/1.6 Manrope,sans-serif;color:var(--ink);border-left:2px solid var(--bronze);padding-left:10px}
+.student-room-entry :is(button,a):focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
+@keyframes student-room-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:850px){.student-room-card{align-items:flex-start;flex-direction:column;gap:18px}.student-room-action{width:100%;max-width:none;justify-items:start}.student-room-action p{text-align:left}}
+@media(max-width:520px){.student-room-heading{align-items:flex-start;flex-direction:column;gap:10px}.student-room-card,.student-room-empty{padding:17px;gap:12px}.student-room-icon{flex-basis:42px;height:42px}.student-room-icon svg{width:21px;height:21px}#roomJoinButton{width:100%}}
+@media(prefers-reduced-motion:reduce){.student-room-card,.student-room-empty{animation:none}#roomJoinButton,.student-room-calendar,.student-room-empty button{transition:none}}
