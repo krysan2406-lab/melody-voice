@@ -133,3 +133,76 @@ body.student-lesson-open{overflow:hidden}
 .student-calendar-retry:hover{background:var(--bronze);color:#fff}
 
 .calendar-legend{display:flex;flex-wrap:wrap;gap:18px;padding-top:13px}.calendar-legend span{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.calendar-legend i{display:inline-block;width:8px;height:8px;border-radius:50%}.calendar-legend .legend-voice{background:#b99a6e}.calendar-legend .legend-piano{background:#9b91bc}.calendar-legend .legend-online{background:#8daac7}.calendar-legend .legend-physical{background:#8fa98a}.lesson-mode-icon{display:inline-block;width:13px;height:13px;vertical-align:middle;margin-left:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mode-online{color:#426b91}.mode-physical{color:#47734a}:root[data-theme="dark"] .mode-online{color:#8daac7}:root[data-theme="dark"] .mode-physical{color:#8fa98a}:root[data-theme="dark"] .calendar-event.subject-piano:not(.is-completed):not(.is-cancelled),:root[data-theme="dark"] .calendar-mini-event.subject-piano:not(.is-completed):not(.is-cancelled){background:#393342;color:#e7dff5;border-left-color:#9b91bc}.lesson-location-field[hidden]{display:none}
+
+/* Compact dashboard calendar — visual parity with the teacher overview. Dedicated calendar is unaffected. */
+.student-dashboard .student-calendar-overview{padding:19px 19px 16px;min-width:0}
+.student-overview-calendar-head{margin-bottom:12px}
+.student-overview-calendar-head h2{margin:0;color:var(--ink);font:500 26px/1.15 'Cormorant Garamond',Georgia,serif}
+.student-overview-calendar-head .student-calendar-subtitle{margin:4px 0 0;font-size:11px;line-height:1.45}
+.student-overview-calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.student-overview-calendar-period{display:grid;grid-template-columns:32px minmax(0,145px) 32px;align-items:center;gap:4px;max-width:100%}
+.student-overview-calendar-period h3{margin:0;min-width:0;color:var(--ink);font:500 19px/1.2 'Cormorant Garamond',Georgia,serif;text-align:center;text-transform:capitalize}
+.student-overview-calendar-period button,.student-overview-calendar-actions>.student-calendar-today{display:grid;place-items:center;min-height:32px;border:1px solid var(--line);background:#fffdfa;color:#8d7556;cursor:pointer;transition:background-color .28s ease,border-color .28s ease}
+.student-overview-calendar-period button{width:32px;height:32px;border-radius:50%;padding:0;color:var(--gold,#b99a70)}
+.student-overview-calendar-period button svg{width:15px;height:15px;display:block}
+.student-overview-calendar-actions>.student-calendar-today{height:32px;padding:0 10px;border-radius:4px;font-size:9px;font-weight:700}
+.student-overview-calendar-period button:hover,.student-overview-calendar-actions>.student-calendar-today:hover{border-color:#b99a70;background:#f4ede2}
+.student-overview-calendar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.student-overview-calendar-switch{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(48px,1fr));gap:3px;padding:4px;border:1px solid #e6dccd;border-radius:10px;background:#f5f0e8;box-shadow:inset 0 1px 2px rgba(62,48,31,.035)}
+.student-overview-calendar-switch::before{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 14px)/3);content:"";border:1px solid #e5d5bf;border-radius:7px;background:#fffdfa;box-shadow:0 2px 7px rgba(57,44,29,.075),0 1px 2px rgba(57,44,29,.035);transition:transform .42s cubic-bezier(.22,1,.36,1)}
+.student-overview-calendar-switch[data-view="week"]::before{transform:translateX(calc(100% + 3px))}
+.student-overview-calendar-switch[data-view="day"]::before{transform:translateX(calc(200% + 6px))}
+.student-overview-calendar-switch button{position:relative;z-index:1;display:grid;place-items:center;min-height:35px;padding:0 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:#8a765b;font:650 10px Manrope,sans-serif;cursor:pointer;transition:color .24s ease,transform .24s ease}
+.student-overview-calendar-switch button.is-active{color:#765a38}
+.student-overview-calendar-switch button:active{transform:scale(.97)}
+.student-overview-calendar-switch button:focus-visible,.student-overview-calendar-day:focus-visible,.student-overview-calendar-period button:focus-visible,.student-overview-calendar-lesson:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.student-overview-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.student-overview-calendar-grid[hidden],.student-overview-calendar-selection[hidden]{display:none}
+.student-overview-calendar-weekday{text-align:center;color:#a09280;font-size:8px;font-weight:700;letter-spacing:.12em;padding:5px 1px;text-transform:uppercase}
+.student-overview-calendar-day{display:flex;min-width:0;min-height:49px;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 1px;border:1px solid transparent;border-radius:5px;background:#fbf9f5;color:var(--ink);cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.student-overview-calendar-day:hover{border-color:#d7c3a7;background:#f4ede2;transform:translateY(-1px)}
+.student-overview-calendar-number{font-size:11px;font-weight:600}
+.student-overview-calendar-meta{display:flex;align-items:center;justify-content:center;gap:4px;min-height:8px;color:#90744f;font-size:8px}
+.student-overview-calendar-meta i{width:5px;height:5px;border-radius:50%;background:#ae8d62}
+.student-overview-calendar-meta small{font-size:inherit}
+.student-overview-calendar-day.is-outside{opacity:.35;background:transparent}
+.student-overview-calendar-day.is-today{border-color:#cbb28f}
+.student-overview-calendar-day.is-selected{opacity:1;border-color:#a98a60;background:#f0e6d7;box-shadow:inset 0 0 0 1px rgba(169,138,96,.12)}
+.student-overview-calendar-day.is-selected .student-overview-calendar-number{color:#765a38}
+.student-overview-calendar-selection{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
+.student-overview-calendar-selection-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px}
+.student-overview-calendar-selection-head .eyebrow{margin:0 0 3px}
+.student-overview-calendar-selection-head h3{margin:0;color:var(--ink);font:500 20px 'Cormorant Garamond',Georgia,serif;text-transform:capitalize}
+.student-overview-calendar-selection-head>span{color:#947b5a;font-size:8px;font-weight:700;letter-spacing:.1em;white-space:nowrap}
+.student-overview-calendar-lessons{display:grid;gap:6px}
+.student-overview-calendar-lesson{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:9px 11px;border:1px solid #eee5d8;border-radius:4px;background:#faf7f1;text-align:left;cursor:pointer;transition:background .18s,border-color .18s}
+.student-overview-calendar-lesson:hover{border-color:#cdb897;background:#f3eadc}
+.student-overview-calendar-lesson time{width:42px;flex:0 0 42px;color:#897454;font-size:10px;font-weight:700}
+.student-overview-calendar-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#ae8d62}
+.student-overview-calendar-lesson.is-piano .student-overview-calendar-dot{background:#9a91b7}
+.student-overview-calendar-lesson.is-cancelled .student-overview-calendar-dot{background:#b78b7b}
+.student-overview-calendar-lesson.is-completed .student-overview-calendar-dot{background:#8b9c83}
+.student-overview-calendar-lesson-copy{display:grid;min-width:0;gap:1px}
+.student-overview-calendar-lesson-copy strong{overflow:hidden;color:var(--ink);font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.student-overview-calendar-lesson-copy small{color:var(--muted);font-size:8px;overflow-wrap:anywhere}
+.student-overview-calendar-duration{margin-left:auto;color:#8d7556;font-size:8px;white-space:nowrap}
+.student-overview-calendar-empty{margin:0;padding:12px 2px;color:var(--muted);font-size:10px}
+:root[data-theme="dark"] .student-overview-calendar-period button,:root[data-theme="dark"] .student-overview-calendar-actions>.student-calendar-today,:root[data-theme="dark"] .student-overview-calendar-switch{border-color:#51483b;background:#211f1b;color:#d6c4a9}
+:root[data-theme="dark"] .student-overview-calendar-period button:hover,:root[data-theme="dark"] .student-overview-calendar-actions>.student-calendar-today:hover{border-color:#9b805d;background:#40382e}
+:root[data-theme="dark"] .student-overview-calendar-switch::before{background:#44392b;border-color:#786447;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+:root[data-theme="dark"] .student-overview-calendar-switch button{color:#c0b4a3}
+:root[data-theme="dark"] .student-overview-calendar-switch button.is-active{color:#f0e4d2}
+:root[data-theme="dark"] .student-overview-calendar-weekday{color:#a99d8d}
+:root[data-theme="dark"] .student-overview-calendar-day{border-color:#484137;background:#332f29;color:#e8dfd2}
+:root[data-theme="dark"] .student-overview-calendar-day:hover{border-color:#9b805d;background:#40382e}
+:root[data-theme="dark"] .student-overview-calendar-day.is-outside{border-color:transparent;background:transparent;color:#8e8579}
+:root[data-theme="dark"] .student-overview-calendar-day.is-today{border-color:#b89a72}
+:root[data-theme="dark"] .student-overview-calendar-day.is-selected{border-color:#b89a72;background:#514332}
+:root[data-theme="dark"] .student-overview-calendar-day.is-selected .student-overview-calendar-number{color:#f5e8d5}
+:root[data-theme="dark"] .student-overview-calendar-meta,:root[data-theme="dark"] .student-overview-calendar-selection-head>span,:root[data-theme="dark"] .student-overview-calendar-duration{color:#c1a27a}
+:root[data-theme="dark"] .student-overview-calendar-lesson{border-color:rgba(197,167,125,.24);background:linear-gradient(110deg,#302c26,#292621)}
+:root[data-theme="dark"] .student-overview-calendar-lesson:hover{border-color:rgba(197,167,125,.52);background:#3a3329}
+:root[data-theme="dark"] .student-overview-calendar-lesson time{color:#d0b58d}
+@media(max-width:720px){.student-dashboard .student-calendar-overview{padding:15px 12px}.student-overview-calendar-grid{gap:3px}.student-overview-calendar-day{min-height:42px}.student-overview-calendar-switch button{min-height:33px;padding:0 7px}.student-overview-calendar-period h3{font-size:18px}.student-overview-calendar-lesson{gap:7px;padding:8px}.student-overview-calendar-duration{font-size:7px}}
+@media(max-width:380px){.student-overview-calendar-lesson{flex-wrap:wrap}.student-overview-calendar-duration{margin-left:49px}.student-overview-calendar-weekday{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.student-overview-calendar-switch::before,.student-overview-calendar-switch button,.student-overview-calendar-day,.student-overview-calendar-lesson{transition:none}}

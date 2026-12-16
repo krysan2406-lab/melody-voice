@@ -16,7 +16,7 @@
   <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261216-msg1">
-  <link rel="stylesheet" href="./assets/css/student-calendar.css?v=85a72ce8620a">
+  <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261216-overview1">
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=0d8c047387ff">
   <style>
     body.student-dashboard[data-student-access-denied="true"] .sidebar,
@@ -149,17 +149,27 @@
         </section>
 
         <section class="dashboard-grid">
-          <article class="panel calendar-panel student-calendar-panel search-item" id="calendar" data-search="kalender ukeplan time sangtime timeplan">
-            <div class="student-calendar-heading">
-              <div><p class="eyebrow">PLANLEGGING</p><h2>Min kalender</h2><p class="student-calendar-subtitle">Alle undervisningstimene dine med læreren din, samlet på ett sted.</p></div>
-              <div class="student-calendar-controls">
-                <div class="student-calendar-month-control"><button type="button" id="studentCalendarPrev" aria-label="Forrige periode">‹</button><strong id="studentCalendarHeading">Desember 2026</strong><button type="button" id="studentCalendarNext" aria-label="Neste periode">›</button></div>
+          <article class="panel calendar-panel student-calendar-panel student-calendar-overview search-item" id="calendar" data-search="kalender ukeplan time sangtime timeplan">
+            <div class="student-overview-calendar-head">
+              <h2>Min kalender</h2>
+              <p class="student-calendar-subtitle">Alle undervisningstimene dine med læreren din, samlet på ett sted.</p>
+            </div>
+            <div class="student-overview-calendar-toolbar">
+              <div class="student-overview-calendar-period">
+                <button type="button" id="studentCalendarPrev" aria-label="Forrige periode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                <h3 id="studentCalendarHeading" aria-live="polite">Desember 2026</h3>
+                <button type="button" id="studentCalendarNext" aria-label="Neste periode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+              </div>
+              <div class="student-overview-calendar-actions">
                 <button type="button" class="student-calendar-today" id="studentCalendarToday">I dag</button>
-                <div class="student-calendar-view-switch" role="group" aria-label="Kalendervisning"><button type="button" data-student-view="month" aria-pressed="true">Måned</button><button type="button" data-student-view="week" aria-pressed="false">Uke</button><button type="button" data-student-view="day" aria-pressed="false">Dag</button></div>
+                <div class="student-overview-calendar-switch" role="group" aria-label="Kalendervisning" data-view="month"><button type="button" data-student-view="month" class="is-active" aria-pressed="true">Måned</button><button type="button" data-student-view="week" aria-pressed="false">Uke</button><button type="button" data-student-view="day" aria-pressed="false">Dag</button></div>
               </div>
             </div>
             <div class="student-calendar-grid" id="studentCalendarGrid" aria-live="polite"></div>
-            <div class="student-calendar-footer"><span><i></i>Undervisning med læreren din</span><span id="studentCalendarCount">0 TIMER</span></div>
+            <section class="student-overview-calendar-selection" id="studentCalendarSelection" hidden>
+              <div class="student-overview-calendar-selection-head"><div><p class="eyebrow">VALGT DAG</p><h3 id="studentCalendarSelectedLabel">Undervisning</h3></div><span id="studentCalendarCount">—</span></div>
+              <div class="student-overview-calendar-lessons" id="studentCalendarSelectedLessons" aria-live="polite"></div>
+            </section>
           </article>
           <div class="student-lesson-dialog" id="studentLessonDialog" hidden>
             <button type="button" class="student-lesson-backdrop" data-close-student-lesson aria-label="Lukk detaljer"></button>
@@ -307,7 +317,7 @@
 (()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('sidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceStudentSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{saved=!shell.classList.contains('sidebar-is-collapsed');try{localStorage.setItem(key,saved?'1':'0')}catch{}apply(saved)});window.addEventListener('resize',()=>apply(saved));})();
 </script>
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-3"></script>
-  <script type="module" src="./assets/js/student-calendar-live.js?v=20261215-jsref1"></script>
+  <script type="module" src="./assets/js/student-calendar-live.js?v=20261216-overview1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261216-msg1"></script>
 </body>

@@ -12,6 +12,9 @@ const heading = $("#studentCalendarHeading");
 const count = $("#studentCalendarCount");
 const detailDialog = $("#studentLessonDialog");
 const detailHost = $("#studentLessonDetails");
+const overviewSelection = $("#studentCalendarSelection");
+const overviewLessons = $("#studentCalendarSelectedLessons");
+const overviewSwitch = $(".student-overview-calendar-switch");
 
 const state = {
   student: null,
@@ -113,6 +116,8 @@ function showCalendarError(message) {
   document.body.dataset.studentCalendarError = "true";
   if (!grid) return;
 
+  grid.hidden = false;
+  if (overviewSelection) overviewSelection.hidden = true;
   grid.className = "student-calendar-grid day-view";
   const panel = document.createElement("div");
   panel.className = "student-calendar-empty student-calendar-error";
@@ -521,6 +526,56 @@ function renderDay() {
   </div>`;
 }
 
+// The dashboard mirrors the teacher's compact calendar without sharing teacher permissions or data.
+function renderOverviewCalendar() {
+  const key = dateKey(state.cursor);
+  const [year, month] = key.split("-").map(Number);
+  const firstKey = key.slice(0, 7) + "-01";
+  const firstOffset = weekdayOffset(firstKey);
+  const monthDays = new Date(Date.UTC(year, month, 0, 12)).getUTCDate();
+  const start = state.view === "week" ? weekStart(key) : addDays(firstKey, -firstOffset);
+  const visibleCount = state.view === "week" ? 7 : Math.ceil((firstOffset + monthDays) / 7) * 7;
+  const today = dateKey(new Date());
+  const selected = state.selectedDate;
+  grid.hidden = state.view === "day";
+  grid.className = "student-calendar-grid student-overview-calendar-grid";
+
+  if (!grid.hidden) {
+    const days = weekdayNames().map(day => `<span class="student-overview-calendar-weekday">${escapeHtml(day)}</span>`).join("");
+    const buttons = Array.from({ length: visibleCount }, (_, index) => {
+      const date = addDays(start, index);
+      const lessons = lessonsFor(date);
+      const outside = state.view === "month" && date.slice(0, 7) !== firstKey.slice(0, 7);
+      const classes = ["student-overview-calendar-day", date === selected ? "is-selected" : "", date === today ? "is-today" : "", outside ? "is-outside" : ""].filter(Boolean).join(" ");
+      const dayLabel = formatDateKey(date, { weekday: "long", day: "numeric", month: "long" });
+      const lessonCount = window.classroomTranslateText?.(lessons.length + (lessons.length === 1 ? " TIME" : " TIMER")) || String(lessons.length);
+      return `<button type="button" class="${classes}" data-student-date="${date}" aria-pressed="${date === selected}" aria-label="${escapeHtml(dayLabel + ", " + lessonCount)}">
+        <span class="student-overview-calendar-number">${Number(date.slice(-2))}</span>
+        <span class="student-overview-calendar-meta">${lessons.length ? `<i aria-hidden="true"></i><small>${lessons.length}</small>` : ""}</span>
+      </button>`;
+    }).join("");
+    grid.innerHTML = days + buttons;
+  } else {
+    grid.replaceChildren();
+  }
+
+  const selectedLabel = $("#studentCalendarSelectedLabel");
+  if (selectedLabel) selectedLabel.textContent = formatDateKey(selected, { weekday: "long", day: "numeric", month: "long" });
+  const lessons = lessonsFor(selected);
+  if (count) count.textContent = lessons.length + (lessons.length === 1 ? " TIME" : " TIMER");
+  if (overviewLessons) {
+    overviewLessons.innerHTML = lessons.length ? lessons.map(lesson => `<button type="button" class="student-overview-calendar-lesson ${lessonClasses(lesson)}" data-student-event="${escapeHtml(lesson.id)}">
+      <time>${escapeHtml(lesson.time)}</time><span class="student-overview-calendar-dot" aria-hidden="true"></span>
+      <span class="student-overview-calendar-lesson-copy"><strong>${escapeHtml(subjectLabel(lesson.subject))}</strong><small>${escapeHtml(lesson.topic || "Undervisningstime")} · ${escapeHtml(statusLabel(lesson.status))}</small></span>
+      <span class="student-overview-calendar-duration">${escapeHtml(lesson.time)}–${escapeHtml(formatTime(lesson.endAt))} ${modeIcon(lesson.delivery_mode)}</span>
+    </button>`).join("") : '<p class="student-overview-calendar-empty">Ingen undervisning denne dagen</p>';
+  }
+  overviewSelection.hidden = false;
+  if (overviewSwitch) overviewSwitch.dataset.view = state.view;
+  if (state.view === "week") heading.textContent = formatDateKey(start, { day: "numeric", month: "short" }) + " – " + formatDateKey(addDays(start, 6), { day: "numeric", month: "short", year: "numeric" });
+  if (state.view === "day") heading.textContent = formatDateKey(selected, { day: "numeric", month: "short", year: "numeric" });
+}
+
 function render() {
   if (!grid || !heading) return;
   const cursorKey = dateKey(state.cursor);
@@ -530,14 +585,18 @@ function render() {
   const monthLabel = $("#studentCalendarMonthLabel");
   if (monthLabel) monthLabel.textContent = title;
 
-  if (state.view === "month") renderMonth();
-  else if (state.view === "week") renderWeek();
-  else renderDay();
+  if (overviewSelection) {
+    renderOverviewCalendar();
+  } else {
+    if (state.view === "month") renderMonth();
+    else if (state.view === "week") renderWeek();
+    else renderDay();
 
-  const upcoming = state.lessons.filter((lesson) =>
-    lesson.status === "scheduled" && new Date(lesson.starts_at).getTime() >= Date.now()
-  ).length;
-  if (count) count.textContent = `${String(upcoming)} TIMER`;
+    const upcoming = state.lessons.filter((lesson) =>
+      lesson.status === "scheduled" && new Date(lesson.starts_at).getTime() >= Date.now()
+    ).length;
+    if (count) count.textContent = `${String(upcoming)} TIMER`;
+  }
 
   document.querySelectorAll("[data-student-view]").forEach((button) => {
     const active = button.dataset.studentView === state.view;
@@ -633,9 +692,14 @@ function bindControls() {
     if (day) {
       state.selectedDate = day.dataset.studentDate;
       state.cursor = dateFromKey(state.selectedDate);
-      state.view = "day";
+      if (!overviewSelection) state.view = "day";
       render();
     }
+  });
+
+  overviewLessons?.addEventListener("click", (event) => {
+    const lesson = event.target.closest("[data-student-event]");
+    if (lesson) openLessonDetail(lesson.dataset.studentEvent);
   });
 
   $("#studentLessonNotificationList")?.addEventListener("click", (event) => {

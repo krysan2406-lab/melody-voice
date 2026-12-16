@@ -83,3 +83,41 @@ test('student calendar redirects when session is missing (mock auth)', async ({ 
   await page.goto('/classroom/student-calendar.html');
   await expect(page).toHaveURL(/\/classroom\/student-login\.html/);
 });
+
+
+test('student dashboard compact calendar shows selected lessons without leaving month or week', async ({ page }) => {
+  await page.route('**/student-auth-context.js*', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `export async function getStudentContext() { return { student: { id: 'student-test' }, studentId: 'student-test', studioId: 'studio-test', userId: 'user-test', studioName: 'Test Studio', timezone: 'Europe/Oslo' }; }
+      export async function initializeStudentPage() {}`
+  }));
+  await page.route('**/core/supabase-client.js*', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `const lesson = { id: 'lesson-test', student_profile_id: 'student-test', subject: 'voice', starts_at: new Date().toISOString(), duration_minutes: 30, delivery_mode: 'online', topic: 'Test lesson', status: 'scheduled' };
+      export const supabase = { from(table) {
+        const rows = table === 'lessons' ? [lesson] : [];
+        const q = { select(){return q}, eq(){return q}, neq(){return q}, is(){return q}, order(){return q}, limit(){return q}, range(){return Promise.resolve({data:rows,error:null})}, maybeSingle(){return Promise.resolve({data:null,error:null})}, then(resolve,reject){return Promise.resolve({data:rows,count:0,error:null}).then(resolve,reject)} };
+        return q;
+      }, channel(){const channel = { on(){return channel}, subscribe(){return channel} }; return channel;}, removeChannel(){} };`
+  }));
+  await page.goto('/classroom/dashboard.html');
+  const overview = page.locator('#studentCalendarGrid');
+  const selection = page.locator('#studentCalendarSelection');
+  await expect(selection).toBeVisible();
+  await expect(overview.locator('.student-overview-calendar-day.is-today')).toHaveAttribute('aria-pressed', 'true');
+  await expect(selection.locator('[data-student-event="lesson-test"]')).toBeVisible();
+  await expect(page.locator('#studentCalendarCount')).toHaveText('1 TIME');
+  await overview.locator('.student-overview-calendar-day:not(.is-today):not(.is-outside)').first().click();
+  await expect(page.locator('[data-student-view="month"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#studentCalendarCount')).toHaveText('0 TIMER');
+  await page.locator('#studentCalendarToday').click();
+  await selection.locator('[data-student-event="lesson-test"]').click();
+  await expect(page.locator('#studentLessonDialog')).toBeVisible();
+  await expect(page.locator('#studentLessonTitle')).toHaveText('Test lesson');
+  await page.locator('.student-lesson-close').click();
+  await page.locator('[data-student-view="week"]').click();
+  await expect(overview.locator('.student-overview-calendar-day')).toHaveCount(7);
+  await page.locator('[data-student-view="day"]').click();
+  await expect(overview).toBeHidden();
+  await expect(selection.locator('[data-student-event="lesson-test"]')).toBeVisible();
+});
