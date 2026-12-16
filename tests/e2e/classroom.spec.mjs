@@ -88,7 +88,7 @@ test('student calendar redirects when session is missing (mock auth)', async ({ 
 test('student dashboard compact calendar shows selected lessons without leaving month or week', async ({ page }) => {
   await page.route('**/student-auth-context.js*', route => route.fulfill({
     contentType: 'application/javascript',
-    body: `export async function getStudentContext() { return { student: { id: 'student-test' }, studentId: 'student-test', studioId: 'studio-test', userId: 'user-test', studioName: 'Test Studio', timezone: 'Europe/Oslo' }; }
+    body: `export async function getStudentContext() { return { student: { id: 'student-test' }, studentId: 'student-test', studioId: 'studio-test', userId: 'user-test', name: 'Test Student', studioName: 'Test Studio', timezone: 'Europe/Oslo' }; }
       export async function initializeStudentPage() {}`
   }));
   await page.route('**/core/supabase-client.js*', route => route.fulfill({
@@ -182,6 +182,26 @@ test('student dashboard compact calendar shows selected lessons without leaving 
   await sidebar.locator('a[href="#overview"]').click();
   await expect(sidebar.locator('.nav-link.is-active')).toHaveCount(1);
   await expect(sidebar.locator('a[href="#overview"]')).toHaveAttribute('aria-current','page');
+  // The greeting changes at the same Oslo-local times as the teacher dashboard.
+  const greeting = page.locator('#studentGreeting');
+  await expect(page.locator('.welcome-row .eyebrow')).toHaveCount(0);
+  for (const [time, expected] of [
+    ['2026-12-16T03:59:00Z','God natt, Test'],
+    ['2026-12-16T04:00:00Z','God morgen, Test'],
+    ['2026-12-16T10:00:00Z','God dag, Test'],
+    ['2026-12-16T16:00:00Z','God kveld, Test'],
+    ['2026-12-16T21:00:00Z','God natt, Test']
+  ]) {
+    await page.clock.setFixedTime(new Date(time));
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(greeting).toHaveText(expected);
+  }
+  await page.locator('.language-trigger').click();
+  await page.locator('.language-menu [data-lang="uk"]').click();
+  await expect(greeting).toHaveText('Доброї ночі, Test');
+  await page.locator('.language-trigger').click();
+  await page.locator('.language-menu [data-lang="ru"]').click();
+  await expect(greeting).toHaveText('Доброй ночи, Test');
 });
 
 
