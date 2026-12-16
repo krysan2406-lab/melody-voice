@@ -28,7 +28,7 @@
     }
     apply();
     // Derive the current page from the URL, never from a clicked/transient item.
-    // This also preserves the correct menu item for a direct practice deep link.
+    // A dashboard deep link without a dedicated menu item still selects Oversikt.
     const links = [...shell.querySelectorAll('.sidebar .nav-link:not(.signout-link)')];
     const normalizePath = path => path.replace(/\/$/, '').replace(/\.html$/i, '');
     function updateCurrentLink() {
@@ -42,7 +42,7 @@
       for (const link of links) {
         const selected = link === current;
         link.classList.toggle('is-active', selected);
-        if (selected) link.setAttribute('aria-current', new URL(link.href).hash === '#practice' ? 'location' : 'page');
+        if (selected) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       }
     }

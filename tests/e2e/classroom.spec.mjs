@@ -165,15 +165,16 @@ test('student dashboard compact calendar shows selected lessons without leaving 
   await expect(label).toHaveCSS('opacity', '1');
   await expect(toggle.locator('path')).toHaveAttribute('d', 'm15 5-7 7 7 7');
   const icons = sidebar.locator('.student-nav-icon');
-  await expect(icons).toHaveCount(9);
+  await expect(icons).toHaveCount(8);
   await expect.poll(() => icons.evaluateAll(nodes => nodes.every(icon => icon.getBBox().width > 0))).toBe(true);
   const geometry = await icons.evaluateAll(nodes => nodes.map(icon => {
     const box = icon.getBBox();
     return [box.x, box.y, box.width, box.height];
   }));
-  await sidebar.locator('a[href="./dashboard.html#practice"]').click();
+  await expect(sidebar.locator('a[href="./dashboard.html#practice"]')).toHaveCount(0);
+  await page.evaluate(() => { location.hash = 'practice'; });
   await expect(sidebar.locator('.nav-link.is-active')).toHaveCount(1);
-  await expect(sidebar.locator('a[href="./dashboard.html#practice"]')).toHaveAttribute('aria-current','location');
+  await expect(sidebar.locator('a[href="#overview"]')).toHaveAttribute('aria-current','page');
   expect(await icons.evaluateAll(nodes => nodes.map(icon => {
     const box = icon.getBBox();
     return [box.x, box.y, box.width, box.height];
@@ -269,7 +270,7 @@ test('student settings use real-profile semantics and persist theme, language an
 
 test('every student page references the same shared navigation icon set', async ({ request }) => {
   const pages = ['dashboard','student-calendar','student-materials','student-messages','settings','help-support'];
-  const expected = ['overview','calendar','lesson','materials','practice','messages','settings','help','logout'];
+  const expected = ['overview','calendar','lesson','materials','messages','settings','help','logout'];
   for (const page of pages) {
     const response = await request.get('/classroom/' + page + '.html');
     expect(response.ok()).toBeTruthy();
