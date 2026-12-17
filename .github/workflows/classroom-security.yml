@@ -1,0 +1,73 @@
+name: Classroom security
+
+on:
+  push:
+    branches: [classroom-dev]
+  pull_request:
+    branches: [classroom-dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: classroom-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    if: github.ref_name == 'classroom-dev' || github.base_ref == 'classroom-dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install verified Gitleaks release
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            --output "$archive"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan branch history for credentials (redacted)
+        run: '"$RUNNER_TEMP/gitleaks" git --log-opts="HEAD" --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 .'
+      - name: Scan checked-out files (redacted)
+        run: '"$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 .'
+
+  frontend-regressions:
+    if: github.ref_name == 'classroom-dev' || github.base_ref == 'classroom-dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: node --test tests/frontend-security.test.mjs tests/backup-verification.test.mjs
+
+  codeql:
+    if: github.ref_name == 'classroom-dev' || github.base_ref == 'classroom-dev'
+    permissions:
+      contents: read
+      security-events: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          category: /language:javascript-typescript

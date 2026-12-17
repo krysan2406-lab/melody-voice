@@ -11,3 +11,17 @@ build/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Private database exports and local credentials (never commit these)
+.env
+.env.*
+!.env.example
+backups/
+backup-manifest.json
+roles.sql
+schema.sql
+data.sql
+history_schema.sql
+history_data.sql
+*.dump
+*.sql.gz
