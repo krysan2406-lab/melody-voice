@@ -4,14 +4,15 @@ import {fairTimeBalances,fairTimeMinutes} from "./core/fair-time.js?v=20261217-f
 const root=document.querySelector("[data-fair-overview]");
 const teacher=root?.dataset.fairOverview==="teacher";
 const words={
+ en:["Lesson time","Time owed","History","No recorded time yet.","Scheduled","Confirmed","Time owed","Made up","Extra","Confirm in-person lesson","Minutes","Confirm","Waiting for matching confirmation.","Time confirmed by both participants.","Could not load lesson time. Please try again.","Not confirmed","Voice","Piano","Refresh","Recording in progress"],
  no:["Undervisningstid","Tid til gode","Historikk","Ingen registrert tid ennå.","Avtalt","Bekreftet","Til gode","Kompensert","Ekstra","Bekreft fysisk time","Minutter","Bekreft","Venter på samsvarende bekreftelse.","Tiden er bekreftet av begge.","Kunne ikke hente undervisningstid. Prøv igjen.","Ikke bekreftet","Vokal","Piano","Oppdater","Under registrering"],
  uk:["Навчальний час","Залишок до компенсації","Історія","Поки немає облікованого часу.","Заплановано","Підтверджено","До компенсації","Компенсовано","Додатково","Підтвердити очний урок","Хвилини","Підтвердити","Очікується однакове підтвердження.","Час підтверджено обома.","Не вдалося отримати навчальний час. Спробуйте ще.","Не підтверджено","Вокал","Фортепіано","Оновити","Облік триває"],
  ru:["Учебное время","Остаток к компенсации","История","Пока нет учтённого времени.","Запланировано","Подтверждено","К компенсации","Компенсировано","Дополнительно","Подтвердить очное занятие","Минуты","Подтвердить","Ожидается совпадающее подтверждение.","Время подтверждено обоими.","Не удалось загрузить учебное время. Попробуйте ещё.","Не подтверждено","Вокал","Фортепиано","Обновить","На регистрации"]
 };
 const t=i=>(words[document.documentElement.lang]||words.no)[i];
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;n.setAttribute("data-no-i18n","");return n;};
-const fmt=ms=>fairTimeMinutes(ms)+" "+(document.documentElement.lang==="no"?"min":"хв".replace("хв",document.documentElement.lang==="ru"?"мин":"хв"));
-const date=s=>new Intl.DateTimeFormat(document.documentElement.lang==="uk"?"uk-UA":document.documentElement.lang==="ru"?"ru-RU":"nb-NO",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Oslo"}).format(new Date(s));
+const fmt=ms=>fairTimeMinutes(ms)+" "+(document.documentElement.lang==="no"||document.documentElement.lang==="en"?"min":"хв".replace("хв",document.documentElement.lang==="ru"?"мин":"хв"));
+const date=s=>new Intl.DateTimeFormat(document.documentElement.lang==="en"?"en-GB":document.documentElement.lang==="uk"?"uk-UA":document.documentElement.lang==="ru"?"ru-RU":"nb-NO",{dateStyle:"medium",timeStyle:"short",timeZone:"Europe/Oslo"}).format(new Date(s));
 let busy=false, context=null, snapshot=null;
 function render(){
  if(!snapshot||!root)return;
