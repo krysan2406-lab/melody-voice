@@ -510,3 +510,27 @@ test('student teaching room selects current or next authorized online lesson', a
   await page.locator('#roomJoinButton').click();
   await expect(page).toHaveURL(/lesson\.html\?lesson_id=next$/);
 });
+
+
+test('login role choice is clear, responsive and localized', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/classroom/login.html');
+  const roles = page.locator('.login-choice-link');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toContainText('Velkommen til Classroom');
+  await expect(roles).toHaveCount(2);
+  await expect(roles.nth(0)).toHaveAttribute('href', './student-login.html');
+  await expect(roles.nth(1)).toHaveAttribute('href', './account.html');
+  const desktop = await roles.evaluateAll(elements => elements.map(e => e.getBoundingClientRect().top));
+  expect(Math.abs(desktop[0] - desktop[1])).toBeLessThan(2);
+  await page.locator('.language-trigger').click();
+  await page.locator('.language-menu [data-lang="uk"]').click();
+  await expect(page.locator('h1')).toContainText('Ласкаво просимо до Classroom');
+  await expect(roles.nth(0)).toContainText('Я учень');
+  await page.setViewportSize({ width: 320, height: 740 });
+  const mobile = await roles.evaluateAll(elements => elements.map(e => e.getBoundingClientRect().top));
+  expect(mobile[1]).toBeGreaterThan(mobile[0]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await roles.nth(0).click();
+  await expect(page).toHaveURL(/\/classroom\/student-login\.html/);
+});
