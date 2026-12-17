@@ -11,12 +11,12 @@ test.beforeEach(async({page})=>{
 test("all active Classroom pages load the selected language, including student login",async({page})=>{
   test.setTimeout(120000);
   await page.goto("/classroom/index.html");
-  for(const lang of ["no","uk","ru"]){
+  for(const lang of ["no","uk","ru","en"]){
     await page.evaluate(lang=>localStorage.setItem("melodyVoiceLanguage",lang),lang);
     for(const file of fs.readdirSync("classroom").filter(name=>name.endsWith(".html")&&name!=="lesson-native-prototype.html")){
       await page.goto("/classroom/"+file);
       await expect(page.locator("html"),file).toHaveAttribute("lang",lang);
-      expect(await page.evaluate(()=>window.classroomTranslateText("Velg kamera")),file).toBe({no:"Velg kamera",uk:"Вибрати камеру",ru:"Выбрать камеру"}[lang]);
+      expect(await page.evaluate(()=>window.classroomTranslateText("Velg kamera")),file).toBe({no:"Velg kamera",en:"Choose camera",uk:"Вибрати камеру",ru:"Выбрать камеру"}[lang]);
     }
   }
 });

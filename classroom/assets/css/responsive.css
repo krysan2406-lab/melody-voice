@@ -181,7 +181,7 @@
   #lesson-workspace-frame[data-room-shell="compact"] { max-width:100%; min-width:0; }
   #lesson-workspace-frame[data-room-shell="compact"] .workspace-callbar { gap:5px!important; }
   #lesson-workspace-frame[data-room-shell="compact"] .workspace-call-status { flex:1 1 100%; order:4; min-height:20px; }
-  #lesson-workspace-frame[data-room-shell="compact"] #jitsi-container[data-room-grid][data-layout]>#lesson-tools-toolbar { flex-wrap:wrap!important; }
+  #lesson-workspace-frame[data-room-shell="compact"] #jitsi-container[data-room-grid][data-layout]>#lesson-tools-toolbar { flex-wrap:wrap!important; padding-block:3px!important; }
   #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker,
   #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle,
   #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.lesson-toolbar-tool { height:44px!important; min-height:44px!important; max-height:44px!important; }
@@ -291,3 +291,51 @@
 }
 
 [data-teacher-avatar] { display:grid!important; place-items:center; color:#f8f2e9; background:#4b4033; font:600 13px Manrope, sans-serif; }
+
+/* Let long localized headings wrap inside their own flex/grid tracks. */
+:is(.privacy-shell,.student-login-card,.account-card,.subscription-wrap,.teacher-settings-wrap,.student-library-heading,.students-summary-card) {
+  overflow-wrap:anywhere;
+}
+.app-shell :is(.teacher-settings-heading,.teacher-settings-card-head,.subscription-detail-head,.student-library-heading,.history-toggle,.teacher-calendar-overview-head,.teacher-calendar-selection-heading)>:is(div,span,h1) {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.app-shell .history-toggle>span:nth-child(2) { grid-template-columns:minmax(0,1fr); }
+.app-shell .students-table-wrap { position:relative; contain:inline-size; }
+.app-shell .subscription-detail-grid>*,
+.app-shell .subscription-faq-card>* { min-width:0; }
+.app-shell .teacher-calendar-overview-head { flex-wrap:wrap; }
+.app-shell .teacher-calendar-overview-head>div { flex:1 1 230px; }
+#teacherCalendarOverview .teacher-calendar-period h3 { white-space:normal; overflow-wrap:anywhere; }
+@media(max-width:720px) {
+  .privacy-page .public-header,.invite-topline,.account-card .account-switch { flex-wrap:wrap; gap:8px; }
+  .privacy-page .privacy-main h1,.account-card h1,.student-login-card h1 { font-size:clamp(26px,7.6vw,38px); }
+  .app-shell .teacher-settings-heading h1 { font-size:clamp(27px,8vw,42px); }
+  .app-shell .teacher-settings-card-head h2,.app-shell .history-toggle strong { font-size:clamp(21px,6vw,28px); }
+  .app-shell .teacher-settings-heading { flex-wrap:wrap; gap:10px; }
+  .app-shell .teacher-settings-card-head .settings-card-icon { flex:none; }
+  .app-shell .teacher-settings-nav a { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+  .app-shell .subscription-detail-grid,.app-shell .subscription-faq-card { grid-template-columns:minmax(0,1fr); }
+  .app-shell .subscription-detail-card { padding:16px; }
+  .app-shell .history-panel { padding:14px; }
+  .app-shell .history-toggle { gap:8px; }
+  #teacherCalendarOverview .teacher-calendar-overview-head .teacher-calendar-header-sync {
+    margin:0!important; max-width:100%!important; font-size:9px!important; text-align:left!important;
+  }
+  #teacherCalendarOverview .teacher-calendar-overview-head h2 { font-size:clamp(21px,6vw,26px); }
+  #teacherCalendarOverview .teacher-calendar-toolbar { flex-direction:column; align-items:stretch; }
+  #teacherCalendarOverview .teacher-calendar-period { flex:0 1 auto; justify-content:center; }
+  #teacherCalendarOverview .teacher-calendar-toolbar-actions { justify-content:center!important; }
+  .app-shell .student-library-heading h1 { font-size:clamp(28px,8vw,36px); }
+  .app-shell .student-library-tools,.app-shell .student-library-filters { min-width:0; max-width:100%; }
+  .app-shell .student-library-filters button { overflow-wrap:anywhere; }
+  .app-shell .student-pdf-head h2 { font-size:20px; max-height:2.4em; overflow:auto; }
+  .app-shell .student-pdf-controls button { min-width:40px; min-height:44px; }
+  .app-shell .student-pdf-toolbar { padding:6px; gap:5px; }
+}
+@media(max-width:410px) {
+  .app-shell .teacher-settings-heading .settings-heading-mark { display:none; }
+  .app-shell .student-library-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .app-shell .student-upload-fields { grid-template-columns:minmax(0,1fr); }
+  .app-shell .student-upload-footer { flex-wrap:wrap; }
+}

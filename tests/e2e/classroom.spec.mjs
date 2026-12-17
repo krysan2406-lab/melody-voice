@@ -258,7 +258,7 @@ test('student settings use real-profile semantics and persist theme, language an
       export const supabase = {
         auth:{getSession:async()=>({data:{session:{user}},error:null}),getUser:async()=>({data:{user},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
         from(table){
-          const q={select(){return q},eq(){return q},neq(){return q},is(){return q},order(){return q},limit(){return q},maybeSingle(){return Promise.resolve({data:table==='notification_preferences'?{email_messages_enabled:localStorage.getItem('mockEmailPreference')!=='false'}:rows[table]||null,error:null})},upsert(values){if(values.user_id!==user.id)return Promise.resolve({error:{message:'Wrong user'}});localStorage.setItem('mockEmailPreference',String(values.email_messages_enabled));return Promise.resolve({error:null})},then(resolve,reject){return Promise.resolve({data:[],count:0,error:null}).then(resolve,reject)}};
+          const q={select(){return q},eq(){return q},neq(){return q},is(){return q},order(){return q},limit(){return q},maybeSingle(){return Promise.resolve({data:table==='notification_preferences'?{email_messages_enabled:localStorage.getItem('mockEmailPreference')!=='false'}:rows[table]||null,error:null})},upsert(values){if(values.user_id!==user.id)return Promise.resolve({error:{message:'Wrong user'}});if('email_messages_enabled' in values)localStorage.setItem('mockEmailPreference',String(values.email_messages_enabled));if('lesson_reminder_locale' in values)localStorage.setItem('mockReminderLocale',values.lesson_reminder_locale);return Promise.resolve({error:null})},then(resolve,reject){return Promise.resolve({data:[],count:0,error:null}).then(resolve,reject)}};
           return q;
         },channel(){const c={on(){return c},subscribe(){return c}};return c},removeChannel(){}
       };`
@@ -291,6 +291,7 @@ test('student settings use real-profile semantics and persist theme, language an
   await expect(page.locator('html')).toHaveAttribute('lang','uk');
   await expect(page.locator('#studentLanguageSetting')).toHaveValue('uk');
   await expect(page.locator('#appearance h2')).toHaveText('Вигляд і мова');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('mockReminderLocale'))).toBe('uk');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await expect(page.locator('html')).toHaveAttribute('lang','uk');

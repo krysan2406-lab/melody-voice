@@ -150,6 +150,31 @@
               <div class="student-upload-footer"><span id="studentUploadFeedback" role="status" aria-live="polite">Filen deles bare med læreren din.</span><button type="submit" class="student-upload-submit" data-library-text="send">Send til læreren</button></div>
             </form>
         </dialog>
+        <dialog class="student-library-dialog student-pdf-dialog" id="studentPdfDialog" aria-labelledby="studentPdfTitle" data-no-i18n>
+          <div class="student-library-dialog-head student-pdf-head">
+            <h2 id="studentPdfTitle">PDF</h2>
+            <button type="button" id="studentPdfClose" class="student-library-close" aria-label="Lukk" autofocus>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <div class="student-pdf-toolbar">
+            <div class="student-pdf-controls">
+              <button type="button" id="studentPdfPrev" aria-label="Forrige side" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <span id="studentPdfPage" aria-live="polite">—</span>
+              <button type="button" id="studentPdfNext" aria-label="Neste side" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+            <div class="student-pdf-controls">
+              <button type="button" id="studentPdfZoomOut" aria-label="Zoom ut" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <span id="studentPdfScale" aria-live="polite">100%</span>
+              <button type="button" id="studentPdfZoomIn" aria-label="Zoom inn" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+            </div>
+            <button type="button" id="studentPdfDownload" class="student-library-action" data-library-text="download">Last ned</button>
+          </div>
+          <div id="studentPdfViewport" class="student-pdf-viewport" tabindex="0">
+            <p id="studentPdfStatus" role="status"></p>
+            <div class="student-pdf-page"><canvas id="studentPdfCanvas" hidden></canvas></div>
+          </div>
+        </dialog>
         <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span></footer>
       </div>
     </main>

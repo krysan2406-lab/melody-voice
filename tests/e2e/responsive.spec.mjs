@@ -28,7 +28,7 @@ for (const file of pages) {
     await page.goto('/classroom/'+file);
     await expect(page.locator('link[href*="responsive.css"]')).toHaveCount(1);
     test.setTimeout(90000);
-    for (const lang of ['no','uk','ru']) {
+    for (const lang of ['no','uk','ru','en']) {
       await page.evaluate(lang => {localStorage.setItem('melodyVoiceLanguage',lang);window.dispatchEvent(new StorageEvent('storage',{key:'melodyVoiceLanguage',newValue:lang}));},lang);
       await expect(page.locator('html')).toHaveAttribute('lang',lang);
     for (const size of sizes) {

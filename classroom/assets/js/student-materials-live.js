@@ -23,6 +23,7 @@ const language = () => document.documentElement.lang.split("-")[0];
 const locale = () => ({uk:"uk-UA",ru:"ru-RU",no:"nb-NO",en:"en-GB"})[language()] || "nb-NO";
 const t = () => copy[language()] || copy.no;
 const typeNames = {
+  en:{document:"Document",sheet_music:"Sheet music",audio:"Audio",video:"Video",image:"Image",midi:"MIDI",archive:"Archive",exercise:"Exercise",link:"Link",other:"Other"},
   uk:{document:"Документ",sheet_music:"Ноти",audio:"Аудіо",video:"Відео",image:"Зображення",midi:"MIDI",archive:"Архів",exercise:"Вправа",link:"Посилання",other:"Інше"},
   ru:{document:"Документ",sheet_music:"Ноты",audio:"Аудио",video:"Видео",image:"Изображение",midi:"MIDI",archive:"Архив",exercise:"Упражнение",link:"Ссылка",other:"Другое"}
 };
