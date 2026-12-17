@@ -277,3 +277,15 @@
 
 /* Decorative external-link arrows use emoji on some mobile systems. */
 @media (max-width:720px) { .mobile-decorative-arrow { display:none !important; } }
+
+/* Keep decorative rings and lesson controls within narrow viewports. */
+@media (max-width:900px) {
+  .login-decoration,.teacher-account-decoration { overflow:clip; }
+}
+@media (max-width:720px) {
+  .page-shell .lesson-header { flex-wrap:wrap; gap:8px; }
+  .page-shell .lesson-header-actions { flex-wrap:wrap; justify-content:flex-end; min-width:0; max-width:100%; }
+  .teacher-app-shell .teacher-calendar-toolbar-actions { width:100%; min-width:0; max-width:100%; flex-wrap:wrap; justify-content:flex-start; }
+  .teacher-app-shell .teacher-calendar-header-sync { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+  .teacher-app-shell .teacher-calendar-view-switch { min-width:0; max-width:100%; }
+}
