@@ -45,7 +45,11 @@ for (const file of pages) {
             const rect=el.getBoundingClientRect();
             return rect.width>0 && rect.height>0 && (el.scrollWidth>el.clientWidth+3 || el.scrollHeight>el.clientHeight+3);
           }).map(el=>el.textContent.trim());
-          return { clippedRevenue, viewport:v, mainRight:r?.right, mainWidth:r?.width,
+          const overflowCandidates = document.documentElement.scrollWidth>v+2 ? [...document.querySelectorAll('body *')].filter(el=>{
+            const rect=el.getBoundingClientRect(), css=getComputedStyle(el);
+            return rect.width>0 && rect.right>v+2 && css.position!=='fixed' && !el.closest('.sidebar,.students-table-wrap,.teacher-table-wrap,.revenue-table-scroll,.studio-piano-keyboard');
+          }).slice(0,12).map(el=>el.tagName+'.'+String(el.className?.baseVal??el.className).replace(/\s+/g,'.')) : [];
+          return { overflowCandidates, clippedRevenue, viewport:v, mainRight:r?.right, mainWidth:r?.width,
             sidebarOverflow:sidebar && getComputedStyle(sidebar).overflowY,
             pageWidth:document.documentElement.scrollWidth };
         });
@@ -57,7 +61,7 @@ for (const file of pages) {
         expect(geometry.clippedRevenue, `${lang} ${size.width} ${theme} revenue text`).toEqual([]);
         // Public/auth routes and dashboard outer shell must fit the viewport.
         // Instrument and data tables have intentionally local scrolling.
-        expect(geometry.pageWidth, `${lang} ${size.width} ${theme} document width`).toBeLessThanOrEqual(geometry.viewport+2);
+        expect(geometry.pageWidth, `${lang} ${size.width} ${theme} document width: ${geometry.overflowCandidates.join(", ")}`).toBeLessThanOrEqual(geometry.viewport+2);
       }
     }
     }
@@ -85,7 +89,7 @@ for (const file of ['teacher-revenue.html','student-materials.html']) {
     await page.keyboard.press('Escape');
     await expect(menu).toHaveAttribute('aria-expanded','false');
     await page.setViewportSize({width:1024,height:768});
-    expect(await sidebar.evaluate(el=>el.inert)).toBe(false);
+    await expect.poll(()=>sidebar.evaluate(el=>el.inert)).toBe(false);
   });
 }
 

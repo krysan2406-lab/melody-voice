@@ -229,3 +229,48 @@
     min-width:0; white-space:normal; overflow-wrap:anywhere; line-height:1.35;
   }
 }
+
+/* Auth, marketing, calendar and roster: narrow layouts must allow intrinsic
+   text widths to shrink rather than widening the document. */
+:is(.public-shell,.login-shell,.page-shell) { max-width:100%; min-width:0; }
+:is(.public-shell,.login-shell) :is(h1,h2,h3,p,a,button) { overflow-wrap:anywhere; }
+:is(.public-shell,.login-shell) :is(.public-header,.login-header,.header-actions,.login-header-actions,.marketing-footer,.login-footer) { min-width:0; flex-wrap:wrap; }
+:is(.public-shell,.login-shell) :is(.public-header,.login-header) > * { min-width:0; max-width:100%; }
+:is(.public-shell,.login-shell) :is(.marketing-hero-copy,.marketing-hero-visual,.login-intro,.login-card,.teacher-account-intro,.teacher-account-card,.email-confirm-card) { min-width:0; max-width:100%; }
+.app-shell :is(.students-list-panel,.teacher-calendar-overview,.teacher-dashboard-calendar-column,.upcoming-panel,.history-panel,.subscription-wrap,.fair-overview) { min-width:0; max-width:100%; }
+.app-shell :is(.students-table-wrap,.teacher-table-wrap) { display:block; width:100%; }
+.app-shell :is(.students-list-heading,.students-welcome,.packages-welcome,.subscription-heading,.fair-heading,.fair-line,.fair-balance) { flex-wrap:wrap; }
+.app-shell :is(.students-list-heading,.students-welcome,.packages-welcome,.subscription-heading,.fair-heading,.fair-line,.fair-balance) > * { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.app-shell :is(.student-room-heading h1,.student-room-copy h2,.student-room-empty h2) { min-width:0; overflow-wrap:anywhere; }
+.app-shell :is(.student-room-calendar,.student-room-empty button) { white-space:normal; max-width:100%; }
+.app-shell .student-room-empty > div { min-width:0; }
+@media(max-width:900px) {
+  .login-page .login-main,.teacher-account-main { grid-template-columns:minmax(0,1fr); }
+  .login-page .login-intro h1,.teacher-account-intro h1 { font-size:clamp(42px,8vw,76px); line-height:1.02; }
+  .login-page .login-intro h1 span,.teacher-account-intro h1 em { max-width:100%; overflow-wrap:anywhere; }
+  .public-shell .marketing-hero h1 { font-size:clamp(38px,8vw,72px); line-height:1.03; }
+}
+@media(max-width:720px) {
+  .public-shell .public-header { grid-template-columns:minmax(0,1fr) minmax(0,auto); gap:8px; }
+  .public-shell .public-header .header-actions { flex-wrap:wrap; gap:8px; }
+  .login-shell .login-header { gap:10px; }
+  .login-shell .email-confirm-main { grid-template-columns:minmax(0,1fr); }
+  .login-shell .email-confirm-card { padding:clamp(16px,5vw,30px); }
+  .login-shell .email-confirm-card h1 { font-size:clamp(30px,9vw,48px); line-height:1.05; }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>:is(.teacher-dashboard-stats-canvas,.teacher-dashboard-canvas,.teacher-dashboard-overview-layout),
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout {
+    width:100%!important; min-width:0!important; max-width:100%!important; grid-template-columns:minmax(0,1fr)!important;
+  }
+  .teacher-app-shell .teacher-content .teacher-dashboard-widget { grid-column:1/-1!important; width:100%!important; min-width:0!important; max-width:100%!important; }
+  .teacher-app-shell .teacher-dashboard-overview-side { grid-template-columns:minmax(0,1fr)!important; min-width:0!important; }
+  .teacher-app-shell :is(.teacher-calendar-overview,.calendar-panel) :is(.calendar-toolbar,.teacher-calendar-toolbar,.teacher-calendar-head,.calendar-month-control,.teacher-calendar-controls) { flex-wrap:wrap; min-width:0; }
+  .teacher-app-shell :is(.calendar-grid,.teacher-calendar-grid) { min-width:0; max-width:100%; }
+  .app-shell :is(.students-list-panel,.packages-toolbar,.subscription-hero-card,.fair-overview) { width:100%; min-width:0; }
+  .app-shell .fair-form label { min-width:0; flex:1 1 100%; }
+  .app-shell .student-room-card-content { flex-wrap:wrap; }
+  .app-shell .student-room-empty { flex-wrap:wrap; }
+  .page-shell :is(.lesson-welcome,.lesson-session-meta,.lesson-header,.lesson-workspace-main) { min-width:0; max-width:100%; flex-wrap:wrap; }
+  .page-shell :is(.lesson-welcome h1,.lesson-welcome p,.lesson-session-meta) { overflow-wrap:anywhere; }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar { min-width:0!important; max-width:100%!important; }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls { flex:1 1 100%!important; }
+}
