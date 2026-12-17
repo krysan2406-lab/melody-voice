@@ -630,6 +630,11 @@ function registerConferenceEvents(conference) {
     if(state.disposed||state.leaving||state.conference!==conference)return;
     state.connected = true;
     sessionClock.start();
+    const guideButton=document.querySelector("[data-onboarding-room]");
+    if(guideButton&&["teacher","student"].includes(state.roomData?.role)){
+      guideButton.dataset.role=state.roomData.role;
+      document.dispatchEvent(new CustomEvent("melody:room-guide-ready",{detail:{role:state.roomData.role}}));
+    }
     $("room-session-timer").hidden=false;
     $("room-fair-time").hidden=false;
     if(!state.fairTime){
@@ -787,6 +792,7 @@ function showLessonEnded(elapsed) {
 async function leaveMeeting() {
   if(state.leaving||state.disposed)return;
   state.leaving=true;
+  document.dispatchEvent(new Event("melody:room-guide-close"));
   const elapsed=sessionClock.stop();
   state.connected=false;
   syncWorkspaceModeControls();

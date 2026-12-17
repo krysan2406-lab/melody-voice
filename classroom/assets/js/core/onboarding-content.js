@@ -1,0 +1,54 @@
+// One versioned guide per role. All copy is intentionally short.
+const page=(href)=>'.sidebar .nav-link[href="'+href+'"]';
+const active='.sidebar .nav-link.is-active';
+const item=(selector,no,uk,ru)=>({selector,no,uk,ru});
+export const guides={
+ teacher:{id:"teacher-v1",steps:[
+ item(active,["Oversikt","Se dagens undervisning, elever og status på ett sted."],["Огляд","Переглядайте заняття, учнів і статистику в одному місці."],["Обзор","Смотрите занятия, учеников и статистику в одном месте."]),
+ item(page("./teacher-calendar.html"),["Kalender","Planlegg, flytt og registrer gjennomførte timer."],["Календар","Плануйте, переносьте та реєструйте проведені уроки."],["Календарь","Планируйте, переносите и регистрируйте проведённые уроки."]),
+ item(page("./teacher-students.html"),["Elever","Inviter elever, administrer profiler og se elevhistorikk."],["Учні","Запрошуйте учнів, керуйте профілями та переглядайте історію."],["Ученики","Приглашайте учеников, управляйте профилями и просматривайте историю."]),
+ item(page("./teacher-packages.html"),["Undervisningspakker","Registrer betalinger og følg med på hvor mange timer som gjenstår."],["Навчальні пакети","Реєструйте оплати й контролюйте залишок уроків."],["Учебные пакеты","Регистрируйте оплату и отслеживайте остаток занятий."]),
+ item(page("./teacher-materials.html"),["Materiell","Del noter, lyd og dokumenter med elevene dine."],["Матеріали","Діліться нотами, аудіо й документами з учнями."],["Материалы","Делитесь нотами, аудио и документами с учениками."]),
+ item(page("./teacher-messages.html"),["Meldinger","Skriv direkte til elevene dine."],["Повідомлення","Спілкуйтеся безпосередньо з учнями."],["Сообщения","Общайтесь напрямую с учениками."]),
+ item(page("./teacher-revenue.html"),["Inntekter","Følg betalte pakker og opptjente inntekter per elev og periode."],["Доходи","Переглядайте оплати й зароблений дохід за учнями та періодами."],["Доходы","Просматривайте оплаты и заработанный доход по ученикам и периодам."])
+ ]},
+ student:{id:"student-v1",steps:[
+ item(active,["Oversikt","Se neste time, gjenværende undervisning og oppdateringer."],["Огляд","Переглядайте наступний урок, залишок занять та оновлення."],["Обзор","Смотрите следующий урок, остаток занятий и обновления."]),
+ item(page("./student-calendar.html"),["Kalender","Finn dato, klokkeslett og status for undervisningen."],["Календар","Знайдіть дату, час і статус занять."],["Календарь","Найдите дату, время и статус занятий."]),
+ item(page("./student-lesson-room.html"),["Undervisningsrom","Finn riktig nettundervisning og bli med når den er tilgjengelig."],["Навчальна кімната","Знайдіть потрібний онлайн-урок і приєднайтеся, коли він доступний."],["Учебная комната","Найдите нужное онлайн-занятие и присоединитесь, когда оно доступно."]),
+ item(page("./student-materials.html"),["Materiell","Åpne ressurser fra læreren eller del egne filer."],["Матеріали","Відкривайте ресурси вчителя або додавайте власні файли."],["Материалы","Открывайте ресурсы учителя или добавляйте свои файлы."]),
+ item(page("./student-messages.html"),["Meldinger","Ta kontakt med læreren din direkte."],["Повідомлення","Зв’язуйтеся зі своїм викладачем."],["Сообщения","Связывайтесь со своим преподавателем."])
+ ]},
+ "room-teacher":{id:"room-teacher-v1",steps:[
+ item("#workspace-layout-menu, .lesson-toolbar-tool[data-room-mode='video']",["Oppsett og video","Velg arbeidsoppsett eller videovisning fra verktøylinjen."],["Режими та відео","Вибирайте режим роботи або відео на панелі інструментів."],["Режимы и видео","Выбирайте рабочий режим или видео на панели инструментов."]),
+ item(".lesson-toolbar-tool[data-room-mode='piano']",["Piano","Åpne det virtuelle pianoet og aktiver lyden når du vil spille."],["Піаніно","Відкрийте віртуальне піаніно й активуйте звук."],["Пианино","Откройте виртуальное пианино и активируйте звук."]),
+ item(".lesson-toolbar-tool[data-room-mode='pdf']",["Noter og videoressurser","Vis noter fra biblioteket eller åpne en YouTube-video via Videoressurs."],["Ноти й відеоресурси","Показуйте ноти з бібліотеки або відкривайте YouTube через відеоресурси."],["Ноты и видеоресурсы","Показывайте ноты из библиотеки или открывайте YouTube через видеоресурсы."]),
+ item("#room-fair-time",["Undervisningstid","Bekreftet felles tid lagres automatisk; kompensasjon vises i oversikten etter registrering."],["Навчальний час","Спільний підтверджений час зберігається автоматично; компенсації відображаються в огляді."],["Учебное время","Подтверждённое общее время сохраняется автоматически; компенсации отображаются в обзоре."])
+ ]},
+ "room-student":{id:"room-student-v1",steps:[
+ item("#native-call-controls",["Kamera og mikrofon","Bruk kontrollene for å slå kamera og mikrofon av eller på."],["Камера й мікрофон","Вмикайте або вимикайте камеру та мікрофон за допомогою панелі."],["Камера и микрофон","Включайте или выключайте камеру и микрофон с помощью панели."]),
+ item("#room-fair-time",["Undervisningstid","Bekreftet felles tid lagres automatisk. Se eventuelle minutter til gode i oversikten."],["Навчальний час","Спільний час зберігається автоматично. Залишок до компенсації є в огляді."],["Учебное время","Общее время сохраняется автоматически. Остаток к компенсации — в обзоре."])
+ ]}
+};
+const ui={
+ no:{welcome:"Velkommen til Melody Voice",teacher:"Bli kjent med lærerens viktigste verktøy på under ett minutt.",student:"Bli kjent med læringsrommet ditt på under ett minutt.",room:"Bli kjent med verktøyene i undervisningsrommet.",start:"Start omvisning",back:"Tilbake",next:"Neste",done:"Ferdig",skip:"Hopp over",later:"Fortsett senere",replay:"Start omvisning på nytt",guide:"Omvisning",saved:"Fremdriften er lagret på denne enheten. Synkronisering prøves igjen.",mobile:"Du finner dette i menyen.",close:"Lukk"},
+ uk:{welcome:"Вітаємо в Melody Voice",teacher:"Познайомтеся з основними інструментами вчителя менш ніж за хвилину.",student:"Познайомтеся з навчальним простором менш ніж за хвилину.",room:"Познайомтеся з інструментами навчальної кімнати.",start:"Почати екскурсію",back:"Назад",next:"Далі",done:"Завершити",skip:"Пропустити",later:"Продовжити пізніше",replay:"Повторити екскурсію",guide:"Екскурсія",saved:"Прогрес збережено на цьому пристрої. Синхронізація повториться.",mobile:"Цей розділ є в меню.",close:"Закрити"},
+ ru:{welcome:"Добро пожаловать в Melody Voice",teacher:"Познакомьтесь с основными инструментами преподавателя менее чем за минуту.",student:"Познакомьтесь с учебным пространством менее чем за минуту.",room:"Познакомьтесь с инструментами учебной комнаты.",start:"Начать экскурсию",back:"Назад",next:"Далее",done:"Завершить",skip:"Пропустить",later:"Продолжить позже",replay:"Повторить экскурсию",guide:"Экскурсия",saved:"Прогресс сохранён на этом устройстве. Синхронизация повторится.",mobile:"Этот раздел находится в меню.",close:"Закрыть"}
+};
+export function localeFor(lang){return lang?.toLowerCase().startsWith("uk")?"uk":lang?.toLowerCase().startsWith("ru")?"ru":"no";}
+export function tourCopy(lang){return ui[localeFor(lang)];}
+export function normalizeProgress(row,length){
+ const status=["completed","skipped","in_progress"].includes(row?.status)?row.status:"in_progress";
+ return {status,step:Math.max(0,Math.min(length,Number.isInteger(row?.step)?row.step:0))};
+}
+export function terminal(status){return status==="completed"||status==="skipped";}
+export function placement(target,viewport,card,gap=20){
+ const {width:w,height:h}=viewport, cw=Math.min(card.width,w-24),ch=Math.min(card.height,h-24);
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ if(!target)return {left:(w-cw)/2,top:Math.max(12,(h-ch)/2)};
+ const r=target;
+ if(r.right+gap+cw<=w-12)return {left:r.right+gap,top:clamp(r.top+(r.height-ch)/2,12,h-ch-12)};
+ if(r.left-gap-cw>=12)return {left:r.left-gap-cw,top:clamp(r.top+(r.height-ch)/2,12,h-ch-12)};
+ const below=h-r.bottom,above=r.top;
+ return {left:(w-cw)/2,top:below>=ch+gap?Math.min(r.bottom+gap,h-ch-12):above>=ch+gap?r.top-ch-gap:below>=above?h-ch-12:12};
+}

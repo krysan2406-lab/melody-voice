@@ -49,6 +49,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
 </style>
 <link rel="stylesheet" href="./assets/css/account-menu.css?v=20261217-menu1">
 <script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
+  <link rel="stylesheet" href="./assets/css/onboarding-tour.css?v=20261217-tour1">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -102,6 +103,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
           <a href="./teacher-subscription.html"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span> Abonnement</a>
         </nav>
         <div class="teacher-settings-sections">
+<a class="mv-tour-replay" data-onboarding-replay data-no-i18n href="./teacher-dashboard.html?tour=1">Start omvisning på nytt</a>
           <section class="teacher-settings-card" id="profile">
             <div class="teacher-settings-card-head"><div><p class="eyebrow">OFFENTLIG LÆRERPROFIL</p><h2>Profil og studio</h2><p>Informasjonen som kan vises på lærerens bookingprofil.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span></div>
             <div class="teacher-profile-preview"><div class="teacher-settings-avatar"><img src="../assets/alona-about.webp" alt=""></div><div><strong>Alona Krysan</strong><span>Vokal- og pianopedagog · Oslo</span></div><span class="profile-demo-badge">LÆRERPROFIL</span></div>
@@ -258,5 +260,6 @@ document.querySelectorAll('.teacher-settings-card select').forEach(enhance);docu
 document.getElementById('subscription')?.addEventListener('click',event=>{if(event.defaultPrevented||event.target.closest('a,button,input,select,textarea'))return;window.location.assign('./teacher-subscription.html');});
 </script>
 <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
+  <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour1"></script>
 </body>
 </html>

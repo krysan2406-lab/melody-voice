@@ -21,6 +21,7 @@
   <script src="./assets/js/language.js?v=20261217-fair-time1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
+  <link rel="stylesheet" href="./assets/css/onboarding-tour.css?v=20261217-tour1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -73,6 +74,7 @@
               </div>
               <div class="room-fair-time" id="room-fair-time" hidden><span id="room-fair-status">Venter på begge deltakere</span><time id="room-fair-elapsed" data-no-i18n>00:00</time></div>
               <div class="workspace-window-controls" role="group" aria-label="Kontroller undervisningsvinduet">
+                <button type="button" class="mv-tour-room" data-onboarding-room data-no-i18n hidden>Omvisning</button>
                 <button type="button" class="workspace-fullscreen-toggle" id="workspace-fullscreen-toggle" aria-label="Åpne undervisningsrommet i fullskjerm" aria-pressed="false" title="Fullskjerm">
                   <span aria-hidden="true">□</span><span class="workspace-fullscreen-label">FULLSKJERM</span>
                 </button>
@@ -330,6 +332,7 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261217-fair-time1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261217-tour1"></script>
+  <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour1"></script>
 </body>
 </html>
