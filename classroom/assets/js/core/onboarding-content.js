@@ -1,23 +1,23 @@
 // One versioned guide per role. All copy is intentionally short.
-const page=(href)=>'.sidebar .nav-link[href="'+href+'"]';
-const active='.sidebar .nav-link.is-active';
+// Stable anchors are independent of rewritten routes, language and current selection.
+const nav=(id)=>'.sidebar [data-onboarding-target="'+id+'"]';
 const item=(selector,no,uk,ru)=>({selector,no,uk,ru});
 export const guides={
  teacher:{id:"teacher-v1",steps:[
- item(active,["Oversikt","Se dagens undervisning, elever og status på ett sted."],["Огляд","Переглядайте заняття, учнів і статистику в одному місці."],["Обзор","Смотрите занятия, учеников и статистику в одном месте."]),
- item(page("./teacher-calendar.html"),["Kalender","Planlegg, flytt og registrer gjennomførte timer."],["Календар","Плануйте, переносьте та реєструйте проведені уроки."],["Календарь","Планируйте, переносите и регистрируйте проведённые уроки."]),
- item(page("./teacher-students.html"),["Elever","Inviter elever, administrer profiler og se elevhistorikk."],["Учні","Запрошуйте учнів, керуйте профілями та переглядайте історію."],["Ученики","Приглашайте учеников, управляйте профилями и просматривайте историю."]),
- item(page("./teacher-packages.html"),["Undervisningspakker","Registrer betalinger og følg med på hvor mange timer som gjenstår."],["Навчальні пакети","Реєструйте оплати й контролюйте залишок уроків."],["Учебные пакеты","Регистрируйте оплату и отслеживайте остаток занятий."]),
- item(page("./teacher-materials.html"),["Materiell","Del noter, lyd og dokumenter med elevene dine."],["Матеріали","Діліться нотами, аудіо й документами з учнями."],["Материалы","Делитесь нотами, аудио и документами с учениками."]),
- item(page("./teacher-messages.html"),["Meldinger","Skriv direkte til elevene dine."],["Повідомлення","Спілкуйтеся безпосередньо з учнями."],["Сообщения","Общайтесь напрямую с учениками."]),
- item(page("./teacher-revenue.html"),["Inntekter","Følg betalte pakker og opptjente inntekter per elev og periode."],["Доходи","Переглядайте оплати й зароблений дохід за учнями та періодами."],["Доходы","Просматривайте оплаты и заработанный доход по ученикам и периодам."])
+ item(nav("teacher-overview"),["Oversikt","Se dagens undervisning, elever og status på ett sted."],["Огляд","Переглядайте заняття, учнів і статистику в одному місці."],["Обзор","Смотрите занятия, учеников и статистику в одном месте."]),
+ item(nav("teacher-calendar"),["Kalender","Planlegg, flytt og registrer gjennomførte timer."],["Календар","Плануйте, переносьте та реєструйте проведені уроки."],["Календарь","Планируйте, переносите и регистрируйте проведённые уроки."]),
+ item(nav("teacher-students"),["Elever","Inviter elever, administrer profiler og se elevhistorikk."],["Учні","Запрошуйте учнів, керуйте профілями та переглядайте історію."],["Ученики","Приглашайте учеников, управляйте профилями и просматривайте историю."]),
+ item(nav("teacher-packages"),["Undervisningspakker","Registrer betalinger og følg med på hvor mange timer som gjenstår."],["Навчальні пакети","Реєструйте оплати й контролюйте залишок уроків."],["Учебные пакеты","Регистрируйте оплату и отслеживайте остаток занятий."]),
+ item(nav("teacher-materials"),["Materiell","Del noter, lyd og dokumenter med elevene dine."],["Матеріали","Діліться нотами, аудіо й документами з учнями."],["Материалы","Делитесь нотами, аудио и документами с учениками."]),
+ item(nav("teacher-messages"),["Meldinger","Skriv direkte til elevene dine."],["Повідомлення","Спілкуйтеся безпосередньо з учнями."],["Сообщения","Общайтесь напрямую с учениками."]),
+ item(nav("teacher-revenue"),["Inntekter","Følg betalte pakker og opptjente inntekter per elev og periode."],["Доходи","Переглядайте оплати й зароблений дохід за учнями та періодами."],["Доходы","Просматривайте оплаты и заработанный доход по ученикам и периодам."])
  ]},
  student:{id:"student-v1",steps:[
- item(active,["Oversikt","Se neste time, gjenværende undervisning og oppdateringer."],["Огляд","Переглядайте наступний урок, залишок занять та оновлення."],["Обзор","Смотрите следующий урок, остаток занятий и обновления."]),
- item(page("./student-calendar.html"),["Kalender","Finn dato, klokkeslett og status for undervisningen."],["Календар","Знайдіть дату, час і статус занять."],["Календарь","Найдите дату, время и статус занятий."]),
- item(page("./student-lesson-room.html"),["Undervisningsrom","Finn riktig nettundervisning og bli med når den er tilgjengelig."],["Навчальна кімната","Знайдіть потрібний онлайн-урок і приєднайтеся, коли він доступний."],["Учебная комната","Найдите нужное онлайн-занятие и присоединитесь, когда оно доступно."]),
- item(page("./student-materials.html"),["Materiell","Åpne ressurser fra læreren eller del egne filer."],["Матеріали","Відкривайте ресурси вчителя або додавайте власні файли."],["Материалы","Открывайте ресурсы учителя или добавляйте свои файлы."]),
- item(page("./student-messages.html"),["Meldinger","Ta kontakt med læreren din direkte."],["Повідомлення","Зв’язуйтеся зі своїм викладачем."],["Сообщения","Связывайтесь со своим преподавателем."])
+ item(nav("student-overview"),["Oversikt","Se neste time, gjenværende undervisning og oppdateringer."],["Огляд","Переглядайте наступний урок, залишок занять та оновлення."],["Обзор","Смотрите следующий урок, остаток занятий и обновления."]),
+ item(nav("student-calendar"),["Kalender","Finn dato, klokkeslett og status for undervisningen."],["Календар","Знайдіть дату, час і статус занять."],["Календарь","Найдите дату, время и статус занятий."]),
+ item(nav("student-lesson-room"),["Undervisningsrom","Finn riktig nettundervisning og bli med når den er tilgjengelig."],["Навчальна кімната","Знайдіть потрібний онлайн-урок і приєднайтеся, коли він доступний."],["Учебная комната","Найдите нужное онлайн-занятие и присоединитесь, когда оно доступно."]),
+ item(nav("student-materials"),["Materiell","Åpne ressurser fra læreren eller del egne filer."],["Матеріали","Відкривайте ресурси вчителя або додавайте власні файли."],["Материалы","Открывайте ресурсы учителя или добавляйте свои файлы."]),
+ item(nav("student-messages"),["Meldinger","Ta kontakt med læreren din direkte."],["Повідомлення","Зв’язуйтеся зі своїм викладачем."],["Сообщения","Связывайтесь со своим преподавателем."])
  ]},
  "room-teacher":{id:"room-teacher-v1",steps:[
  item("#workspace-layout-menu, .lesson-toolbar-tool[data-room-mode='video']",["Oppsett og video","Velg arbeidsoppsett eller videovisning fra verktøylinjen."],["Режими та відео","Вибирайте режим роботи або відео на панелі інструментів."],["Режимы и видео","Выбирайте рабочий режим или видео на панели инструментов."]),

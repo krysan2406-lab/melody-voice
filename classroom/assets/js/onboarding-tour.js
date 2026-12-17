@@ -1,5 +1,5 @@
 import {supabase} from "./core/supabase-client.js";
-import {guides,localeFor,tourCopy,normalizeProgress,terminal,placement} from "./core/onboarding-content.js?v=20261217-tour1";
+import {guides,localeFor,tourCopy,normalizeProgress,terminal,placement} from "./core/onboarding-content.js?v=20261217-tour2";
 
 const root=document.documentElement;
 const pageRole=document.body.dataset.onboardingRole;
@@ -76,13 +76,14 @@ function userGuide(userId,role){
   if(!isRoom&&matchMedia("(max-width:720px)").matches&&menu()?.getAttribute("aria-expanded")!=="true"){
    menu()?.click();mobileOpened=true;await waitForLayout();
   }
-  if(!dialog?.open)return;
+  if(!dialog?.open||!progress.step||closing)return;
   const s=guide.steps[progress.step-1];
   const all=[...document.querySelectorAll(s.selector)];
   const target=findTarget()||all.find(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=="hidden");
   if(target){const r=target.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)target.scrollIntoView({block:"center",inline:"nearest",behavior:"instant"});}
   schedulePosition();
  }
+ function resize(){schedulePosition();void reveal();}
  function draw(){
   if(!dialog?.open)return;
   const c=copy(),n=progress.step,step=guide.steps[n-1],content=step?.[lang()];
@@ -106,7 +107,7 @@ function userGuide(userId,role){
  }
  function go(step){void persist("in_progress",step);draw();}
  function cleanup(){
-  cancelAnimationFrame(frame);window.removeEventListener("resize",schedulePosition);window.removeEventListener("scroll",schedulePosition,true);
+  cancelAnimationFrame(frame);window.removeEventListener("resize",resize);window.removeEventListener("scroll",schedulePosition,true);
   if(mobileOpened&&menu()?.getAttribute("aria-expanded")==="true")menu().click();mobileOpened=false;
   dialog?.remove();dialog=null;card=null;spot=null;root.classList.remove("mv-tour-active");
   if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
@@ -129,7 +130,7 @@ function userGuide(userId,role){
   dialog.addEventListener("cancel",e=>{e.preventDefault();closeTour("in_progress");});
   dialog.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();closeTour("in_progress");}});
   root.classList.add("mv-tour-active");dialog.showModal();
-  window.addEventListener("resize",schedulePosition);window.addEventListener("scroll",schedulePosition,true);
+  window.addEventListener("resize",resize);window.addEventListener("scroll",schedulePosition,true);
   draw();
  }
  return {load,open,render:draw,close:()=>closeTour("in_progress"),get progress(){return progress;},retry(){const cached=storageGet(key);if(cached)void persist(progress.status,progress.step);}};
