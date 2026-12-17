@@ -31,7 +31,7 @@ const state = {
 };
 
 const calendarLocale = () => ({
-  uk: "uk-UA", ru: "ru-RU", no: "nb-NO"
+  uk: "uk-UA", ru: "ru-RU", no: "nb-NO", en: "en-GB"
 }[document.documentElement.lang] || "nb-NO");
 
 function localParts(dateValue) {
