@@ -62,3 +62,15 @@ test("revenue labels and lesson quantities switch reversibly",async({page})=>{
   await expect(page.locator('select[name="packageSize"] option[value="4"]')).toHaveText("4 заняття");
   await expect(page.locator('select[name="cancellationHours"] option[value="6"]')).toHaveText("6 годин");
 });
+
+test("English selection translates settings and remains selected after navigation",async({page})=>{
+  await page.goto("/classroom/teacher-settings.html");
+  await page.locator('.language-menu [data-lang="en"]').evaluate(el=>el.click());
+  await expect(page.locator("html")).toHaveAttribute("lang","en");
+  await expect(page.locator(".teacher-settings-nav")).toContainText("Profile and studio");
+  await expect(page.locator("#teacherLanguageSetting")).toHaveValue("en");
+  await page.goto("/classroom/student-login.html");
+  await expect(page.locator("html")).toHaveAttribute("lang","en");
+  await expect(page.locator(".language-trigger")).toContainText("EN");
+  expect(await page.evaluate(()=>window.classroomTranslateText("Kunne ikke logge inn. Kontroller opplysningene."))).toBe("Could not sign in. Check your details.");
+});
