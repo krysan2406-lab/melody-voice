@@ -11,6 +11,7 @@ const list = document.getElementById("studentNewMaterialsList");
 const count = document.getElementById("studentNewMaterialsCount");
 const errorNode = document.getElementById("studentNewMaterialsError");
 const copy = {
+  en: {title:"New materials", empty:"No new materials", detail:"New materials from your teacher will appear here.", loading:"Loading materials …", error:"Could not update materials. Please try again.", open:"Open", download:"Download", all:"View all materials", fresh:"New"},
   no: {title:"Nye materialer", empty:"Ingen nye materialer", detail:"Nye materialer fra læreren vises her.", loading:"Laster materialer …", error:"Kunne ikke oppdatere materialene. Prøv igjen.", open:"Åpne", download:"Last ned", all:"Se alle materialer", fresh:"Ny"},
   uk: {title:"Нові матеріали", empty:"Немає нових матеріалів", detail:"Тут з’являться нові матеріали від викладача.", loading:"Завантаження матеріалів …", error:"Не вдалося оновити матеріали. Спробуйте ще раз.", open:"Відкрити", download:"Завантажити", all:"Усі матеріали", fresh:"Новий"},
   ru: {title:"Новые материалы", empty:"Нет новых материалов", detail:"Здесь появятся новые материалы от преподавателя.", loading:"Загрузка материалов …", error:"Не удалось обновить материалы. Попробуйте ещё раз.", open:"Открыть", download:"Скачать", all:"Все материалы", fresh:"Новый"}
