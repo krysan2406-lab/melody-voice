@@ -770,7 +770,7 @@ function showLessonEnded(elapsed) {
   if(confirmed){
     $("lesson-ended-fair").hidden=false;
     $("lesson-ended-fair-elapsed").textContent=formatFairTime(confirmed.actual_ms);
-    $("lesson-ended-fair-remaining").textContent=({uk:"Запланований час: ",ru:"Запланированное время: "}[document.documentElement.lang]||"Avtalt tid: ")+formatFairTime(confirmed.planned_ms);
+    $("lesson-ended-fair-remaining").textContent=({en:"Scheduled time: ",uk:"Запланований час: ",ru:"Запланированное время: "}[document.documentElement.lang]||"Avtalt tid: ")+formatFairTime(confirmed.planned_ms);
   }
   const destination=getRoleDashboardPath(state.roomData?.role);
   if(destination)$("lesson-ended-home").href=destination;
