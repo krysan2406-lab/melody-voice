@@ -9,7 +9,7 @@ const copy={
  ru:["Напоминание перед уроком","Получайте письмо перед следующим занятием.","Напомнить за","минут","Загрузка настроек…","Напоминание включено.","Напоминание выключено.","Сохранение…","Не удалось загрузить настройки. Обновите страницу.","Не удалось сохранить. Попробуйте ещё."]
 };
 const locale=()=>Object.hasOwn(copy,document.documentElement.lang)?document.documentElement.lang:"no";
-let context=null,saved={enabled:true,minutes:15},statusKey=4,busy=true;
+let context=null,saved={enabled:true,minutes:15},statusKey=4,busy=true,storedLocale="no";
 function render(){
  const c=copy[locale()];$("reminderTitle").textContent=c[0];$("reminderDescription").textContent=c[1];$("reminderLeadLabel").textContent=c[2];
  for(const option of minutes.options)option.textContent=option.value+" "+c[3];
@@ -19,8 +19,8 @@ function render(){
 }
 async function init(){
  try{context=await getStudentContext();if(!context?.userId)throw Error("No student");
-  const {data,error}=await supabase.from("notification_preferences").select("email_lesson_reminders_enabled,lesson_reminder_minutes").eq("user_id",context.userId).maybeSingle();if(error)throw error;
-  saved={enabled:data?.email_lesson_reminders_enabled??true,minutes:data?.lesson_reminder_minutes??15};enabled.checked=saved.enabled;minutes.value=String(saved.minutes);statusKey=enabled.checked?5:6;busy=false;
+  const {data,error}=await supabase.from("notification_preferences").select("email_lesson_reminders_enabled,lesson_reminder_minutes,lesson_reminder_locale").eq("user_id",context.userId).maybeSingle();if(error)throw error;
+  storedLocale=data?.lesson_reminder_locale||"no"; saved={enabled:data?.email_lesson_reminders_enabled??true,minutes:data?.lesson_reminder_minutes??15};enabled.checked=saved.enabled;minutes.value=String(saved.minutes);statusKey=enabled.checked?5:6;busy=false;
  }catch{context=null;statusKey=8;}render();
 }
 async function save(){
@@ -29,8 +29,8 @@ async function save(){
  if(![15,30,60].includes(next.minutes))return;
  busy=true;statusKey=7;render();
  try{
-  const {error}=await supabase.from("notification_preferences").upsert({user_id:context.userId,email_lesson_reminders_enabled:next.enabled,lesson_reminder_minutes:next.minutes,lesson_reminder_locale:locale()==='en'?'no':locale()},{onConflict:"user_id"});if(error)throw error;
-  saved=next;statusKey=next.enabled?5:6;
+  const {error}=await supabase.from("notification_preferences").upsert({user_id:context.userId,email_lesson_reminders_enabled:next.enabled,lesson_reminder_minutes:next.minutes,lesson_reminder_locale:locale()==='en'?storedLocale:locale()},{onConflict:"user_id"});if(error)throw error;
+  saved=next;if(locale()!=='en')storedLocale=locale();statusKey=next.enabled?5:6;
  }catch{enabled.checked=saved.enabled;minutes.value=String(saved.minutes);statusKey=9;}finally{busy=false;render();}
 }
 enabled.addEventListener("change",save);minutes.addEventListener("change",save);
