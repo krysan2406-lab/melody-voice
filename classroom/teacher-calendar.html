@@ -20,6 +20,7 @@
   <script src="./assets/js/preferences.js?v=20261217-teachertheme1" defer></script>
   <link rel="stylesheet" href="./assets/css/teacher-calendar-page.css?v=9a638f07d5e6"><link rel="stylesheet" href="./assets/css/account-menu.css?v=20261217-menu1">
 <script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
+<link rel="stylesheet" href="./assets/css/responsive.css?v=20261217-responsive1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -170,5 +171,6 @@ const api={close,position,wrap,menu};trigger.addEventListener('click',()=>active
 document.querySelectorAll('#addLessonForm select.lesson-form-select, #historyFilter').forEach(enhance);document.addEventListener('pointerdown',e=>{if(active&&!active.wrap.contains(e.target)&&!active.menu.contains(e.target))active.close()});window.addEventListener('resize',()=>active?.position());window.addEventListener('scroll',()=>active?.position(),true);
 })();
 </script>
-<script>(()=>{document.querySelectorAll('.history-toggle[aria-controls]').forEach(toggle=>{const body=document.getElementById(toggle.getAttribute('aria-controls'));if(!body)return;toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));body.classList.toggle('is-open',open);body.inert=!open})})})();</script></body>
+<script>(()=>{document.querySelectorAll('.history-toggle[aria-controls]').forEach(toggle=>{const body=document.getElementById(toggle.getAttribute('aria-controls'));if(!body)return;toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));body.classList.toggle('is-open',open);body.inert=!open})})})();</script><script defer src="./assets/js/responsive-navigation.js?v=20261217-responsive1"></script>
+</body>
 </html>

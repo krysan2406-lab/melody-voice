@@ -1,0 +1,205 @@
+/* Classroom viewport layer. Loaded after page styles; theme tokens and desktop
+   visual identity stay intact. Scroll is local to wide data and instrument desks. */
+:root { --mv-touch-size:44px; }
+.app-shell,.main-area,.topbar,.topbar-actions { min-width:0; }
+.app-shell .main-area > :not(.topbar) { min-width:0; }
+.app-shell .sidebar {
+  height:100vh; height:100dvh; min-height:0;
+  overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain;
+  scrollbar-width:thin; scrollbar-color:#8f785b transparent;
+}
+.app-shell .sidebar > * { flex-shrink:0; }
+.app-shell .sidebar .sidebar-bottom { margin-top:auto; }
+.app-shell .sidebar .sidebar-footer { flex-shrink:0; }
+.mv-mobile-backdrop { display:none; }
+.app-shell .topbar .account-menu-dropdown { max-width:calc(100vw - 24px); max-height:calc(100dvh - 85px); overflow-y:auto; }
+.app-shell .topbar .language-menu { max-width:calc(100vw - 24px); }
+.app-shell :is(.students-table-wrap,.teacher-table-wrap,.revenue-table-scroll) {
+  min-width:0; max-width:100%; overflow-x:auto; overscroll-behavior-x:contain;
+  scrollbar-width:thin; scrollbar-color:var(--bronze) transparent;
+}
+.revenue-table-scroll:focus-visible { outline:2px solid var(--bronze); outline-offset:-2px; }
+.revenue-table-panel { min-width:0; }
+.revenue-table-scroll .revenue-table { min-width:560px; }
+.app-shell :is(.calendar-panel,.student-calendar-panel,.teacher-dashboard-widget,.teacher-dashboard-overview-side,.student-library,.messages-workspace,.revenue-panel,.package-card,.materials-wrap) { min-width:0; }
+.app-shell :is(.messages-chat,.messages-chat-active,.student-message-chat,.student-message-conversation,.messages-compose,.student-compose,.messages-chat-header,.student-message-teacher) { min-width:0; max-width:100%; }
+.app-shell :is(.message-bubble,.student-library-file,.material-file-name,.revenue-student,.teacher-field,.account-details,.student-profile-card) { overflow-wrap:anywhere; }
+.app-shell :is(input,textarea,select) { min-width:0; max-width:100%; }
+.app-shell :is(.calendar-toolbar,.calendar-toolbar-actions,.student-calendar-controls,.teacher-calendar-toolbar-actions,.student-library-toolbar,.student-library-tools,.materials-toolbar,.materials-tools,.packages-filters,.revenue-table-tools,.history-controls) { min-width:0; flex-wrap:wrap; }
+.app-shell :is(dialog,.student-library-dialog,.student-archive-dialog) { max-width:calc(100vw - 24px); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; }
+.app-shell .student-pdf-dialog { overflow:hidden; }
+.app-shell :is(.lesson-modal-card,.package-modal-card,.student-profile-card,.reschedule-card,.lesson-accounting-card) { max-width:100%; max-height:calc(100dvh - 20px); overflow-y:auto; overscroll-behavior:contain; }
+.app-shell :is(.student-library-row,.student-library-file,.student-library-action-cell,.student-new-material-row,.student-inbox-item,.revenue-recent-card,.teacher-calendar-lesson-copy) { min-width:0; }
+.app-shell .revenue-kpi-top>span:first-child { min-width:0; overflow-wrap:anywhere; }
+.app-shell .revenue-kpi-icon { flex-shrink:0; }
+.app-shell .revenue-kpi-delta { position:static; display:block; margin-top:8px; }
+.app-shell .revenue-panel-head > * { min-width:0; }
+.app-shell .revenue-chart-total { flex-shrink:0; }
+.app-shell .revenue-chart-labels { overflow-wrap:anywhere; }
+
+/* Tablet and smaller notebook: viewport width overstates the workspace width
+   when the expanded 244px sidebar is present. Reduce the number of columns. */
+@media (min-width:721px) and (max-width:1200px) {
+  .app-shell .topbar { gap:10px; padding-inline:16px; }
+  .app-shell .topbar-context { min-width:0; flex:1; flex-wrap:wrap; gap:5px; }
+  .app-shell .topbar-actions { gap:8px; flex-shrink:0; }
+  .app-shell .topbar .search-box { width:clamp(95px,16vw,185px); }
+  .app-shell .topbar .search-shortcut { display:none; }
+  .app-shell .topbar .account-menu-copy { max-width:115px; overflow:hidden; }
+  .app-shell .topbar .account-menu-copy strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-overview-layout,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas>.teacher-dashboard-overview-layout {
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-stats-canvas { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas { grid-template-columns:minmax(0,1fr)!important; }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content .teacher-dashboard-overview-side { grid-template-columns:repeat(2,minmax(0,1fr))!important; grid-template-rows:auto!important; min-height:0!important; }
+  .student-overview-grid,.packages-summary,.revenue-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .revenue-grid { grid-template-columns:minmax(0,1fr); }
+  .revenue-welcome { flex-wrap:wrap; }
+  .packages-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .teacher-settings-layout { grid-template-columns:minmax(0,1fr); }
+  .teacher-settings-nav { position:static; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .messages-workspace:not(.is-inbox-collapsed) { grid-template-columns:minmax(150px,35%) minmax(0,1fr); }
+  .app-shell .calendar-toolbar,.app-shell .student-calendar-heading { flex-wrap:wrap; }
+  .app-shell .calendar-toolbar-actions { justify-content:flex-start; }
+}
+@media (min-width:721px) and (max-width:960px) {
+  .app-shell .topbar-context { display:none; }
+  .app-shell .topbar-actions { margin-left:auto; flex:1; justify-content:flex-end; }
+  .app-shell .topbar .account-menu-copy { display:none; }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content .teacher-dashboard-overview-side { grid-template-columns:minmax(0,1fr)!important; }
+  .packages-grid,.subscription-plan-grid { grid-template-columns:minmax(0,1fr); }
+  .subscription-plan-card:last-child { grid-column:auto; }
+  .messages-workspace:not(.is-inbox-collapsed) { grid-template-columns:minmax(135px,33%) minmax(0,1fr); }
+  .app-shell .messages-chat-header,.app-shell .student-message-teacher { flex-wrap:wrap; }
+  .app-shell .calendar-grid.week-view { grid-template-columns:repeat(7,minmax(110px,1fr)); overflow-x:auto; }
+}
+@media (min-width:721px) and (max-height:850px) {
+  .app-shell .sidebar .sidebar-brand { height:96px!important; min-height:96px!important; max-height:96px!important; padding-bottom:10px!important; }
+  .app-shell .sidebar .sidebar-brand .brand-mark img { max-height:84px; max-width:84px; object-fit:contain; }
+  .app-shell .sidebar .side-nav { margin-top:8px!important; gap:2px!important; }
+  .app-shell .sidebar .nav-link { height:44px!important; min-height:44px!important; max-height:44px!important; flex-basis:44px!important; }
+  .app-shell .sidebar .sidebar-bottom { gap:4px!important; }
+  .app-shell .sidebar .nav-label-spaced { margin-top:8px!important; }
+}
+
+/* Phones: readable mobile header, accessible drawer, stacked cards and forms. */
+@media (max-width:720px) {
+  .app-shell .sidebar {
+    width:min(285px,calc(100vw - 48px)); padding:16px 15px max(16px,env(safe-area-inset-bottom));
+    z-index:60; transform:translateX(-105%); visibility:hidden;
+    transition:transform .32s cubic-bezier(.22,.72,.25,1),visibility 0s linear .32s;
+  }
+  .app-shell .sidebar.is-open { transform:translateX(0); visibility:visible; transition:transform .32s cubic-bezier(.22,.72,.25,1),visibility 0s; }
+  .app-shell .sidebar .nav-link { min-height:44px; }
+  .app-shell .sidebar .sidebar-bottom { padding-top:14px; }
+  .app-shell .messages-workspace:not(.is-inbox-collapsed) { grid-template-columns:minmax(0,1fr); }
+  .app-shell .sidebar .nav-label { margin-block:8px 4px; }
+  .mv-mobile-backdrop {
+    display:block; position:fixed; inset:0; z-index:59; margin:0; padding:0;
+    border:0; background:#17151080; visibility:hidden; opacity:0; pointer-events:none;
+    transition:opacity .32s ease,visibility 0s linear .32s;
+  }
+  .app-shell:has(.sidebar.is-open) .mv-mobile-backdrop { opacity:1; visibility:visible; pointer-events:auto; transition:opacity .32s ease,visibility 0s; }
+  .app-shell .topbar { padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left)); min-height:60px; gap:8px; flex-wrap:wrap; }
+  .app-shell .topbar-context { display:none; }
+  .app-shell .topbar-actions { width:auto; flex:1; justify-content:flex-end; gap:8px; }
+  .app-shell .topbar .mobile-menu,
+  .app-shell .topbar :is(.teacher-theme-toggle,.student-theme-toggle) { width:var(--mv-touch-size); height:var(--mv-touch-size); flex-basis:var(--mv-touch-size); }
+  .app-shell .topbar .language-trigger { min-height:44px; }
+  .app-shell .topbar .account-menu-trigger { min-height:44px; }
+  .app-shell .topbar .account-menu-copy { display:none; }
+  .app-shell .topbar .search-box { display:none; }
+  .app-shell .topbar:has(.search-box) .topbar-actions { display:contents; }
+  .app-shell .topbar:has(.search-box) .account-menu { margin-left:auto; }
+  .app-shell .topbar:has(.search-box) .search-box,
+  .app-shell .topbar:has(.search-box) .search-box:focus-within {
+    display:flex; position:static; order:10; flex:1 0 100%; width:100%; height:42px;
+    padding:0 11px; border:1px solid var(--line); background:var(--white);
+  }
+  .app-shell .topbar .search-box input { display:block; font-size:16px; }
+  .app-shell .topbar .search-shortcut { display:none; }
+  .app-shell .topbar .account-menu-dropdown { max-height:calc(100dvh - 75px); }
+  .app-shell .account-menu-dropdown>a,.app-shell .language-menu button { min-height:44px; font-size:12px; }
+  .app-shell .main-area > :is(.content-wrap,.teacher-settings-wrap,.materials-wrap,.students-page-content,.packages-page-content,.messages-page-content,.student-messages-page,.revenue-page-content) { padding-inline:clamp(12px,3vw,20px); }
+  .app-shell :is(.welcome-row,.teacher-welcome) { flex-wrap:wrap; }
+  .app-shell :is(.welcome-row,.teacher-welcome) h1 { overflow-wrap:anywhere; font-size:clamp(33px,9vw,46px); }
+  .app-shell :is(.stat-card,.packages-summary-card,.revenue-kpi) { min-width:0; padding:14px; }
+  .app-shell :is(.stat-top,.packages-summary-card>span,.revenue-kpi-top) { font-size:10px; line-height:1.4; letter-spacing:.065em; }
+  .app-shell :is(.stat-card p,.packages-summary-card small,.revenue-kpi small) { font-size:11px; line-height:1.55; }
+  .app-shell :is(.student-library-filters,.student-library-tools,.materials-tools,.revenue-periods,.revenue-table-tools) { flex-wrap:wrap; }
+  .app-shell .revenue-periods { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); overflow:visible; }
+  .app-shell .revenue-periods button { min-width:0; min-height:44px; padding:3px; font-size:10px; white-space:normal; overflow-wrap:anywhere; }
+  .app-shell .revenue-table-toolbar { padding:14px; }
+  .app-shell .revenue-table th,.app-shell .revenue-table td { padding:12px; font-size:11px; }
+  .app-shell .revenue-student strong { font-size:12px; }
+  .app-shell .revenue-student small { font-size:10px; }
+  .app-shell .revenue-student .revenue-avatar { flex-shrink:0; }
+  .app-shell .revenue-panel-head { flex-wrap:wrap; }
+  .app-shell .revenue-chart-total { text-align:left; }
+  .app-shell .revenue-chart-labels { font-size:9px; }
+  .app-shell :is(.messages-compose,.student-compose) textarea { font-size:16px; line-height:1.4; }
+  .app-shell :is(.messages-compose,.student-compose) button { min-height:44px; }
+  .app-shell :is(.messages-chat-header,.student-message-teacher) { flex-wrap:wrap; }
+  .app-shell :is(.message-bubble,.student-message-feed .message-bubble) { font-size:14px; line-height:1.5; }
+  .app-shell :is(.messages-chat-feed,.student-message-feed) { overscroll-behavior-y:contain; }
+  .app-shell :is(.calendar-month-control,.student-calendar-month-control) { max-width:100%; min-width:0; }
+  .app-shell .calendar-month-control h2 { min-width:0; overflow-wrap:anywhere; }
+  .app-shell :is(.calendar-month-control>button,.student-calendar-month-control>button,.student-calendar-view-switch button,.calendar-view-switch button) { min-height:44px; }
+  .app-shell :is(.calendar-toolbar-actions,.student-calendar-controls) { width:100%; justify-content:flex-start; }
+  .app-shell .calendar-grid.week-view { min-width:0; max-width:100%; overflow-x:auto; }
+  .app-shell :is(.calendar-day,.student-calendar-day,.student-overview-calendar-day) { min-width:0; }
+  .app-shell :is(.calendar-mini-event,.student-calendar-event,.calendar-day-name) { overflow-wrap:anywhere; }
+  .app-shell :is(.student-library-add,.student-library-action,.student-upload-submit,.teacher-primary-button,.students-add-button,.package-action-primary,.package-action-secondary,.support-filters button,.materials-primary-btn,.calendar-add-button) { min-height:44px; }
+  .app-shell :is(.teacher-field input,.teacher-field select,.teacher-field textarea,.student-upload-fields input,.student-upload-fields select,.student-upload-fields textarea,.student-library-search input,.revenue-search input,.messages-search input,.support-search input) { font-size:16px; }
+  .app-shell :is(.student-library-search,.revenue-search,.materials-tools .search-box) { min-width:0; flex:1 1 100%; }
+  .app-shell .student-library-tools select { max-width:100%; flex:1; }
+  .app-shell .student-library-filters button { min-height:44px; white-space:normal; }
+  .app-shell .student-library-action-cell { grid-row:auto; }
+  .app-shell .main-footer { flex-wrap:wrap; gap:6px; }
+  .public-shell :is(.public-header,.header-actions,.login-header-actions) { flex-wrap:wrap; min-width:0; }
+  :is(.teacher-account-main,.student-login-main,.login-main,.account-main) > * { min-width:0; max-width:100%; }
+  :is(.teacher-account-main,.student-login-main,.login-main,.account-main) :is(input,select,textarea) { font-size:16px; max-width:100%; min-width:0; }
+  :is(.teacher-account-main,.student-login-main,.login-main,.account-main) :is(button,input,select) { min-height:44px; }
+  :is(.teacher-account-intro,.account-intro,.login-intro) h1 { overflow-wrap:anywhere; }
+  .public-shell .language-trigger,.login-header-actions .language-trigger { min-height:44px; }
+}
+@media (max-width:390px) {
+  .app-shell .topbar { gap:6px; }
+  .app-shell :is(.stat-card,.packages-summary-card,.revenue-kpi) { padding:11px; }
+  .app-shell .stat-grid,.app-shell .student-overview-grid,.app-shell .packages-summary { gap:7px; }
+  .app-shell .student-library-row { grid-template-columns:minmax(0,1fr); }
+  .app-shell .student-library-source,.app-shell .student-library-date,.app-shell .student-library-action-cell { grid-column:1; padding-left:0; }
+  .app-shell .student-library-action-cell { justify-self:start; }
+  .app-shell .teacher-settings-nav { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Meeting tools remain in their existing grid; on smaller screens use readable
+   touch controls and wrap labels instead of clipping the five tool choices. */
+@media (max-width:760px) {
+  #lesson-workspace-frame[data-room-shell="compact"] { max-width:100%; min-width:0; }
+  #lesson-workspace-frame[data-room-shell="compact"] .workspace-callbar { gap:5px!important; }
+  #lesson-workspace-frame[data-room-shell="compact"] .workspace-call-status { flex:1 1 100%; order:4; min-height:20px; }
+  #lesson-workspace-frame[data-room-shell="compact"] #jitsi-container[data-room-grid][data-layout]>#lesson-tools-toolbar { flex-wrap:wrap!important; }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker,
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.workspace-layout-picker>.workspace-layout-toggle,
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.lesson-toolbar-tool { height:44px!important; min-height:44px!important; max-height:44px!important; }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar :is(.workspace-layout-toggle,.lesson-toolbar-tool)>span:last-child { font-size:9px!important; white-space:normal; line-height:1.1; overflow-wrap:anywhere; text-align:center; }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls { flex-wrap:wrap!important; min-width:0; max-width:100%; }
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls>button { min-height:44px!important; }
+  #lesson-workspace-frame[data-room-shell="compact"] #workspace-layout-menu { max-height:45dvh; overflow-y:auto; overscroll-behavior:contain; }
+  #lesson-workspace-frame #workspace-content #studio-piano-panel :is(.studio-piano-controls,.studio-midi-controls) { flex-wrap:wrap; min-width:0; }
+  #lesson-workspace-frame #studio-piano-panel .studio-piano-keyboard { height:clamp(116px,24dvh,200px)!important; }
+  #lesson-workspace-frame #workspace-content #studio-link-panel .studio-video-bar { flex-wrap:wrap; }
+  #lesson-workspace-frame #workspace-content #studio-link-panel .studio-video-url { flex:1 1 170px; }
+  #lesson-workspace-frame #workspace-content #studio-link-panel .studio-video-url input { font-size:16px; }
+  #lesson-workspace-frame #studio-sync-status { overflow-wrap:anywhere; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  #lesson-workspace-frame[data-room-shell="compact"] #workspace-layout-menu { max-height:42dvh; overflow-y:auto; }
+  #lesson-workspace-frame[data-room-shell="compact"] .room-device-popover { max-height:65dvh; overflow-y:auto; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .app-shell .sidebar,.mv-mobile-backdrop { transition:none!important; }
+}
