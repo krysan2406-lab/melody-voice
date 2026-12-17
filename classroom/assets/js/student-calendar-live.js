@@ -217,10 +217,14 @@ async function loadStudentPackages() {
   host.innerHTML = active.map((pkg) => {
     const progress = Math.min(100, Math.round((pkg.used / Math.max(1, Number(pkg.total_lessons))) * 100));
     const subject = pkg.subject === "piano" ? "Piano" : "Vokal";
+    const english = document.documentElement.lang === "en";
+    const subjectLabel = english && pkg.subject !== "piano" ? "Voice" : subject;
+    const remainingLabel = english ? (pkg.remaining === 1 ? " lesson remaining" : " lessons remaining") : (pkg.remaining === 1 ? " time igjen" : " timer igjen");
+    const summary = english ? pkg.used + " of " + pkg.total_lessons + " lessons completed · " + pkg.total_lessons + " lessons in the package" : pkg.used + " av " + pkg.total_lessons + " timer gjennomført · " + pkg.total_lessons + " timer i pakken";
     return '<article class="student-live-package">' +
-      '<div class="student-live-package-top"><span>' + subject + ' · ' + Number(pkg.duration_minutes) + ' min per time</span><strong>' + pkg.remaining + (pkg.remaining === 1 ? " time igjen" : " timer igjen") + '</strong></div>' +
+      '<div class="student-live-package-top"><span>' + subjectLabel + ' · ' + Number(pkg.duration_minutes) + (english ? ' min per lesson' : ' min per time') + '</span><strong>' + pkg.remaining + remainingLabel + '</strong></div>' +
       '<div class="student-live-package-progress"><i style="width:' + progress + '%"></i></div>' +
-      '<small>' + pkg.used + " av " + pkg.total_lessons + " timer gjennomført · " + pkg.total_lessons + " timer i pakken</small></article>";
+      '<small>' + summary + '</small></article>';
   }).join("");
 }
 
@@ -787,7 +791,7 @@ function bindControls() {
     state.notificationLimit += 10;
     renderStudentNotifications();
   });
-  window.addEventListener("classroom-language-change", renderStudentNotifications);
+  window.addEventListener("classroom-language-change", () => { renderStudentNotifications(); loadStudentPackages().catch(error => console.warn("Could not refresh packages", error?.message)); });
 
   detailDialog?.addEventListener("click", (event) => {
     if (event.target.closest("[data-close-student-lesson]")) closeLessonDetail();
