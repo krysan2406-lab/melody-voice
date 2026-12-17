@@ -25,6 +25,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install verified Gitleaks release
+        id: install
         shell: bash
         run: |
           set -euo pipefail
@@ -35,9 +36,27 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
           tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
       - name: Scan branch history for credentials (redacted)
-        run: '"$RUNNER_TEMP/gitleaks" git --log-opts="HEAD" --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 .'
+        id: history
+        shell: bash
+        run: |
+          status=0
+          "$RUNNER_TEMP/gitleaks" git --log-opts="HEAD" --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 --report-format=json --report-path="$RUNNER_TEMP/history-scan.json" . || status=$?
+          if [ -f "$RUNNER_TEMP/history-scan.json" ]; then
+            jq -c '.[] | {rule: .RuleID, file: .File, line: .StartLine, commit: .Commit}' "$RUNNER_TEMP/history-scan.json"
+            rm -f "$RUNNER_TEMP/history-scan.json"
+          fi
+          exit "$status"
       - name: Scan checked-out files (redacted)
-        run: '"$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 .'
+        if: always() && steps.install.outcome == 'success'
+        shell: bash
+        run: |
+          status=0
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 --report-format=json --report-path="$RUNNER_TEMP/snapshot-scan.json" . || status=$?
+          if [ -f "$RUNNER_TEMP/snapshot-scan.json" ]; then
+            jq -c '.[] | {rule: .RuleID, file: .File, line: .StartLine}' "$RUNNER_TEMP/snapshot-scan.json"
+            rm -f "$RUNNER_TEMP/snapshot-scan.json"
+          fi
+          exit "$status"
 
   frontend-regressions:
     if: github.ref_name == 'classroom-dev' || github.base_ref == 'classroom-dev'

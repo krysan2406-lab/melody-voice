@@ -201,7 +201,7 @@ for (const required of [
   'aria-label="Video"',
   'aria-label="Piano"',
   'aria-label="Noter"',
-  'aria-label="Materiell"'
+  'aria-label="Videoressurs"'
 ]) {
   if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing labeled tool icon markup: ${required}`);
 }
@@ -209,7 +209,7 @@ for (const [ariaLabel, visibleLabel] of [
   ['Video', 'VIDEO'],
   ['Piano', 'PIANO'],
   ['Noter', 'NOTER'],
-  ['Materiell', 'MATERIELL']
+  ['Videoressurs', 'VIDEORESSURS']
 ]) {
   const buttonMarkup = lessonWindowMarkup.match(
     new RegExp(`<button\\b(?=[^>]*aria-label="${ariaLabel}")[^>]*>[\\s\\S]*?<\\/button>`)
@@ -566,9 +566,15 @@ if (!teacherDashboardLayout.includes('initialOrder') || !teacherDashboardLayout.
     /addButton\.addEventListener|draggable\s*=\s*true/.test(teacherDashboardLayout)) {
   errors.push('teacher-dashboard-layout.js: preserve the fixed widget order without drag or add controls');
 }
-if (!teacherDashboardScript.includes("root?.querySelector('.teacher-top-profile')") ||
-    !teacherDashboardScript.includes("trigger.addEventListener('click'")) {
-  errors.push('teacher-dashboard.html: teacher profile menu must have a working toggle');
+const sharedAccountMenu = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'account-menu.js'), 'utf8');
+if (!teacherDashboardScript.includes('data-account-menu') ||
+    !teacherDashboardScript.includes('account-menu-trigger') ||
+    !teacherDashboardScript.includes('account-menu-dropdown') ||
+    !teacherDashboardScript.includes('/account-menu.js') ||
+    !sharedAccountMenu.includes('trigger.addEventListener("click"') ||
+    !sharedAccountMenu.includes('menu.hidden = !open') ||
+    !sharedAccountMenu.includes('trigger.setAttribute("aria-expanded"')) {
+  errors.push('teacher-dashboard.html: teacher profile menu must have a working shared toggle');
 }
 if (!teacherDashboardScript.includes('teacherMobileMenu') || !teacherDashboardScript.includes("menuButton?.addEventListener('click'")) {
   errors.push('teacher-dashboard.html: teacher mobile navigation button must open and close the sidebar');
