@@ -21,6 +21,8 @@
   <style>
     body:not([data-teacher-live-ready="true"]) .teacher-content { visibility: hidden; }
   </style>
+<link rel="stylesheet" href="./assets/css/account-menu.css?v=20261217-menu1">
+<script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -91,17 +93,16 @@
               <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
             </div>
           </div>
-          <div class="teacher-profile-menu">
-            <button class="teacher-top-profile" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="teacherProfileDropdown">
-              <span class="teacher-top-avatar"><img src="../assets/alona-about.webp" alt=""></span><span class="teacher-top-copy"><strong>Alona Krysan</strong><span>Vokal- og pianopedagog</span></span><span class="teacher-profile-chevron" aria-hidden="true">⌄</span>
-            </button>
-            <div class="teacher-profile-dropdown" id="teacherProfileDropdown" hidden>
-              <div class="teacher-profile-dropdown-head"><strong>Alona Krysan</strong><span>Lærerkonto</span></div>
-              <a href="./teacher-settings.html"><span>⚙</span>Profil og innstillinger</a>
-              
-              <a class="teacher-profile-logout" href="./index.html"><span>↗</span>Logg ut</a>
-            </div>
-          </div>
+          <div class="teacher-profile-menu account-menu" data-account-menu>
+  <button class="teacher-top-profile account-menu-trigger" type="button" aria-label="Profil og innstillinger" aria-haspopup="menu" aria-expanded="false" aria-controls="teacherProfileDropdown">
+    <span class="teacher-top-avatar"><img src="../assets/alona-about.webp" alt=""></span><span class="teacher-top-copy account-menu-copy"><strong>Alona Krysan</strong><span>Vokal- og pianopedagog</span></span><span class="teacher-profile-chevron account-menu-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></span>
+  </button>
+  <div class="teacher-profile-dropdown account-menu-dropdown" id="teacherProfileDropdown" role="menu" hidden>
+    <div class="teacher-profile-dropdown-head account-menu-head" role="presentation"><strong>Alona Krysan</strong><span class="account-menu-role">Lærerkonto</span></div>
+    <a href="./teacher-settings.html" role="menuitem" tabindex="-1"><span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 2-2 3-2-.6-2 1-.4 2h-3.5l-.4-2-2-1-2 .6-2-3 2-2v-2L5 9l2-3 2 .6 2-1 .4-2h3.5l.4 2 2 1 2-.6 2 3-2 2z"/></svg></span><span>Profil og innstillinger</span></a>
+    <a class="account-menu-logout teacher-profile-logout" href="./index.html" role="menuitem" tabindex="-1" data-classroom-logout><span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span>Logg ut</span></a>
+  </div>
+</div>
         </div>
       </header>
 
@@ -288,7 +289,7 @@
 })();
 </script>
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
-<script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
+
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/teacher-dashboard-live.js?v=20261217-archive1"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261217-archive1"></script>

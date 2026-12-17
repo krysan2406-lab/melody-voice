@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-studenttheme1">
 
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
+<link rel="stylesheet" href="./assets/css/account-menu.css?v=20261217-menu1">
+<script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
 </head>
 <body class="student-dashboard student-calendar-page">
 <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
@@ -31,7 +33,16 @@
 </aside>
 <main class="main-area" id="main-content">
 <header class="topbar"><button class="mobile-menu" id="mobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button><div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>CLASSROOM</span><span class="context-divider">/</span><span>KALENDER</span></div><div class="topbar-actions"><button type="button" class="student-theme-toggle" data-student-theme-toggle aria-label="Mørkt tema" aria-pressed="false" title="Mørkt tema"><svg class="student-theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><svg class="student-theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
-          <div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron"></span></button><div class="language-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="no">Norsk</button><button type="button" role="menuitem" data-lang="uk">Українська</button><button type="button" role="menuitem" data-lang="ru">Русский</button></div></div><a class="top-profile" href="./settings.html"><span class="avatar">E</span><span class="top-profile-copy"><strong>Elev</strong><span>Elev</span></span></a></div></header>
+          <div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron"></span></button><div class="language-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="no">Norsk</button><button type="button" role="menuitem" data-lang="uk">Українська</button><button type="button" role="menuitem" data-lang="ru">Русский</button></div></div><div class="profile-menu-wrap account-menu" data-account-menu>
+  <button class="top-profile account-menu-trigger" id="profileMenuButton" type="button" aria-label="Profil og innstillinger" aria-haspopup="menu" aria-expanded="false" aria-controls="profileDropdown">
+    <span class="avatar">E</span><span class="top-profile-copy account-menu-copy"><strong>Elev</strong><span>Elev</span></span><span class="profile-chevron account-menu-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></span>
+  </button>
+  <div class="profile-dropdown account-menu-dropdown" id="profileDropdown" role="menu" hidden>
+    <div class="dropdown-user account-menu-head" role="presentation"><strong>Elev</strong><span class="account-menu-role">Elevkonto</span></div>
+    <a href="./settings.html#account" role="menuitem" tabindex="-1"><span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 2-2 3-2-.6-2 1-.4 2h-3.5l-.4-2-2-1-2 .6-2-3 2-2v-2L5 9l2-3 2 .6 2-1 .4-2h3.5l.4 2 2 1 2-.6 2 3-2 2z"/></svg></span><span>Profil og innstillinger</span></a>
+    <a class="account-menu-logout" href="./index.html" role="menuitem" tabindex="-1" data-classroom-logout><span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span>Logg ut</span></a>
+  </div>
+</div></div></header>
 <div class="content-wrap student-calendar-content">
 <section class="student-calendar-page-heading"><div><h1>Min kalender <em>♡</em></h1><p>Se alle planlagte og tidligere undervisningstimer, med tidspunkt og status.</p></div></section>
 <section class="panel student-calendar-panel student-calendar-full">
