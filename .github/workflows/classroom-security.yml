@@ -82,7 +82,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - run: node --test tests/frontend-security.test.mjs tests/backup-verification.test.mjs
+      - run: node --test tests/frontend-security.test.mjs tests/backup-verification.test.mjs tests/encrypted-backup.test.mjs
 
   codeql:
     if: github.ref_name == 'classroom-dev' || github.base_ref == 'classroom-dev'

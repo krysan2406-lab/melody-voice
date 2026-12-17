@@ -25,3 +25,11 @@ history_schema.sql
 history_data.sql
 *.dump
 *.sql.gz
+
+# Encrypted backup packages and key exports
+melody-voice-db-*/
+.partial-*/
+encrypted-backup-manifest.json
+*.gpg
+*.age
+*.asc
