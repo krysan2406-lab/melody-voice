@@ -3704,16 +3704,31 @@
 
   applyLanguage(readLanguage(), false);
 
+  // Mark only standalone decorative external-link arrows. Content and
+  // directional controls retain their meaning and remain untouched.
+  function markMobileArrows(root) {
+    const mark = el => {
+      if (!el.matches('span,b') || el.children.length) return;
+      const decorative = /^↗\uFE0F?$/.test(el.textContent.trim()) &&
+        !!el.closest('a,button') && !el.closest('.message-bubble,[data-no-i18n]');
+      el.classList.toggle('mobile-decorative-arrow', decorative);
+    };
+    if (root.nodeType === Node.ELEMENT_NODE) {
+      mark(root);
+      root.querySelectorAll('span,b').forEach(mark);
+    }
+  }
+  markMobileArrows(document.body);
   // Observe both new nodes and changes to existing nodes/attributes. Source and
   // last rendered value prevent stale translations and observer feedback loops.
   const translationObserver=new MutationObserver(records=>{
     for(const record of records){
-      if(record.type==='characterData')translateTextNode(record.target,currentLanguage);
+      if(record.type==='characterData'){translateTextNode(record.target,currentLanguage);if(record.target.parentElement)markMobileArrows(record.target.parentElement);}
       else if(record.type==='attributes')translateAttribute(record.target,record.attributeName,currentLanguage);
       else for(const node of record.addedNodes){
         if(!node.isConnected)continue;
         if(node.nodeType===Node.TEXT_NODE)translateTextNode(node,currentLanguage);
-        else if(node.nodeType===Node.ELEMENT_NODE){translatePageText(currentLanguage,node);translateAttributes(currentLanguage,node);}
+        else if(node.nodeType===Node.ELEMENT_NODE){translatePageText(currentLanguage,node);translateAttributes(currentLanguage,node);markMobileArrows(node);}
       }
     }
   });

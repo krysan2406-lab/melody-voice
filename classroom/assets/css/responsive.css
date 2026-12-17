@@ -274,3 +274,6 @@
   #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar { min-width:0!important; max-width:100%!important; }
   #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar>.native-call-controls { flex:1 1 100%!important; }
 }
+
+/* Decorative external-link arrows use emoji on some mobile systems. */
+@media (max-width:720px) { .mobile-decorative-arrow { display:none !important; } }
