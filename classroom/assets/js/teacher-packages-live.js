@@ -29,7 +29,8 @@ function showFeedback(message, isError = false) {
 
 function renderPackageOdometer(element, value) { renderSharedOdometer(element, value); }
 
-const isActivePaid = pkg => pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0;
+const isActiveStudent = pkg => state.students.some(student => student.id === pkg.student_profile_id);
+const isActivePaid = pkg => isActiveStudent(pkg) && pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0;
 const isCompleted = pkg => pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0);
 let selectedPackageView = "all";
 const packageViewTitles = {all:"Alle pakker",active:"Aktive pakker",remaining:"Pakker med gjenstående timer",ending:"Pakker med én time igjen",completed:"Fullførte pakker"};
@@ -78,7 +79,8 @@ function packageCard(pkg, index) {
   const purchasedDate = pkg.purchased_at
     ? new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Oslo" }).format(new Date(pkg.purchased_at))
     : "Dato ikke registrert";
-  const canUse = status.tone !== "complete" && pkg.payment_status === "paid" && available > 0 && pkg.status === "active";
+  const archived = !isActiveStudent(pkg);
+  const canUse = !archived && status.tone !== "complete" && pkg.payment_status === "paid" && available > 0 && pkg.status === "active";
   return `<article class="package-card package-${esc(status.tone)}" style="--card-index:${index}">
     <div class="package-card-top">
       <span class="package-subject">${subjectName(pkg.subject)}</span>
@@ -86,7 +88,7 @@ function packageCard(pkg, index) {
     </div>
     <div class="package-card-student">
       <span class="package-avatar">${esc(name.slice(0, 1).toLocaleUpperCase("no"))}</span>
-      <div><h3>${esc(name)}</h3><p>${pkg.duration_minutes} min per time · ${pkg.total_lessons}-pakke</p><small>${esc(student?.email || "")}</small></div>
+      <div><h3>${esc(name)}</h3><p>${pkg.duration_minutes} min per time · ${pkg.total_lessons}-pakke</p><small>${archived ? "Arkivert" : esc(student?.email || "")}</small></div>
     </div>
     <div class="package-progress-copy"><span>PAKKEFREMGANG</span><strong>${used} <i>/</i> ${pkg.total_lessons}</strong></div>
     <div class="package-progress-track"><i style="width:${percent}%"></i></div>
@@ -95,7 +97,9 @@ function packageCard(pkg, index) {
     <div class="package-card-actions">
       ${canUse
         ? `<a class="package-action-primary" href="./teacher-calendar.html?package=${encodeURIComponent(pkg.id)}">Planlegg undervisning ↗</a>`
-        : pkg.status === "cancelled"
+        : archived
+          ? '<span class="package-action-complete">Arkivert</span>'
+          : pkg.status === "cancelled"
           ? '<span class="package-action-complete">Pakken er avsluttet</span>'
           : status.tone === "complete"
             ? '<span class="package-action-complete">Pakken er fullført</span>'
