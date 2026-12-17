@@ -41,7 +41,7 @@ jobs:
           fixture="$(mktemp -d "$RUNNER_TEMP/scan-fixture.XXXXXX")"
           trap 'rm -rf "$fixture"' EXIT
           mkdir -p "$fixture/supabase/functions/create-lesson-room-token"
-          printf '%s%s%s\n' '-----' 'BEGIN RSA PRIVATE KEY' '-----' > "$fixture/supabase/functions/create-lesson-room-token/index.ts"
+          { printf '%s%s%s\n' '-----' 'BEGIN RSA PRIVATE KEY' '-----'; openssl rand -base64 90; printf '%s%s%s\n' '-----' 'END RSA PRIVATE KEY' '-----'; } > "$fixture/supabase/functions/create-lesson-room-token/index.ts"
           fake="sb_secret_$(openssl rand -hex 24)"
           printf 'const api_key = "%s";\n' "$fake" > "$fixture/test.ts"
           status=0

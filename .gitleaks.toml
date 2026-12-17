@@ -3,10 +3,8 @@ title = "Melody Voice security scan"
 [extend]
 useDefault = true
 
-# Supabase publishable frontend keys are intentionally public. Do not
-# suppress legacy JWTs, service_role keys or sb_secret_* keys.
 [[allowlists]]
-description = "Supabase publishable keys only"
+description = "Supabase publishable keys only (not service role or secret keys)"
 targetRules = ["generic-api-key"]
 regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
 
@@ -17,15 +15,18 @@ condition = "AND"
 paths = ['''^classroom/assets/js/lesson-ledger\.js$''']
 regexes = ['''^melodyVoiceLessonLedgerV1$''']
 
-# Only exact source-code predicates that parse a PEM marker. A real
-# private key header, payload or any other source line stays detectable.
+# Gitleaks matches multiple PEM-marker expressions as one multiline finding.
+# Only these exact, reviewed source expressions are permitted for this file.
 [[allowlists]]
-description = "Exact PEM parser expressions, not private key data"
+description = "Exact PEM parser code matches, not private key data"
 targetRules = ["private-key"]
 condition = "AND"
 paths = ['''^supabase/functions/create-lesson-room-token/index\.ts$''']
-regexTarget = "line"
+regexTarget = "match"
 regexes = [
-  '''^\s*const base64 = pem\.replace\("-{5}BEGIN RSA PRIVATE KEY-{5}", ""\)\s*$''',
-  '''^\s*if \((?:normalized|pem)\.includes\("-{5}BEGIN RSA PRIVATE KEY-{5}"\)\) \{\s*$'''
+  '''^\x2d\x2d\x2d\x2d\x2dBEGIN RSA PRIVATE KEY\x2d\x2d\x2d\x2d\x2d", ""\)\n    \.replace\("\x2d\x2d\x2d\x2d\x2dEND RSA PRIVATE KEY\x2d\x2d\x2d\x2d\x2d", ""\)\.replace\(/\\s/g, ""\);\n  const pkcs1 = Uint8Array\.from\(atob\(base64\), \(char\) => char\.charCodeAt\(0\)\);\n  const version = new Uint8Array\(\[0x02, 0x01, 0x00\]\);\n  const rsaAlgorithm = new Uint8Array\(\[\n    0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00,\n  \]\);\n  const body = concatBytes\(version, rsaAlgorithm, der\(0x04, pkcs1\)\);\n  const encoded = der\(0x30, body\);\n  let binary = "";\n  for \(const byte of encoded\) binary \+= String\.fromCharCode\(byte\);\n  const lines = btoa\(binary\)\.match\(/\.\{1,64\}/g\)\?\.join\("\\n"\) \?\? "";\n  return `\x2d\x2d\x2d\x2d\x2dBEGIN PRIVATE KEY\x2d\x2d\x2d\x2d\x2d$''',
+  '''^\x2d\x2d\x2d\x2d\x2dBEGIN RSA PRIVATE KEY\x2d\x2d\x2d\x2d\x2d"\)\) \{\n    return await importPKCS8\(pkcs1ToPkcs8\(normalized\), "RS256"\);\n  \}\n\n  // Standard PKCS#8 PEM\.\n  if \(normalized\.includes\("\x2d\x2d\x2d\x2d\x2dBEGIN PRIVATE KEY\x2d\x2d\x2d\x2d\x2d$''',
+  '''^\x2d\x2d\x2d\x2d\x2dBEGIN RSA PRIVATE KEY\x2d\x2d\x2d\x2d\x2d", ""\)\n    \.replace\("\x2d\x2d\x2d\x2d\x2dEND RSA PRIVATE KEY\x2d\x2d\x2d\x2d\x2d", ""\)\.replace\(/\\\\s/g, ""\);\n  const pkcs1 = Uint8Array\.from\(atob\(base64\), \(char\) => char\.charCodeAt\(0\)\);\n  const version = new Uint8Array\(\[0x02, 0x01, 0x00\]\);\n  const rsaAlgorithm = new Uint8Array\(\[\n    0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00,\n  \]\);\n  const body = concatBytes\(version, rsaAlgorithm, der\(0x04, pkcs1\)\);\n  const encoded = der\(0x30, body\);\n  let binary = "";\n  for \(const byte of encoded\) binary \+= String\.fromCharCode\(byte\);\n  const lines = btoa\(binary\)\.match\(/\.\{1,64\}/g\)\?\.join\("\\n"\) \?\? "";\n  return `\x2d\x2d\x2d\x2d\x2dBEGIN PRIVATE KEY\x2d\x2d\x2d\x2d\x2d$''',
+  '''^\x2d\x2d\x2d\x2d\x2dBEGIN RSA PRIVATE KEY\x2d\x2d\x2d\x2d\x2d"\)\) \{\n    return await importPKCS8\(pkcs1ToPkcs8\(pem\), "RS256"\);\n  \}\n  if \(pem\.includes\("\x2d\x2d\x2d\x2d\x2dBEGIN PRIVATE KEY\x2d\x2d\x2d\x2d\x2d$''',
+  '''^\x2d\x2d\x2d\x2d\x2dBEGIN RSA PRIVATE KEY\x2d\x2d\x2d\x2d\x2d"\)\) \{\n    return await importPKCS1\(pem, "RS256"\);\n  \}\n  if \(pem\.includes\("\x2d\x2d\x2d\x2d\x2dBEGIN PRIVATE KEY\x2d\x2d\x2d\x2d\x2d$'''
 ]
