@@ -383,18 +383,20 @@ function renderDay() {
 function renderUpcoming() {
   const now = Date.now();
   const planned = state.lessons
-    .filter((lesson) => lesson.status === "scheduled")
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
-  const host = $("upcomingList");
-  host.innerHTML = planned.length ? planned.slice(0, 40).map((lesson) => {
+    .filter(lesson => lesson.status === "scheduled" && Number.isFinite(Date.parse(lesson.starts_at)))
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const endAt = lesson => Date.parse(lesson.starts_at) + Number(lesson.duration_minutes) * 60000;
+  const current = planned.filter(lesson => endAt(lesson) > now);
+  const overdue = planned.filter(lesson => endAt(lesson) <= now).reverse();
+  const renderRow = (lesson) => {
     const student = studentFor(lesson.student_profile_id);
     const pkg = packageFor(lesson.package_id);
     const balance = pkg ? balanceFor(pkg.id) : null;
     const startsAt = new Date(lesson.starts_at).getTime();
     const hasStarted = Number.isFinite(startsAt) && startsAt <= now;
-    const isPast = Number.isFinite(startsAt) && startsAt + Number(lesson.duration_minutes) * 60000 < now;
+    const isPast = startsAt + Number(lesson.duration_minutes) * 60000 <= now;
     return `<article class="upcoming-row ${isPast ? "is-overdue" : ""}">
-      <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : ""}</div>
+      <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : hasStarted ? '<small class="upcoming-overdue-label">Pågår</small>' : ""}</div>
       <div class="upcoming-info">
         <strong>${escapeHtml(fullName(student))}</strong>
         <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${modeLabel(lesson.delivery_mode)} · <b>${pkg ? `${balance} igjen` : "Uten pakke"}</b></span>
@@ -406,19 +408,22 @@ function renderUpcoming() {
         <button type="button" data-cancel-lesson="${escapeHtml(lesson.id)}">Avlys</button>
       </div>
     </article>`;
-  }).join("") : '<p class="calendar-empty">Ingen uavsluttede timer registrert.</p>';
+
+  };
+  $("upcomingList").innerHTML = current.length ? current.slice(0, 40).map(renderRow).join("") : '<p class="calendar-empty">Ingen kommende timer planlagt.</p>';
+  $("overdueList").innerHTML = overdue.map(renderRow).join("");
+  $("overdueCount").textContent = String(overdue.length);
+  $("overduePanel").hidden = !overdue.length;
 
   if (state.upcomingRefreshTimer) window.clearTimeout(state.upcomingRefreshTimer);
-  const nextStart = planned.reduce((nearest, lesson) => {
-    const startsAt = new Date(lesson.starts_at).getTime();
-    return Number.isFinite(startsAt) && startsAt > now ? Math.min(nearest, startsAt) : nearest;
-  }, Number.POSITIVE_INFINITY);
-  if (Number.isFinite(nextStart)) {
-    const delay = Math.min(Math.max(0, nextStart - now + 250), 2147483647);
-    state.upcomingRefreshTimer = window.setTimeout(renderUpcoming, delay);
-  } else {
-    state.upcomingRefreshTimer = null;
-  }
+  const nextBoundary = current.reduce((nearest, lesson) => {
+    const start = Date.parse(lesson.starts_at);
+    const end = endAt(lesson);
+    return Math.min(nearest, start > now ? start : Infinity, end > now ? end : Infinity);
+  }, Infinity);
+  state.upcomingRefreshTimer = Number.isFinite(nextBoundary)
+    ? window.setTimeout(renderUpcoming, Math.min(nextBoundary - now + 250, 2147483647))
+    : null;
 }
 
 let historyLimit = 10;
@@ -1103,7 +1108,7 @@ function bindCalendarInteractions() {
     grid.querySelectorAll(".is-dragging,.is-drop-target").forEach((node) => node.classList.remove("is-dragging","is-drop-target"));
   });
 
-  $("upcomingList").addEventListener("click", async (event) => {
+  [$("upcomingList"), $("overdueList")].forEach(host => host.addEventListener("click", async (event) => {
     const edit = event.target.closest("[data-edit-lesson]");
     if (edit) {
       const lesson = state.lessons.find((item) => item.id === edit.dataset.editLesson);
@@ -1121,7 +1126,7 @@ function bindCalendarInteractions() {
       const lesson = state.lessons.find((item) => item.id === complete.dataset.completeLesson);
       if (lesson) await completeLesson(lesson);
     }
-  });
+  }));
 }
 
 async function init() {
