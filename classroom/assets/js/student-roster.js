@@ -26,6 +26,11 @@ const editFeedback = $("studentProfileEditFeedback");
 const editSaveButton = $("saveStudentProfileEdit");
 
 let students = [];
+let rosterView = 'active';
+let editingStudent = null;
+let returnFocusTarget = null;
+const activeStudents = () => students.filter(s => s.membershipStatus === 'active');
+const archivedStudents = () => students.filter(s => !!s.archived_at);
 let currentQuery = "";
 let currentStudioId = null;
 let studioTimezone = "Europe/Oslo";
@@ -52,7 +57,7 @@ async function loadRosterSummary(studioId, activeStudents) {
     if (ids.has(lesson.student_profile_id) && !next.has(lesson.student_profile_id)) next.set(lesson.student_profile_id, lesson.starts_at);
   }
   lessonSummary = { counts, next };
-  activePackageCount = packageData.packages.filter(pkg => ids.has(pkg.student_profile_id) && packageData.balances.get(pkg.id) > 0).length;
+  activePackageCount = packageData.packages.filter(pkg => activeStudents().some(s => s.id === pkg.student_profile_id) && packageData.balances.get(pkg.id) > 0).length;
 }
 
 function setRosterStatus(message) {
@@ -131,7 +136,8 @@ function studentSubjectTags(student) {
 
 function render() {
   const query = currentQuery.trim().toLocaleLowerCase("no");
-  const filtered = students.filter((student) => {
+  const visible = rosterView === 'archive' ? archivedStudents() : activeStudents();
+  const filtered = visible.filter((student) => {
     const searchable = `${studentName(student)} ${student.email || ""} ${student.phone || ""} ${student.parent_contact || ""}`.toLocaleLowerCase("no");
     return searchable.includes(query);
   });
@@ -145,7 +151,7 @@ function render() {
 
     const completed = lessonSummary ? lessonSummary.counts.get(student.id) || 0 : "—";
     const next = lessonSummary?.next.get(student.id);
-    const nextLabel = next ? new Intl.DateTimeFormat("nb-NO", {timeZone: studioTimezone, dateStyle: "short", timeStyle: "short"}).format(new Date(next)) : lessonSummary ? "Ikke planlagt" : "—";
+    const nextLabel = student.archived_at ? "—" : next ? new Intl.DateTimeFormat("nb-NO", {timeZone: studioTimezone, dateStyle: "short", timeStyle: "short"}).format(new Date(next)) : lessonSummary ? "Ikke planlagt" : "—";
     return `<tr>
       <td>
         <div class="student-identity">
@@ -157,29 +163,32 @@ function render() {
       <td><span class="student-duration">${student.default_lesson_duration_minutes ? `${Number(student.default_lesson_duration_minutes)} min` : "—"}</span></td>
       <td><span class="student-progress"><strong>${completed}</strong><small>Gjennomførte timer</small></span></td>
       <td class="student-next-lesson">${escapeHtml(nextLabel)}</td>
-      <td><span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small></td>
-      <td><button class="student-edit-button" type="button" data-edit-student="${escapeHtml(student.id)}" aria-label="Rediger elevprofil for ${escapeHtml(name)}">Rediger</button></td>
+      <td>${student.archived_at ? `<span class="student-state archived">Arkivert</span><small class="student-roster-joined">${escapeHtml(new Intl.DateTimeFormat("nb-NO",{timeZone:studioTimezone,dateStyle:"medium"}).format(new Date(student.archived_at)))}</small>` : `<span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small>`}</td>
+      <td><div class="student-roster-actions">${student.archived_at ? `<button class="student-edit-button" type="button" data-archive-student="${escapeHtml(student.id)}">Gjenopprett</button>` : `<button class="student-edit-button" type="button" data-edit-student="${escapeHtml(student.id)}">Rediger</button><button class="student-edit-button student-archive-button" type="button" data-archive-student="${escapeHtml(student.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span>Arkiver</span></button>`}</div></td>
     </tr>`;
   }).join("");
 
   if (emptyState) {
     emptyState.hidden = filtered.length > 0;
-    emptyState.textContent = students.length
+    emptyState.textContent = visible.length
       ? "Ingen elever samsvarer med søket."
-      : "Ingen elever er knyttet til studioet ennå. Send en invitasjon for å legge til den første eleven.";
+      : rosterView === "archive" ? "Ingen arkiverte elever." : "Ingen aktive elever.";
   }
 
-  renderStudentCountOdometer(students.length);
-  setMetric("completedLessonCount", lessonSummary ? String([...lessonSummary.counts.values()].reduce((sum, count) => sum + count, 0)) : "—");
+  renderStudentCountOdometer(activeStudents().length);
+  setMetric("activeRosterCount", String(activeStudents().length));
+  setMetric("archivedRosterCount", String(archivedStudents().length));
+  document.querySelectorAll("[data-roster-view]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.rosterView === rosterView)));
+  setMetric("completedLessonCount", lessonSummary ? String(activeStudents().reduce((sum, student) => sum + (lessonSummary.counts.get(student.id) || 0), 0)) : "—");
   setMetric("oneLessonLeftCount", activePackageCount === null ? "—" : String(activePackageCount));
-  setMetric("teacherActiveNavCount", String(students.length));
+  setMetric("teacherActiveNavCount", String(activeStudents().length));
   if (countLabel) {
     countLabel.textContent = query
-      ? `Viser ${filtered.length} av ${students.length} elever`
-      : `Viser ${students.length} ${students.length === 1 ? "elev" : "elever"}`;
+      ? `Viser ${filtered.length} av ${visible.length} elever`
+      : `Viser ${visible.length} ${visible.length === 1 ? "elev" : "elever"}`;
   }
   if (pageDescription) {
-    pageDescription.textContent = "Aktive elevkontoer i studioet. Fag, pakker og timehistorikk vises når disse opplysningene er registrert.";
+    pageDescription.textContent = rosterView === "archive" ? "Arkiverte elevkontoer. Historikk og betalinger er bevart." : "Aktive elevkontoer i studioet. Fag, pakker og timehistorikk vises når disse opplysningene er registrert.";
   }
 }
 
@@ -320,13 +329,14 @@ async function loadTeacherRoster() {
 
     const { data: studentMemberships, error: studentMembershipError } = await supabase
       .from("studio_members")
-      .select("id")
+      .select("id, status, archived_at")
       .eq("studio_id", currentStudioId)
       .eq("role", "student")
-      .eq("status", "active");
+      .in("status", ["active","suspended"]);
 
     if (studentMembershipError) throw studentMembershipError;
-    const activeMemberIds = (studentMemberships || []).map((member) => member.id);
+    const memberMap = new Map((studentMemberships || []).filter(m => m.status === "active" || m.archived_at).map(m => [m.id,m]));
+    const activeMemberIds = [...memberMap.keys()];
 
     let data = [];
     if (activeMemberIds.length) {
@@ -340,7 +350,7 @@ async function loadTeacherRoster() {
       if (profileError) throw profileError;
       data = profiles || [];
     }
-    students = data;
+    students = data.map(s => ({ ...s, membershipStatus: memberMap.get(s.studio_member_id)?.status, archived_at: memberMap.get(s.studio_member_id)?.archived_at }));
     try {
       const { data: studio, error } = await supabase.from("studios").select("timezone").eq("id", currentStudioId).maybeSingle();
       if (error) throw error;
@@ -380,6 +390,8 @@ async function loadTeacherRoster() {
 }
 
 tbody?.addEventListener("click", (event) => {
+  const archiveTrigger = event.target instanceof Element ? event.target.closest("[data-archive-student]") : null;
+  if (archiveTrigger) { const student = students.find(s => s.id === archiveTrigger.dataset.archiveStudent); if(student) openArchive(student, archiveTrigger); return; }
   const trigger = event.target instanceof Element ? event.target.closest("[data-edit-student]") : null;
   if (!trigger) return;
   const student = students.find((item) => item.id === trigger.dataset.editStudent);
@@ -408,4 +420,63 @@ globalSearchInput?.addEventListener("input", () => {
   render();
 });
 
+
+const dialog = $("studentArchiveDialog");
+const archiveConfirm = $("studentArchiveConfirm");
+const archiveAck = $("studentArchiveAck");
+let archiveTarget = null, archivePreview = null, archiveBusy = false, archiveVersion = 0;
+function archiveMessage(id, text) { const n=$(id); n.textContent=text; n.hidden=!text; }
+function updateArchiveConfirm() {
+  archiveConfirm.disabled = archiveBusy || !archivePreview || (!archiveTarget?.archived_at && (archivePreview.scheduled > 0 || (archivePreview.unused_paid > 0 && !archiveAck.checked)));
+}
+function showArchiveCounts(info) {
+  const restoring = Boolean(archiveTarget.archived_at);
+  $("studentArchiveWarnings").hidden = restoring || !(info.scheduled || info.unused_paid);
+  for (const [key,count] of [["Scheduled",info.scheduled],["Future",info.future],["Unused",info.unused_paid]]) {
+    $("studentArchive"+key).hidden = restoring || !count;
+    $("studentArchive"+key+"Count").textContent = String(count);
+  }
+  $("studentArchiveAcknowledge").hidden = restoring || !info.unused_paid;
+}
+async function openArchive(student, trigger) {
+  archiveTarget=student; archivePreview=null; archiveBusy=false; archiveAck.checked=false;
+  const version=++archiveVersion, restoring=Boolean(student.archived_at);
+  $("studentArchiveTitle").textContent=restoring?"Gjenopprett elev":"Arkiver elev";
+  $("studentArchiveName").textContent=studentName(student);
+  $("studentArchiveDescription").textContent=restoring?"Eleven får tilgang til Classroom igjen med samme profil og historikk.":"Eleven mister tilgang til Classroom. Historikk, materiell og betalinger beholdes.";
+  archiveConfirm.textContent=restoring?"Gjenopprett elev":"Arkiver elev";
+  $("studentArchiveWarnings").hidden=true;
+  archiveMessage("studentArchiveError","Kontrollerer timer og betalinger …");
+  updateArchiveConfirm(); dialog.showModal(); $("studentArchiveCancel").focus();
+  try {
+    const {data,error}=await supabase.rpc("manage_student_archive",{p_student_id:student.id,p_action:"inspect"});
+    if(error)throw error;
+    if(version!==archiveVersion||!dialog.open)return;
+    archivePreview=data; showArchiveCounts(data); archiveMessage("studentArchiveError","");
+  }catch(error){if(version===archiveVersion&&dialog.open)archiveMessage("studentArchiveError","Kunne ikke kontrollere elevstatus. Prøv igjen.");}
+  finally {if(version===archiveVersion&&dialog.open)updateArchiveConfirm();}
+}
+function closeArchive(){if(!archiveBusy&&dialog.open)dialog.close();}
+$("studentArchiveCancel")?.addEventListener("click",closeArchive);
+dialog?.addEventListener("cancel",event=>{if(archiveBusy)event.preventDefault();});
+dialog?.addEventListener("close",()=>{archiveVersion++;archiveTarget=null;archivePreview=null;});
+archiveAck?.addEventListener("change",updateArchiveConfirm);
+archiveConfirm?.addEventListener("click",async()=>{
+  if(archiveConfirm.disabled||!archiveTarget)return;
+  const target=archiveTarget, restoring=Boolean(target.archived_at);
+  archiveBusy=true; updateArchiveConfirm(); $("studentArchiveCancel").disabled=true;
+  archiveMessage("studentArchiveError","Lagrer …");
+  try {
+    const {error}=await supabase.rpc("manage_student_archive",{p_student_id:target.id,p_action:restoring?"restore":"archive",p_ack_unused:archiveAck.checked});
+    if(error)throw error;
+    archiveBusy=false;dialog.close();
+    archiveMessage("studentArchiveFeedback",restoring?"Eleven er gjenopprettet.":"Eleven er arkivert. Historikk og betalinger er bevart.");
+    await loadTeacherRoster();
+    document.querySelector('[data-roster-view][aria-pressed="true"]')?.focus();
+  }catch(error){
+    archiveMessage("studentArchiveError",error?.message==="ARCHIVE_SCHEDULED_LESSONS"?"Uavklarte timer må registreres eller avlyses før arkivering.":error?.message==="ARCHIVE_UNUSED_LESSONS"?"Ubrukte betalte timer må bekreftes. Lukk og prøv igjen.":"Kunne ikke endre elevstatus. Prøv igjen.");
+    archivePreview=null;
+  }finally{archiveBusy=false;$("studentArchiveCancel").disabled=false;updateArchiveConfirm();}
+});
+document.querySelectorAll("[data-roster-view]").forEach(button=>button.addEventListener("click",()=>{rosterView=button.dataset.rosterView;render();}));
 loadTeacherRoster();

@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d">
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261217-teachertheme1">
-  <link rel="stylesheet" href="./assets/css/teacher-students.css?v=ab3491aef933">
+  <link rel="stylesheet" href="./assets/css/teacher-students.css?v=20261217-archive1">
   <link rel="stylesheet" href="./assets/css/student-invitations.css?v=6604ec94079d">
   <link rel="stylesheet" href="./assets/css/teacher-calendar.css?v=037606142087">
-  <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
+  <script src="./assets/js/language.js?v=20261217-archive1" defer></script>
   <script src="./assets/js/preferences.js?v=20261217-teachertheme1" defer></script>
   <style>
     body:not([data-student-roster-ready="true"]) .students-page-content { visibility: hidden; }
@@ -118,6 +118,8 @@
 
         <section class="panel students-list-panel" id="studentsListPanel">
           <div class="students-list-heading"><div><h2 id="studentsListTitle">Alle elever</h2><p id="studentsListDescription">Se undervisningslengde, fremdrift og administrer elevlisten.</p><button class="students-reset-filter" id="resetStudentFilter" type="button" hidden>Vis alle elever</button></div><label class="students-search"><svg class="search-loupe" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 4.2 4.2"/></svg><input id="studentsSearch" type="search" placeholder="Søk etter elev…" aria-label="Søk etter elev"></label></div>
+          <div class="student-archive-tabs" role="group" aria-label="Elevstatus"><button type="button" data-roster-view="active" aria-pressed="true">Aktive elever <span id="activeRosterCount"></span></button><button type="button" data-roster-view="archive" aria-pressed="false">Arkiverte elever <span id="archivedRosterCount"></span></button></div>
+          <p class="student-archive-feedback" id="studentArchiveFeedback" role="status" aria-live="polite" hidden></p>
           <div class="students-table-wrap">
             <table class="students-table">
               <thead><tr><th>ELEV</th><th>FAG</th><th>VARIGHET PER TIME</th><th>GJENNOMFØRT</th><th>NESTE TIME</th><th>STATUS</th><th><span class="sr-only">HANDLINGER</span></th></tr></thead>
@@ -301,12 +303,27 @@
 
 
 
+<dialog class="student-archive-dialog" id="studentArchiveDialog" aria-labelledby="studentArchiveTitle">
+  <div class="student-archive-dialog-body">
+    <h2 id="studentArchiveTitle">Arkiver elev</h2>
+    <p id="studentArchiveName" data-no-translate></p>
+    <p id="studentArchiveDescription"></p>
+    <div id="studentArchiveWarnings" class="student-archive-warnings" hidden>
+      <p id="studentArchiveScheduled" hidden><strong id="studentArchiveScheduledCount"></strong> <span>Uavklarte timer må registreres eller avlyses før arkivering.</span> <a href="./teacher-calendar.html">Åpne kalender</a></p>
+      <p id="studentArchiveFuture" hidden><strong id="studentArchiveFutureCount"></strong> <span>Fremtidige timer</span></p>
+      <p id="studentArchiveUnused" hidden><strong id="studentArchiveUnusedCount"></strong> <span>Ubrukte betalte timer. Saldoen beholdes.</span></p>
+      <label id="studentArchiveAcknowledge" hidden><input type="checkbox" id="studentArchiveAck"> <span>Jeg har avklart ubrukte betalte timer med eleven.</span></label>
+    </div>
+    <p id="studentArchiveError" class="student-archive-feedback" role="status" aria-live="polite" hidden></p>
+    <div class="student-modal-actions"><button type="button" id="studentArchiveCancel" class="student-secondary-button">Avbryt</button><button type="button" class="teacher-primary-button" id="studentArchiveConfirm" disabled>Arkiver elev</button></div>
+  </div>
+</dialog>
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 <script>(()=>{const root=document.querySelector('.teacher-profile-menu'),trigger=root?.querySelector('.teacher-top-profile'),menu=root?.querySelector('.teacher-profile-dropdown');if(!root||!trigger||!menu)return;const close=()=>{menu.hidden=true;trigger.setAttribute('aria-expanded','false')};trigger.addEventListener('click',()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute('aria-expanded',String(open))});document.addEventListener('click',event=>{if(!root.contains(event.target))close()});document.addEventListener('keydown',event=>{if(event.key==='Escape')close()});})();</script>
 <script type="module" src="./assets/js/student-invitation.js?v=20261215-2"></script>
-<script type="module" src="./assets/js/student-roster.js?v=20261215-audit3"></script>
+<script type="module" src="./assets/js/student-roster.js?v=20261217-archive1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/teacher-student-count.js?v=20261215-jsref1"></script>
-  <script type="module" src="./assets/js/teacher-message-count.js?v=20261215-jsref1"></script>
+  <script type="module" src="./assets/js/teacher-student-count.js?v=20261217-archive1"></script>
+  <script type="module" src="./assets/js/teacher-message-count.js?v=20261217-archive1"></script>
 </body>
 </html>

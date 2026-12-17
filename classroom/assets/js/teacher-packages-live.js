@@ -48,10 +48,10 @@ function updateSummary() {
 function renderFilters() {
   const studentFilter = $("packageStudentFilter");
   const currentStudent = studentFilter.value || "all";
-  studentFilter.innerHTML = '<option value="all">Alle elever</option>' + state.students.map((student) =>
+  studentFilter.innerHTML = '<option value="all">Alle elever</option>' + (state.historicalStudents || state.students).map((student) =>
     `<option value="${esc(student.id)}">${esc(nameOf(student))}</option>`
   ).join("");
-  studentFilter.value = state.students.some((student) => student.id === currentStudent) ? currentStudent : "all";
+  studentFilter.value = (state.historicalStudents || state.students).some((student) => student.id === currentStudent) ? currentStudent : "all";
 
   const modalStudent = $("packageStudentInput");
   const currentModalStudent = modalStudent.value;
@@ -64,7 +64,7 @@ function renderFilters() {
 }
 
 function packageCard(pkg, index) {
-  const student = state.students.find((item) => item.id === pkg.student_profile_id);
+  const student = (state.historicalStudents || state.students).find((item) => item.id === pkg.student_profile_id);
   const name = nameOf(student);
   const left = remaining(pkg);
   const planned = state.reservations.get(pkg.id) || 0;
@@ -129,7 +129,7 @@ function render() {
   const filtered = state.packages.filter((pkg) => {
     const left = remaining(pkg);
     const stateInfo = statusOf(pkg);
-    const student = state.students.find((item) => item.id === pkg.student_profile_id);
+    const student = (state.historicalStudents || state.students).find((item) => item.id === pkg.student_profile_id);
     const text = `${nameOf(student)} ${student?.email || ""} ${subjectName(pkg.subject)}`.toLocaleLowerCase("no");
     const statusMatches = statusFilter === "all" ||
       (statusFilter === "active" && isActivePaid(pkg)) ||
@@ -265,6 +265,7 @@ async function loadData() {
     state.students = [];
   }
 
+  state.historicalStudents = await readPages(() => supabase.from("student_profiles").select("id,preferred_name,email").eq("studio_id",state.studioId).order("id"));
   const packages = await readPages(() => supabase
     .from("lesson_packages")
     .select("id, student_profile_id, subject, duration_minutes, total_lessons, payment_status, status, price_amount, currency, purchased_at, created_at")

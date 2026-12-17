@@ -1,0 +1,52 @@
+begin;
+-- Isolated synthetic studio; any changes are rolled back.
+select set_config('test.archive.teacher', gen_random_uuid()::text, true),
+       set_config('test.archive.student', gen_random_uuid()::text, true),
+       set_config('test.archive.studio', gen_random_uuid()::text,true),
+       set_config('test.archive.profile', gen_random_uuid()::text,true),
+       set_config('test.archive.member', gen_random_uuid()::text,true);
+insert into auth.users(id,email,raw_user_meta_data) values
+ (current_setting('test.archive.teacher')::uuid, current_setting('test.archive.teacher')||'@example.invalid','{"display_name":"Archive fixture teacher"}'),
+ (current_setting('test.archive.student')::uuid, current_setting('test.archive.student')||'@example.invalid','{"display_name":"Archive fixture student"}');
+select set_config('request.jwt.claim.sub',current_setting('test.archive.teacher'),true);
+insert into public.studios(id,name,created_by) values (current_setting('test.archive.studio')::uuid,'Archive regression fixture',auth.uid());
+insert into public.studio_members(studio_id,user_id,role,status) values (current_setting('test.archive.studio')::uuid,auth.uid(),'owner','active');
+insert into public.studio_members(id,studio_id,user_id,role,status) values(current_setting('test.archive.member')::uuid,current_setting('test.archive.studio')::uuid,current_setting('test.archive.student')::uuid,'student','active');
+insert into public.student_profiles(id,studio_id,studio_member_id,preferred_name) values(current_setting('test.archive.profile')::uuid,current_setting('test.archive.studio')::uuid,current_setting('test.archive.member')::uuid,'Archive test');
+insert into public.lesson_packages(studio_id,student_profile_id,subject,duration_minutes,total_lessons,payment_status,price_amount,purchased_at,created_by) values(current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,'voice',30,4,'paid',1200,now(),auth.uid());
+insert into public.lessons(studio_id,student_profile_id,teacher_user_id,created_by,subject,duration_minutes,starts_at) values(current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,auth.uid(),auth.uid(),'voice',30,now()+interval '30 days');
+insert into public.classroom_materials(studio_id,uploaded_by,uploader_role,title,resource_type,external_url,is_published,share_with_all) values(current_setting('test.archive.studio')::uuid,auth.uid(),'teacher','Archive material','link','https://example.invalid/archive',true,true);
+set local role authenticated;
+do $$
+declare p uuid:=current_setting('test.archive.profile')::uuid; r jsonb;
+begin
+  r:=public.manage_student_archive(p,'inspect');
+  if (r->>'scheduled')::int<>1 or (r->>'future')::int<>1 or (r->>'unused_paid')::int<>4 then raise exception 'preview incorrect'; end if;
+  begin perform public.manage_student_archive(p,'archive',true); raise exception 'future not blocked'; exception when check_violation then if sqlerrm<>'ARCHIVE_SCHEDULED_LESSONS' then raise; end if; end;
+end $$;
+reset role;
+update public.lessons set status='cancelled' where studio_id=current_setting('test.archive.studio')::uuid;
+set local role authenticated;
+do $$
+declare p uuid:=current_setting('test.archive.profile')::uuid; r jsonb;
+begin
+  begin perform public.manage_student_archive(p,'archive',false); raise exception 'unused warning bypass'; exception when check_violation then if sqlerrm<>'ARCHIVE_UNUSED_LESSONS' then raise; end if; end;
+  r:=public.manage_student_archive(p,'archive',true);
+  if r->>'status'<>'suspended' then raise exception 'archive failed'; end if;
+  if not exists(select 1 from public.student_profiles where id=p) then raise exception 'staff profile hidden'; end if;
+  if (select sum(price_amount) from public.lesson_packages where student_profile_id=p)<>1200 then raise exception 'payment lost'; end if;
+  if (select count(*) from public.lessons where student_profile_id=p)<>1 then raise exception 'lesson lost'; end if;
+  if not exists(select 1 from public.classroom_materials where studio_id=current_setting('test.archive.studio')::uuid) then raise exception 'material lost'; end if;
+  perform set_config('request.jwt.claim.sub',current_setting('test.archive.student'),true);
+  if exists(select 1 from public.student_profiles where id=p) or exists(select 1 from public.lesson_packages where student_profile_id=p) or exists(select 1 from public.lessons where student_profile_id=p) or exists(select 1 from public.classroom_materials where studio_id=current_setting('test.archive.studio')::uuid) then raise exception 'archived student still has data access'; end if;
+  begin perform public.manage_student_archive(p,'restore'); raise exception 'student restored self'; exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claim.sub',current_setting('test.archive.teacher'),true);
+  r:=public.manage_student_archive(p,'restore');
+  if r->>'status'<>'active' then raise exception 'restore failed'; end if;
+  perform set_config('request.jwt.claim.sub',current_setting('test.archive.student'),true);
+  if not exists(select 1 from public.student_profiles where id=p) or not exists(select 1 from public.lesson_packages where student_profile_id=p and price_amount=1200) then raise exception 'restore lost prior data'; end if;
+  if not exists(select 1 from public.classroom_materials where studio_id=current_setting('test.archive.studio')::uuid) then raise exception 'restore lost material'; end if;
+end $$;
+reset role;
+rollback;
+select 'archive regression: passed (rolled back)' as result;

@@ -4,7 +4,7 @@ import { readPages } from "./core/query-pages.js";
 import { getMaterialReadIds, markMaterialRead, isTeacherMaterial } from "./student-material-reads.js?v=20261216-1";
 import { supabase } from "./core/supabase-client.js";
 import { createStudentPdfPreview, isPreviewablePdf } from "./student-material-pdf.js?v=20261217-pdf1";
-import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
+import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
 import {
   createMaterialId, makeMaterialStoragePath, inspectMaterialFile,
   uploadMaterialFile, downloadMaterialFile, formatMaterialSize,

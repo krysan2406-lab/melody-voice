@@ -2,7 +2,7 @@
 // metric needs its own read and subscription; lessons and messages reuse their loaders.
 import { supabase } from "./core/supabase-client.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261216-student1";
-import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
+import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 
 export function setStudentMetric(id, value) {

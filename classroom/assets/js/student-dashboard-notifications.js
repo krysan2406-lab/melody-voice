@@ -1,6 +1,6 @@
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { supabase } from "./core/supabase-client.js";
-import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
+import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
 
 const $ = (id) => document.getElementById(id);
 const state = { context: null, channel: null, loading: false, pending: false };

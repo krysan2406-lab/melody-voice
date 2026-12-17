@@ -11,10 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/css/public.css?v=354305a61a11">
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
-  <script src="./assets/js/language.js?v=20261217-loginchoice1" defer></script>
-  <link rel="stylesheet" href="./assets/css/login-choice.css?v=20261217-1">
+  <script src="./assets/js/language.js?v=20261217-archive1" defer></script>
+  <script src="./assets/js/public-animations.js?v=20261209-2" defer></script>
 </head>
-<body class="login-page login-choice-page">
+<body class="login-page">
   <a class="skip-link" href="#login-main">Hopp til innhold</a>
   <div class="login-shell">
     <header class="login-header">
@@ -31,35 +31,43 @@
         <a class="back-link" href="./index.html">← Tilbake til Classroom</a>
       </div>
     </header>
-    <main class="login-choice-main" id="login-main">
-      <section class="login-choice-content" aria-labelledby="login-choice-title">
-        <div class="login-choice-heading">
-          <h1 id="login-choice-title"><span>Velkommen til Classroom</span><span class="login-choice-period" aria-hidden="true">.</span></h1>
-          <p>Velg om du vil fortsette som elev eller lærer.</p>
+    <main class="login-main" id="login-main">
+      <section class="login-intro reveal">
+        <p class="eyebrow">MELODY VOICE · CLASSROOM</p>
+        <h1><span>Velkommen</span><em>tilbake.</em></h1>
+        <p>Gå inn i Classroom og utforsk hvordan ditt personlige læringsrom vil fungere.</p>
+        <div class="login-intro-meta">
+          <span class="login-intro-meta-label">ET PERSONLIG LÆRINGSROM</span>
+          <span class="login-intro-meta-rule" aria-hidden="true"></span>
+          <span class="login-intro-meta-items">TIMEPLAN · MELDINGER · MATERIELL</span>
         </div>
-        <div class="login-choice-grid">
-          <div class="login-choice-item">
-            <a class="login-choice-link" href="./student-login.html">
-              <span class="login-choice-copy">
-                <strong>Jeg er elev</strong>
-                <span>Logg inn med kontoen du opprettet via invitasjonen fra læreren.</span>
-              </span>
-              <span class="login-choice-chevron" aria-hidden="true"></span>
-            </a>
-          </div>
-          <div class="login-choice-item">
-            <a class="login-choice-link" href="./account.html">
-              <span class="login-choice-copy">
-                <strong>Jeg er lærer</strong>
-                <span>Logg inn eller opprett konto med Google eller e-post.</span>
-              </span>
-              <span class="login-choice-chevron" aria-hidden="true"></span>
-            </a>
-          </div>
+        <div class="login-decoration" aria-hidden="true"><span class="deco-ring ring-one"></span><span class="deco-ring ring-two"></span><span class="deco-letter">M</span></div>
+      </section>
+      <section class="login-card reveal reveal-delay-2">
+        <div class="login-card-heading">
+          <p class="eyebrow">PERSONLIG INNGANG</p>
+          <span class="login-card-index" aria-hidden="true">MELODY VOICE / 01</span>
         </div>
+        <h2>Velkommen inn.</h2>
+        <p class="login-card-copy">Velg hvordan du vil fortsette. Elever bruker invitasjonen fra læreren, mens lærere åpner sitt eget studio.</p>
+        <div class="login-divider demo-divider"><span></span><small>VELG HVORDAN DU VIL FORTSETTE</small><span></span></div>
+        <div class="demo-role-grid">
+          <a class="demo-role-card reveal reveal-delay-1" href="./student-login.html">
+            <span class="demo-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3 3 0 0 1 0 5.8"></path></svg></span>
+            <span class="demo-role-copy"><strong>Jeg er elev</strong><small>Logg inn med kontoen du opprettet via invitasjonen fra læreren.</small></span>
+            <span class="demo-role-arrow">↗</span>
+          </a>
+          <a class="demo-role-card teacher-role-card reveal reveal-delay-2" href="./account.html">
+            <span class="demo-role-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 17V7l7-4 7 4v10M9 20v-7h6v7M8 9h.01M16 9h.01"></path></svg></span>
+            <span class="demo-role-copy"><strong>Jeg er lærer</strong><small>Logg inn eller opprett ditt lærerstudio med Google eller e-post.</small></span>
+            <span class="demo-role-arrow">↗</span>
+          </a>
+        </div>
+        <p class="demo-access-footnote">Elever får tilgang gjennom en personlig invitasjon. Google-innlogging og registrering er kun tilgjengelig for lærerkontoer.</p>
+        
       </section>
     </main>
-    <footer class="login-footer"><span>© Melody Voice Classroom</span></footer>
+    <footer class="login-footer reveal"><span>MELODY VOICE CLASSROOM</span><span>ET TRYGT ROM FOR UTVIKLING</span></footer>
   </div>
 </body>
 </html>

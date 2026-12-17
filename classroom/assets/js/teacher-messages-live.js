@@ -39,8 +39,9 @@ function setSyncStatus(message, connected = false) {
 }
 
 function unreadCount() {
+  const activeIds = new Set(state.students.map(s => s.id));
   return state.messages.filter((message) =>
-    message.sender_user_id !== state.userId && !message.read_at
+    activeIds.has(message.student_profile_id) && message.sender_user_id !== state.userId && !message.read_at
   ).length;
 }
 

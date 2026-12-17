@@ -2,7 +2,7 @@ import { supabase } from "./core/supabase-client.js";
 import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
 import { readPages } from "./core/query-pages.js";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
-import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
+import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
 import { getMaterialReadIds, markMaterialRead, unreadTeacherMaterials } from "./student-material-reads.js?v=20261216-1";
 
 const panel = document.getElementById("studentNewMaterials");

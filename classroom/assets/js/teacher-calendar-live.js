@@ -110,7 +110,7 @@ function weekStart(date) {
 }
 
 function studentFor(id) {
-  return state.students.find((student) => student.id === id);
+  return (state.historicalStudents || state.students).find((student) => student.id === id);
 }
 
 function packageFor(id) {
@@ -222,6 +222,7 @@ async function loadStudioContext() {
     state.students = [];
   }
 
+  state.historicalStudents = await readPages(() => supabase.from("student_profiles").select("id, preferred_name, email, subjects, default_lesson_duration_minutes").eq("studio_id", state.studioId).order("id"));
   await loadCalendarData();
   setText("teacherActiveNavCount", String(state.students.length));
   const badge = document.querySelector(".preview-pill");

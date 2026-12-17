@@ -42,10 +42,10 @@ async function loadActiveStudentCount() {
       return;
     }
 
-    // The student_profiles SELECT policy already filters inactive memberships.
+    // Count active student memberships only, never archived profiles.
     const { count, error: profilesError } = await supabase
-      .from("student_profiles").select("id", { count: "exact", head: true })
-      .eq("studio_id", studioId);
+      .from("studio_members").select("id", { count: "exact", head: true })
+      .eq("studio_id", studioId).eq("role","student").eq("status","active");
     if (profilesError) throw profilesError;
     renderCount(count ?? 0);
   } catch (error) {

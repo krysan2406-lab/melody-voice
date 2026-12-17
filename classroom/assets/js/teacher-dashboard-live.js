@@ -359,7 +359,10 @@ async function loadTeacherDashboard() {
         return null;
       })
     ]);
-    const { packages, balances } = packageData;
+    const { balances } = packageData;
+    const activeStudentIds = new Set(students.map(s => s.id));
+    const packages = packageData.packages.filter(p => activeStudentIds.has(p.student_profile_id));
+    const historicalStudents = await readPages(() => supabase.from("student_profiles").select("id,preferred_name,email,subjects").eq("studio_id",staff.studio_id).order("id"));
     const weekResult = separateWeek || calendarResult.filter(lesson => {
       const date = getLocalDateKey(new Date(lesson.starts_at), timezone);
       return date >= range.monday && date < weekEnd;
@@ -372,7 +375,7 @@ async function loadTeacherDashboard() {
     let calendarRealtimeTimer = null;
     let calendarFallbackTimer = null;
 
-    const renderCalendar = () => renderTeacherCalendar(calendarHost, lessons, students, timezone, calendarState);
+    const renderCalendar = () => renderTeacherCalendar(calendarHost, lessons, historicalStudents, timezone, calendarState);
     const renderWeekSummary = () => {
       const plannedCount = weekLessons.filter(lesson => lesson.status === "scheduled").length;
       const completedCount = weekLessons.filter(lesson => lesson.status === "completed").length;

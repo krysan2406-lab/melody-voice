@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP on
--- Read-only structural snapshot of hosted development on 2026-12-15.
+-- Read-only structural snapshot of hosted development on 2026-12-17.
 -- No row data, credentials, or secrets. Refresh deliberately after schema changes.
 -- Compares object names, types, RLS flags and function privilege mode; not
 -- complete policy/function bodies, ACLs or data equivalence.
@@ -152,6 +152,9 @@ begin
     ('column|public.profiles.locale|text|notnull=true'),
     ('column|public.profiles.updated_at|timestamp with time zone|notnull=true'),
     ('column|public.profiles.user_id|uuid|notnull=true'),
+    ('column|public.student_material_reads.material_id|uuid|notnull=true'),
+    ('column|public.student_material_reads.read_at|timestamp with time zone|notnull=true'),
+    ('column|public.student_material_reads.student_profile_id|uuid|notnull=true'),
     ('column|public.student_notifications.created_at|timestamp with time zone|notnull=true'),
     ('column|public.student_notifications.id|uuid|notnull=true'),
     ('column|public.student_notifications.lesson_id|uuid|notnull=true'),
@@ -180,6 +183,8 @@ begin
     ('column|public.student_profiles.studio_member_id|uuid|notnull=true'),
     ('column|public.student_profiles.subjects|text[]|notnull=true'),
     ('column|public.student_profiles.updated_at|timestamp with time zone|notnull=true'),
+    ('column|public.studio_members.archived_at|timestamp with time zone|notnull=false'),
+    ('column|public.studio_members.archived_by|uuid|notnull=false'),
     ('column|public.studio_members.created_at|timestamp with time zone|notnull=true'),
     ('column|public.studio_members.id|uuid|notnull=true'),
     ('column|public.studio_members.invited_by|uuid|notnull=false'),
@@ -296,6 +301,9 @@ begin
     ('constraint|public.profiles.profiles_locale_check|c'),
     ('constraint|public.profiles.profiles_pkey|p'),
     ('constraint|public.profiles.profiles_user_id_fkey|f'),
+    ('constraint|public.student_material_reads.student_material_reads_material_id_fkey|f'),
+    ('constraint|public.student_material_reads.student_material_reads_pkey|p'),
+    ('constraint|public.student_material_reads.student_material_reads_student_profile_id_fkey|f'),
     ('constraint|public.student_notifications.student_notification_timing_check|c'),
     ('constraint|public.student_notifications.student_notifications_lesson_id_fkey|f'),
     ('constraint|public.student_notifications.student_notifications_notification_type_check|c'),
@@ -317,6 +325,8 @@ begin
     ('constraint|public.student_profiles.student_profiles_preferred_name_check|c'),
     ('constraint|public.student_profiles.student_profiles_studio_member_id_key|u'),
     ('constraint|public.student_profiles.student_profiles_subjects_valid|c'),
+    ('constraint|public.studio_members.studio_members_archive_state_check|c'),
+    ('constraint|public.studio_members.studio_members_archived_by_fkey|f'),
     ('constraint|public.studio_members.studio_members_id_studio_id_unique|u'),
     ('constraint|public.studio_members.studio_members_invited_by_fkey|f'),
     ('constraint|public.studio_members.studio_members_pkey|p'),
@@ -348,6 +358,7 @@ begin
     ('function|private.is_studio_owner(uuid)|definer=true'),
     ('function|private.is_studio_staff(uuid)|definer=true'),
     ('function|private.is_studio_staff_for_user(uuid, uuid)|definer=true'),
+    ('function|private.manage_student_archive_impl(uuid, text, boolean)|definer=true'),
     ('function|private.notify_student_of_lesson_change()|definer=true'),
     ('function|private.set_classroom_updated_at()|definer=false'),
     ('function|private.set_updated_at()|definer=false'),
@@ -366,6 +377,7 @@ begin
     ('function|public.get_classroom_message_teacher_name(uuid, uuid)|definer=true'),
     ('function|public.get_student_invitation_details(text)|definer=true'),
     ('function|public.handle_new_classroom_user()|definer=true'),
+    ('function|public.manage_student_archive(uuid, text, boolean)|definer=false'),
     ('function|public.mark_classroom_message_email_failed(uuid, text, boolean)|definer=true'),
     ('function|public.mark_classroom_message_email_sent(uuid, text)|definer=true'),
     ('function|public.revoke_student_invitation(uuid, uuid)|definer=true'),
@@ -429,6 +441,8 @@ begin
     ('index|public.lessons.lessons_teacher_starts_at_idx'),
     ('index|public.notification_preferences.notification_preferences_pkey'),
     ('index|public.profiles.profiles_pkey'),
+    ('index|public.student_material_reads.student_material_reads_material_idx'),
+    ('index|public.student_material_reads.student_material_reads_pkey'),
     ('index|public.student_notifications.student_notifications_lesson_id_idx'),
     ('index|public.student_notifications.student_notifications_pkey'),
     ('index|public.student_notifications.student_notifications_student_created_idx'),
@@ -441,6 +455,7 @@ begin
     ('index|public.student_profiles.student_profiles_pkey'),
     ('index|public.student_profiles.student_profiles_studio_idx'),
     ('index|public.student_profiles.student_profiles_studio_member_id_key'),
+    ('index|public.studio_members.studio_members_archived_by_idx'),
     ('index|public.studio_members.studio_members_id_studio_id_unique'),
     ('index|public.studio_members.studio_members_invited_by_idx'),
     ('index|public.studio_members.studio_members_pkey'),
@@ -458,6 +473,7 @@ begin
     ('policy|public.classroom_materials.classroom_materials_update_staff|UPDATE'),
     ('policy|public.classroom_messages.classroom_messages_insert_participants|INSERT'),
     ('policy|public.classroom_messages.classroom_messages_select_participants|SELECT'),
+    ('policy|public.classroom_messages.classroom_messages_select_staff_history|SELECT'),
     ('policy|public.classroom_messages.classroom_messages_update_recipients|UPDATE'),
     ('policy|public.lesson_history.lesson_history_select_staff_or_student|SELECT'),
     ('policy|public.lesson_package_ledger.lesson_package_ledger_select_staff_or_student|SELECT'),
@@ -475,6 +491,8 @@ begin
     ('policy|public.notification_preferences.notification_preferences_update_own|UPDATE'),
     ('policy|public.profiles.profiles_select_self|SELECT'),
     ('policy|public.profiles.profiles_update_self|UPDATE'),
+    ('policy|public.student_material_reads.student_material_reads_insert_own_shared|INSERT'),
+    ('policy|public.student_material_reads.student_material_reads_select_own|SELECT'),
     ('policy|public.student_notifications.student_notifications_select_own|SELECT'),
     ('policy|public.student_notifications.student_notifications_update_own|UPDATE'),
     ('policy|public.student_private_notes.student_private_notes_staff_only|ALL'),
@@ -483,6 +501,7 @@ begin
     ('policy|public.student_profiles.student_profiles_select_self_or_staff|SELECT'),
     ('policy|public.student_profiles.student_profiles_update_staff|UPDATE'),
     ('policy|public.studio_members.studio_members_select_self_or_owner|SELECT'),
+    ('policy|public.studio_members.studio_members_select_student_staff|SELECT'),
     ('policy|public.studios.studios_select_members|SELECT'),
     ('policy|storage.objects.classroom_material_storage_delete|DELETE'),
     ('policy|storage.objects.classroom_material_storage_insert|INSERT'),
@@ -493,6 +512,7 @@ begin
     ('realtime|public.lesson_package_ledger'),
     ('realtime|public.lesson_packages'),
     ('realtime|public.lessons'),
+    ('realtime|public.student_material_reads'),
     ('realtime|public.student_notifications'),
     ('table|private.classroom_message_email_outbox|rls=false'),
     ('table|private.invitation_lookup_rate_limits|rls=true'),
@@ -507,6 +527,7 @@ begin
     ('table|public.lessons|rls=true'),
     ('table|public.notification_preferences|rls=true'),
     ('table|public.profiles|rls=true'),
+    ('table|public.student_material_reads|rls=true'),
     ('table|public.student_notifications|rls=true'),
     ('table|public.student_private_notes|rls=true'),
     ('table|public.student_profiles|rls=true'),
@@ -540,4 +561,4 @@ begin
   if differences is not null then raise exception 'Replay schema drift:%', E'\n'||differences; end if;
 end
 $parity$;
-select '511 catalog signatures match hosted development snapshot' as result;
+select '532 catalog signatures match hosted development snapshot' as result;

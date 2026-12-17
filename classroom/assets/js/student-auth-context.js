@@ -204,6 +204,23 @@ async function loadStudentContext() {
   };
 
   applyStudentIdentity(context);
+  // Existing tabs must not keep displaying cached classroom data after access is revoked.
+  let verifying = false;
+  const verifyMembership = async () => {
+    if (verifying) return;
+    verifying = true;
+    try {
+      const {data,error} = await supabase.from("studio_members").select("id,status")
+        .eq("id",membership.id).eq("user_id",user.id).maybeSingle();
+      if (!error && (!data || data.status !== "active")) {
+        contextPromise = null;
+        window.location.replace("./student-login.html");
+      }
+    } finally { verifying = false; }
+  };
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)void verifyMembership().catch(()=>{});});
+  window.addEventListener("focus",()=>void verifyMembership().catch(()=>{}));
+  window.setInterval(()=>{if(!document.hidden)void verifyMembership().catch(()=>{});},30000);
   return context;
 }
 

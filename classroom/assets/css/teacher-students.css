@@ -314,3 +314,29 @@ body.modal-open{overflow:hidden}
 }
 
 .students-welcome h1 span{color:var(--bronze)}
+
+/* Student archive: use studio tokens and keep controls compact. */
+.student-archive-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;margin:0 0 15px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.student-archive-tabs button{font:inherit;font-size:12px;padding:9px 14px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer;transition:background .28s ease,color .28s ease,border-color .28s ease}
+.student-archive-tabs button[aria-pressed="true"]{color:var(--ink);background:var(--white);border-color:var(--line)}
+.student-archive-tabs span{margin-left:6px;color:var(--bronze)}
+.student-roster-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.student-archive-button{display:inline-flex;align-items:center;gap:5px}
+.student-archive-button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.student-state.archived{background:var(--paper);border-color:var(--line);color:var(--muted)}
+.student-archive-dialog{width:min(480px,calc(100% - 28px));max-height:90vh;overflow:auto;padding:0;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:10px;box-shadow:0 24px 80px #0003}
+.student-archive-dialog[open]{animation:student-archive-in .35s cubic-bezier(.22,.68,.18,1) both}
+.student-archive-dialog::backdrop{background:#211c17a0;animation:student-archive-fade .3s ease both}
+.student-archive-dialog-body{padding:26px;display:grid;gap:13px}
+.student-archive-dialog h2{font:500 34px/1.1 'Cormorant Garamond',serif;margin:0}
+.student-archive-dialog p{font-size:13px;line-height:1.6;margin:0}
+#studentArchiveName{font-weight:700}
+.student-archive-warnings{border:1px solid var(--line);border-left:2px solid var(--bronze);border-radius:5px;padding:14px;display:grid;gap:10px;background:var(--paper)}
+.student-archive-warnings label{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.5}
+.student-archive-warnings a{color:var(--bronze);text-decoration:underline}
+.student-archive-feedback{font-size:12px;color:var(--muted);margin-bottom:10px}
+.student-archive-dialog [hidden],.student-archive-feedback[hidden]{display:none!important}
+.student-archive-dialog button:disabled{opacity:.45;cursor:not-allowed}
+@keyframes student-archive-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes student-archive-fade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.student-archive-dialog[open],.student-archive-dialog::backdrop{animation:none}.student-archive-tabs button{transition:none}}

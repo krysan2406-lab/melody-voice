@@ -30,21 +30,15 @@ function renderEmpty(host) {
   host.append(empty);
 }
 
-async function renderDashboardPreview() {
+async function renderDashboardPreview(activeIds, unread) {
   const host = document.getElementById("teacherUnreadMessages");
   if (!host || !studioId || !currentUserId) return;
 
-  // Metadata only: the dashboard deliberately never requests message bodies.
-  const unread = await readPages(() => supabase
-    .from("classroom_messages")
-    .select("id, student_profile_id, created_at, read_at")
-    .eq("studio_id", studioId)
-    .neq("sender_user_id", currentUserId)
-    .is("read_at", null)
-    .order("created_at", { ascending: false }).order("id"));
+  // Metadata only; archived conversations do not appear in the active inbox.
 
   const grouped = new Map();
   for (const message of unread || []) {
+    if (!activeIds.has(message.student_profile_id)) continue;
     const current = grouped.get(message.student_profile_id);
     if (current) current.unread += 1;
     else grouped.set(message.student_profile_id, {
@@ -116,17 +110,18 @@ async function refreshCount() {
   try {
     do {
       pending = false;
-      const { count, error } = await supabase
-        .from("classroom_messages")
-        .select("id", { count: "exact", head: true })
-        .eq("studio_id", studioId)
-        .neq("sender_user_id", currentUserId)
-        .is("read_at", null);
-      if (error) throw error;
-      renderCount(count || 0);
-      const dashboardCount = document.getElementById("teacherInboxUnreadCount");
-      if (dashboardCount) dashboardCount.textContent = String(count || 0);
-      await renderDashboardPreview();
+      const [members, profiles, unread] = await Promise.all([
+        readPages(() => supabase.from("studio_members").select("id").eq("studio_id",studioId).eq("role","student").eq("status","active").order("id")),
+        readPages(() => supabase.from("student_profiles").select("id,studio_member_id").eq("studio_id",studioId).order("id")),
+        readPages(() => supabase.from("classroom_messages").select("id,student_profile_id,created_at,read_at").eq("studio_id",studioId).neq("sender_user_id",currentUserId).is("read_at",null).order("created_at",{ascending:false}).order("id"))
+      ]);
+      const memberIds=new Set(members.map(m=>m.id));
+      const activeIds=new Set(profiles.filter(p=>memberIds.has(p.studio_member_id)).map(p=>p.id));
+      const count=unread.filter(m=>activeIds.has(m.student_profile_id)).length;
+      renderCount(count);
+      const dashboardCount=document.getElementById("teacherInboxUnreadCount");
+      if(dashboardCount)dashboardCount.textContent=String(count);
+      await renderDashboardPreview(activeIds,unread);
     } while (pending);
   } catch (error) {
     console.error("Could not refresh teacher unread message count", {

@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
+import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
 import { readPages } from "./core/query-pages.js";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 
