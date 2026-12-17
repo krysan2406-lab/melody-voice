@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261217-room-beta1";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261217-layout-sync2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
@@ -220,7 +220,7 @@ function initializeWorkspaceSplitter() {
 function canUseWorkspaceModes() {
   return state.connected &&
     ["teacher", "student"].includes(state.roomData?.role) &&
-    state.studioTools?.isRealtimeConnected?.() === true;
+    Boolean(state.studioTools);
 }
 
 function syncWorkspaceModeControls() {
@@ -234,8 +234,7 @@ function syncWorkspaceModeControls() {
   if (layoutToggle) {
     const participant = ["teacher", "student"].includes(state.roomData?.role);
     layoutToggle.hidden = !participant;
-    layoutToggle.disabled = !state.connected ||
-      state.studioTools?.isRealtimeConnected?.() !== true;
+    layoutToggle.disabled = !enabled;
     layoutToggle.setAttribute("aria-disabled", String(layoutToggle.disabled));
   }
 }

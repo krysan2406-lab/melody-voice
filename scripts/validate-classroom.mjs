@@ -143,8 +143,8 @@ for (const required of ['setWorkspaceLayout', 'lesson-workspace-layout', 'broadc
 }
 if (!nativeRoomSource.includes('[ "teacher", "student" ]') && 
     !nativeRoomSource.includes('["teacher", "student"].includes(state.roomData?.role)') ||
-    !nativeRoomSource.includes('state.studioTools?.isRealtimeConnected?.() === true')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: both participants must be able to change shared layouts while Realtime is connected');
+    !nativeRoomSource.includes('Boolean(state.studioTools)')) {
+  errors.push('classroom/assets/js/lesson-native-room.js: both participants must be able to change local layouts while the meeting is connected, even if Realtime drops');
 }
 if (!nativeRoomSource.includes('lesson-workspace-sync-status')) {
   errors.push('classroom/assets/js/lesson-native-room.js: toolbar must react to Realtime connection changes');
