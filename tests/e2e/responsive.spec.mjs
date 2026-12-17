@@ -16,7 +16,7 @@ test.beforeEach(async ({page}) => {
     const url = new URL(route.request().url());
     if (url.hostname !== '127.0.0.1') return route.abort();
     if (route.request().resourceType() === 'script' &&
-        !/responsive-navigation\.js|teacher-dashboard-layout\.js|student-sidebar\.js|messages-inbox-collapse\.js/.test(url.pathname)) {
+        !/responsive-navigation\.js|teacher-dashboard-layout\.js|student-sidebar\.js|messages-inbox-collapse\.js|language\.js/.test(url.pathname)) {
       return route.fulfill({contentType:'application/javascript',body:''});
     }
     return route.continue();
@@ -27,6 +27,10 @@ for (const file of pages) {
   test(`responsive shell: ${file}`, async ({page}) => {
     await page.goto('/classroom/'+file);
     await expect(page.locator('link[href*="responsive.css"]')).toHaveCount(1);
+    test.setTimeout(90000);
+    for (const lang of ['no','uk','ru']) {
+      await page.evaluate(lang => {localStorage.setItem('melodyVoiceLanguage',lang);window.dispatchEvent(new StorageEvent('storage',{key:'melodyVoiceLanguage',newValue:lang}));},lang);
+      await expect(page.locator('html')).toHaveAttribute('lang',lang);
     for (const size of sizes) {
       await page.setViewportSize(size);
       for (const theme of ['light','dark']) {
@@ -37,19 +41,25 @@ for (const file of pages) {
           const main = shell?.querySelector('.main-area');
           const r = main?.getBoundingClientRect();
           const v = document.documentElement.clientWidth;
-          return { viewport:v, mainRight:r?.right, mainWidth:r?.width,
+          const clippedRevenue = [...document.querySelectorAll('.revenue-periods button,.revenue-kpi strong,.revenue-kpi-top>span:first-child')].filter(el => {
+            const rect=el.getBoundingClientRect();
+            return rect.width>0 && rect.height>0 && (el.scrollWidth>el.clientWidth+3 || el.scrollHeight>el.clientHeight+3);
+          }).map(el=>el.textContent.trim());
+          return { clippedRevenue, viewport:v, mainRight:r?.right, mainWidth:r?.width,
             sidebarOverflow:sidebar && getComputedStyle(sidebar).overflowY,
             pageWidth:document.documentElement.scrollWidth };
         });
         if (geometry.mainRight !== undefined) {
-          expect(geometry.mainRight, `${size.width} ${theme} main boundary`).toBeLessThanOrEqual(geometry.viewport+2);
+          expect(geometry.mainRight, `${lang} ${size.width} ${theme} main boundary`).toBeLessThanOrEqual(geometry.viewport+2);
           expect(geometry.mainWidth).toBeGreaterThan(0);
           expect(geometry.sidebarOverflow).toBe('auto');
         }
+        expect(geometry.clippedRevenue, `${lang} ${size.width} ${theme} revenue text`).toEqual([]);
         // Public/auth routes and dashboard outer shell must fit the viewport.
         // Instrument and data tables have intentionally local scrolling.
-        expect(geometry.pageWidth, `${size.width} ${theme} document width`).toBeLessThanOrEqual(geometry.viewport+2);
+        expect(geometry.pageWidth, `${lang} ${size.width} ${theme} document width`).toBeLessThanOrEqual(geometry.viewport+2);
       }
+    }
     }
   });
 }
@@ -78,3 +88,4 @@ for (const file of ['teacher-revenue.html','student-materials.html']) {
     expect(await sidebar.evaluate(el=>el.inert)).toBe(false);
   });
 }
+

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import fs from "node:fs";
 test.beforeEach(async({page})=>{
   await page.route("**/*",route=>{
     const url=new URL(route.request().url());
@@ -8,12 +9,15 @@ test.beforeEach(async({page})=>{
   });
 });
 test("all active Classroom pages load the selected language, including student login",async({page})=>{
+  test.setTimeout(120000);
   await page.goto("/classroom/index.html");
-  await page.evaluate(()=>localStorage.setItem("melodyVoiceLanguage","uk"));
-  for(const name of ["index","account","accept-invitation","confirm-email","login","privacy","help-support","settings","dashboard","student-calendar","student-login","student-materials","student-messages","teacher-calendar","teacher-dashboard","teacher-materials","teacher-messages","teacher-packages","teacher-settings","teacher-students","teacher-subscription","lesson"]){
-    await page.goto("/classroom/"+name+".html");
-    await expect(page.locator("html"),name).toHaveAttribute("lang","uk");
-    expect(await page.evaluate(()=>window.classroomTranslateText("Velg kamera")),name).toBe("Вибрати камеру");
+  for(const lang of ["no","uk","ru"]){
+    await page.evaluate(lang=>localStorage.setItem("melodyVoiceLanguage",lang),lang);
+    for(const file of fs.readdirSync("classroom").filter(name=>name.endsWith(".html")&&name!=="lesson-native-prototype.html")){
+      await page.goto("/classroom/"+file);
+      await expect(page.locator("html"),file).toHaveAttribute("lang",lang);
+      expect(await page.evaluate(()=>window.classroomTranslateText("Velg kamera")),file).toBe({no:"Velg kamera",uk:"Вибрати камеру",ru:"Выбрать камеру"}[lang]);
+    }
   }
 });
 test("language changes preserve dynamic sources, messages and select values",async({page})=>{
@@ -42,4 +46,19 @@ test("language changes preserve dynamic sources, messages and select values",asy
   await expect(page.locator("#live-status")).toHaveText("Undervisningstimen er flyttet");
   await expect(page.locator("#test-title")).toHaveAttribute("title","Velg mikrofon");
   await expect(page.locator("#implicit-option")).toHaveValue("Vokal");
+});
+
+
+test("revenue labels and lesson quantities switch reversibly",async({page})=>{
+  await page.goto("/classroom/teacher-revenue.html");
+  for(const lang of ["uk","ru","no"]){
+    await page.evaluate(lang=>document.querySelector('.language-menu [data-lang="'+lang+'"]').click(),lang);
+    await expect(page.locator('html')).toHaveAttribute('lang',lang);
+    await expect(page.locator('.revenue-welcome h1')).toContainText({uk:"Доходи",ru:"Доходы",no:"Inntekter"}[lang]);
+    expect(await page.evaluate(()=>window.classroomTranslateText("2 gjennomførte timer"))).toBe({uk:"2 проведені заняття",ru:"2 проведённых занятия",no:"2 gjennomførte timer"}[lang]);
+  }
+  await page.goto("/classroom/teacher-settings.html");
+  await page.evaluate(()=>document.querySelector('.language-menu [data-lang="uk"]').click());
+  await expect(page.locator('select[name="packageSize"] option[value="4"]')).toHaveText("4 заняття");
+  await expect(page.locator('select[name="cancellationHours"] option[value="6"]')).toHaveText("6 годин");
 });

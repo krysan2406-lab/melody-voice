@@ -203,3 +203,29 @@
 @media (prefers-reduced-motion:reduce) {
   .app-shell .sidebar,.mv-mobile-backdrop { transition:none!important; }
 }
+
+/* Longer Ukrainian/Russian labels must not compete with icons, values or
+   adjacent controls. Keep intentionally scrollable tables/instruments local. */
+.app-shell :is(.revenue-kpi-top,.revenue-panel-head,.revenue-breakdown-copy,.revenue-table-toolbar,.revenue-recent-card) > * { min-width:0; }
+.app-shell .revenue-kpi-icon { flex:0 0 28px; }
+.app-shell :is(.revenue-kpi-top,.revenue-kpi small,.revenue-kpi strong,.revenue-chart-total strong,.revenue-breakdown-copy,.revenue-recent-copy) { overflow-wrap:anywhere; }
+.app-shell .revenue-kpi strong { line-height:1.05; }
+.app-shell .revenue-recent-card { flex-wrap:wrap; }
+.app-shell .revenue-recent-copy { flex:1 1 90px; }
+.app-shell .revenue-recent-copy strong { white-space:normal; overflow-wrap:anywhere; }
+.app-shell .revenue-recent-card b { margin-left:auto; white-space:normal; overflow-wrap:anywhere; }
+.app-shell .revenue-student > span:last-child { min-width:0; overflow-wrap:anywhere; }
+.app-shell .revenue-avatar { flex:0 0 31px; }
+.app-shell .revenue-chart-labels span { min-width:0; overflow-wrap:anywhere; }
+.app-shell :is(.student-library-add,.student-library-action,.student-upload-submit,.teacher-primary-button,.students-add-button,.package-action-primary,.package-action-secondary,.support-filters button,.materials-primary-btn,.calendar-add-button) {
+  max-width:100%; white-space:normal; overflow-wrap:anywhere; height:auto; line-height:1.35;
+}
+.app-shell.sidebar-is-expanded .sidebar .nav-link > span:not(.nav-count),
+.app-shell .sidebar.is-open .nav-link > span:not(.nav-count) {
+  min-width:0; white-space:normal; overflow-wrap:anywhere; line-height:1.35;
+}
+@media(min-width:1201px) {
+  html:not(.teacher-sidebar-compact) .app-shell:not(.sidebar-is-collapsed) .sidebar .nav-link > span:not(.nav-count) {
+    min-width:0; white-space:normal; overflow-wrap:anywhere; line-height:1.35;
+  }
+}

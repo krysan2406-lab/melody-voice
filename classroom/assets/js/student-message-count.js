@@ -69,7 +69,7 @@ function updateDashboardPreview(host, message, unreadCount) {
   }
   const time = document.createElement("time");
   time.dateTime = message.created_at;
-  time.textContent = new Intl.DateTimeFormat("nb-NO", {
+  time.textContent = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {
     day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
   }).format(new Date(message.created_at));
   trailing.append(time);

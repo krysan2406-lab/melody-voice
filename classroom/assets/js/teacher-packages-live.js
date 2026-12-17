@@ -75,9 +75,9 @@ function packageCard(pkg, index) {
   const status = statusOf(pkg);
   const price = pkg.price_amount === null || pkg.price_amount === undefined
     ? "Pris ikke registrert"
-    : new Intl.NumberFormat("nb-NO", { style: "currency", currency: pkg.currency || "NOK", maximumFractionDigits: 0 }).format(Number(pkg.price_amount));
+    : new Intl.NumberFormat(window.classroomLocale?.() || "nb-NO", { style: "currency", currency: pkg.currency || "NOK", maximumFractionDigits: 0 }).format(Number(pkg.price_amount));
   const purchasedDate = pkg.purchased_at
-    ? new Intl.DateTimeFormat("nb-NO", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Oslo" }).format(new Date(pkg.purchased_at))
+    ? new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Oslo" }).format(new Date(pkg.purchased_at))
     : "Dato ikke registrert";
   const archived = !isActiveStudent(pkg);
   const canUse = !archived && status.tone !== "complete" && pkg.payment_status === "paid" && available > 0 && pkg.status === "active";
@@ -455,6 +455,7 @@ async function init() {
     document.body.dataset.packagesReady = "true";
     return;
   }
+  window.addEventListener("classroom-language-change",render);
   try { render(); } catch (error) {
     console.error("Package rendering failed", error);
     $("packagesGrid").innerHTML = '<p class="packages-error">Kunne ikke vise pakker. Oppdater siden og prøv igjen.</p>';

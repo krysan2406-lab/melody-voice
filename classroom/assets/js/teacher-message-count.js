@@ -87,7 +87,7 @@ async function renderDashboardPreview(activeIds, unread) {
 
     const time = document.createElement("time");
     time.dateTime = item.createdAt;
-    time.textContent = new Intl.DateTimeFormat("nb-NO", {
+    time.textContent = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {
       hour: "2-digit", minute: "2-digit"
     }).format(new Date(item.createdAt));
 

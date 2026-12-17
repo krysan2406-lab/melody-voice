@@ -9,7 +9,7 @@ function dateLabel(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("nb-NO", {
+  return new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {
     weekday: "short", day: "numeric", month: "short",
     hour: "2-digit", minute: "2-digit", timeZone: state.context?.timezone || "Europe/Oslo"
   }).format(date);

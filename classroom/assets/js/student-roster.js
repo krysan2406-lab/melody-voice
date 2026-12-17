@@ -146,12 +146,12 @@ function render() {
     const name = studentName(student);
     const initial = name.trim().charAt(0).toLocaleUpperCase("no") || "E";
     const joined = student.created_at
-      ? new Date(student.created_at).toLocaleDateString("no-NO", { day: "numeric", month: "short", year: "numeric" })
+      ? new Date(student.created_at).toLocaleDateString(window.classroomLocale?.() || "nb-NO", { timeZone: studioTimezone, day: "numeric", month: "short", year: "numeric" })
       : "Dato ikke tilgjengelig";
 
     const completed = lessonSummary ? lessonSummary.counts.get(student.id) || 0 : "—";
     const next = lessonSummary?.next.get(student.id);
-    const nextLabel = student.archived_at ? "—" : next ? new Intl.DateTimeFormat("nb-NO", {timeZone: studioTimezone, dateStyle: "short", timeStyle: "short"}).format(new Date(next)) : lessonSummary ? "Ikke planlagt" : "—";
+    const nextLabel = student.archived_at ? "—" : next ? new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone: studioTimezone, dateStyle: "short", timeStyle: "short"}).format(new Date(next)) : lessonSummary ? "Ikke planlagt" : "—";
     return `<tr>
       <td>
         <div class="student-identity">
@@ -163,7 +163,7 @@ function render() {
       <td><span class="student-duration">${student.default_lesson_duration_minutes ? `${Number(student.default_lesson_duration_minutes)} min` : "—"}</span></td>
       <td><span class="student-progress"><strong>${completed}</strong><small>Gjennomførte timer</small></span></td>
       <td class="student-next-lesson">${escapeHtml(nextLabel)}</td>
-      <td>${student.archived_at ? `<span class="student-state archived">Arkivert</span><small class="student-roster-joined">${escapeHtml(new Intl.DateTimeFormat("nb-NO",{timeZone:studioTimezone,dateStyle:"medium"}).format(new Date(student.archived_at)))}</small>` : `<span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small>`}</td>
+      <td>${student.archived_at ? `<span class="student-state archived">Arkivert</span><small class="student-roster-joined">${escapeHtml(new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO",{timeZone:studioTimezone,dateStyle:"medium"}).format(new Date(student.archived_at)))}</small>` : `<span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small>`}</td>
       <td><div class="student-roster-actions">${student.archived_at ? `<button class="student-edit-button" type="button" data-archive-student="${escapeHtml(student.id)}">Gjenopprett</button>` : `<button class="student-edit-button" type="button" data-edit-student="${escapeHtml(student.id)}">Rediger</button><button class="student-edit-button student-archive-button" type="button" data-archive-student="${escapeHtml(student.id)}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span>Arkiver</span></button>`}</div></td>
     </tr>`;
   }).join("");
@@ -480,3 +480,5 @@ archiveConfirm?.addEventListener("click",async()=>{
 });
 document.querySelectorAll("[data-roster-view]").forEach(button=>button.addEventListener("click",()=>{rosterView=button.dataset.rosterView;render();}));
 loadTeacherRoster();
+
+window.addEventListener("classroom-language-change",()=>{if(currentStudioId&&lessonSummary!==null)render()});
