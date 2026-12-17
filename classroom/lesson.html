@@ -17,8 +17,8 @@
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=b51dc866fb54">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=b7987c54ed85">
   <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-piano2">
-  <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261217-room-beta1">
-  <script src="./assets/js/language.js?v=20261217-room-beta1" defer></script>
+  <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261217-lesson-finish1">
+  <script src="./assets/js/language.js?v=20261217-lesson-finish1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
 </head>
@@ -66,6 +66,11 @@
             <div class="workspace-callbar">
               <span class="room-brand">Melody Voice<span class="room-brand-divider" aria-hidden="true"></span></span>
               <p class="workspace-call-status"><span class="stage-dot"></span> <span id="lesson-room-status" role="status" aria-live="polite">Klargjør sikker videoforbindelse …</span></p>
+              <div class="room-session-timer" id="room-session-timer" role="timer" aria-label="Tid i rommet" aria-live="off" hidden>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+                <span class="room-timer-label">Tid i rommet</span>
+                <time id="room-session-elapsed" data-no-i18n>00:00</time>
+              </div>
               <div class="workspace-window-controls" role="group" aria-label="Kontroller undervisningsvinduet">
                 <button type="button" class="workspace-fullscreen-toggle" id="workspace-fullscreen-toggle" aria-label="Åpne undervisningsrommet i fullskjerm" aria-pressed="false" title="Fullskjerm">
                   <span aria-hidden="true">□</span><span class="workspace-fullscreen-label">FULLSKJERM</span>
@@ -128,6 +133,17 @@
               </section>
               
               
+              <section class="lesson-ended" id="lesson-ended" hidden aria-labelledby="lesson-ended-title">
+                <div class="lesson-ended-card">
+                  <h2 id="lesson-ended-title" tabindex="-1">Takk for timen<span aria-hidden="true">.</span></h2>
+                  <p>Du har forlatt undervisningsrommet.</p>
+                  <div class="lesson-ended-duration">
+                    <span>Tid i rommet</span>
+                    <time id="lesson-ended-elapsed" data-no-i18n>00:00</time>
+                  </div>
+                  <a class="lesson-ended-action" id="lesson-ended-home" href="#role-pending">Tilbake til oversikten</a>
+                </div>
+              </section>
               <div class="lesson-room-placeholder" id="lesson-room-placeholder">
                 <span class="lesson-room-spinner" aria-hidden="true"></span>
                 <strong>Forbereder undervisningsrommet</strong>
@@ -312,6 +328,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261217-layout-sync2"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261217-lesson-finish1"></script>
 </body>
 </html>

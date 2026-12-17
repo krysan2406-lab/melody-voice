@@ -1,6 +1,8 @@
 import { supabase } from "./core/supabase-client.js";
 import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261217-layout-sync2";
 
+import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
+
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
@@ -25,11 +27,17 @@ const state = {
   connected: false,
   teacherPresent: false,
   joining: false,
+  leaving: false,
   disposed: false,
   tiles: new Map()
 };
 
 let lessonInitializationPromise = null;
+const sessionClock = createLessonSessionClock({onTick:(value)=>{
+  const timer=$("room-session-elapsed");
+  if(timer&&timer.textContent!==value)timer.textContent=value;
+}});
+document.addEventListener("visibilitychange",()=>{if(sessionClock.running)sessionClock.refresh();});
 
 function getRoleDashboardPath(role) {
   if (role === "teacher") return "./teacher-dashboard.html";
@@ -52,6 +60,10 @@ async function navigateToRoleDashboard(event) {
   }
 
   link.href = destination;
+  if (sessionClock.running || state.leaving) {
+    await leaveMeeting();
+    return;
+  }
   window.location.assign(destination);
 }
 
@@ -613,7 +625,10 @@ function registerConferenceEvents(conference) {
   conference.on(events.TRACK_ADDED, handleTrackAdded);
   conference.on(events.TRACK_REMOVED, handleTrackRemoved);
   conference.on(events.CONFERENCE_JOINED, async () => {
+    if(state.disposed||state.leaving||state.conference!==conference)return;
     state.connected = true;
+    sessionClock.start();
+    $("room-session-timer").hidden=false;
     if (state.roomData?.role === "teacher") state.teacherPresent = true;
     syncWorkspaceModeControls();
     $("lesson-prejoin").hidden = true;
@@ -629,7 +644,7 @@ function registerConferenceEvents(conference) {
     setStatus("Du er tilkoblet det private undervisningsrommet.");
 
     try {
-      state.studioTools = await initializeLessonStudioTools({
+      const studioTools = await initializeLessonStudioTools({
         lessonId,
         roomData: state.roomData,
         initialLayout: $("jitsi-container")?.dataset.layout || "video",
@@ -637,28 +652,18 @@ function registerConferenceEvents(conference) {
         pianoDestination: state.pianoOutput,
         pianoAudioViaMeeting: true
       });
+      if(!state.connected||state.leaving||state.disposed||state.conference!==conference){studioTools.destroy();return;}
+      state.studioTools=studioTools;
       syncWorkspaceModeControls();
     } catch (error) {
+      if(!state.connected||state.leaving||state.disposed)return;
       console.error("Lesson workspace tools failed", { message: error?.message || "Unknown error" });
       $("studio-sync-status").textContent = "VERKTØY UTILGJENGELIGE";
       $("studio-sync-status").dataset.state = "error";
     }
   });
   conference.on(events.CONFERENCE_LEFT, () => {
-    state.connected = false;
-    state.teacherPresent = false;
-    syncWorkspaceModeControls();
-    const videoStage = document.querySelector(".video-stage");
-    if (videoStage) videoStage.hidden = false;
-    $("lesson-studio-workspace").hidden = true;
-    if ($("workspace-content")) $("workspace-content").hidden = true;
-    $("lesson-workspace-frame")?.removeAttribute("data-layout");
-    $("lesson-workspace-frame")?.classList.remove("workspace-layout-no-video");
-    $("jitsi-container")?.removeAttribute("data-layout");
-    closeWorkspaceLayoutMenu();
-    setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
-    $("native-call-controls").hidden = true;
-    $("meeting-grid").hidden = true;
+    if(!state.disposed&&!state.leaving&&state.conference===conference&&sessionClock.hasStarted)void leaveMeeting();
   });
   conference.on(events.USER_JOINED, (id) => {
     createVideoTile(id, false, participantName(id));
@@ -738,7 +743,32 @@ async function joinMeeting() {
   }
 }
 
+function showLessonEnded(elapsed) {
+  $("room-session-timer").hidden=true;
+  $("lesson-ended-elapsed").textContent=formatLessonElapsed(elapsed);
+  const destination=getRoleDashboardPath(state.roomData?.role);
+  if(destination)$("lesson-ended-home").href=destination;
+  $("lesson-prejoin").hidden=true;
+  $("lesson-room-placeholder").hidden=true;
+  $("lesson-studio-workspace").hidden=true;
+  $("workspace-content").hidden=true;
+  $("lesson-workspace-frame").removeAttribute("data-layout");
+  $("lesson-workspace-frame").dataset.mode="video";
+  $("lesson-workspace-frame").classList.remove("workspace-layout-no-video");
+  $("jitsi-container").removeAttribute("data-layout");
+  closeWorkspaceLayoutMenu();
+  $("lesson-tools-toolbar").hidden=true;
+  $("lesson-ended").hidden=false;
+  setStatus("Du har forlatt undervisningsrommet.");
+  $("lesson-ended-title").focus({preventScroll:true});
+}
+
 async function leaveMeeting() {
+  if(state.leaving||state.disposed)return;
+  state.leaving=true;
+  const elapsed=sessionClock.stop();
+  state.connected=false;
+  syncWorkspaceModeControls();
   try {
     state.studioTools?.destroy?.();
     state.studioTools = null;
@@ -751,15 +781,18 @@ async function leaveMeeting() {
     }
   } catch (error) {
     console.warn("Error while leaving native room", { message: error?.message || "Unknown error" });
+    disposeLocalTracks();
   } finally {
     cleanupAudioGraph();
     state.conference = null;
     state.connected = false;
     state.teacherPresent = false;
     syncWorkspaceModeControls();
-    setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
+    if(!state.disposed&&elapsed!==null)showLessonEnded(elapsed);
+    else if(!state.disposed)setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
+    state.leaving=false;
   }
 }
 
@@ -943,6 +976,7 @@ $("native-leave").addEventListener("click", leaveMeeting);
 
 window.addEventListener("pagehide", () => {
   state.disposed = true;
+  sessionClock.stop();
   unbindWorkspaceLayoutMenu();
   unbindRoomDeviceMenu();
   state.studioTools?.destroy?.();

@@ -336,3 +336,49 @@ html[lang="ru"] #workspace-content>#meeting-grid::after{content:"УЧЕНИК"}
   grid-template-rows:auto auto;
   align-content:end;
 }
+
+/* Elapsed session time and the intentional exit screen share the meeting palette. */
+#lesson-workspace-frame[data-room-shell="compact"] .room-session-timer{
+  display:flex;align-items:center;gap:6px;flex:0 0 auto;
+  padding:4px 9px;border:1px solid var(--room-line);border-radius:5px;
+  color:#e5d6be;font:600 11px/1.25 Manrope,sans-serif;white-space:nowrap;
+}
+#lesson-workspace-frame .room-session-timer[hidden],#lesson-workspace-frame .lesson-ended[hidden]{display:none!important}
+.room-session-timer svg{width:15px;height:15px;stroke:#c5aa84;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.room-session-timer .room-timer-label{color:#b8aa96;font-size:10px;font-weight:500}
+.room-session-timer time{font-variant-numeric:tabular-nums;min-width:5ch;text-align:center}
+#lesson-workspace-frame[data-room-shell="compact"] #jitsi-container:has(>.lesson-ended:not([hidden])){
+  position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;background:var(--room-canvas)!important;
+}
+#lesson-workspace-frame #jitsi-container:has(>.lesson-ended:not([hidden]))>#lesson-tools-toolbar{display:none!important}
+#lesson-workspace-frame #jitsi-container>.lesson-ended:not([hidden]){
+  grid-area:1/1;display:grid;place-items:center;align-content:center;box-sizing:border-box;
+  min-height:min(380px,60vh);width:100%;padding:clamp(18px,4vw,40px);overflow:auto;
+  background:radial-gradient(ellipse at 50% 40%,#302a22 0%,var(--room-canvas) 72%);
+}
+.lesson-ended-card{
+  width:min(100%,440px);box-sizing:border-box;padding:clamp(24px,5vw,44px);
+  text-align:center;border:1px solid rgba(197,170,132,.28);border-radius:9px;
+  background:#24211e;color:#eee2d1;box-shadow:0 15px 46px #0003;
+}
+.lesson-ended-card h2{margin:0 0 12px;color:#f1e7d8;font:500 clamp(35px,5vw,52px)/1.1 "Cormorant Garamond",Georgia,serif}
+.lesson-ended-card h2 span{color:#c5aa84}
+.lesson-ended-card p{margin:0;color:#b8aa96;font:500 12px/1.6 Manrope,sans-serif}
+.lesson-ended-duration{display:grid;gap:5px;margin:22px 0;padding:17px 0;border-block:1px solid var(--room-line)}
+.lesson-ended-duration span{font:500 11px/1.4 Manrope,sans-serif;color:#b8aa96}
+.lesson-ended-duration time{font:500 33px/1.1 "Cormorant Garamond",Georgia,serif;color:#e6cfaa;font-variant-numeric:tabular-nums}
+.lesson-ended-action{display:inline-flex;justify-content:center;align-items:center;min-height:42px;padding:0 16px;border:1px solid #b69a72;border-radius:5px;background:#ae9470;color:#201a13!important;font:700 12px/1.2 Manrope,sans-serif;text-decoration:none}
+.lesson-ended-action:hover{background:#c5aa84}
+.lesson-ended-action:focus-visible{outline:2px solid #e5c99f;outline-offset:3px}
+@media(max-width:560px){
+  #lesson-workspace-frame .room-session-timer .room-timer-label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  #lesson-workspace-frame[data-room-shell="compact"] .room-session-timer{gap:4px;padding:4px 6px}
+  #lesson-workspace-frame[data-room-shell="compact"] .workspace-call-status{overflow:hidden;white-space:nowrap}
+  #lesson-workspace-frame[data-room-shell="compact"] #lesson-room-status{overflow:hidden;text-overflow:ellipsis}
+}
+@media(prefers-reduced-motion:no-preference){
+  .lesson-ended-card{animation:lesson-ended-enter .48s cubic-bezier(.22,.8,.25,1) both}
+  .lesson-ended-action{transition:background .22s ease,border-color .22s ease}
+  @keyframes lesson-ended-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+}
