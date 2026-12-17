@@ -1,0 +1,31 @@
+title = "Melody Voice security scan"
+
+[extend]
+useDefault = true
+
+# Supabase publishable frontend keys are intentionally public. Do not
+# suppress legacy JWTs, service_role keys or sb_secret_* keys.
+[[allowlists]]
+description = "Supabase publishable keys only"
+targetRules = ["generic-api-key"]
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
+
+[[allowlists]]
+description = "Exact localStorage namespace (not a credential)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^classroom/assets/js/lesson-ledger\.js$''']
+regexes = ['''^melodyVoiceLessonLedgerV1$''']
+
+# Only exact source-code predicates that parse a PEM marker. A real
+# private key header, payload or any other source line stays detectable.
+[[allowlists]]
+description = "Exact PEM parser expressions, not private key data"
+targetRules = ["private-key"]
+condition = "AND"
+paths = ['''^supabase/functions/create-lesson-room-token/index\.ts$''']
+regexTarget = "line"
+regexes = [
+  '''^\s*const base64 = pem\.replace\("-{5}BEGIN RSA PRIVATE KEY-{5}", ""\)\s*$''',
+  '''^\s*if \((?:normalized|pem)\.includes\("-{5}BEGIN RSA PRIVATE KEY-{5}"\)\) \{\s*$'''
+]

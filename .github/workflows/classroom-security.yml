@@ -35,12 +35,25 @@ jobs:
             --output "$archive"
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $archive" | sha256sum --check
           tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+      - name: Verify scanner still detects simulated secrets
+        shell: bash
+        run: |
+          fixture="$(mktemp -d "$RUNNER_TEMP/scan-fixture.XXXXXX")"
+          trap 'rm -rf "$fixture"' EXIT
+          mkdir -p "$fixture/supabase/functions/create-lesson-room-token"
+          printf '%s%s%s\n' '-----' 'BEGIN RSA PRIVATE KEY' '-----' > "$fixture/supabase/functions/create-lesson-room-token/index.ts"
+          fake="sb_secret_$(openssl rand -hex 24)"
+          printf 'const api_key = "%s";\n' "$fake" > "$fixture/test.ts"
+          status=0
+          "$RUNNER_TEMP/gitleaks" dir --config=.gitleaks.toml --redact=100 --no-banner --exit-code=23 --report-format=json --report-path="$fixture/report.json" "$fixture" || status=$?
+          test "$status" -eq 23
+          jq -e 'any(.[]; .RuleID == "private-key") and any(.[]; .RuleID == "generic-api-key")' "$fixture/report.json" >/dev/null
       - name: Scan branch history for credentials (redacted)
         id: history
         shell: bash
         run: |
           status=0
-          "$RUNNER_TEMP/gitleaks" git --log-opts="HEAD" --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 --report-format=json --report-path="$RUNNER_TEMP/history-scan.json" . || status=$?
+          "$RUNNER_TEMP/gitleaks" git --log-opts="HEAD" --config=.gitleaks.toml --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 --report-format=json --report-path="$RUNNER_TEMP/history-scan.json" . || status=$?
           if [ -f "$RUNNER_TEMP/history-scan.json" ]; then
             jq -c '.[] | {rule: .RuleID, file: .File, line: .StartLine, commit: .Commit}' "$RUNNER_TEMP/history-scan.json"
             rm -f "$RUNNER_TEMP/history-scan.json"
@@ -51,7 +64,7 @@ jobs:
         shell: bash
         run: |
           status=0
-          "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 --report-format=json --report-path="$RUNNER_TEMP/snapshot-scan.json" . || status=$?
+          "$RUNNER_TEMP/gitleaks" dir --config=.gitleaks.toml --redact=100 --no-banner --ignore-gitleaks-allow --exit-code=1 --report-format=json --report-path="$RUNNER_TEMP/snapshot-scan.json" . || status=$?
           if [ -f "$RUNNER_TEMP/snapshot-scan.json" ]; then
             jq -c '.[] | {rule: .RuleID, file: .File, line: .StartLine}' "$RUNNER_TEMP/snapshot-scan.json"
             rm -f "$RUNNER_TEMP/snapshot-scan.json"
