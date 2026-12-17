@@ -40,6 +40,7 @@ const state = {
 };
 
 const locale = () => ({
+  en: "en-GB",
   uk: "uk-UA",
   ru: "ru-RU",
   no: "nb-NO"
@@ -226,6 +227,7 @@ async function loadStudentPackages() {
 function notificationCopy(type) {
   const language = locale().slice(0, 2);
   const copy = {
+    en: {"cancelled":"Lesson cancelled","rescheduled":"Lesson rescheduled","cancelledText":"Your teacher has cancelled this lesson.","rescheduledText":"Your teacher has changed the time of this lesson.","previous":"Previous time","next":"New time","subject":"Subject","read":"Read","markRead":"Mark as read","markAll":"Mark all as read","unread":"unread","updated":"Updated","empty":"No lesson changes yet.","noMatches":"No events found.","loadError":"Could not load changes. Refresh the page and try again.","saveError":"Could not mark all selected notifications as read. Please try again."},
     no: {
       cancelled: "Undervisningstime avlyst",
       rescheduled: "Undervisningstime flyttet",
@@ -689,7 +691,7 @@ function openLessonDetail(id) {
     joinRoom.hidden = !canJoin;
     joinRoom.href = canJoin ? `./lesson.html?lesson_id=${encodeURIComponent(lesson.id)}` : "./lesson.html";
     const language = (document.documentElement.lang || "no").slice(0, 2);
-    joinRoom.textContent = ({ no: "Gå til undervisningsrommet ↗", uk: "Перейти до відеокімнати ↗", ru: "Перейти в видеокомнату ↗" })[language] || "Gå til undervisningsrommet ↗";
+    joinRoom.textContent = ({ en: "Go to classroom ↗", no: "Gå til undervisningsrommet ↗", uk: "Перейти до відеокімнати ↗", ru: "Перейти в видеокомнату ↗" })[language] || "Gå til undervisningsrommet ↗";
   }
   detailDialog.hidden = false;
   document.body.classList.add("student-lesson-open");
