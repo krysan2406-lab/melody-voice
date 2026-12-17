@@ -12,6 +12,12 @@ const copy={
 const lang=()=>document.documentElement.lang.split("-")[0];
 const t=()=>copy[lang()]||copy.no;
 const locale=()=>({no:"nb-NO",uk:"uk-UA",ru:"ru-RU"})[lang()]||"nb-NO";
+const requestedLessonId=new URLSearchParams(location.search).get("lesson_id");
+const specificCopy={
+ no:["Undervisningstimen er ikke tilgjengelig","Timen kan være avlyst, avsluttet eller ikke knyttet til kontoen din."],
+ uk:["Цей урок недоступний","Урок міг бути скасований, завершений або не належати вашому акаунту."],
+ ru:["Этот урок недоступен","Урок мог быть отменён, завершён или не принадлежать вашему аккаунту."]
+};
 let context=null,lessons=[],loaded=false,failed=false,checking=false,changed=false,renderedKey="";
 function pickLesson(now=Date.now()){
   if(!context)return null;
@@ -19,6 +25,7 @@ function pickLesson(now=Date.now()){
     .map(l=>({...l,start:Date.parse(l.starts_at),end:Date.parse(l.starts_at)+Number(l.duration_minutes)*60000}))
     .filter(l=>Number.isFinite(l.start)&&Number.isFinite(l.end)&&l.end>l.start&&l.end>now)
     .sort((a,b)=>a.start-b.start||String(a.id).localeCompare(String(b.id)));
+  if(requestedLessonId!==null)return rows.find(l=>l.id===requestedLessonId)||null;
   const current=rows.filter(l=>l.start<=now).at(-1);
   return current||rows.find(l=>l.start>now)||null;
 }
@@ -35,8 +42,8 @@ function render(){
   card.hidden=!lesson;empty.hidden=Boolean(lesson);card.setAttribute("aria-busy",String(!loaded||checking));
   $("roomJoinButton").disabled=checking||!lesson;
   if(!lesson){
-    $("roomEmptyTitle").textContent=failed?c.error:loaded?c.empty:c.loading;
-    $("roomEmptyCopy").textContent=failed?c.errorCopy:loaded?c.emptyCopy:"";
+    $("roomEmptyTitle").textContent=failed?c.error:loaded?(requestedLessonId!==null?(specificCopy[lang()]||specificCopy.no)[0]:c.empty):c.loading;
+    $("roomEmptyCopy").textContent=failed?c.errorCopy:loaded?(requestedLessonId!==null?(specificCopy[lang()]||specificCopy.no)[1]:c.emptyCopy):"";
     $("roomRetry").hidden=!failed;
     renderedKey="";
     return;

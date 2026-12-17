@@ -117,6 +117,14 @@
                 <i aria-hidden="true"></i>
               </label>
               <p class="settings-footnote" id="studentEmailNotificationStatus" role="status" aria-live="polite">Laster varslingsvalg fra kontoen…</p>
+              <label class="teacher-setting-toggle" data-no-i18n>
+                <span><strong id="reminderTitle">Påminnelse før undervisning</strong><small id="reminderDescription">Få en e-post før neste time.</small></span>
+                <input id="lessonReminderEnabled" type="checkbox" disabled role="switch"><i aria-hidden="true"></i>
+              </label>
+              <div class="teacher-settings-form-grid compact-grid" id="lessonReminderOptions">
+                <label class="teacher-field" data-no-i18n><span id="reminderLeadLabel">Påminnelse før timen</span><select id="lessonReminderMinutes" disabled><option value="15">15 minutter</option><option value="30">30 minutter</option><option value="60">60 minutter</option></select></label>
+              </div>
+              <p class="settings-footnote" id="lessonReminderStatus" role="status" aria-live="polite" data-no-i18n>Laster varslingsvalg fra kontoen…</p>
             </section>
 
             <section class="settings-card teacher-settings-card" id="appearance">
@@ -171,5 +179,6 @@
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261217-archive1"></script>
   <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour1"></script>
+<script type="module" src="./assets/js/student-reminder-preferences.js?v=20261217-reminders1"></script>
 </body>
 </html>

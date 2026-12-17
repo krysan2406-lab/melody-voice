@@ -133,7 +133,9 @@ async function loadStudentContext() {
   if (sessionError) throw sessionError;
 
   if (!session?.user) {
-    window.location.replace("./student-login.html");
+    const lessonId=location.pathname.endsWith("/student-lesson-room.html")?new URLSearchParams(location.search).get("lesson_id"):null;
+    const safeId=lessonId&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(lessonId);
+    window.location.replace("./student-login.html"+(safeId?"?lesson_id="+encodeURIComponent(lessonId):""));
     return null;
   }
 
@@ -204,6 +206,12 @@ async function loadStudentContext() {
   };
 
   applyStudentIdentity(context);
+  // Email reminders follow the student's explicit language choice across pages.
+  window.addEventListener("classroom-language-change",event=>{
+    const locale=event.detail?.language;
+    if(!["no","uk","ru"].includes(locale))return;
+    void supabase.from("notification_preferences").upsert({user_id:user.id,lesson_reminder_locale:locale},{onConflict:"user_id"}).then(({error})=>{if(error)console.warn("Could not synchronize reminder language",error.code);});
+  });
   // Existing tabs must not keep displaying cached classroom data after access is revoked.
   let verifying = false;
   const verifyMembership = async () => {

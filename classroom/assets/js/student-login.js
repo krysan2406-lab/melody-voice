@@ -20,7 +20,9 @@ async function routeByStudentMembership(user) {
 
   if (error) throw error;
   if ((memberships || []).some((membership) => membership.role === "student")) {
-    location.replace("./dashboard.html");
+    const id=new URLSearchParams(location.search).get("lesson_id");
+    const valid=id&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+    location.replace(valid?"./student-lesson-room.html?lesson_id="+encodeURIComponent(id):"./dashboard.html");
     return;
   }
   if ((memberships || []).some((membership) => ["owner", "teacher"].includes(membership.role))) {

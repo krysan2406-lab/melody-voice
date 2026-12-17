@@ -1,0 +1,35 @@
+begin;
+do $$
+declare sp public.student_profiles%rowtype; m public.studio_members%rowtype; teacher uuid; l uuid; l2 uuid; j record; j2 record; stamp timestamptz:=clock_timestamp(); due_at timestamptz:=stamp+interval '14 minutes';
+begin
+ select p.* into sp from public.student_profiles p join public.studio_members sm on sm.id=p.studio_member_id join auth.users u on u.id=sm.user_id where sm.role='student' and sm.status='active' and u.email_confirmed_at is not null limit 1;
+ if sp.id is null then raise exception 'Need active confirmed student for rollback fixture'; end if;
+ select * into m from public.studio_members where id=sp.studio_member_id;
+ select user_id into teacher from public.studio_members where studio_id=sp.studio_id and role in ('owner','teacher') and status='active' limit 1;
+ if teacher is null then raise exception 'Need active teacher';end if;
+ perform set_config('request.jwt.claim.sub',teacher::text,true);
+ insert into public.notification_preferences(user_id,email_lesson_reminders_enabled,lesson_reminder_minutes) values(m.user_id,true,15) on conflict(user_id) do update set email_lesson_reminders_enabled=true,lesson_reminder_minutes=15;
+ insert into public.lessons(studio_id,student_profile_id,teacher_user_id,subject,starts_at,duration_minutes,delivery_mode,status,created_by) values(sp.studio_id,sp.id,teacher,'voice',due_at,30,'online','scheduled',teacher) returning id into l;
+ if not exists(select 1 from private.lesson_reminder_candidates(stamp) c where c.lesson_id=l) then raise exception 'Due lesson not found';end if;
+ select * into j from public.claim_lesson_reminders(10) c where c.payload->>'lesson_id'=l::text;
+ if j.outbox_id is null then raise exception 'Claim missing';end if;
+ if not public.validate_lesson_reminder(j.outbox_id,j.lease_id) then raise exception 'Invalid initial claim';end if;
+ if exists(select 1 from public.claim_lesson_reminders(10) c where c.payload->>'lesson_id'=l::text) then raise exception 'Duplicate claim';end if;
+ if not public.finish_lesson_reminder(j.outbox_id,j.lease_id,'retry',null,'test') then raise exception 'Retry not recorded';end if;
+ update private.lesson_reminder_outbox set next_attempt_at=stamp where id=j.outbox_id;
+ select * into j2 from public.claim_lesson_reminders(10) c where c.payload->>'lesson_id'=l::text;
+ if j2.outbox_id is distinct from j.outbox_id or j2.lease_id=j.lease_id then raise exception 'Retry identity incorrect';end if;
+ if public.finish_lesson_reminder(j.outbox_id,j.lease_id,'sent','old') then raise exception 'Stale lease accepted';end if;
+ if not public.finish_lesson_reminder(j2.outbox_id,j2.lease_id,'sent','test-provider') then raise exception 'Sent state missing';end if;
+ if exists(select 1 from public.claim_lesson_reminders(10) c where c.payload->>'lesson_id'=l::text) then raise exception 'Sent duplicated';end if;
+ update public.lessons set starts_at=stamp+interval '13 minutes' where id=l;
+ select * into j from public.claim_lesson_reminders(10) c where c.payload->>'lesson_id'=l::text;
+ if j.outbox_id is null or j.outbox_id=j2.outbox_id then raise exception 'Reschedule not assigned new identity';end if;
+ update public.notification_preferences set email_lesson_reminders_enabled=false where user_id=m.user_id;
+ if public.validate_lesson_reminder(j.outbox_id,j.lease_id) then raise exception 'Opt-out not respected';end if;
+ update public.notification_preferences set email_lesson_reminders_enabled=true where user_id=m.user_id;
+ update public.lessons set status='cancelled',cancelled_at=clock_timestamp(),cancelled_by=teacher where id=l;
+ if public.validate_lesson_reminder(j.outbox_id,j.lease_id) then raise exception 'Cancellation not respected';end if;
+ if has_function_privilege('authenticated','public.claim_lesson_reminders(integer)','EXECUTE') or has_function_privilege('anon','public.claim_lesson_reminders(integer)','EXECUTE') then raise exception 'Unsafe execution privilege';end if;
+end $$;
+rollback;
