@@ -3617,6 +3617,12 @@
   window.classroomRefreshTranslations=()=>{translateDynamicLabels(currentLanguage);translatePageText(currentLanguage);translateAttributes(currentLanguage);};
 
   function updateLanguageControl(language) {
+    document.querySelectorAll('#studentLanguageSetting,#teacherLanguageSetting').forEach(select => {
+      if (select.value !== language) {
+        select.value = language;
+        select.dispatchEvent(new Event('settings-sync'));
+      }
+    });
     document.querySelectorAll('.language-trigger').forEach(trigger => {
       trigger.innerHTML = LANGUAGE_CODES[language] +
         ' <span class="language-chevron" aria-hidden="true"></span>';
