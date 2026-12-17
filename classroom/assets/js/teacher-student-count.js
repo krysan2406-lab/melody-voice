@@ -60,3 +60,16 @@ async function loadActiveStudentCount() {
 const refresh = createQueuedRefresh(loadActiveStudentCount);
 refresh();
 bindRefreshLifecycle(supabase, null, refresh);
+
+/* Header identity comes from the active session, never from a demo profile. */
+async function renderTeacherIdentity() {
+  const {data,error}=await supabase.auth.getSession();
+  if(error || !data?.session?.user) return;
+  const user=data.session.user;
+  const result=await supabase.from("profiles").select("display_name").eq("user_id",user.id).maybeSingle();
+  const name=result.data?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "Lærer";
+  document.querySelectorAll("[data-teacher-name]").forEach(node=>{node.textContent=name;node.setAttribute("data-no-i18n","");});
+  const initials=name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join("").toLocaleUpperCase();
+  document.querySelectorAll("[data-teacher-avatar]").forEach(node=>{node.textContent=initials;node.setAttribute("data-no-i18n","");});
+}
+renderTeacherIdentity().catch(()=>{});

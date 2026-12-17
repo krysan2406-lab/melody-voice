@@ -80,10 +80,10 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
       <div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>INNSTILLINGER</span></div>
       <div class="topbar-actions"><span class="preview-pill"><i></i> DEMO-LÆRER</span><button type="button" class="teacher-theme-toggle" data-classroom-theme-toggle aria-label="Mørkt tema" aria-pressed="false" title="Mørkt tema"><svg class="teacher-theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><svg class="teacher-theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button><div class="language-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button><button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button><button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button></div></div><div class="teacher-profile-menu account-menu" data-account-menu>
   <button class="teacher-top-profile account-menu-trigger" type="button" aria-label="Profil og innstillinger" aria-haspopup="menu" aria-expanded="false" aria-controls="teacherProfileDropdown">
-    <span class="teacher-top-avatar"><img src="../assets/alona-about.webp" alt=""></span><span class="teacher-top-copy account-menu-copy"><strong>Alona Krysan</strong><span>Vokal- og pianopedagog</span></span><span class="teacher-profile-chevron account-menu-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></span>
+    <span class="teacher-top-avatar" data-teacher-avatar aria-hidden="true"></span><span class="teacher-top-copy account-menu-copy"><strong data-teacher-name>—</strong><span>Lærerkonto</span></span><span class="teacher-profile-chevron account-menu-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></span>
   </button>
   <div class="teacher-profile-dropdown account-menu-dropdown" id="teacherProfileDropdown" role="menu" hidden>
-    <div class="teacher-profile-dropdown-head account-menu-head" role="presentation"><strong>Alona Krysan</strong><span class="account-menu-role">Lærerkonto</span></div>
+    <div class="teacher-profile-dropdown-head account-menu-head" role="presentation"><strong data-teacher-name>—</strong><span class="account-menu-role">Lærerkonto</span></div>
     <a href="./teacher-settings.html" role="menuitem" tabindex="-1"><span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 2-2 3-2-.6-2 1-.4 2h-3.5l-.4-2-2-1-2 .6-2-3 2-2v-2L5 9l2-3 2 .6 2-1 .4-2h3.5l.4 2 2 1 2-.6 2 3-2 2z"/></svg></span><span>Profil og innstillinger</span></a>
     <a class="account-menu-logout teacher-profile-logout" href="./index.html" role="menuitem" tabindex="-1" data-classroom-logout><span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span>Logg ut</span></a>
   </div>
@@ -107,12 +107,12 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
 <a class="mv-tour-replay" data-onboarding-replay data-no-i18n href="./teacher-dashboard.html?tour=1">Start omvisning på nytt</a>
           <section class="teacher-settings-card" id="profile">
             <div class="teacher-settings-card-head"><div><p class="eyebrow">OFFENTLIG LÆRERPROFIL</p><h2>Profil og studio</h2><p>Informasjonen som kan vises på lærerens bookingprofil.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span></div>
-            <div class="teacher-profile-preview"><div class="teacher-settings-avatar"><img src="../assets/alona-about.webp" alt=""></div><div><strong>Alona Krysan</strong><span>Vokal- og pianopedagog · Oslo</span></div><span class="profile-demo-badge">LÆRERPROFIL</span></div>
+            <div class="teacher-profile-preview"><div class="teacher-settings-avatar" data-teacher-avatar aria-hidden="true"></div><div><strong data-teacher-name>—</strong><span>Lærerkonto</span></div><span class="profile-demo-badge">LÆRERPROFIL</span></div>
             <div class="teacher-settings-form-grid">
-              <label class="teacher-field">Visningsnavn<input name="displayName" data-setting value="Alona Krysan" autocomplete="name"></label>
-              <label class="teacher-field">Studio / virksomhet<input name="studioName" data-setting value="Melody Voice" placeholder="Navn på studio"></label>
-              <label class="teacher-field">E-post for henvendelser<input name="contactEmail" data-setting type="email" value="melodyvoice.no@mail.com" placeholder="navn@eksempel.no"></label>
-              <label class="teacher-field">Sted<input name="location" data-setting value="Oslo, Norge"></label>
+              <label class="teacher-field">Visningsnavn<input name="displayName" data-setting value="" autocomplete="name"></label>
+              <label class="teacher-field">Studio / virksomhet<input name="studioName" data-setting value="" placeholder="Navn på studio"></label>
+              <label class="teacher-field">E-post for henvendelser<input name="contactEmail" data-setting type="email" value="" placeholder="navn@eksempel.no"></label>
+              <label class="teacher-field">Sted<input name="location" data-setting value=""></label>
               <label class="teacher-field field-wide">Kort presentasjon<textarea name="bio" data-setting rows="3" placeholder="Fortell kort om din undervisning og erfaring."></textarea></label>
               <label class="teacher-field">Instagram<input name="instagram" data-setting type="url" placeholder="https://instagram.com/..."></label>
               <label class="teacher-field">Facebook<input name="facebook" data-setting type="url" placeholder="https://facebook.com/..."></label>
@@ -199,9 +199,17 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
     </div>
   </main>
 </div>
-<script>
-(() => {
- const STORE='melodyVoiceTeacherSettingsDemoV1';
+<script type="module">
+import { supabase } from "./assets/js/core/supabase-client.js";
+(async () => {
+ const { data, error } = await supabase.auth.getSession();
+ if (error || !data?.session?.user?.id) { location.replace("./account.html"); return; }
+ const user = data.session.user;
+ const STORE='melodyVoiceTeacherSettingsV2:' + user.id;
+ const profile = await supabase.from("profiles").select("display_name").eq("user_id",user.id).maybeSingle();
+ const name = profile.data?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "";
+ document.querySelector('[name="displayName"]').value = name;
+ document.querySelector('[name="contactEmail"]').value = user.email || "";
  const sidebar=document.getElementById('teacherSidebar');
  const menu=document.getElementById('teacherMobileMenu');
  const fields=[...document.querySelectorAll('[data-setting]')];

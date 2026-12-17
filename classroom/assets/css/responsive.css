@@ -289,3 +289,5 @@
   .teacher-app-shell .teacher-calendar-header-sync { min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
   .teacher-app-shell .teacher-calendar-view-switch { min-width:0; max-width:100%; }
 }
+
+[data-teacher-avatar] { display:grid!important; place-items:center; color:#f8f2e9; background:#4b4033; font:600 13px Manrope, sans-serif; }
