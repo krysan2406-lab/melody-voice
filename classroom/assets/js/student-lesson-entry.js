@@ -5,15 +5,17 @@ import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecy
 
 const $=id=>document.getElementById(id);
 const copy={
+ en:{title:"Classroom",calendar:"View calendar",loading:"Loading lessons …",empty:"No upcoming online lessons",emptyCopy:"When your teacher schedules an online lesson, it will appear here.",error:"Could not load lessons",errorCopy:"Check your connection and try again.",retry:"Try again",current:"Scheduled now",next:"Next online lesson",voice:"Voice",piano:"Piano",lesson:"Lesson",join:"Join the classroom",prepare:"Open the classroom",hint:"Check your camera and microphone before joining.",checking:"Checking the lesson …",changed:"The lesson has been updated. Check the time before continuing."},
  no:{title:"Undervisningsrom",calendar:"Se kalenderen",loading:"Henter undervisningstimer …",empty:"Ingen kommende nettundervisning",emptyCopy:"Når læreren planlegger en ny online-time, vises den her.",error:"Kunne ikke hente undervisningstimene",errorCopy:"Kontroller tilkoblingen og prøv igjen.",retry:"Prøv igjen",current:"Planlagt nå",next:"Neste nettundervisning",voice:"Vokal",piano:"Piano",lesson:"Undervisningstime",join:"Gå til undervisningsrommet",prepare:"Åpne undervisningsrommet",hint:"Kontroller kamera og mikrofon før du blir med.",checking:"Kontrollerer timen …",changed:"Undervisningstimen er oppdatert. Kontroller tidspunktet før du fortsetter."},
  uk:{title:"Навчальна кімната",calendar:"Переглянути календар",loading:"Завантаження уроків …",empty:"Немає майбутніх онлайн-уроків",emptyCopy:"Коли викладач запланує новий онлайн-урок, він з’явиться тут.",error:"Не вдалося завантажити уроки",errorCopy:"Перевірте з’єднання й повторіть спробу.",retry:"Повторити",current:"Заплановано на зараз",next:"Наступний онлайн-урок",voice:"Вокал",piano:"Піаніно",lesson:"Урок",join:"Перейти до навчальної кімнати",prepare:"Відкрити навчальну кімнату",hint:"Перевірте камеру й мікрофон перед приєднанням.",checking:"Перевірка уроку …",changed:"Урок оновлено. Перевірте час перед продовженням."},
  ru:{title:"Учебная комната",calendar:"Посмотреть календарь",loading:"Загрузка уроков …",empty:"Нет предстоящих онлайн-уроков",emptyCopy:"Когда преподаватель запланирует новый онлайн-урок, он появится здесь.",error:"Не удалось загрузить уроки",errorCopy:"Проверьте соединение и повторите попытку.",retry:"Повторить",current:"Запланировано на сейчас",next:"Следующий онлайн-урок",voice:"Вокал",piano:"Пианино",lesson:"Урок",join:"Перейти в учебную комнату",prepare:"Открыть учебную комнату",hint:"Проверьте камеру и микрофон перед подключением.",checking:"Проверка урока …",changed:"Урок обновлён. Проверьте время перед продолжением."}
 };
 const lang=()=>document.documentElement.lang.split("-")[0];
 const t=()=>copy[lang()]||copy.no;
-const locale=()=>({no:"nb-NO",uk:"uk-UA",ru:"ru-RU"})[lang()]||"nb-NO";
+const locale=()=>({no:"nb-NO",uk:"uk-UA",ru:"ru-RU",en:"en-GB"})[lang()]||"nb-NO";
 const requestedLessonId=new URLSearchParams(location.search).get("lesson_id");
 const specificCopy={
+ en:['Lesson unavailable','This lesson may have been cancelled, completed, or may not belong to your account.'],
  no:["Undervisningstimen er ikke tilgjengelig","Timen kan være avlyst, avsluttet eller ikke knyttet til kontoen din."],
  uk:["Цей урок недоступний","Урок міг бути скасований, завершений або не належати вашому акаунту."],
  ru:["Этот урок недоступен","Урок мог быть отменён, завершён или не принадлежать вашему аккаунту."]
