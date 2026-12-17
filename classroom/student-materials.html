@@ -16,7 +16,7 @@
   <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
   <script src="./assets/js/preferences.js?v=20261216-studenttheme1" defer></script>
 <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=d94e8b002cd6">
-  <link rel="stylesheet" href="./assets/css/student-materials.css?v=20261216-library2">
+  <link rel="stylesheet" href="./assets/css/student-materials.css?v=20261217-pdf1">
 
   <script src="./assets/js/student-sidebar.js?v=20261216-roomroute2"></script>
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-studenttheme1">
@@ -151,6 +151,19 @@
               <div class="student-upload-footer"><span id="studentUploadFeedback" role="status" aria-live="polite">Filen deles bare med læreren din.</span><button type="submit" class="student-upload-submit" data-library-text="send">Send til læreren</button></div>
             </form>
         </dialog>
+        <dialog class="student-library-dialog student-pdf-dialog" id="studentPdfDialog" aria-labelledby="studentPdfTitle" data-no-i18n>
+          <div class="student-library-dialog-head student-pdf-head"><h2 id="studentPdfTitle">PDF</h2><button type="button" id="studentPdfClose" class="student-library-close" aria-label="Lukk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+          <div class="student-pdf-toolbar">
+            <div class="student-pdf-controls">
+              <button type="button" id="studentPdfPrev" aria-label="Forrige side" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span id="studentPdfPage" aria-live="polite">—</span><button type="button" id="studentPdfNext" aria-label="Neste side" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            </div>
+            <div class="student-pdf-controls">
+              <button type="button" id="studentPdfZoomOut" aria-label="Zoom ut" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><span id="studentPdfScale">100%</span><button type="button" id="studentPdfZoomIn" aria-label="Zoom inn" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+            </div>
+            <button type="button" class="student-library-action" id="studentPdfDownload"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span data-library-text="download">Last ned</span></button>
+          </div>
+          <div class="student-pdf-viewport" id="studentPdfViewport"><p id="studentPdfStatus" role="status" aria-live="polite">Åpner PDF …</p><div class="student-pdf-page"><canvas id="studentPdfCanvas" hidden role="img" aria-label="PDF"></canvas></div></div>
+        </dialog>
         <footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span></footer>
       </div>
     </main>
@@ -225,6 +238,6 @@
   <script type="module" src="./assets/js/student-message-count.js?v=20261215-jsref1"></script>
   <script type="module" src="./assets/js/student-page-auth.js?v=20261209-4"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/student-materials-live.js?v=20261216-library2"></script>
+  <script type="module" src="./assets/js/student-materials-live.js?v=20261217-pdf1"></script>
 </body>
 </html>

@@ -403,11 +403,12 @@ test('student lesson history is collapsed, filterable and keeps real unread stat
 
 test('student library unifies teacher and own files, filters, sorts and uploads', async ({ page }) => {
   await page.route('**/student-auth-context.js*', route=>route.fulfill({contentType:'application/javascript', body:`export async function getStudentContext(){return {studentId:'student-test',studioId:'studio-test',userId:'user-test',name:'Test Student'}} export async function initializeStudentPage(){}`}));
-  await page.route('**/classroom-materials-common.js*', route=>route.fulfill({contentType:'application/javascript',body:`export function createMaterialId(){return 'uploaded-file'} export function makeMaterialStoragePath(){return 'test/new.pdf'} export function inspectMaterialFile(){return {resourceType:'document',mimeType:'application/pdf'}} export async function uploadMaterialFile(){} export async function downloadMaterialFile(){} export function formatMaterialSize(){return '2 KB'} export function materialTypeLabel(){return 'PDF'} export function materialIcon(){return '<svg></svg>'}`}));
+  await page.route('**/classroom-materials-common.js*', route=>route.fulfill({contentType:'application/javascript',body:`export function createMaterialId(){return 'uploaded-file'} export function makeMaterialStoragePath(){return 'test/new.pdf'} export function inspectMaterialFile(){return {resourceType:'document',mimeType:'application/pdf'}} export async function uploadMaterialFile(){} export async function downloadMaterialFile(){window.__pdfDownloads=(window.__pdfDownloads||0)+1;} export function formatMaterialSize(){return '2 KB'} export function materialTypeLabel(){return 'PDF'} export function materialIcon(){return '<svg></svg>'}`}));
   await page.route('**/core/supabase-client.js*', route=>route.fulfill({contentType:'application/javascript',body:`const teacher={uploader_role:'teacher',is_published:true,resource_type:'document',storage_path:'test/lesson.pdf',file_name:'lesson.pdf',subject:'voice'};
     const rows=[{...teacher,id:'new',title:'Vocal warmup',created_at:'2026-12-15T10:00:00Z'},{...teacher,id:'old',title:'Piano score',created_at:'2026-12-12T10:00:00Z'},{...teacher,id:'own',title:'Practice recording',uploader_role:'student',student_profile_id:'student-test',created_at:'2026-12-14T10:00:00Z'}];
     const reads=['old'];
-    export const supabase={from(table){const q={select(){return q},eq(){return q},neq(){return q},is(){return q},order(){return q},limit(){return q},range(){return Promise.resolve({data:table==='classroom_materials'?rows:table==='student_material_reads'?reads.map(material_id=>({material_id})):[],error:null})},insert(item){if(table==='classroom_materials')rows.push({...item,created_at:'2026-12-16T12:00:00Z'});if(table==='student_material_reads')reads.push(item.material_id);return Promise.resolve({error:null});},then(resolve,reject){return Promise.resolve({data:[],count:0,error:null}).then(resolve,reject)}};return q},channel(){const q={on(){return q},subscribe(){return q}};return q},removeChannel(){}};`}));
+    export const supabase={storage:{from(){return {download:async()=>({data:new Blob(['test pdf'],{type:'application/pdf'}),error:null})}}},from(table){const q={select(){return q},eq(){return q},neq(){return q},is(){return q},order(){return q},limit(){return q},range(){return Promise.resolve({data:table==='classroom_materials'?rows:table==='student_material_reads'?reads.map(material_id=>({material_id})):[],error:null})},insert(item){if(table==='classroom_materials')rows.push({...item,created_at:'2026-12-16T12:00:00Z'});if(table==='student_material_reads')reads.push(item.material_id);return Promise.resolve({error:null});},then(resolve,reject){return Promise.resolve({data:[],count:0,error:null}).then(resolve,reject)}};return q},channel(){const q={on(){return q},subscribe(){return q}};return q},removeChannel(){}};`}));
+  await page.route('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/**/pdf.min.mjs',route=>route.fulfill({contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:`export const GlobalWorkerOptions={}; export function getDocument(){const doc={numPages:3,async getPage(){return {getViewport({scale}){return {width:600*scale,height:800*scale}},render({canvasContext}){canvasContext.fillRect(0,0,10,10);return {promise:Promise.resolve(),cancel(){}}}}},async destroy(){}};return {promise:Promise.resolve(doc),async destroy(){}}}`}));
   await page.goto('/classroom/student-materials.html');
   const rows=page.locator('.student-library-row');
   await expect(rows).toHaveCount(3);
@@ -418,7 +419,19 @@ test('student library unifies teacher and own files, filters, sorts and uploads'
   await page.locator('[data-library-filter="new"]').click();
   await expect(rows).toHaveCount(1);
   await rows.first().getByRole('button').click();
+  await expect(page.locator('#studentPdfDialog')).toBeVisible();
+  await expect(page.locator('#studentPdfCanvas')).toBeVisible();
+  await expect(page.locator('#studentPdfPage')).toHaveText('1 / 3');
   await expect(rows).toHaveCount(0);
+  expect(await page.evaluate(()=>window.__pdfDownloads||0)).toBe(0);
+  await page.locator('#studentPdfNext').click();
+  await expect(page.locator('#studentPdfPage')).toHaveText('2 / 3');
+  await page.locator('#studentPdfZoomIn').click();
+  await expect(page.locator('#studentPdfScale')).toHaveText('125%');
+  await page.locator('#studentPdfDownload').click();
+  await expect.poll(()=>page.evaluate(()=>window.__pdfDownloads||0)).toBe(1);
+  await page.locator('#studentPdfClose').click();
+  await expect(page.locator('#studentPdfDialog')).not.toBeVisible();
   await page.locator('[data-library-filter="all"]').click();
   await page.locator('#studentLibrarySearch').fill('piano');
   await expect(rows).toHaveCount(1);

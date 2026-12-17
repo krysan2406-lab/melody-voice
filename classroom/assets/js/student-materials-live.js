@@ -3,6 +3,7 @@ import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { readPages } from "./core/query-pages.js";
 import { getMaterialReadIds, markMaterialRead, isTeacherMaterial } from "./student-material-reads.js?v=20261216-1";
 import { supabase } from "./core/supabase-client.js";
+import { createStudentPdfPreview, isPreviewablePdf } from "./student-material-pdf.js?v=20261217-pdf1";
 import { getStudentContext } from "./student-auth-context.js?v=20261209-2";
 import {
   createMaterialId, makeMaterialStoragePath, inspectMaterialFile,
@@ -13,9 +14,9 @@ import {
 const $ = (id) => document.getElementById(id);
 const state = { context: null, materials: [], readIds: null, channel: null, loading: false, refreshPending: false, ready: false, loadError: false, uploading: false, filter: "all", query: "", sort: "newest" };
 const copy = {
-  no: { title:"Mitt materiell",add:"Legg til materiell",all:"Alle",teacher:"Fra læreren",own:"Mine filer",newOnly:"Nye",search:"Søk i materiell",filter:"Filtrer materialer",sort:"Sorter materialer",newest:"Nyeste først",oldest:"Eldste først",alphabetical:"Navn A–Å",material:"Materiell",source:"Kilde",date:"Dato",new:"Ny",sent:"Sendt",reviewed:"Sett av læreren",download:"Last ned",open:"Åpne lenke",unavailable:"Ikke tilgjengelig",loading:"Laster materialer …",loadError:"Kunne ikke hente materialene. Prøv igjen.",readError:"Kunne ikke hente lesestatus.",empty:"Ingen materialer ennå.",noResults:"Ingen materialer samsvarer med valgene dine.",noNew:"Ingen nye materialer.",voice:"Vokal",piano:"Piano",music:"Musikk",subject:"Fag",name:"Tittel",comment:"Kommentar til læreren",namePlaceholder:"For eksempel: Øvingsopptak uke 2",commentPlaceholder:"Hva ønsker du at læreren skal se på?",choose:"Velg en fil eller dra den hit",formats:"PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, lyd, video, bilder og ZIP · maks 50 MB",send:"Send til læreren",privacy:"Filen deles bare med læreren din.",close:"Lukk",selectFile:"Velg en fil før du sender den.",ready:"Klar til opplasting.",register:"Registrerer filen …",upload:"Laster opp filen …",success:"Filen er sendt til læreren.",saveError:"Kunne ikke lagre lesestatus.",actionError:"Handlingen mislyktes. Prøv igjen.",fileError:"Filen er tom, for stor eller har et format som ikke støttes." },
-  uk: { title:"Мої матеріали",add:"Додати матеріал",all:"Усі",teacher:"Від викладача",own:"Мої файли",newOnly:"Нові",search:"Пошук матеріалів",filter:"Фільтрувати матеріали",sort:"Сортувати матеріали",newest:"Спочатку нові",oldest:"Спочатку старі",alphabetical:"За назвою",material:"Матеріал",source:"Джерело",date:"Дата",new:"Новий",sent:"Надіслано",reviewed:"Переглянуто викладачем",download:"Завантажити",open:"Відкрити посилання",unavailable:"Недоступно",loading:"Завантаження матеріалів …",loadError:"Не вдалося отримати матеріали. Спробуйте ще раз.",readError:"Не вдалося отримати статус перегляду.",empty:"Матеріалів поки немає.",noResults:"Немає матеріалів за вибраними параметрами.",noNew:"Немає нових матеріалів.",voice:"Вокал",piano:"Піаніно",music:"Музика",subject:"Предмет",name:"Назва",comment:"Коментар для викладача",namePlaceholder:"Наприклад: запис вправи",commentPlaceholder:"Що має переглянути викладач?",choose:"Оберіть файл або перетягніть його сюди",formats:"PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, аудіо, відео, зображення та ZIP · до 50 МБ",send:"Надіслати викладачу",privacy:"Файл доступний лише вам і викладачу.",close:"Закрити",selectFile:"Спочатку оберіть файл.",ready:"Готово до завантаження.",register:"Реєстрація файла …",upload:"Завантаження файла …",success:"Файл надіслано викладачу.",saveError:"Не вдалося зберегти статус перегляду.",actionError:"Не вдалося виконати дію. Спробуйте ще раз.",fileError:"Файл порожній, завеликий або має непідтримуваний формат." },
-  ru: { title:"Мои материалы",add:"Добавить материал",all:"Все",teacher:"От преподавателя",own:"Мои файлы",newOnly:"Новые",search:"Поиск материалов",filter:"Фильтровать материалы",sort:"Сортировать материалы",newest:"Сначала новые",oldest:"Сначала старые",alphabetical:"По названию",material:"Материал",source:"Источник",date:"Дата",new:"Новый",sent:"Отправлено",reviewed:"Просмотрено преподавателем",download:"Скачать",open:"Открыть ссылку",unavailable:"Недоступно",loading:"Загрузка материалов …",loadError:"Не удалось получить материалы. Попробуйте ещё раз.",readError:"Не удалось получить статус просмотра.",empty:"Материалов пока нет.",noResults:"Нет материалов по выбранным параметрам.",noNew:"Нет новых материалов.",voice:"Вокал",piano:"Пианино",music:"Музыка",subject:"Предмет",name:"Название",comment:"Комментарий преподавателю",namePlaceholder:"Например: запись упражнения",commentPlaceholder:"Что должен просмотреть преподаватель?",choose:"Выберите файл или перетащите его сюда",formats:"PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, аудио, видео, изображения и ZIP · до 50 МБ",send:"Отправить преподавателю",privacy:"Файл доступен только вам и преподавателю.",close:"Закрыть",selectFile:"Сначала выберите файл.",ready:"Готово к загрузке.",register:"Регистрация файла …",upload:"Загрузка файла …",success:"Файл отправлен преподавателю.",saveError:"Не удалось сохранить статус просмотра.",actionError:"Не удалось выполнить действие. Попробуйте ещё раз.",fileError:"Файл пустой, слишком большой или имеет неподдерживаемый формат." }
+  no: { preview:"Åpne PDF",pdfLoading:"Åpner PDF …",pdfError:"Kunne ikke vise PDF-en. Prøv igjen eller last ned filen.",pdfPrev:"Forrige side",pdfNext:"Neste side",pdfZoomOut:"Zoom ut",pdfZoomIn:"Zoom inn",title:"Mitt materiell",add:"Legg til materiell",all:"Alle",teacher:"Fra læreren",own:"Mine filer",newOnly:"Nye",search:"Søk i materiell",filter:"Filtrer materialer",sort:"Sorter materialer",newest:"Nyeste først",oldest:"Eldste først",alphabetical:"Navn A–Å",material:"Materiell",source:"Kilde",date:"Dato",new:"Ny",sent:"Sendt",reviewed:"Sett av læreren",download:"Last ned",open:"Åpne lenke",unavailable:"Ikke tilgjengelig",loading:"Laster materialer …",loadError:"Kunne ikke hente materialene. Prøv igjen.",readError:"Kunne ikke hente lesestatus.",empty:"Ingen materialer ennå.",noResults:"Ingen materialer samsvarer med valgene dine.",noNew:"Ingen nye materialer.",voice:"Vokal",piano:"Piano",music:"Musikk",subject:"Fag",name:"Tittel",comment:"Kommentar til læreren",namePlaceholder:"For eksempel: Øvingsopptak uke 2",commentPlaceholder:"Hva ønsker du at læreren skal se på?",choose:"Velg en fil eller dra den hit",formats:"PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, lyd, video, bilder og ZIP · maks 50 MB",send:"Send til læreren",privacy:"Filen deles bare med læreren din.",close:"Lukk",selectFile:"Velg en fil før du sender den.",ready:"Klar til opplasting.",register:"Registrerer filen …",upload:"Laster opp filen …",success:"Filen er sendt til læreren.",saveError:"Kunne ikke lagre lesestatus.",actionError:"Handlingen mislyktes. Prøv igjen.",fileError:"Filen er tom, for stor eller har et format som ikke støttes." },
+  uk: { preview:"Відкрити PDF",pdfLoading:"Відкриття PDF …",pdfError:"Не вдалося відкрити PDF. Спробуйте ще раз або завантажте файл.",pdfPrev:"Попередня сторінка",pdfNext:"Наступна сторінка",pdfZoomOut:"Зменшити масштаб",pdfZoomIn:"Збільшити масштаб",title:"Мої матеріали",add:"Додати матеріал",all:"Усі",teacher:"Від викладача",own:"Мої файли",newOnly:"Нові",search:"Пошук матеріалів",filter:"Фільтрувати матеріали",sort:"Сортувати матеріали",newest:"Спочатку нові",oldest:"Спочатку старі",alphabetical:"За назвою",material:"Матеріал",source:"Джерело",date:"Дата",new:"Новий",sent:"Надіслано",reviewed:"Переглянуто викладачем",download:"Завантажити",open:"Відкрити посилання",unavailable:"Недоступно",loading:"Завантаження матеріалів …",loadError:"Не вдалося отримати матеріали. Спробуйте ще раз.",readError:"Не вдалося отримати статус перегляду.",empty:"Матеріалів поки немає.",noResults:"Немає матеріалів за вибраними параметрами.",noNew:"Немає нових матеріалів.",voice:"Вокал",piano:"Піаніно",music:"Музика",subject:"Предмет",name:"Назва",comment:"Коментар для викладача",namePlaceholder:"Наприклад: запис вправи",commentPlaceholder:"Що має переглянути викладач?",choose:"Оберіть файл або перетягніть його сюди",formats:"PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, аудіо, відео, зображення та ZIP · до 50 МБ",send:"Надіслати викладачу",privacy:"Файл доступний лише вам і викладачу.",close:"Закрити",selectFile:"Спочатку оберіть файл.",ready:"Готово до завантаження.",register:"Реєстрація файла …",upload:"Завантаження файла …",success:"Файл надіслано викладачу.",saveError:"Не вдалося зберегти статус перегляду.",actionError:"Не вдалося виконати дію. Спробуйте ще раз.",fileError:"Файл порожній, завеликий або має непідтримуваний формат." },
+  ru: { preview:"Открыть PDF",pdfLoading:"Открытие PDF …",pdfError:"Не удалось открыть PDF. Попробуйте ещё раз или скачайте файл.",pdfPrev:"Предыдущая страница",pdfNext:"Следующая страница",pdfZoomOut:"Уменьшить масштаб",pdfZoomIn:"Увеличить масштаб",title:"Мои материалы",add:"Добавить материал",all:"Все",teacher:"От преподавателя",own:"Мои файлы",newOnly:"Новые",search:"Поиск материалов",filter:"Фильтровать материалы",sort:"Сортировать материалы",newest:"Сначала новые",oldest:"Сначала старые",alphabetical:"По названию",material:"Материал",source:"Источник",date:"Дата",new:"Новый",sent:"Отправлено",reviewed:"Просмотрено преподавателем",download:"Скачать",open:"Открыть ссылку",unavailable:"Недоступно",loading:"Загрузка материалов …",loadError:"Не удалось получить материалы. Попробуйте ещё раз.",readError:"Не удалось получить статус просмотра.",empty:"Материалов пока нет.",noResults:"Нет материалов по выбранным параметрам.",noNew:"Нет новых материалов.",voice:"Вокал",piano:"Пианино",music:"Музыка",subject:"Предмет",name:"Название",comment:"Комментарий преподавателю",namePlaceholder:"Например: запись упражнения",commentPlaceholder:"Что должен просмотреть преподаватель?",choose:"Выберите файл или перетащите его сюда",formats:"PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, аудио, видео, изображения и ZIP · до 50 МБ",send:"Отправить преподавателю",privacy:"Файл доступен только вам и преподавателю.",close:"Закрыть",selectFile:"Сначала выберите файл.",ready:"Готово к загрузке.",register:"Регистрация файла …",upload:"Загрузка файла …",success:"Файл отправлен преподавателю.",saveError:"Не удалось сохранить статус просмотра.",actionError:"Не удалось выполнить действие. Попробуйте ещё раз.",fileError:"Файл пустой, слишком большой или имеет неподдерживаемый формат." }
 };
 const language = () => document.documentElement.lang.split("-")[0];
 const locale = () => ({uk:"uk-UA",ru:"ru-RU",no:"nb-NO"})[language()] || "nb-NO";
@@ -29,6 +30,7 @@ const subjectLabel = item => t()[item.subject] || t().music;
 const isOwn = item => item.uploader_role === "student" && item.student_profile_id === state.context?.studentId;
 const isNew = item => isTeacherMaterial(item) && state.readIds !== null && !state.readIds.has(item.id);
 const icon = (path) => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+const previewIcon = icon('<path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/>');
 const downloadIcon = icon('<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>');
 const openIcon = icon('<path d="M14 4h6v6m0-6-9 9M10 5H4v15h15v-6"/>');
 function dateLabel(value) {
@@ -62,6 +64,8 @@ function localize() {
   $("studentLibrarySearch").setAttribute("aria-label",t().search);
   $("studentLibrarySort").setAttribute("aria-label",t().sort);
   $("studentCloseUpload").setAttribute("aria-label",t().close);
+  for(const [id,key] of Object.entries({studentPdfClose:"close",studentPdfPrev:"pdfPrev",studentPdfNext:"pdfNext",studentPdfZoomOut:"pdfZoomOut",studentPdfZoomIn:"pdfZoomIn"})) $(id).setAttribute("aria-label",t()[key]);
+  pdfPreview.localize();
   const form = $("studentMaterialUploadForm");
   form.elements.title.placeholder=t().namePlaceholder;
   form.elements.comment.placeholder=t().commentPlaceholder;
@@ -91,10 +95,11 @@ function render() {
     const own=isOwn(item), url=safeExternalUrl(item.external_url), fresh=isNew(item);
     const meta=[subjectLabel(item),typeLabel(item),item.category,item.file_size_bytes?formatMaterialSize(item.file_size_bytes):""].filter(Boolean).join(" · ");
     const description=[item.file_name,item.description].filter(Boolean).join(" · ");
-    const actionLabel=item.storage_path?t().download:url?t().open:t().unavailable;
-    const actionContent=(item.storage_path?downloadIcon:url?openIcon:"")+'<span>'+esc(actionLabel)+'</span>';
+    const preview=isPreviewablePdf(item);
+    const actionLabel=preview?t().preview:item.storage_path?t().download:url?t().open:t().unavailable;
+    const actionContent=(preview?previewIcon:item.storage_path?downloadIcon:url?openIcon:"")+'<span>'+esc(actionLabel)+'</span>';
     const action=item.storage_path
-      ? '<button class="student-library-action" type="button" data-student-material-download="'+esc(item.id)+'" aria-label="'+esc(actionLabel+": "+item.title)+'">'+actionContent+'</button>'
+      ? '<button class="student-library-action" type="button" '+(preview?"data-student-material-preview":"data-student-material-download")+'="'+esc(item.id)+'" aria-label="'+esc(actionLabel+": "+item.title)+'">'+actionContent+'</button>'
       : url ? '<a class="student-library-action" data-student-material-link="'+esc(item.id)+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" aria-label="'+esc(actionLabel+": "+item.title)+'">'+actionContent+'</a>'
       : '<span class="student-library-unavailable">'+esc(actionLabel)+'</span>';
     return '<article class="student-library-row'+(fresh?' is-unread':'')+'" data-material-id="'+esc(item.id)+'"><div class="student-library-file"><span class="student-library-icon">'+materialIcon(item.resource_type,item.subject,item.external_url)+'</span><div class="student-library-file-copy"><div class="student-library-file-title"><strong title="'+esc(item.title)+'">'+esc(item.title)+'</strong>'+(fresh?'<span class="student-material-unread">'+esc(t().new)+'</span>':'')+'</div><small>'+esc(meta)+'</small>'+(description?'<small class="student-library-description" title="'+esc(description)+'">'+esc(description)+'</small>':'')+'</div></div><div class="student-library-source"><span>'+esc(own?t().own:t().teacher)+'</span>'+(own?'<small>'+esc(item.reviewed_at?t().reviewed:t().sent)+'</small>':'')+'</div><time class="student-library-date" datetime="'+esc(item.created_at||"")+'">'+esc(dateLabel(item.created_at))+'</time><div class="student-library-action-cell">'+action+'</div></article>';
@@ -115,9 +120,9 @@ async function recordRead(item) {
 }
 async function download(id) {
   const item = state.materials.find((entry) => entry.id === id);
-  if (!item?.storage_path) return;
-  try { await downloadMaterialFile(item.storage_path, item.file_name); await recordRead(item); }
-  catch (error) { console.warn("Material download failed",error?.message); libraryFeedback("actionError",true); }
+  if (!item?.storage_path) return false;
+  try { await downloadMaterialFile(item.storage_path, item.file_name); await recordRead(item); return true; }
+  catch (error) { console.warn("Material download failed",error?.message); libraryFeedback("actionError",true); return false; }
 }
 async function loadMaterials() {
   if (!state.context) return;
@@ -235,6 +240,19 @@ async function initialize() {
   }
 }
 
+const pdfPreview = createStudentPdfPreview({
+  dialog:$("studentPdfDialog"), translate:key=>t()[key]||key,
+  loadFile:async item=>{
+    const {data,error}=await supabase.storage.from("classroom-materials").download(item.storage_path);
+    if(error||!data)throw error||new Error("PDF not found");
+    return data;
+  },
+  onRead:recordRead, onDownload:download,
+  restoreFocus:id=>{
+    const button=[...$("studentMaterialFeed").querySelectorAll("[data-student-material-preview]")].find(node=>node.dataset.studentMaterialPreview===id);
+    (button||$("studentLibrarySearch")).focus();
+  }
+});
 const uploadForm = $("studentMaterialUploadForm");
 const uploadInput = $("studentMaterialFile");
 const uploadDrop = document.querySelector(".student-upload-drop");
@@ -249,6 +267,8 @@ for(const search of [$("studentLibrarySearch"),$("dashboardSearch")]){
 }
 $("studentLibrarySort").addEventListener("change",event=>{state.sort=event.target.value;render();});
 $("studentMaterialFeed").addEventListener("click",event=>{
+  const preview=event.target.closest("[data-student-material-preview]");
+  if(preview){const item=state.materials.find(entry=>entry.id===preview.dataset.studentMaterialPreview);if(item)pdfPreview.open(item);return;}
   const button=event.target.closest("[data-student-material-download]");
   const link=event.target.closest("[data-student-material-link]");
   if(button){button.disabled=true;download(button.dataset.studentMaterialDownload).finally(()=>{button.disabled=false;});}
