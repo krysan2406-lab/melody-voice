@@ -9,7 +9,7 @@ function currentLocale() {
   if (!locale) {
     try { locale = localStorage.getItem("melodyVoiceLanguage") || ""; } catch { /* use default */ }
   }
-  return ["no", "uk", "ru"].includes(locale) ? locale : "no";
+  return ["no", "uk", "ru", "en"].includes(locale) ? locale : "no";
 }
 let mode = "signup";
 let setupCheckInProgress = false;
@@ -21,7 +21,8 @@ const authMessages = {
   blocked: ["Kontoen har ikke aktiv lærertilgang. Kontakt support.", "Акаунт не має активного доступу викладача. Зверніться до підтримки.", "У аккаунта нет активного доступа преподавателя. Обратитесь в поддержку."],
   verify: ["Bekreft e-postadressen din før du logger inn.", "Підтвердьте електронну пошту перед входом.", "Подтвердите электронную почту перед входом."]
 };
-const authText = key => authMessages[key][["no", "uk", "ru"].indexOf(currentLocale())];
+const englishAuthMessages = {"unavailable":"Google sign-in is currently unavailable. Please try again or use email.","failed":"Google sign-in was not completed. Please try again or use email.","checking":"Checking Google sign-in …","blocked":"This account does not have active teacher access. Contact support.","verify":"Confirm your email address before signing in."};
+const authText = key => currentLocale() === 'en' ? englishAuthMessages[key] : authMessages[key][['no', 'uk', 'ru'].indexOf(currentLocale())];
 function setAuthBusy(busy) {
   authBusy = busy;
   ["teacherGoogleButton", "accountSubmit", "showSignup", "showLogin"].forEach(id => { $(id).disabled = busy; });
