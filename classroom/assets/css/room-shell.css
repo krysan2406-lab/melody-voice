@@ -323,3 +323,16 @@ html[lang="uk"] #workspace-content>#meeting-grid::before{content:"ВИКЛАДА
 html[lang="uk"] #workspace-content>#meeting-grid::after{content:"УЧЕНЬ"}
 html[lang="ru"] #workspace-content>#meeting-grid::before{content:"ПРЕПОДАВАТЕЛЬ"}
 html[lang="ru"] #workspace-content>#meeting-grid::after{content:"УЧЕНИК"}
+
+/* Solo piano: use the remaining space for cameras, and keep the natural-height
+   keyboard desk directly above the toolbar. Combined presets are unchanged. */
+#lesson-workspace-frame[data-room-shell="compact"][data-layout="piano"] #workspace-content{
+  grid-template-rows:minmax(104px,1fr) auto;
+}
+#lesson-workspace-frame[data-room-shell="compact"][data-layout="piano"] #workspace-content>#meeting-grid{
+  max-width:100%!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"][data-layout="piano"] #workspace-content>#lesson-studio-workspace{
+  grid-template-rows:auto auto;
+  align-content:end;
+}

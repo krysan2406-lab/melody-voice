@@ -78,3 +78,10 @@ export function resolveResourceEmbed(value) {
     type: "youtube"
   };
 }
+
+// The beta lesson room supports YouTube only; other material pages keep their own URL behavior.
+export function resolveLessonVideoEmbed(value) {
+  const resource = resolveResourceEmbed(value);
+  if (resource.type !== "youtube") throw new Error("Bare YouTube-videoer støttes i undervisningsrommet.");
+  return resource;
+}

@@ -1,9 +1,9 @@
 // One preset contract for the live room. Cameras remain mounted in every layout.
 export const WORKSPACE_LAYOUTS = Object.freeze({
   video: { video: true, resource: false, notes: false, piano: false, materials: false, label: "Samtale" },
-  notes: { video: true, resource: false, notes: true, piano: false, materials: false, label: "Noter og sang" },
-  piano: { video: true, resource: false, notes: false, piano: true, materials: false, label: "Pianoøvelse" },
-  materials: { video: true, resource: false, notes: false, piano: false, materials: true, label: "Materiell og video" },
+  notes: { video: true, resource: false, notes: true, piano: false, materials: false, label: "Noter" },
+  piano: { video: true, resource: false, notes: false, piano: true, materials: false, label: "Piano" },
+  materials: { video: true, resource: true, notes: false, piano: false, materials: false, label: "Videoressurs" },
   "video-notes": { video: true, resource: true, notes: true, piano: false, materials: false, label: "Videoressurs + noter" },
   "video-piano": { video: true, resource: true, notes: false, piano: true, materials: false, label: "Videoressurs + piano" },
   "notes-piano": { video: true, resource: false, notes: true, piano: true, materials: false, label: "Noter + piano" }

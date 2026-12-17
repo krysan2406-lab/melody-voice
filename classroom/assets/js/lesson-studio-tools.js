@@ -6,13 +6,15 @@ import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLi
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
 import { createMaterialId, makeMaterialStoragePath, inspectMaterialFile, uploadMaterialFile, downloadMaterialFile, formatMaterialSize, materialTypeLabel, materialIcon, explainMaterialError } from "./classroom-materials-common.js";
-import { normalizeResourceUrl, resolveResourceEmbed } from "./resource-embed.js?v=20261210-3";
+import { resolveLessonVideoEmbed } from "./resource-embed.js?v=20261217-room-beta1";
 
 const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
-import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20261215-resource2";
+// Keep stored files intact; preview of non-PDF library files is deferred during the beta.
+const ROOM_FILE_PREVIEW_ENABLED = false;
+import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20261217-room-beta1";
 
 function hasNotesPane(layout = state.currentLayout) {
   return WORKSPACE_LAYOUTS[layout]?.notes === true;
@@ -633,6 +635,7 @@ async function connectWorkspaceChannel() {
     .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
     .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
     .on("broadcast", { event: "material-file-open" }, incoming("material-file-open", async (message) => {
+      if (!ROOM_FILE_PREVIEW_ENABLED) return;
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !["teacher", "student"].includes(payload.role)) return;
       let material = state.materials.find((item) => item.id === payload.materialId);
@@ -652,11 +655,13 @@ async function connectWorkspaceChannel() {
       }
     }))
     .on("broadcast", { event: "material-media-state" }, incoming("material-media-state", async (message) => {
+      if (!ROOM_FILE_PREVIEW_ENABLED) return;
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.role !== "teacher") return;
       await applyRemoteMaterialMediaState(payload);
     }))
     .on("broadcast", { event: "material-media-ready" }, incoming("material-media-ready", async (message) => {
+      if (!ROOM_FILE_PREVIEW_ENABLED) return;
       const payload = channelPayload(message);
       if (state.role !== "teacher" || payload.userId === state.userId || payload.role !== "student" ||
           payload.materialId !== state.activeMediaId) return;
@@ -721,7 +726,7 @@ async function connectWorkspaceChannel() {
     }))
     .on("broadcast", { event: "youtube-state-request" }, incoming("youtube-state-request", (message) => {
       const payload = channelPayload(message);
-      if (payload.userId === state.userId || !state.currentResourceUrl) return;
+      if (payload.userId === state.userId || !state.currentResourceUrl || !hasVideoResourcePane()) return;
       broadcast("resource-link", {
         url: state.currentResourceUrl,
         userId: state.userId,
@@ -733,9 +738,9 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "resource-link" }, incoming("resource-link", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !payload.url) return;
-      if (!hasVideoResourcePane()) {
-        window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
-      }
+      // Layout messages govern visibility; a resource state reply must not open a tool on entry.
+      try { resolveLessonVideoEmbed(payload.url); } catch { return; }
+      if (!hasVideoResourcePane() && state.role === "teacher") return;
       state.youtubePlaybackOwner = payload.userId || null;
       state.activeMaterial = payload.materialId
         ? (state.materials.find((item) => item.id === payload.materialId) || null)
@@ -835,6 +840,7 @@ function materialDateLabel(value) {
 }
 
 function renderRoomMaterialLibrary() {
+  if (!ROOM_FILE_PREVIEW_ENABLED) return;
   const host = $("studio-material-library-list");
   const empty = $("studio-material-library-empty");
   const count = $("studio-library-count");
@@ -1785,7 +1791,7 @@ function attachKeyboardShortcuts() {
 async function applyResourceLink(value, { announce = true, sourceUserId = null, materialId = null } = {}) {
   let resource;
   try {
-    resource = resolveResourceEmbed(value);
+    resource = resolveLessonVideoEmbed(value);
   } catch (error) {
     $("studio-link-status").textContent = error.message;
     setStatus(error.message, "warning");
@@ -1896,6 +1902,7 @@ function attachEvents() {
   listen($("studio-piano-audio"),"click", () => { ensureAudio(); });
 
   listen($("studio-material-library-list"),"click", async (event) => {
+    if (!ROOM_FILE_PREVIEW_ENABLED) return;
     const button = event.target.closest("[data-room-material-open]");
     if (!button) return;
     const material = state.materials.find((item) => item.id === button.dataset.roomMaterialOpen);
@@ -1928,7 +1935,7 @@ function attachEvents() {
   });
   listen($("studio-link-new-tab"),"click", () => {
     try {
-      const url = normalizeResourceUrl($("studio-link-url").value);
+      const { url } = resolveLessonVideoEmbed(state.currentResourceUrl);
       window.open(url, "_blank", "noopener,noreferrer");
     } catch (error) {
       $("studio-link-status").textContent = error.message;
@@ -1949,11 +1956,15 @@ function watchViewerResize() {
   state.resizeObserver.observe(host);
 }
 
-export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video-notes", audioContext = null, pianoDestination = null, pianoAudioViaMeeting = false }) {
+export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video", audioContext = null, pianoDestination = null, pianoAudioViaMeeting = false }) {
   state.lessonId = lessonId;
   state.roomData = roomData;
   state.role = roomData?.role;
-  state.currentLayout = WORKSPACE_LAYOUT_IDS.has(initialLayout) ? initialLayout : "video-notes";
+  state.currentLayout = WORKSPACE_LAYOUT_IDS.has(initialLayout) ? initialLayout : "video";
+  // A fresh teacher entry starts a new conversation layout; a student joining later follows current presence.
+  state.layoutUpdatedAt = state.role === "teacher" ? Date.now() : 0;
+  state.currentMode = null;
+  state.modeUpdatedAt = 0;
   const uploadPdfButton = $("studio-upload-pdf-button");
   if (uploadPdfButton) uploadPdfButton.hidden = state.role !== "teacher";
   state.audioContext = audioContext;

@@ -133,7 +133,7 @@ for (const required of ['workspace-layout-toggle', 'workspace-layout-menu', 'dat
   if (!lessonWindowMarkup.includes(required)) errors.push(`classroom/lesson.html: missing workspace layout preset UI: ${required}`);
 }
 const visiblePresetIds = [...lessonWindowMarkup.matchAll(/data-workspace-layout="([^"]+)"/g)].map(match => match[1]);
-if (visiblePresetIds.join(',') !== 'video,notes,piano,notes-piano,materials,video-notes,video-piano') errors.push('classroom/lesson.html: missing practical preset menu');
+if (visiblePresetIds.join(',') !== 'video,notes-piano,materials,video-notes,video-piano') errors.push('classroom/lesson.html: missing practical preset menu');
 const workspaceLayoutSource=fs.readFileSync(path.join(CLASSROOM,'assets','js','core','workspace-layout.js'),'utf8');
 for (const required of ['applyWorkspacePreset','WORKSPACE_LAYOUTS','container.dataset.layout=layout','meetingGrid.hidden=false','Object.hasOwn']) {
   if(!workspaceLayoutSource.includes(required)) errors.push('workspace-layout.js: missing preset contract: '+required);

@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 
 // Real production HTML/CSS/preset/menu code; mock only conference/auth startup.
 // No camera, credentials, network or Supabase data needed to test geometry.
-test("all seven room presets switch and occupy distinct grid areas", async ({page})=>{
+test("five beta presets and two direct tools switch without overlap", async ({page})=>{
   await page.route("**/*",route=>{
     const url=new URL(route.request().url());
     if(url.origin!=="http://127.0.0.1:8765")return route.abort();
@@ -29,31 +29,44 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
     document.getElementById("studio-material-library-empty").hidden=true;
     const toggle=document.getElementById("workspace-layout-toggle");toggle.disabled=false;toggle.setAttribute("aria-disabled","false");
     bindWorkspaceLayoutMenu({canChange:()=>true,onChange:layout=>applyWorkspacePreset(layout)});
-    applyWorkspacePreset("notes");
+    for(const [mode,layout] of [["pdf","notes"],["piano","piano"]]){
+      const button=document.querySelector('.lesson-toolbar-tool[data-room-mode="'+mode+'"]');
+      button.disabled=false;button.setAttribute("aria-disabled","false");
+      button.addEventListener("click",()=>applyWorkspacePreset(layout));
+    }
+    applyWorkspacePreset("video");
   });
   const toggle=page.locator("#workspace-layout-toggle");
   const menu=page.locator("#workspace-layout-menu");
+  await expect(page.locator("#jitsi-container")).toHaveAttribute("data-layout","video");
+  await expect(page.locator("#lesson-studio-workspace")).toBeHidden();
+  await expect(menu.locator("[data-workspace-layout]")).toHaveCount(5);
+  await expect(menu.locator('[data-workspace-layout="notes"],[data-workspace-layout="piano"]')).toHaveCount(0);
   const expected={video:[],notes:["score"],piano:["piano"],materials:["link"],"video-notes":["score","link"],"video-piano":["piano","link"],"notes-piano":["score","piano"]};
   const overlap=(a,b)=>a&&b&&Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
   for(const id of ["video","notes","piano","notes-piano","materials","video-notes","video-piano","notes","materials","piano","video"]){
-    await toggle.click();
-    await expect(menu).toBeVisible();
-    await menu.locator('[data-workspace-layout="'+id+'"]').click();
+    if(id==="notes"||id==="piano"){
+      const direct=page.locator('.lesson-toolbar-tool[data-room-mode="'+(id==="notes"?"pdf":"piano")+'"]');
+      await direct.click();
+      await expect(direct).toHaveAttribute("aria-pressed","true");
+    }else{
+      await toggle.click();
+      await expect(menu).toBeVisible();
+      await menu.locator('[data-workspace-layout="'+id+'"]').click();
+      await expect(menu.locator('[data-workspace-layout="'+id+'"]')).toHaveAttribute("aria-pressed","true");
+    }
     await expect(menu).toBeHidden();
     await expect(page.locator("#jitsi-container")).toHaveAttribute("data-layout",id);
-    await expect(menu.locator('[data-workspace-layout="'+id+'"]')).toHaveAttribute("aria-pressed","true");
     await expect(page.locator("#meeting-grid")).toBeVisible();
     if(["video-notes","video-piano","materials"].includes(id)){
       const resource=page.locator("#studio-link-panel");
       const library=resource.locator(".studio-material-library");
       await expect(resource.locator("#studio-link-url")).toBeVisible();
       await expect(resource.locator("details")).toHaveCount(0);
-      if(id==="materials")await expect(library).toBeVisible();
-      else{
-        await expect(library).toBeHidden();
-        expect(await library.evaluate(el=>({hidden:el.hidden,inert:el.inert,rects:el.getClientRects().length}))).toEqual({hidden:true,inert:true,rects:0});
-        await expect(resource.locator("#studio-link-empty")).toBeVisible();
-      }
+      await expect(library).toBeHidden();
+      expect(await library.evaluate(el=>({hidden:el.hidden,inert:el.inert,rects:el.getClientRects().length}))).toEqual({hidden:true,inert:true,rects:0});
+      await expect(resource.locator("#studio-link-empty")).toBeVisible();
+      await expect(resource).toHaveAttribute("data-resource-view","video");
     }
     for(const tool of ["score","piano","link"]){
       const panel=page.locator("#studio-"+tool+"-panel");
@@ -70,13 +83,20 @@ test("all seven room presets switch and occupy distinct grid areas", async ({pag
     const workspace=await page.locator("#workspace-content").boundingBox();
     expect(camera.width).toBeGreaterThan(100);
     expect(camera.height).toBeGreaterThan(90);
-    if(id!=="video"){expect(camera.height).toBeLessThanOrEqual(150);expect(camera.width).toBeLessThanOrEqual(582);}
+    if(id!=="video"&&id!=="piano"){expect(camera.height).toBeLessThanOrEqual(150);expect(camera.width).toBeLessThanOrEqual(582);}
     expect(toolbar.height).toBeLessThanOrEqual(100);
     expect(overlap(workspace,toolbar),id+": toolbar overlaps workspace").toBeFalsy();
     const boxes=await Promise.all(expected[id].map(tool=>page.locator("#studio-"+tool+"-panel").boundingBox()));
     for(const box of boxes){
       expect(box.width).toBeGreaterThan(100);expect(box.height).toBeGreaterThan(100);
       expect(overlap(camera,box),id+": camera overlaps tool").toBeFalsy();
+    }
+    if(id==="piano"){
+      const panel=page.locator("#studio-piano-panel");
+      const instructions=await panel.locator(".studio-piano-instructions").boundingBox();
+      const box=boxes[0];
+      // The solo keyboard desk has no large unused region below its controls.
+      expect(box.y+box.height-(instructions.y+instructions.height)).toBeLessThanOrEqual(30);
     }
     if(boxes.length===2)expect(overlap(boxes[0],boxes[1]),id+": tools overlap").toBeFalsy();
     if(id==="notes-piano"||id==="video-piano"){

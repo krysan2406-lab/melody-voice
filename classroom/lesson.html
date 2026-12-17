@@ -17,8 +17,8 @@
   <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=b51dc866fb54">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=b7987c54ed85">
   <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-piano2">
-  <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261215-i18n1">
-  <script src="./assets/js/language.js?v=20261217-archive1" defer></script>
+  <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261217-room-beta1">
+  <script src="./assets/js/language.js?v=20261217-room-beta1" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
 </head>
@@ -74,11 +74,9 @@
             </div>
             <div class="workspace-layout-menu" id="workspace-layout-menu" role="group" aria-label="Velg oppsett" hidden>
   <p class="workspace-layout-menu-title">Velg oppsett</p>
-  <button type="button" class="workspace-layout-option" data-workspace-layout="video" aria-pressed="false"><span class="workspace-layout-preview" data-preview="video" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Samtale</strong><small>Kun kameraer</small></span></button>
-  <button type="button" class="workspace-layout-option is-selected" data-workspace-layout="notes" aria-pressed="true"><span class="workspace-layout-preview" data-preview="notes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Noter og sang</strong><small>Kameraer + noter</small></span></button>
-  <button type="button" class="workspace-layout-option" data-workspace-layout="piano" aria-pressed="false"><span class="workspace-layout-preview" data-preview="piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Pianoøvelse</strong><small>Kameraer + klaviatur</small></span></button>
+  <button type="button" class="workspace-layout-option is-selected" data-workspace-layout="video" aria-pressed="true"><span class="workspace-layout-preview" data-preview="video" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Samtale</strong><small>Kun kameraer</small></span></button>
   <button type="button" class="workspace-layout-option" data-workspace-layout="notes-piano" aria-pressed="false"><span class="workspace-layout-preview" data-preview="notes-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Noter + piano</strong><small>Spill mens du leser noter</small></span></button>
-  <button type="button" class="workspace-layout-option" data-workspace-layout="materials" aria-pressed="false"><span class="workspace-layout-preview" data-preview="materials" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Materiell og video</strong><small>Bibliotek og avspilling</small></span></button>
+  <button type="button" class="workspace-layout-option" data-workspace-layout="materials" aria-pressed="false"><span class="workspace-layout-preview" data-preview="materials" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Videoressurs</strong><small>YouTube-avspilling</small></span></button>
   <button type="button" class="workspace-layout-option" data-workspace-layout="video-notes" aria-pressed="false"><span class="workspace-layout-preview" data-preview="video-notes" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Videoressurs + noter</strong><small>Se og les samtidig</small></span></button>
   <button type="button" class="workspace-layout-option" data-workspace-layout="video-piano" aria-pressed="false"><span class="workspace-layout-preview" data-preview="video-piano" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="workspace-option-copy"><strong>Videoressurs + piano</strong><small>Se og spill samtidig</small></span></button>
 </div>
@@ -141,7 +139,7 @@
               <aside class="lesson-studio-panel" id="lesson-studio-workspace" hidden aria-label="Felles musikkverktøy">
                 <div class="lesson-studio-head">
                   <div>
-                    <h2 id="workspace-panel-title">Noter.</h2>
+                    <h2 id="workspace-panel-title">Samtale</h2>
                   </div>
                   <div class="studio-header-actions">
                     <span class="studio-sync-status" id="studio-sync-status" data-state="info">KOBLER TIL …</span>
@@ -149,7 +147,7 @@
                   </div>
                 </div>
 
-                <section class="studio-score-panel" id="studio-score-panel" role="tabpanel">
+                <section class="studio-score-panel" id="studio-score-panel" role="tabpanel" hidden inert>
             <div class="studio-score-controls">
               <div class="studio-score-library-bar">
                 <label class="studio-score-select-wrap" for="studio-material-select">
@@ -223,11 +221,11 @@
             <p class="studio-piano-instructions">Tastatur: A S D F G H J K · W E T Y U (svarte tangenter). Velg oktav og aktiver pianolyden. Klikk på pianoet etter bruk av videospilleren.</p>
           </section>
 
-                <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Video og eksterne undervisningsressurser">
-                  <div class="studio-link-intro" data-material-library-only>
+                <section class="studio-link-panel" id="studio-link-panel" hidden aria-label="Videoressurs">
+                  <div class="studio-link-intro" data-material-library-only hidden inert>
                     <p class="eyebrow">MATERIELL</p>
                   </div>
-                  <section class="studio-material-library" data-material-library-only aria-label="Alle tilgjengelige materialer">
+                  <section class="studio-material-library" data-material-library-only hidden inert aria-label="Alle tilgjengelige materialer">
                     <div class="studio-material-library-head">
                       <span id="studio-library-count">0 RESSURSER</span>
                       <span>NYESTE FØRST</span>
@@ -278,7 +276,7 @@
                 <button type="button" class="lesson-toolbar-tool is-active" data-room-mode="video" aria-label="Video" title="Video" aria-pressed="true" disabled aria-disabled="true"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6.5" width="12.5" height="11" rx="2.2"/><path d="m15.5 10 5-3v10l-5-3"/></svg></span><span>VIDEO</span></button>
                 <button type="button" class="lesson-toolbar-tool" data-room-mode="piano" aria-label="Piano" title="Piano" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4.5" width="18" height="15" rx="1.8"/><path d="M7 4.8v14.4M11 4.8v14.4M15 4.8v14.4M19 4.8v14.4M5 8h2M9 8h2M13 8h2M17 8h2"/></svg></span><span>PIANO</span></button>
                 <button type="button" class="lesson-toolbar-tool" data-room-mode="pdf" aria-label="Noter" title="Noter" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M10 17V5.5l10-2V15"/><path d="M10 8.5 20 6.5"/><ellipse cx="6.5" cy="18" rx="3.2" ry="2.3" transform="rotate(-18 6.5 18)"/><ellipse cx="16.5" cy="16" rx="3.2" ry="2.3" transform="rotate(-18 16.5 16)"/></svg></span><span>NOTER</span></button>
-                <button type="button" class="lesson-toolbar-tool" data-room-mode="link" aria-label="Materiell" title="Materiell" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 7.5h9.5a2 2 0 0 1 2 2V19H5a2 2 0 0 1-2-2V7.5Z"/><path d="M8 4.5h10.5a2 2 0 0 1 2 2V16"/><path d="M7 11h6M7 14.5h6"/></svg></span><span>MATERIELL</span></button>
+                <button type="button" class="lesson-toolbar-tool" data-room-mode="link" aria-label="Videoressurs" title="Videoressurs" aria-pressed="false" disabled aria-disabled="true"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg></span><span>VIDEORESSURS</span></button>
                 <span class="toolbar-spacer"></span>
                 <div class="native-call-controls" id="native-call-controls" hidden>
                   <button type="button" id="native-mic-toggle" class="native-media-toggle" aria-label="Slå av mikrofon" title="Slå av mikrofon" aria-pressed="true">
@@ -314,6 +312,6 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261216-roomroute2"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261217-room-beta1"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261215-midi1";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261217-room-beta1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
-import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu, bindRoomDeviceMenu } from "./core/workspace-layout.js?v=20261215-compact1";
+import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu, bindRoomDeviceMenu } from "./core/workspace-layout.js?v=20261217-room-beta1";
 
 const state = {
   roomData: null,
@@ -623,7 +623,7 @@ function registerConferenceEvents(conference) {
     if (videoStage) videoStage.hidden = false;
     $("meeting-grid").hidden = false;
     $("native-call-controls").hidden = false;
-    setWorkspaceLayout(state.roomData?.subject === "piano" ? "notes-piano" : "notes", false);
+    setWorkspaceLayout("video", false);
     state.joining = false;
     syncCallControls();
     await refreshDevices().catch(() => {});
@@ -633,7 +633,7 @@ function registerConferenceEvents(conference) {
       state.studioTools = await initializeLessonStudioTools({
         lessonId,
         roomData: state.roomData,
-        initialLayout: $("jitsi-container")?.dataset.layout || "notes",
+        initialLayout: $("jitsi-container")?.dataset.layout || "video",
         audioContext: state.audioContext,
         pianoDestination: state.pianoOutput,
         pianoAudioViaMeeting: true
