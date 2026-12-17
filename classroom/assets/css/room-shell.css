@@ -382,3 +382,9 @@ html[lang="ru"] #workspace-content>#meeting-grid::after{content:"УЧЕНИК"}
   .lesson-ended-action{transition:background .22s ease,border-color .22s ease}
   @keyframes lesson-ended-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 }
+
+#lesson-workspace-frame .room-fair-time{display:flex;gap:6px;align-items:center;flex:0 0 auto;color:#c5aa84;font:500 10px/1.25 Manrope,sans-serif;padding:4px 8px;border:1px solid var(--room-line);border-radius:5px;white-space:nowrap}
+#lesson-workspace-frame .room-fair-time time{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#e5d6be}
+#lesson-workspace-frame .room-fair-time[hidden],#lesson-workspace-frame #lesson-ended-fair[hidden]{display:none!important}
+#lesson-workspace-frame .room-fair-time[data-state="paused"]{color:#efc58e}
+@media(max-width:760px){#lesson-workspace-frame[data-room-shell="compact"] .workspace-callbar{flex-wrap:wrap!important}#lesson-workspace-frame .room-fair-time{order:2}#lesson-workspace-frame .room-session-timer{order:1}#lesson-workspace-frame .workspace-window-controls{order:3;margin-left:auto}}

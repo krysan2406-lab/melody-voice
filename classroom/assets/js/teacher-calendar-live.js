@@ -1,4 +1,5 @@
 import { escapeHtml } from "./core/security.js";
+import { fairTimeBalances, fairTimeMinutes } from "./core/fair-time.js?v=20261217-fair1";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
@@ -158,6 +159,7 @@ function errorMessage(error) {
     return "Tidspunktet overlapper med en annen time for læreren eller eleven. Velg et annet klokkeslett.";
   }
   const code = String(error?.message || "");
+  if(code.includes("FAIR_TIME")) return "Kontroller registrert undervisningstid og kompensasjon før du fortsetter.";
   if (code.includes("PACKAGE_BALANCE_EMPTY")) return "Denne pakken har ingen timer igjen. Opprett eller velg en ny betalt pakke.";
   if (code.includes("PACKAGE_NOT_ACTIVE_OR_PAID")) return "Pakken er ikke aktiv eller betalingen er ikke registrert.";
   if (code.includes("PACKAGE_SUBJECT_OR_DURATION_MISMATCH")) return "Fag eller varighet stemmer ikke med den valgte pakken.";
@@ -235,21 +237,23 @@ async function loadStudioContext() {
 }
 
 async function loadCalendarData() {
-  const [packages, lessons, historyResult] = await Promise.all([
+  const [packages, lessons, historyResult, fairRecords] = await Promise.all([
     readPages(() => supabase.from("lesson_packages")
       .select("id, studio_id, student_profile_id, subject, duration_minutes, total_lessons, payment_status, status, price_amount, currency, purchased_at, created_at")
       .eq("studio_id", state.studioId)
       .order("created_at", { ascending: false }).order("id")),
     readPages(() => supabase.from("lessons")
-      .select("id, studio_id, student_profile_id, teacher_user_id, package_id, subject, starts_at, duration_minutes, delivery_mode, location, topic, status, cancelled_at, completed_at, created_at")
+      .select("id, studio_id, student_profile_id, teacher_user_id, package_id, subject, starts_at, duration_minutes, delivery_mode, location, topic, status, cancelled_at, completed_at, created_at, fair_time_compensation")
       .eq("studio_id", state.studioId)
       .order("starts_at", { ascending: true }).order("id")),
     supabase.from("lesson_history")
       .select("id, lesson_id, student_profile_id, actor_user_id, event_type, previous_values, new_values, created_at")
       .eq("studio_id", state.studioId)
       .order("created_at", { ascending: false })
-      .limit(120)
+      .limit(120),
+    readPages(() => supabase.from("lesson_time_records").select("lesson_id,student_profile_id,subject,state,credit_ms,compensated_ms").eq("studio_id",state.studioId).order("lesson_id"))
   ]);
+  state.fairBalances = fairTimeBalances(fairRecords);
   if (historyResult.error) throw historyResult.error;
   state.packages = packages;
   state.lessons = lessons;
@@ -292,7 +296,7 @@ function lessonsFor(dateKey) {
 
 function packageSummary(lesson) {
   const pkg = packageFor(lesson.package_id);
-  if (!pkg) return "Uten pakke";
+  if (!pkg) return lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke";
   return `${balanceFor(pkg.id)} av ${pkg.total_lessons} timer igjen`;
 }
 
@@ -400,7 +404,7 @@ function renderUpcoming() {
       <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : hasStarted ? '<small class="upcoming-overdue-label">Pågår</small>' : ""}</div>
       <div class="upcoming-info">
         <strong>${escapeHtml(fullName(student))}</strong>
-        <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${modeLabel(lesson.delivery_mode)} · <b>${pkg ? `${balance} igjen` : "Uten pakke"}</b></span>
+        <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${modeLabel(lesson.delivery_mode)} · <b>${pkg ? `${balance} igjen` : lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke"}</b></span>
         ${lesson.topic ? `<small>${escapeHtml(lesson.topic)}</small>` : ""}
       </div>
       <div class="upcoming-action-group">
@@ -516,12 +520,17 @@ function refreshPackageOptions() {
 
   // Keep the teacher's explicit choice when it is still valid; otherwise
   // automatically attach the first eligible package for this student/subject/duration.
+  const owed = state.fairBalances?.get(studentId+"|"+subject) || 0;
+  const editingComp = state.lessons.find(l=>l.id===state.editingLessonId)?.fair_time_compensation;
+  if(owed>0 || editingComp) select.add(new Option(`Kompensasjon · ${fairTimeMinutes(owed)} min`,"fair-time"));
   const preferredPackage = list.find((pkg) => pkg.id === current) || list[0] || null;
-  select.value = preferredPackage?.id || "";
+  select.value = (current==="fair-time" && (owed>0 || editingComp)) ? "fair-time" : preferredPackage?.id || "";
 
   const hint = $("lessonPackageHint");
   if (hint) {
-    if (preferredPackage) {
+    if (select.value==="fair-time") {
+      hint.textContent = "Kompensasjon uten ny betaling.";
+    } else if (preferredPackage) {
       const remaining = balanceFor(preferredPackage.id);
       const used = Math.max(0, Number(preferredPackage.total_lessons) - remaining);
       const reserved = Math.max(0, (state.packageReservations.get(preferredPackage.id) || 0) -
@@ -683,7 +692,8 @@ function openLessonModal(lesson = null, dateKey = state.selectedDate) {
   renderStudentOptions();
   updateDurationButtons();
   refreshPackageOptions();
-  if (lesson?.package_id) $("lessonPackage").value = lesson.package_id;
+  if (lesson?.fair_time_compensation) $("lessonPackage").value = "fair-time";
+  else if (lesson?.package_id) $("lessonPackage").value = lesson.package_id;
   else if (state.requestedPackageId) {
     const requestedPackage = packageFor(state.requestedPackageId);
     if (requestedPackage && requestedPackage.student_profile_id === $("lessonStudent").value) {
@@ -729,7 +739,8 @@ async function saveLesson(event) {
   const duration = Number($("lessonDuration").value);
   const date = $("lessonDate").value;
   const time = $("lessonTime").value;
-  const packageId = $("lessonPackage").value || null;
+  const compensation = $("lessonPackage").value === "fair-time";
+  const packageId = compensation ? null : $("lessonPackage").value || null;
 
   if (!studentId || !date || !time || ![30,45,60].includes(duration)) {
     showFormError("Velg elev, dato, starttid og varighet.");
@@ -755,6 +766,7 @@ async function saveLesson(event) {
     student_profile_id: studentId,
     teacher_user_id: state.session.user.id,
     package_id: packageId,
+    fair_time_compensation: compensation,
     subject,
     starts_at: startsAt,
     duration_minutes: duration,

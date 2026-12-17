@@ -1,6 +1,7 @@
 import { supabase } from "./core/supabase-client.js";
 import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261217-layout-sync2";
 
+import { createFairTimeSession, formatFairTime } from "./core/fair-time.js?v=20261217-fair-time1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
@@ -24,6 +25,7 @@ const state = {
   microphoneEnabled: false,
   previewStream: null,
   studioTools: null,
+  fairTime: null,
   connected: false,
   teacherPresent: false,
   joining: false,
@@ -629,6 +631,16 @@ function registerConferenceEvents(conference) {
     state.connected = true;
     sessionClock.start();
     $("room-session-timer").hidden=false;
+    $("room-fair-time").hidden=false;
+    if(!state.fairTime){
+      state.fairTime=createFairTimeSession({client:supabase,lessonId,onUpdate:result=>{
+        $("room-fair-elapsed").textContent=formatFairTime(result.actual_ms)+" / "+formatFairTime(result.planned_ms);
+      },onStatus:status=>{
+        $("room-fair-time").dataset.state=status;
+        $("room-fair-status").textContent=({active:"Bekreftet undervisningstid",waiting:"Venter på begge deltakere",paused:"Tidsregistrering på pause"})[status];
+      }});
+      state.fairTime.start();
+    }
     if (state.roomData?.role === "teacher") state.teacherPresent = true;
     syncWorkspaceModeControls();
     $("lesson-prejoin").hidden = true;
@@ -662,6 +674,8 @@ function registerConferenceEvents(conference) {
       $("studio-sync-status").dataset.state = "error";
     }
   });
+  if(events.CONNECTION_INTERRUPTED) conference.on(events.CONNECTION_INTERRUPTED,()=>state.fairTime?.pause());
+  if(events.CONNECTION_RESTORED) conference.on(events.CONNECTION_RESTORED,()=>{if(state.connected&&!state.leaving)state.fairTime?.start();});
   conference.on(events.CONFERENCE_LEFT, () => {
     if(!state.disposed&&!state.leaving&&state.conference===conference&&sessionClock.hasStarted)void leaveMeeting();
   });
@@ -746,6 +760,13 @@ async function joinMeeting() {
 function showLessonEnded(elapsed) {
   $("room-session-timer").hidden=true;
   $("lesson-ended-elapsed").textContent=formatLessonElapsed(elapsed);
+  $("room-fair-time").hidden=true;
+  const confirmed=state.fairTime?.latest;
+  if(confirmed){
+    $("lesson-ended-fair").hidden=false;
+    $("lesson-ended-fair-elapsed").textContent=formatFairTime(confirmed.actual_ms);
+    $("lesson-ended-fair-remaining").textContent=({uk:"Запланований час: ",ru:"Запланированное время: "}[document.documentElement.lang]||"Avtalt tid: ")+formatFairTime(confirmed.planned_ms);
+  }
   const destination=getRoleDashboardPath(state.roomData?.role);
   if(destination)$("lesson-ended-home").href=destination;
   $("lesson-prejoin").hidden=true;
@@ -770,6 +791,7 @@ async function leaveMeeting() {
   state.connected=false;
   syncWorkspaceModeControls();
   try {
+    if(state.fairTime) await Promise.race([state.fairTime.stop(),new Promise(resolve=>setTimeout(resolve,3000))]);
     state.studioTools?.destroy?.();
     state.studioTools = null;
     if (state.conference) {
@@ -971,12 +993,15 @@ $("native-microphone-device").addEventListener("change", async (event) => {
     await refreshDevices().catch(() => {});
   }
 });
+window.addEventListener("offline",()=>state.fairTime?.pause());
+window.addEventListener("online",()=>{if(state.connected&&!state.leaving)state.fairTime?.start();});
 navigator.mediaDevices?.addEventListener?.("devicechange", () => refreshDevices().catch(() => {}));
 $("native-leave").addEventListener("click", leaveMeeting);
 
 window.addEventListener("pagehide", () => {
   state.disposed = true;
   sessionClock.stop();
+  void state.fairTime?.stop();
   unbindWorkspaceLayoutMenu();
   unbindRoomDeviceMenu();
   state.studioTools?.destroy?.();

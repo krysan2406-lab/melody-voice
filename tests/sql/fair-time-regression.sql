@@ -1,0 +1,76 @@
+\set ON_ERROR_STOP on
+begin;
+do $test$
+declare
+  t uuid:=gen_random_uuid(); s uuid:=gen_random_uuid(); outsider uuid:=gen_random_uuid();
+  studio uuid:=gen_random_uuid(); sm uuid:=gen_random_uuid(); sp uuid:=gen_random_uuid(); pkg uuid:=gen_random_uuid();
+  l1 uuid:=gen_random_uuid(); l2 uuid:=gen_random_uuid(); l3 uuid:=gen_random_uuid(); l4 uuid:=gen_random_uuid();
+  tc uuid:=gen_random_uuid(); sc uuid:=gen_random_uuid(); result jsonb; rec public.lesson_time_records%rowtype; n bigint;
+begin
+  insert into auth.users(id,email,raw_user_meta_data) values(t,t||'@example.invalid','{}'),(s,s||'@example.invalid','{}'),(outsider,outsider||'@example.invalid','{}');
+  insert into public.studios(id,name,created_by) values(studio,'Fair Time rollback test',t);
+  insert into public.studio_members(id,studio_id,user_id,role,status) values(gen_random_uuid(),studio,t,'owner','active'),(sm,studio,s,'student','active');
+  insert into public.student_profiles(id,studio_id,studio_member_id,preferred_name,subjects) values(sp,studio,sm,'Fair Time test',array['voice']);
+  perform set_config('request.jwt.claim.sub',t::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
+  insert into public.lesson_packages(id,studio_id,student_profile_id,subject,duration_minutes,total_lessons,payment_status,purchased_at,created_by) values(pkg,studio,sp,'voice',45,4,'paid',now(),t);
+  insert into public.lessons(id,studio_id,student_profile_id,teacher_user_id,package_id,subject,starts_at,duration_minutes,created_by)
+  values(l1,studio,sp,t,pkg,'voice',now()-interval '3 hours',45,t),(l2,studio,sp,t,pkg,'voice',now()-interval '2 hours',45,t),(l3,studio,sp,t,pkg,'voice',now()-interval '1 hour',45,t);
+  -- Both participants sign in; join alone cannot earn time.
+  result:=public.fair_time_heartbeat(l1,tc,'join');
+  if (result->>'actual_ms')::bigint<>0 or (result->>'both_active')::boolean then raise exception 'solo time counted'; end if;
+  perform set_config('request.jwt.claim.sub',s::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',s,'role','authenticated')::text,true);
+  result:=public.fair_time_heartbeat(l1,sc,'join');
+  if not (result->>'both_active')::boolean then raise exception 'both participants not recognized'; end if;
+  perform pg_sleep(2.15);
+  result:=public.fair_time_heartbeat(l1,sc,'beat');
+  if (result->>'actual_ms')::bigint<>0 then raise exception 'counted unconfirmed opposite interval'; end if;
+  perform set_config('request.jwt.claim.sub',t::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
+  result:=public.fair_time_heartbeat(l1,tc,'beat');
+  if (result->>'actual_ms')::bigint<1800 or (result->>'actual_ms')::bigint>3500 then raise exception 'invalid verified overlap %',result; end if;
+  n:=(result->>'actual_ms')::bigint;
+  update private.fair_time_presence set last_seen=clock_timestamp()-interval '30 seconds' where lesson_id=l1 and role='teacher';
+  result:=public.fair_time_heartbeat(l1,tc,'beat');
+  if (result->>'actual_ms')::bigint<>n then raise exception 'outage counted'; end if;
+  perform public.fair_time_heartbeat(l1,tc,'leave');
+  perform set_config('request.jwt.claim.sub',s::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',s,'role','authenticated')::text,true);
+  perform public.fair_time_heartbeat(l1,sc,'leave');
+  perform set_config('request.jwt.claim.sub',outsider::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',outsider,'role','authenticated')::text,true);
+  begin
+    perform public.fair_time_heartbeat(l1,gen_random_uuid(),'join');
+    raise exception 'outsider accepted';
+  exception when insufficient_privilege then null;
+  end;
+  if has_table_privilege('authenticated','public.lesson_time_records','INSERT,UPDATE,DELETE') or has_table_privilege('authenticated','private.fair_time_presence','INSERT,UPDATE,DELETE') then raise exception 'client writes allowed'; end if;
+  -- Simulate previously verified intervals of 15 and 60 minutes for arithmetic only.
+  update public.lesson_time_records set actual_ms=900000 where lesson_id=l1;
+  perform set_config('request.jwt.claim.sub',t::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
+  perform public.complete_teacher_lesson(l1);
+  select * into rec from public.lesson_time_records where lesson_id=l1;
+  if rec.credit_ms<>1800000 or rec.compensated_ms<>0 then raise exception '15/45 accounting wrong'; end if;
+  perform private.fair_time_record((select l from public.lessons l where id=l2),'online');
+  update public.lesson_time_records set actual_ms=3600000 where lesson_id=l2;
+  perform public.complete_teacher_lesson(l2);
+  select * into rec from public.lesson_time_records where lesson_id=l2;
+  if rec.compensated_ms<>900000 or private.fair_time_balance(studio,sp,'voice')<>900000 then raise exception '60/45 compensation wrong'; end if;
+  perform private.fair_time_record((select l from public.lessons l where id=l3),'online');
+  update public.lesson_time_records set actual_ms=3600000 where lesson_id=l3;
+  perform public.complete_teacher_lesson(l3);
+  if private.fair_time_balance(studio,sp,'voice')<>0 then raise exception 'remaining credit wrong'; end if;
+  -- Separate physical confirmation must match both independent roles.
+  insert into public.lessons(id,studio_id,student_profile_id,teacher_user_id,subject,starts_at,duration_minutes,delivery_mode,created_by)
+  values(l4,studio,sp,t,'voice',now()-interval '4 hours',30,'in_person',t);
+  result:=public.fair_time_confirm_physical(l4,20);
+  if (result->>'matched')::boolean then raise exception 'one-sided confirmation accepted'; end if;
+  perform set_config('request.jwt.claim.sub',s::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',s,'role','authenticated')::text,true);
+  result:=public.fair_time_confirm_physical(l4,20);
+  if not (result->>'matched')::boolean then raise exception 'matching physical confirmation failed'; end if;
+end $test$;
+select 'Fair Time database regression passed' as result;
+rollback;
