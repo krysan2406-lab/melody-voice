@@ -1,4 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
+import { teacherDestination, googleCallback, googleRedirect } from "./core/teacher-auth.js?v=20261217-google1";
 
 const $ = (id) => document.getElementById(id);
 const translate = (value) => window.classroomTranslateText?.(value) || value;
@@ -12,6 +13,26 @@ function currentLocale() {
 }
 let mode = "signup";
 let setupCheckInProgress = false;
+let authBusy = false;
+const authMessages = {
+  unavailable: ["Google-innlogging er ikke tilgjengelig akkurat nå. Prøv igjen eller bruk e-post.", "Вхід через Google наразі недоступний. Спробуйте ще раз або скористайтеся поштою.", "Вход через Google сейчас недоступен. Попробуйте снова или используйте почту."],
+  failed: ["Google-innloggingen ble ikke fullført. Prøv igjen eller bruk e-post.", "Вхід через Google не завершено. Спробуйте ще раз або скористайтеся поштою.", "Вход через Google не завершён. Попробуйте снова или используйте почту."],
+  checking: ["Kontrollerer Google-innlogging …", "Перевіряємо вхід через Google …", "Проверяем вход через Google …"],
+  blocked: ["Kontoen har ikke aktiv lærertilgang. Kontakt support.", "Акаунт не має активного доступу викладача. Зверніться до підтримки.", "У аккаунта нет активного доступа преподавателя. Обратитесь в поддержку."],
+  verify: ["Bekreft e-postadressen din før du logger inn.", "Підтвердьте електронну пошту перед входом.", "Подтвердите электронную почту перед входом."]
+};
+const authText = key => authMessages[key][["no", "uk", "ru"].indexOf(currentLocale())];
+function setAuthBusy(busy) {
+  authBusy = busy;
+  ["teacherGoogleButton", "accountSubmit", "showSignup", "showLogin"].forEach(id => { $(id).disabled = busy; });
+  $("teacherGoogleButton").setAttribute("aria-busy", String(busy));
+}
+function cleanGoogleCallback() {
+  const url = new URL(location.href);
+  for (const key of ["oauth", "code", "error", "error_code", "error_description", "state"]) url.searchParams.delete(key);
+  if (/access_token|error|refresh_token/.test(url.hash)) url.hash = "";
+  history.replaceState(history.state, "", url);
+}
 
 function status(message, { focus = false } = {}) {
   const box = $("accountStatus");
@@ -55,7 +76,7 @@ function ensureSwitchAccountButton() {
     const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) {
       status("Kunne ikke logge ut. Prøv igjen.");
-      button.disabled = false;
+      ensureSwitchAccountButton().disabled = false;
       return;
     }
     location.replace("./student-login.html");
@@ -72,30 +93,32 @@ async function continueSetup() {
     const { data: userData, error: userError } = await supabase.auth.getUser();
     if (userError) throw userError;
     const user = userData?.user;
-    if (!user) return;
+    if (!user) throw new Error(authText("failed"));
+    if (!user.email || !user.email_confirmed_at) throw new Error(authText("verify"));
 
     const { data: members, error: memberError } = await supabase
       .from("studio_members")
       .select("studio_id,role,status")
-      .eq("user_id", user.id)
-      .eq("status", "active");
+      .eq("user_id", user.id);
 
     if (memberError) throw memberError;
 
-    const activeMembers = members || [];
-    const staff = activeMembers.find((member) => ["owner", "teacher"].includes(member.role));
-
-    if (staff) {
+    const destination = teacherDestination(members);
+    if (destination === "dashboard") {
       location.replace("./teacher-dashboard.html");
       return;
     }
-
-    if (activeMembers.some((member) => member.role === "student")) {
+    if (destination !== "setup") {
       $("studioSetup").hidden = true;
-      status("Denne kontoen er registrert som elev. Elever logger inn via sin personlige invitasjon.");
-      ensureSwitchAccountButton().hidden = false;
+      if (destination === "student") {
+        status("Denne kontoen er registrert som elev. Elever logger inn via sin personlige invitasjon.");
+        ensureSwitchAccountButton().hidden = false;
+      } else {
+        status(authText("blocked"));
+      }
       return;
     }
+    $("accountStatus").hidden = true;
 
     // A new teacher chooses only the settings needed to prepare the workspace.
     // The workspace itself is created automatically by the secured database RPC.
@@ -113,8 +136,8 @@ async function continueSetup() {
 }
 
 async function beginGoogleTeacherAuth() {
-  const button = $("teacherGoogleButton");
-  button.disabled = true;
+  if (authBusy) return;
+  setAuthBusy(true);
   $("accountStatus").hidden = true;
 
   try {
@@ -126,22 +149,21 @@ async function beginGoogleTeacherAuth() {
       if (signOutError) throw signOutError;
     }
 
-    const redirectTo = new URL("./account.html", window.location.href).toString();
-    const { error } = await supabase.auth.signInWithOAuth({
+    const redirectTo = googleRedirect(window.location.href);
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
         redirectTo,
-        queryParams: { prompt: "select_account" }
+        queryParams: { prompt: "select_account" },
+        skipBrowserRedirect: true
       }
     });
 
-    if (error) throw error;
+    if (error || !data?.url) throw error || new Error("Missing OAuth redirect");
+    location.assign(data.url);
   } catch (error) {
-    const message = /provider is not enabled|unsupported provider|provider.*disabled/i.test(error.message || "")
-      ? "Google-innlogging er ennå ikke aktivert i Supabase. Aktiver Google under Authentication → Sign In / Providers, og legg inn Client ID og Client Secret fra Google Cloud."
-      : (error.message || "Kunne ikke starte Google-innlogging. Prøv igjen.");
-    status(message, { focus: true });
-    button.disabled = false;
+    status(authText(/provider is not enabled|unsupported provider|provider.*disabled/i.test(error.message || "") ? "unavailable" : "failed"), { focus: true });
+    setAuthBusy(false);
   }
 }
 
@@ -151,8 +173,8 @@ $("teacherGoogleButton").addEventListener("click", beginGoogleTeacherAuth);
 
 $("accountForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const submit = $("accountSubmit");
-  submit.disabled = true;
+  if (authBusy) return;
+  setAuthBusy(true);
   $("accountStatus").hidden = true;
 
   const email = $("accountEmail").value.trim().toLowerCase();
@@ -206,7 +228,7 @@ $("accountForm").addEventListener("submit", async (event) => {
   } catch (error) {
     status(error.message || "Kunne ikke logge inn. Kontroller opplysningene.");
   } finally {
-    submit.disabled = false;
+    setAuthBusy(false);
   }
 });
 
@@ -267,12 +289,28 @@ $("studioForm").addEventListener("submit", async (event) => {
 // Initialize the default registration state before the user interacts.
 setMode("signup");
 
-// Supabase's PKCE client detects the OAuth callback in the URL. Once its
-// session is restored, route existing teachers or show the studio setup step.
-supabase.auth.getSession().then(({ data, error }) => {
-  if (error) {
-    status(error.message || "Kunne ikke kontrollere innloggingen.");
-    return;
+// The shared PKCE client performs code exchange. Never reuse a previous
+// session after an explicitly failed Google callback.
+const callback = googleCallback(new URL(location.href));
+setAuthBusy(true);
+if (callback.pending) status(authText("checking"));
+(async () => {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (callback.error || (callback.pending && (error || !data?.session))) {
+      if (data?.session) await supabase.auth.signOut({ scope: "local" });
+      status(authText("failed"), { focus: true });
+      return;
+    }
+    if (error) throw error;
+    if (data.session) await continueSetup();
+  } catch {
+    status(authText("failed"), { focus: true });
+  } finally {
+    if (callback.pending) cleanGoogleCallback();
+    setAuthBusy(false);
   }
-  if (data.session) continueSetup();
+})();
+window.addEventListener("pageshow", event => {
+  if (event.persisted) setAuthBusy(false);
 });
