@@ -1116,7 +1116,7 @@ async function openMaterial(material, { announce = true, pageNumber = 1 } = {}) 
     if(!current())return false;
     const bytes=new Uint8Array(await file.arrayBuffer());
     if(!current())return false;
-    pdf=await pdfjs.getDocument({data:bytes}).promise;
+    pdf=await pdfjs.getDocument({data:bytes,isEvalSupported:false,enableXfa:false}).promise;
     if(!current()){await pdf.destroy();return false;}
     state.renderVersion++;
     state.renderTask?.cancel?.();

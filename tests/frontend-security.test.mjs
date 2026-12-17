@@ -75,3 +75,16 @@ test("Classroom scoped security headers enforce baseline and stage strict script
   assert.doesNotMatch(report.match(/script-src [^;]+/)[0],/unsafe-inline|unsafe-eval|https:\s/);
   assert.match(report,/wss:\/\/ljnxozzpbbrtwhthjsdi\.supabase\.co/);
 });
+
+test("both PDF readers disable PDF.js code evaluation and XFA rendering",()=>{
+  for(const name of ["lesson-studio-tools","student-material-pdf"]){
+    const source=readFileSync(new URL("../classroom/assets/js/"+name+".js",import.meta.url),"utf8");
+    assert.match(source,/getDocument\(\{[^}]*isEvalSupported\s*:\s*false[^}]*enableXfa\s*:\s*false/);
+  }
+});
+test("both Classroom routes enforce blocking inline event handler attributes",()=>{
+  const h=readFileSync(new URL("../_headers",import.meta.url),"utf8");
+  const policies=h.split("\n").filter(l=>l.includes("Content-Security-Policy:"));
+  assert.equal(policies.length,2);
+  for(const policy of policies) assert.match(policy,/script-src-attr 'none'/);
+});
