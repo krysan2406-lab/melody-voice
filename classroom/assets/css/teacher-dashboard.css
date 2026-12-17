@@ -1671,3 +1671,35 @@ body.modal-open{overflow:hidden}
 #teacherCalendarOverview .teacher-calendar-nav{width:32px;height:32px;min-height:32px;border-radius:50%;color:var(--gold,#b99a70);display:grid;place-items:center;transition:background-color .28s ease,border-color .28s ease}
 #teacherCalendarOverview .teacher-calendar-nav svg{width:15px;height:15px;display:block}
 @media(prefers-reduced-motion:reduce){#teacherCalendarOverview .teacher-calendar-nav{transition:none}}
+
+
+/* Teacher topbar quick theme control: shared browser preference, no layout shift. */
+.teacher-app-shell .topbar .teacher-theme-toggle{
+ position:relative;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+ box-sizing:border-box;border:1px solid var(--line);border-radius:50%;padding:0;
+ color:var(--bronze-dark);background:transparent;cursor:pointer;
+ transition:background-color .25s ease,border-color .25s ease,color .25s ease;
+}
+.teacher-app-shell .topbar .teacher-theme-toggle:hover{border-color:var(--bronze);background:var(--cream);color:var(--bronze)}
+.teacher-app-shell .topbar .teacher-theme-toggle:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
+.teacher-app-shell .topbar .teacher-theme-toggle svg{
+ grid-area:1/1;display:block;width:17px;height:17px;fill:none;stroke:currentColor;
+ stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+ transition:opacity .25s ease,transform .32s cubic-bezier(.22,1,.36,1);
+ pointer-events:none;
+}
+.teacher-app-shell .topbar .teacher-theme-moon{opacity:1;transform:scale(1) rotate(0deg)}
+.teacher-app-shell .topbar .teacher-theme-sun{opacity:0;transform:scale(.7) rotate(-30deg)}
+html[data-theme="dark"] .teacher-app-shell .topbar .teacher-theme-moon{opacity:0;transform:scale(.7) rotate(30deg)}
+html[data-theme="dark"] .teacher-app-shell .topbar .teacher-theme-sun{opacity:1;transform:scale(1) rotate(0deg)}
+@media(min-width:721px) and (max-width:1100px){
+ .teacher-app-shell .topbar-actions{gap:10px;min-width:0}
+ .teacher-app-shell .topbar-actions .search-box{min-width:0;flex-shrink:1}
+}
+@media(max-width:720px){
+ .teacher-app-shell .topbar .teacher-theme-toggle{width:34px;height:34px;flex-basis:34px}
+ .teacher-app-shell .topbar .teacher-theme-toggle svg{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ .teacher-app-shell .topbar .teacher-theme-toggle,.teacher-app-shell .topbar .teacher-theme-toggle svg{transition:none!important}
+}

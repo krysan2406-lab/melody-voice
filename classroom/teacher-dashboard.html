@@ -14,9 +14,9 @@
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=abbae11a3c3b">
   <link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d">
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
-  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=78da63220050">
+  <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261217-teachertheme1">
   <script src="./assets/js/language.js?v=20261215-i18n1" defer></script>
-  <script src="./assets/js/preferences.js" defer></script>
+  <script src="./assets/js/preferences.js?v=20261217-teachertheme1" defer></script>
   <script src="./assets/js/teacher-dashboard-layout.js?v=20261215-audit1" defer></script>
   <style>
     body:not([data-teacher-live-ready="true"]) .teacher-content { visibility: hidden; }
@@ -83,7 +83,7 @@
             <input id="teacherSearch" type="search" placeholder="Søk etter elev eller time" aria-label="Søk etter elev eller time">
             <span class="search-shortcut">⌘ K</span>
           </label>
-          <div class="languages">
+          <button type="button" class="teacher-theme-toggle" data-classroom-theme-toggle aria-label="Mørkt tema" aria-pressed="false" title="Mørkt tema"><svg class="teacher-theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><svg class="teacher-theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="languages">
             <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
             <div class="language-menu" role="menu" hidden>
               <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
@@ -98,7 +98,7 @@
             <div class="teacher-profile-dropdown" id="teacherProfileDropdown" hidden>
               <div class="teacher-profile-dropdown-head"><strong>Alona Krysan</strong><span>Lærerkonto</span></div>
               <a href="./teacher-settings.html"><span>⚙</span>Profil og innstillinger</a>
-              <div class="teacher-profile-theme"><span>◐</span><span>Tema</span><div class="teacher-profile-theme-buttons"><button type="button" data-theme-choice="light" aria-label="Lyst tema" aria-pressed="true">☼</button><button type="button" data-theme-choice="dark" aria-label="Mørkt tema" aria-pressed="false">☾</button></div></div>
+              
               <a class="teacher-profile-logout" href="./index.html"><span>↗</span>Logg ut</a>
             </div>
           </div>
