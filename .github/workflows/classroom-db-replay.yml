@@ -29,7 +29,7 @@ jobs:
         run: supabase start
       - name: Replay migrations locally
         run: supabase db reset --local --no-seed
-      - name: Verify schema, RLS and lesson lifecycle
+      - name: Verify schema, RLS, lesson lifecycle and payment foundation
         run: |
           db="$(docker ps --filter 'name=^/supabase_db_' --format '{{.Names}}')"
           test "$(printf '%s\n' "$db" | grep -c '^supabase_db_')" -eq 1
