@@ -1,5 +1,5 @@
 import { readPages } from "./core/query-pages.js";
-import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime1";
 import { supabase } from "./core/supabase-client.js";
 import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 
