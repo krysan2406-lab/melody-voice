@@ -75,7 +75,8 @@ for (const file of htmlFiles) {
 
   if (path.basename(file) !== 'lesson-native-prototype.html') {
     const nonTranslatable = new Set([
-      'NO', 'Norsk', 'English', 'Українська', 'Русский', 'MELODY VOICE',
+      'NO', 'Norsk', 'English', 'Українська', 'Русский', 'MELODY VOICE', 'Melody Voice', 'CLASSROOM',
+      'Emma M.', 'Oliver S.', 'Sofia M.', '$7', '$15', '$29',
       'MELODY VOICE CLASSROOM', 'MELODY VOICE · CLASSROOM',
       'MELODY VOICE · TEACHER STUDIO', 'MELODY VOICE · STUDENT ACCESS',
       'MELODY VOICE · STUDENT PROFILE', 'MELODY VOICE SESSION',
