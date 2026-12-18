@@ -4096,6 +4096,74 @@
     "Native Music Classroom Prototype | Melody Voice": "Native Music Classroom | Melody Voice",
   });
 
+
+  Object.assign(dictionaries.uk, {
+  "Personvern og data": "Конфіденційність і дані",
+  "Oversikt over faktisk status for innlogging, datatilgang, sikkerhetskopiering og personvern.": "Огляд фактичного стану входу, доступу до даних, резервного копіювання та конфіденційності.",
+  "Lokale innstillinger": "Локальні налаштування",
+  "Preferanser på denne siden lagres i nettleseren. Arbeidsdata som elever, timer, pakker og meldinger lagres i Supabase.": "Налаштування на цій сторінці зберігаються у браузері. Робочі дані — учні, уроки, пакети та повідомлення — зберігаються в Supabase.",
+  "AKTIVT": "АКТИВНО",
+  "Innlogging og roller": "Вхід і ролі",
+  "Supabase Auth, medlemskap i studio og roller for lærer/elev er koblet til.": "Supabase Auth, членство у студії та ролі викладача й учня вже підключені.",
+  "Database og tilgangsregler": "База даних і правила доступу",
+  "RLS er aktivert på alle 18 tabellene i public-skjemaet. Tilgang styres av bruker, studio og rolle.": "RLS увімкнено для всіх 18 таблиць схеми public. Доступ визначається користувачем, студією та роллю.",
+  "Passordsikkerhet": "Безпека паролів",
+  "Supabase-varsling om lekkede passord er deaktivert og må aktiveres i Auth-innstillingene.": "Перевірка Supabase на скомпрометовані паролі вимкнена — її потрібно активувати в налаштуваннях Auth.",
+  "MÅ FIKSES": "ПОТРІБНО ВИПРАВИТИ",
+  "Sikkerhetskopiering": "Резервне копіювання",
+  "Organisasjonen bruker Free-plan. Automatisk backup og gjenoppretting er ikke bekreftet for dette prosjektet.": "Організація використовує тариф Free. Автоматичне резервне копіювання та відновлення для цього проєкту не підтверджені.",
+  "IKKE BEKREFTET": "НЕ ПІДТВЕРДЖЕНО",
+  "GDPR og databehandleravtale": "GDPR та угода про обробку даних",
+  "Juridisk gjennomgang, DPA, lagringstid og rutiner for innsyn/sletting må ferdigstilles.": "Потрібно завершити юридичну перевірку, DPA, строки зберігання та процедури доступу/видалення даних.",
+  "GJENSTÅR": "ЗАЛИШИЛОСЯ",
+  "Teknisk tilgangskontroll er aktiv – juridisk gjennomgang gjenstår": "Технічний контроль доступу активний — юридична перевірка ще триває",
+  "Ikke legg inn særlige kategorier av personopplysninger eller andre svært sensitive elevdata før databehandleravtale, personvernerklæring, lagringsrutiner og øvrige GDPR-krav er kontrollert. Statusen på denne siden er en teknisk oversikt, ikke en juridisk godkjenning.": "Не додавайте особливі категорії персональних даних або інші дуже чутливі дані учнів, доки не перевірено DPA, політику конфіденційності, строки зберігання та інші вимоги GDPR. Ця сторінка показує технічний стан, а не є юридичним підтвердженням відповідності."
+});
+  Object.assign(dictionaries.ru, {
+  "Personvern og data": "Конфиденциальность и данные",
+  "Oversikt over faktisk status for innlogging, datatilgang, sikkerhetskopiering og personvern.": "Обзор фактического состояния входа, доступа к данным, резервного копирования и конфиденциальности.",
+  "Lokale innstillinger": "Локальные настройки",
+  "Preferanser på denne siden lagres i nettleseren. Arbeidsdata som elever, timer, pakker og meldinger lagres i Supabase.": "Настройки на этой странице сохраняются в браузере. Рабочие данные — ученики, уроки, пакеты и сообщения — хранятся в Supabase.",
+  "AKTIVT": "АКТИВНО",
+  "Innlogging og roller": "Вход и роли",
+  "Supabase Auth, medlemskap i studio og roller for lærer/elev er koblet til.": "Supabase Auth, членство в студии и роли преподавателя и ученика уже подключены.",
+  "Database og tilgangsregler": "База данных и правила доступа",
+  "RLS er aktivert på alle 18 tabellene i public-skjemaet. Tilgang styres av bruker, studio og rolle.": "RLS включён для всех 18 таблиц схемы public. Доступ определяется пользователем, студией и ролью.",
+  "Passordsikkerhet": "Безопасность паролей",
+  "Supabase-varsling om lekkede passord er deaktivert og må aktiveres i Auth-innstillingene.": "Проверка Supabase на скомпрометированные пароли отключена — её нужно включить в настройках Auth.",
+  "MÅ FIKSES": "НУЖНО ИСПРАВИТЬ",
+  "Sikkerhetskopiering": "Резервное копирование",
+  "Organisasjonen bruker Free-plan. Automatisk backup og gjenoppretting er ikke bekreftet for dette prosjektet.": "Организация использует тариф Free. Автоматическое резервное копирование и восстановление для этого проекта не подтверждены.",
+  "IKKE BEKREFTET": "НЕ ПОДТВЕРЖДЕНО",
+  "GDPR og databehandleravtale": "GDPR и соглашение об обработке данных",
+  "Juridisk gjennomgang, DPA, lagringstid og rutiner for innsyn/sletting må ferdigstilles.": "Нужно завершить юридическую проверку, DPA, сроки хранения и процедуры доступа/удаления данных.",
+  "GJENSTÅR": "ОСТАЛОСЬ",
+  "Teknisk tilgangskontroll er aktiv – juridisk gjennomgang gjenstår": "Технический контроль доступа активен — юридическая проверка ещё не завершена",
+  "Ikke legg inn særlige kategorier av personopplysninger eller andre svært sensitive elevdata før databehandleravtale, personvernerklæring, lagringsrutiner og øvrige GDPR-krav er kontrollert. Statusen på denne siden er en teknisk oversikt, ikke en juridisk godkjenning.": "Не добавляйте особые категории персональных данных или другие очень чувствительные данные учеников, пока не проверены DPA, политика конфиденциальности, сроки хранения и остальные требования GDPR. Эта страница показывает техническое состояние, а не является юридическим подтверждением соответствия."
+});
+  Object.assign(dictionaries.en, {
+  "Personvern og data": "Privacy and data",
+  "Oversikt over faktisk status for innlogging, datatilgang, sikkerhetskopiering og personvern.": "Current status of sign-in, data access, backups, and privacy.",
+  "Lokale innstillinger": "Local settings",
+  "Preferanser på denne siden lagres i nettleseren. Arbeidsdata som elever, timer, pakker og meldinger lagres i Supabase.": "Preferences on this page are stored in this browser. Operational data such as students, lessons, packages, and messages are stored in Supabase.",
+  "AKTIVT": "ACTIVE",
+  "Innlogging og roller": "Sign-in and roles",
+  "Supabase Auth, medlemskap i studio og roller for lærer/elev er koblet til.": "Supabase Auth, studio membership, and teacher/student roles are connected.",
+  "Database og tilgangsregler": "Database and access policies",
+  "RLS er aktivert på alle 18 tabellene i public-skjemaet. Tilgang styres av bruker, studio og rolle.": "RLS is enabled on all 18 tables in the public schema. Access is scoped by user, studio, and role.",
+  "Passordsikkerhet": "Password security",
+  "Supabase-varsling om lekkede passord er deaktivert og må aktiveres i Auth-innstillingene.": "Supabase leaked-password protection is disabled and must be enabled in Auth settings.",
+  "MÅ FIKSES": "ACTION REQUIRED",
+  "Sikkerhetskopiering": "Backups",
+  "Organisasjonen bruker Free-plan. Automatisk backup og gjenoppretting er ikke bekreftet for dette prosjektet.": "The organization is on the Free plan. Automatic backups and recovery have not been verified for this project.",
+  "IKKE BEKREFTET": "NOT VERIFIED",
+  "GDPR og databehandleravtale": "GDPR and data processing agreement",
+  "Juridisk gjennomgang, DPA, lagringstid og rutiner for innsyn/sletting må ferdigstilles.": "Legal review, DPA, retention periods, and data access/deletion procedures still need to be completed.",
+  "GJENSTÅR": "REMAINING",
+  "Teknisk tilgangskontroll er aktiv – juridisk gjennomgang gjenstår": "Technical access controls are active — legal review remains",
+  "Ikke legg inn særlige kategorier av personopplysninger eller andre svært sensitive elevdata før databehandleravtale, personvernerklæring, lagringsrutiner og øvrige GDPR-krav er kontrollert. Statusen på denne siden er en teknisk oversikt, ikke en juridisk godkjenning.": "Do not enter special-category personal data or other highly sensitive student data until the DPA, privacy notice, retention practices, and other GDPR requirements have been reviewed. This page is a technical status overview, not a legal compliance approval."
+});
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
