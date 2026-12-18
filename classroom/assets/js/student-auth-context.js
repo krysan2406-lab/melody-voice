@@ -38,6 +38,19 @@ export function applyStudentIdentity(context) {
     ".sidebar-user-copy strong, .top-profile-copy strong, .dropdown-user strong, .account-profile-copy strong, #studentAccountDisplayName"
   ).forEach((node) => { node.textContent = name; });
 
+  // Keep the account summary resilient if a page variant renders its details
+  // without the stable display-name ID. This is a no-op on the standard page.
+  let accountDisplayName = $("#studentAccountDisplayName");
+  if (!accountDisplayName) {
+    const displayNameRow = $(".account-details > div:first-child");
+    if (displayNameRow) {
+      accountDisplayName = displayNameRow.querySelector("strong") || document.createElement("strong");
+      accountDisplayName.id = "studentAccountDisplayName";
+      if (!accountDisplayName.isConnected) displayNameRow.append(accountDisplayName);
+      accountDisplayName.textContent = name;
+    }
+  }
+
   const accountEmail = $(".account-profile-copy span");
   if (accountEmail) accountEmail.textContent = email || "E-postadresse ikke tilgjengelig";
   const accountEmailValue = $("#studentAccountEmail");
