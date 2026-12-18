@@ -254,7 +254,7 @@ test('student settings use real-profile semantics and persist theme, language an
   await page.route('**/core/supabase-client.js*', route => route.fulfill({
     contentType: 'application/javascript',
     body: `const user = { id: 'student-user', email: 'student@example.test' };
-      const rows = { studio_members: {id:'membership',studio_id:'studio-test',role:'student',status:'active'}, profiles:{display_name:'Test Student',locale:'no'}, student_profiles:{id:'student-test',studio_id:'studio-test',preferred_name:'Test Student',email:user.email}, studios:{id:'studio-test',name:'Test Studio',timezone:'Europe/Oslo'} };
+      const rows = { studio_members: {id:'membership',studio_id:'studio-test',role:'student',status:'active'}, profiles:{display_name:'Test Student',locale:'no'}, student_profiles:{id:'student-test',studio_id:'studio-test',studio_member_id:'membership',preferred_name:'Test Student',email:user.email}, studios:{id:'studio-test',name:'Test Studio',timezone:'Europe/Oslo'} };
       export const supabase = {
         auth:{getSession:async()=>({data:{session:{user}},error:null}),getUser:async()=>({data:{user},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
         from(table){
@@ -265,6 +265,8 @@ test('student settings use real-profile semantics and persist theme, language an
   }));
   await page.setViewportSize({width:1280,height:900});
   await page.goto('/classroom/settings.html');
+  await page.waitForFunction(() => document.body.dataset.studentAuthReady === 'true' || document.body.dataset.studentAuthError === 'true');
+  expect(await page.locator('body').getAttribute('data-student-auth-error')).not.toBe('true');
   await expect(page.locator('#studentAccountDisplayName')).toHaveText('Test Student');
   await expect(page.locator('#studentAccountEmail')).toHaveText('student@example.test');
   await expect(page.locator('#studentAccountStatus')).toHaveText('AKTIV KONTO');
@@ -643,23 +645,21 @@ test('teacher payment log requires the feature terms and supports auditable manu
     body: fakeSupabase
   }));
 
+  await page.addInitScript(() => localStorage.setItem('melodyVoiceLanguage', 'uk'));
   await page.goto('/classroom/teacher-revenue.html');
   await expect(page.locator('#paymentTermsModal')).toBeVisible();
   await expect(page.locator('#paymentTermsCheck')).not.toBeChecked();
   await expect(page.locator('#acceptPaymentTerms')).toBeDisabled();
-  await expect(page.locator('.payment-terms-check')).toContainText('Jeg har lest og godtar');
-  await expect(page.locator('.payment-terms-ack-note')).toContainText('testbekreftelse');
-
-  await page.locator('.language-trigger').click();
-  await page.locator('.language-menu [data-lang="uk"]').click();
   await expect(page.locator('.payment-terms-check')).toContainText('Я прочитав');
+  await expect(page.locator('.payment-terms-ack-note')).toContainText('тестове підтвердження');
   await expect(page.locator('#acceptPaymentTerms')).toContainText('Погоджуюся з чернеткою');
-  await page.locator('.language-trigger').click();
-  await page.locator('.language-menu [data-lang="no"]').click();
 
   await page.locator('#paymentTermsCheck').check();
   await page.locator('#acceptPaymentTerms').click();
   await expect(page.locator('#paymentTermsModal')).toBeHidden();
+  await page.locator('.language-trigger').click();
+  await page.locator('.language-menu [data-lang="no"]').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'no');
   await expect(page.locator('#paymentLogEmpty')).toBeVisible();
 
   await page.locator('#openPaymentRecord').click();
