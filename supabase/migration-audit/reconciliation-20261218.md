@@ -84,10 +84,10 @@ The issue was fixed with the new migration:
 
 Updated reconciliation counts:
 
-- Repository SQL migration files: **58**.
-- Applied Supabase migration versions: **56**.
+- Repository SQL migration files: **59**.
+- Applied Supabase migration versions: **57**.
 - The two previously identified ledger gaps remain unaltered; no blind replay or ledger repair was performed.
-- The historical manifest still has 47 records and is intentionally retained as a dated audit artifact, not rewritten without a full hash reconciliation.
+- The historical manifest still has 47 records and is intentionally retained as a dated audit artifact, not rewritten without a full hash reconciliation. It now predates ten applied versions.
 
 Additional live security checks after the fix:
 
@@ -96,6 +96,13 @@ Additional live security checks after the fix:
 - The `classroom-materials` Storage bucket is private; object policies are tied to material rows and their RLS visibility.
 - The Realtime publication contains eight Classroom tables. Broadcast/presence access for lesson workspaces is checked by `private.can_access_lesson_workspace`, which restricts access to the scheduled lesson's teacher or active student.
 - Public SECURITY DEFINER RPCs are restricted to `service_role` or trigger-only execution; their search paths are empty. Private SECURITY DEFINER helpers also use an empty search path and explicit grants.
-- The Supabase advisor still reports leaked-password protection disabled and two overlapping permissive SELECT policy pairs on `classroom_messages` and `studio_members`. These were not changed: the first requires an Auth dashboard setting, and the latter are performance warnings whose predicates need a separate semantic consolidation review.
+- The two overlapping permissive SELECT policy warnings were subsequently resolved by migration `20261218102136_consolidate_overlapping_select_policies.sql`. Each pair was combined into one policy using the same OR predicates, preserving the previous access semantics. The performance advisor now returns no warnings. Leaked-password protection remains disabled and requires an Auth dashboard setting.
 
 The security migration was applied only to the Supabase development project named above. No production project or GitHub `main` branch was modified.
+
+
+The second migration applied during this audit was:
+
+- Repository file: `supabase/migrations/20261218102136_consolidate_overlapping_select_policies.sql`
+- Applied Supabase migration version: `20261218102136`
+- Both SELECT policy pairs were consolidated using equivalent OR predicates; the advisor was re-run and returned no performance findings.
