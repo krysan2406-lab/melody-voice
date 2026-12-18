@@ -139,7 +139,6 @@ begin
     ('column|public.lessons.student_profile_id|uuid|notnull=true'),
     ('column|public.lessons.studio_id|uuid|notnull=true'),
     ('column|public.lessons.subject|text|notnull=true'),
-    ('column|public.lessons.teacher_note|text|notnull=true'),
     ('column|public.lessons.teacher_user_id|uuid|notnull=true'),
     ('column|public.lessons.topic|text|notnull=true'),
     ('column|public.lessons.updated_at|timestamp with time zone|notnull=true'),
@@ -285,7 +284,6 @@ begin
     ('constraint|public.lessons.lessons_created_by_fkey|f'),
     ('constraint|public.lessons.lessons_delivery_mode_check|c'),
     ('constraint|public.lessons.lessons_duration_minutes_check|c'),
-    ('constraint|public.lessons.lessons_legacy_teacher_note_empty|c'),
     ('constraint|public.lessons.lessons_package_id_fkey|f'),
     ('constraint|public.lessons.lessons_pkey|p'),
     ('constraint|public.lessons.lessons_status_check|c'),
@@ -700,4 +698,4 @@ begin
   if differences is not null then raise exception 'Replay schema drift:%', E'\n'||differences; end if;
 end
 $parity$;
-select '667 catalog signatures match the 2026-12-18 replay snapshot' as result;
+select '665 catalog signatures match the 2026-12-18 replay snapshot' as result;
