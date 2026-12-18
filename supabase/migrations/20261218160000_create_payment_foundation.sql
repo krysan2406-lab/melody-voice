@@ -216,7 +216,7 @@ create trigger lesson_payment_orders_validate_insert
   before insert on public.lesson_payment_orders
   for each row execute function private.validate_lesson_payment_order();
 
-create table private.payment_webhook_events (
+create table public.payment_webhook_events (
   event_id text primary key,
   event_type text not null,
   stripe_account_id text null,
@@ -231,9 +231,9 @@ create table private.payment_webhook_events (
 );
 
 create index payment_webhook_events_status_received_idx
-  on private.payment_webhook_events (processing_status, received_at);
+  on public.payment_webhook_events (processing_status, received_at);
 
-create table private.platform_fee_settings (
+create table public.platform_fee_settings (
   setting_key text primary key,
   fee_basis_points integer not null default 0
     check (fee_basis_points between 0 and 10000),
@@ -242,7 +242,7 @@ create table private.platform_fee_settings (
     check (setting_key = 'student_package')
 );
 
-insert into private.platform_fee_settings (setting_key, fee_basis_points)
+insert into public.platform_fee_settings (setting_key, fee_basis_points)
 values ('student_package', 0)
 on conflict (setting_key) do nothing;
 
@@ -263,8 +263,8 @@ create trigger lesson_payment_orders_set_updated_at
 alter table public.teacher_payment_accounts enable row level security;
 alter table public.teacher_subscriptions enable row level security;
 alter table public.lesson_payment_orders enable row level security;
-alter table private.payment_webhook_events enable row level security;
-alter table private.platform_fee_settings enable row level security;
+alter table public.payment_webhook_events enable row level security;
+alter table public.platform_fee_settings enable row level security;
 
 revoke all on public.teacher_payment_accounts from public, anon, authenticated;
 revoke all on public.teacher_subscriptions from public, anon, authenticated;
@@ -318,13 +318,10 @@ create policy lesson_payment_orders_select_staff_or_student
 
 -- Provider identifiers, webhook inbox and fee configuration are never exposed
 -- to anon/authenticated clients. Edge Functions use a server-only service role.
-revoke all on schema private from public, anon;
-grant usage on schema private to service_role;
-
-revoke all on private.payment_webhook_events from public, anon, authenticated;
-revoke all on private.platform_fee_settings from public, anon, authenticated;
-grant all on private.payment_webhook_events to service_role;
-grant all on private.platform_fee_settings to service_role;
+revoke all on public.payment_webhook_events from public, anon, authenticated;
+revoke all on public.platform_fee_settings from public, anon, authenticated;
+grant all on public.payment_webhook_events to service_role;
+grant all on public.platform_fee_settings to service_role;
 
 grant all on public.teacher_payment_accounts to service_role;
 grant all on public.teacher_subscriptions to service_role;
@@ -340,7 +337,7 @@ comment on table public.teacher_subscriptions is
   'Current Stripe Billing subscription state per studio. Provider identifiers are server-only.';
 comment on table public.lesson_payment_orders is
   'Student payments for teacher lesson packages. Orders are written only by trusted server-side payment functions.';
-comment on table private.payment_webhook_events is
+comment on table public.payment_webhook_events is
   'Minimal idempotency inbox for verified Stripe webhooks; raw payloads and card data are not stored.';
-comment on table private.platform_fee_settings is
+comment on table public.platform_fee_settings is
   'Server-only platform fee configuration. Student package commission starts at zero basis points.';
