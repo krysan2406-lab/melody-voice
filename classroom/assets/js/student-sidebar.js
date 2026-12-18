@@ -5,9 +5,14 @@
   const root = document.documentElement;
   let saved = false;
   try { saved = localStorage.getItem(key) === '1'; } catch {}
+  // WebKit can update the viewport before MediaQueryList change handlers run.
+  // Read the live layout viewport so resize/orientation changes cannot leave a
+  // desktop sidebar state attached to a mobile-width document.
+  const isDesktop = () => root.clientWidth >= 721;
   function setRootState() {
-    root.classList.toggle('student-sidebar-compact', desktop.matches && saved);
-    root.classList.toggle('student-sidebar-expanded', desktop.matches && !saved);
+    const wide = isDesktop();
+    root.classList.toggle('student-sidebar-compact', wide && saved);
+    root.classList.toggle('student-sidebar-expanded', wide && !saved);
   }
   setRootState();
   function init() {
@@ -16,9 +21,10 @@
     if (!shell || !toggle) return;
     function apply() {
       setRootState();
-      const collapsed = desktop.matches && saved;
+      const wide = isDesktop();
+      const collapsed = wide && saved;
       shell.classList.toggle('sidebar-is-collapsed', collapsed);
-      shell.classList.toggle('sidebar-is-expanded', desktop.matches && !collapsed);
+      shell.classList.toggle('sidebar-is-expanded', wide && !collapsed);
       const label = collapsed ? 'Vis meny' : 'Skjul meny';
       const translated = window.classroomTranslateText?.(label) || label;
       toggle.setAttribute('aria-expanded', String(!collapsed));
@@ -55,11 +61,15 @@
     window.addEventListener('hashchange', updateCurrentLink);
     window.addEventListener('pageshow', updateCurrentLink);
     toggle.addEventListener('click', () => {
-      if (!desktop.matches) return;
+      if (!isDesktop()) return;
       saved = !saved;
       try { localStorage.setItem(key, saved ? '1' : '0'); } catch {}
       apply();
     });
+    // Keep the persisted sidebar mode in sync for resize, orientation changes,
+    // mobile browser chrome changes, and MediaQueryList transitions.
+    window.addEventListener('resize', apply, { passive: true });
+    window.visualViewport?.addEventListener('resize', apply, { passive: true });
     desktop.addEventListener('change', apply);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
