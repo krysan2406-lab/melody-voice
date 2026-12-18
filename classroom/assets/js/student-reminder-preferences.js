@@ -1,5 +1,5 @@
 import {supabase} from "./core/supabase-client.js";
-import {getStudentContext} from "./student-auth-context.js?v=20261217-archive1";
+import {getStudentContext} from "./student-auth-context.js?v=20261218-membership1";
 const $=id=>document.getElementById(id);
 const enabled=$("lessonReminderEnabled"),minutes=$("lessonReminderMinutes"),status=$("lessonReminderStatus");
 const copy={
