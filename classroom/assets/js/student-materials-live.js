@@ -1,6 +1,6 @@
 import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
-import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime1";
-import { createRealtimeStatusHandler } from "./core/realtime-status.js";
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime2";
+import { createStudentMaterialsRealtimeChannels } from "./student-materials-realtime.js?v=20261218-realtime2";
 import { readPages } from "./core/query-pages.js";
 import { getMaterialReadIds, markMaterialRead, isTeacherMaterial } from "./student-material-reads.js?v=20261216-1";
 import { supabase } from "./core/supabase-client.js";
@@ -13,7 +13,7 @@ import {
 } from "./classroom-materials-common.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { context: null, materials: [], readIds: null, channel: null, loading: false, refreshPending: false, ready: false, loadError: false, uploading: false, filter: "all", query: "", sort: "newest" };
+const state = { context: null, materials: [], readIds: null, channels: null, loading: false, refreshPending: false, ready: false, loadError: false, uploading: false, filter: "all", query: "", sort: "newest" };
 const copy = {
   en: {"preview":"Open PDF","pdfLoading":"Opening PDF …","pdfError":"Could not open the PDF. Try again or download the file.","pdfPrev":"Previous page","pdfNext":"Next page","pdfZoomOut":"Zoom out","pdfZoomIn":"Zoom in","title":"My materials","add":"Add material","all":"All","teacher":"From your teacher","own":"My files","newOnly":"New","search":"Search materials","filter":"Filter materials","sort":"Sort materials","newest":"Newest first","oldest":"Oldest first","alphabetical":"Name A–Z","material":"Material","source":"Source","date":"Date","new":"New","sent":"Sent","reviewed":"Seen by teacher","download":"Download","open":"Open link","unavailable":"Unavailable","loading":"Loading materials …","loadError":"Could not load materials. Please try again.","readError":"Could not load read status.","empty":"No materials yet.","noResults":"No materials match your filters.","noNew":"No new materials.","voice":"Voice","piano":"Piano","music":"Music","subject":"Subject","name":"Title","comment":"Comment for your teacher","namePlaceholder":"For example: practice recording","commentPlaceholder":"What would you like your teacher to review?","choose":"Choose a file or drag it here","formats":"PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, audio, video, images and ZIP · up to 50 MB","send":"Send to teacher","privacy":"The file is shared only with your teacher.","close":"Close","selectFile":"Choose a file before sending.","ready":"Ready to upload.","register":"Registering file …","upload":"Uploading file …","success":"The file has been sent to your teacher.","saveError":"Could not save read status.","actionError":"Something went wrong. Please try again.","fileError":"The file is empty, too large, or has an unsupported format."},
   no: { preview:"Åpne PDF",pdfLoading:"Åpner PDF …",pdfError:"Kunne ikke vise PDF-en. Prøv igjen eller last ned filen.",pdfPrev:"Forrige side",pdfNext:"Neste side",pdfZoomOut:"Zoom ut",pdfZoomIn:"Zoom inn",title:"Mitt materiell",add:"Legg til materiell",all:"Alle",teacher:"Fra læreren",own:"Mine filer",newOnly:"Nye",search:"Søk i materiell",filter:"Filtrer materialer",sort:"Sorter materialer",newest:"Nyeste først",oldest:"Eldste først",alphabetical:"Navn A–Å",material:"Materiell",source:"Kilde",date:"Dato",new:"Ny",sent:"Sendt",reviewed:"Sett av læreren",download:"Last ned",open:"Åpne lenke",unavailable:"Ikke tilgjengelig",loading:"Laster materialer …",loadError:"Kunne ikke hente materialene. Prøv igjen.",readError:"Kunne ikke hente lesestatus.",empty:"Ingen materialer ennå.",noResults:"Ingen materialer samsvarer med valgene dine.",noNew:"Ingen nye materialer.",voice:"Vokal",piano:"Piano",music:"Musikk",subject:"Fag",name:"Tittel",comment:"Kommentar til læreren",namePlaceholder:"For eksempel: Øvingsopptak uke 2",commentPlaceholder:"Hva ønsker du at læreren skal se på?",choose:"Velg en fil eller dra den hit",formats:"PDF, Office, MusicXML, MuseScore, Sibelius, MIDI, lyd, video, bilder og ZIP · maks 50 MB",send:"Send til læreren",privacy:"Filen deles bare med læreren din.",close:"Lukk",selectFile:"Velg en fil før du sender den.",ready:"Klar til opplasting.",register:"Registrerer filen …",upload:"Laster opp filen …",success:"Filen er sendt til læreren.",saveError:"Kunne ikke lagre lesestatus.",actionError:"Handlingen mislyktes. Prøv igjen.",fileError:"Filen er tom, for stor eller har et format som ikke støttes." },
@@ -228,15 +228,13 @@ async function initialize() {
     if (!state.context) return;
     $("studentOpenUpload").disabled=false;
     await loadMaterials();
-    state.channel = supabase.channel("student-materials:" + state.context.studentId)
-      .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.context.studioId }, loadMaterials)
-      .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.context.studioId }, loadMaterials)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "student_material_reads", filter: "student_profile_id=eq." + state.context.studentId }, loadMaterials)
-      .subscribe(createRealtimeStatusHandler({
-        onConnected: () => loadMaterials().catch(error => console.warn("Student materials reconnect refresh failed", { message: error?.message })),
-        onDisconnected: ({ status }) => console.warn("Student materials realtime sync interrupted", { status })
-      }));
-    bindRefreshLifecycle(supabase, state.channel, loadMaterials, {
+    state.channels = createStudentMaterialsRealtimeChannels(supabase, {
+      studioId: state.context.studioId,
+      studentId: state.context.studentId,
+      onRefresh: loadMaterials,
+      onDisconnected: ({ status }) => console.warn("Student materials realtime sync interrupted", { status })
+    });
+    bindRefreshLifecycle(supabase, state.channels, loadMaterials, {
       onOffline: () => console.warn("Student materials sync paused: browser offline"),
       onOnline: () => console.info("Student materials sync resuming after network recovery")
     });

@@ -4,6 +4,7 @@ import { readPages, readInBatches } from '../classroom/assets/js/core/query-page
 import { createQueuedRefresh, bindRefreshLifecycle } from '../classroom/assets/js/core/refresh-lifecycle.js';
 import { createRealtimeStatusHandler } from '../classroom/assets/js/core/realtime-status.js';
 import { readMembershipWithRetry } from '../classroom/assets/js/core/membership-verification.js';
+import { createStudentMaterialsRealtimeChannels } from '../classroom/assets/js/student-materials-realtime.js';
 
 const deferred = () => {
   let resolve, reject;
@@ -168,6 +169,71 @@ test('page lifecycle refreshes immediately when the browser reports network reco
     assert.equal(refreshed,1);
     fakeWindow.dispatchEvent(new Event('pagehide'));
     assert.equal(removed,1);
+  } finally {
+    if(oldWindow===undefined) delete globalThis.window; else globalThis.window=oldWindow;
+    if(oldDocument===undefined) delete globalThis.document; else globalThis.document=oldDocument;
+  }
+});
+
+
+test('student material change listeners isolate studio filters from per-student read filters', () => {
+  const channels = [];
+  const client = {
+    channel(name) {
+      const channel = { name, handlers: [], statusHandler: null };
+      channel.on = (type, filter, callback) => {
+        channel.handlers.push({ type, filter, callback });
+        return channel;
+      };
+      channel.subscribe = handler => {
+        channel.statusHandler = handler;
+        return channel;
+      };
+      channels.push(channel);
+      return channel;
+    }
+  };
+  const refresh = () => {};
+  const [materials, reads] = createStudentMaterialsRealtimeChannels(client, {
+    studioId: 'studio-123',
+    studentId: 'student-456',
+    onRefresh: refresh
+  });
+
+  assert.equal(channels.length, 2);
+  assert.equal(materials, channels[0]);
+  assert.equal(reads, channels[1]);
+  assert.notEqual(materials.name, reads.name);
+  assert.deepEqual(materials.handlers.map(item => ({
+    type: item.type,
+    table: item.filter.table,
+    filter: item.filter.filter
+  })), [
+    { type: 'postgres_changes', table: 'classroom_materials', filter: 'studio_id=eq.studio-123' },
+    { type: 'postgres_changes', table: 'classroom_material_assignments', filter: 'studio_id=eq.studio-123' }
+  ]);
+  assert.deepEqual(reads.handlers.map(item => ({
+    type: item.type,
+    table: item.filter.table,
+    filter: item.filter.filter
+  })), [
+    { type: 'postgres_changes', table: 'student_material_reads', filter: 'student_profile_id=eq.student-456' }
+  ]);
+});
+
+test('page lifecycle removes every channel in a grouped subscription on real navigation', async () => {
+  const oldWindow=globalThis.window, oldDocument=globalThis.document;
+  const fakeWindow=new EventTarget(), fakeDocument=new EventTarget();
+  fakeDocument.visibilityState='visible';
+  globalThis.window=fakeWindow; globalThis.document=fakeDocument;
+  const channels=[{},{}], removed=[];
+  try {
+    bindRefreshLifecycle({removeChannel:async channel=>removed.push(channel)},channels,()=>{});
+    const cached=new Event('pagehide'); Object.defineProperty(cached,'persisted',{value:true});
+    fakeWindow.dispatchEvent(cached);
+    assert.equal(removed.length,0);
+    fakeWindow.dispatchEvent(new Event('pagehide'));
+    assert.deepEqual(removed,channels);
   } finally {
     if(oldWindow===undefined) delete globalThis.window; else globalThis.window=oldWindow;
     if(oldDocument===undefined) delete globalThis.document; else globalThis.document=oldDocument;

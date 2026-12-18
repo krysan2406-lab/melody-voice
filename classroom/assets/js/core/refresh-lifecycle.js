@@ -46,7 +46,10 @@ export function bindRefreshLifecycle(client, channel, refresh, {
     window.removeEventListener("pagehide", cleanup);
     window.removeEventListener("online", online);
     window.removeEventListener("offline", offline);
-    if (channel) Promise.resolve(client.removeChannel(channel)).catch(() => {});
+    const channels = Array.isArray(channel) ? channel : [channel];
+    channels.filter(Boolean).forEach(activeChannel => {
+      Promise.resolve(client.removeChannel(activeChannel)).catch(() => {});
+    });
   };
   window.addEventListener("focus", run);
   document.addEventListener("visibilitychange", visible);

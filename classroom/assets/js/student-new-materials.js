@@ -1,7 +1,8 @@
 import { supabase } from "./core/supabase-client.js";
 import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
 import { readPages } from "./core/query-pages.js";
-import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime1";
+import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime2";
+import { createStudentMaterialsRealtimeChannels } from "./student-materials-realtime.js?v=20261218-realtime2";
 import { getStudentContext } from "./student-auth-context.js?v=20261218-membership1";
 import { getMaterialReadIds, markMaterialRead, unreadTeacherMaterials } from "./student-material-reads.js?v=20261216-1";
 
@@ -93,12 +94,13 @@ if (panel) {
   getStudentContext().then(async value => {
     if (!value) return;
     context = value;
-    const channel = supabase.channel("student-unread-materials:" + context.studentId)
-      .on("postgres_changes",{event:"*",schema:"public",table:"classroom_materials",filter:"studio_id=eq."+context.studioId},refresh)
-      .on("postgres_changes",{event:"*",schema:"public",table:"classroom_material_assignments",filter:"studio_id=eq."+context.studioId},refresh)
-      .on("postgres_changes",{event:"INSERT",schema:"public",table:"student_material_reads",filter:"student_profile_id=eq."+context.studentId},refresh)
-      .subscribe(status => { if(status==="SUBSCRIBED") refresh(); });
-    bindRefreshLifecycle(supabase,channel,refresh);
+    const channels = createStudentMaterialsRealtimeChannels(supabase, {
+      studioId: context.studioId,
+      studentId: context.studentId,
+      onRefresh: refresh,
+      onDisconnected: ({ status }) => console.warn("Unread materials realtime sync interrupted", { status })
+    });
+    bindRefreshLifecycle(supabase,channels,refresh);
     await refresh();
   }).catch(() => { failed = true;render(); });
 }
