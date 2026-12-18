@@ -84,9 +84,16 @@ for (const file of pages) {
             const css=getComputedStyle(document.querySelector(selector),pseudo);
             return {selector,pseudo,content:css.content,position:css.position,width:css.width,left:css.left,right:css.right,transform:css.transform};
           })).filter(item=>item.content!=='none' && item.content!=='normal');
-          return { overflowCandidates, pseudoOverflow, clippedRevenue, viewport:v, mainRight:r?.right, mainWidth:r?.width,
+          const metrics = ['html','body','.app-shell','.teacher-app-shell','.main-area','.topbar','.topbar-actions','.mobile-menu','.sidebar','.revenue-page-content','.payment-log-page'].map(selector => {
+            const el=document.querySelector(selector); if(!el) return {selector,missing:true};
+            const rect=el.getBoundingClientRect(), css=getComputedStyle(el);
+            return {selector,rect:{x:Math.round(rect.x*10)/10,right:Math.round(rect.right*10)/10,width:Math.round(rect.width*10)/10},
+              clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,offsetWidth:el.offsetWidth,
+              position:css.position,display:css.display,transform:css.transform,overflowX:css.overflowX,minWidth:css.minWidth,width:css.width};
+          });
+          return { overflowCandidates, pseudoOverflow, clippedRevenue, metrics, viewport:v, mainRight:r?.right, mainWidth:r?.width,
             sidebarOverflow:sidebar && getComputedStyle(sidebar).overflowY,
-            pageWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth };
+            pageWidth:document.documentElement.scrollWidth,htmlClientWidth:document.documentElement.clientWidth,bodyWidth:document.body.scrollWidth };
         });
         if (geometry.mainRight !== undefined) {
           expect(geometry.mainRight, `${lang} ${size.width} ${theme} main boundary`).toBeLessThanOrEqual(geometry.viewport+2);
