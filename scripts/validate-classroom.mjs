@@ -72,6 +72,42 @@ for (const file of htmlFiles) {
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<style\b[\s\S]*?<\/style>/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '');
+
+  if (path.basename(file) !== 'lesson-native-prototype.html') {
+    const nonTranslatable = new Set([
+      'NO', 'Norsk', 'English', 'Українська', 'Русский', 'MELODY VOICE',
+      'MELODY VOICE CLASSROOM', 'MELODY VOICE · CLASSROOM',
+      'MELODY VOICE · TEACHER STUDIO', 'MELODY VOICE · STUDENT ACCESS',
+      'MELODY VOICE · STUDENT PROFILE', 'MELODY VOICE SESSION',
+      'MELODY VOICE / 01', 'TEACHER STUDIO / 01', 'TEACHER STUDIO · LIVE',
+      'OSLO', 'OSLO · ONLINE STUDIO', '© MELODY VOICE CLASSROOM',
+      'MY CLASSROOM', 'DIGITAL STUDIO', 'NATIVE VIDEO · CUSTOM UI',
+      'Teacher Studio', 'Studio Pro', 'Starter', 'Teacher plan', 'LIVE',
+      'MIDI', 'PDF', 'Vipps', 'Instagram', 'Facebook', 'Supabase:',
+      'Netlify:', '8x8 JaaS:', 'Resend:', 'Datatilsynet',
+      'melodyvoice.no@mail.com', 'Europe/Oslo (CET/CEST)', 'Europe/Kyiv',
+      'UTC', '⌘ K', 'MIN', '0 PDF', '0 kr', 'C1', 'C2', 'C3', 'C4',
+      'C5', 'C6', 'C7', 'C4 – B5'
+    ]);
+    const visibleText = [...markup.matchAll(/>([^<>]+)</g)]
+      .map(match => match[1]
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/\\s+/g, ' ')
+        .trim())
+      .filter(value => value.length > 1 && !/^[\\d\\s.,:;!?…/()\\-–—+%]+$/.test(value) && !nonTranslatable.has(value));
+    for (const language of ['uk', 'ru', 'en']) {
+      const missing = [...new Set(visibleText.filter(value => !localeKeys[language].has(value)))];
+      if (missing.length) {
+        errors.push(`${path.relative(ROOT, file)}: visible ${language} text is not translated: ${missing.join(' | ')}`);
+      }
+    }
+  }
+
   const ids = [...markup.matchAll(/\bid=["']([^"']+)["']/gi)].map(match => match[1]);
   const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
   if (duplicates.length) errors.push(`${path.relative(ROOT, file)}: duplicate HTML IDs: ${duplicates.join(', ')}`);
