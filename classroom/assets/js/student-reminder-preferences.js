@@ -1,6 +1,7 @@
 import {supabase} from "./core/supabase-client.js";
 import {getStudentContext} from "./student-auth-context.js?v=20261218-membership1";
 const $=id=>document.getElementById(id);
+(()=>{
 const enabled=$("lessonReminderEnabled"),minutes=$("lessonReminderMinutes"),status=$("lessonReminderStatus");
 // The reminder module is shared by student-facing shells; pages without the
 // reminder controls must not throw during module initialization.
@@ -39,3 +40,4 @@ async function save(){
 enabled.addEventListener("change",save);minutes.addEventListener("change",save);
 window.addEventListener("classroom-language-change",render);
 render();void init();
+})();
