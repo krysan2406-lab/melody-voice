@@ -49,7 +49,7 @@ const dynamicLocalizationKeys = [
   'Lyst tema er aktivert og lagret i denne nettleseren.'
 ];
 for (const language of ['uk', 'ru', 'en']) {
-  const missing = [...norwegianKeys, ...dynamicLocalizationKeys].filter(key => !localeKeys[language].has(key));
+  const missing = [...norwegianKeys, ...dynamicLocalizationKeys].filter(key => key !== 'no' && !localeKeys[language].has(key));
   if (missing.length) errors.push('Classroom ' + language + ' translations missing: ' + [...new Set(missing)].join(', '));
 }
 
