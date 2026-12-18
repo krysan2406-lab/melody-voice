@@ -1,7 +1,7 @@
 import { supabase } from "./core/supabase-client.js";
 import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261218-realtime1";
 
-import { createFairTimeSession, formatFairTime } from "./core/fair-time.js?v=20261217-fair-time1";
+import { createFairTimeSession, formatFairTime } from "./core/fair-time.js?v=20261218-fair2";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
