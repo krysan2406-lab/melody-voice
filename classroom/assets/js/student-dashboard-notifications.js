@@ -1,4 +1,5 @@
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
+import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
 
@@ -149,12 +150,10 @@ function subscribe() {
       table: "student_notifications",
       filter: "student_profile_id=eq." + state.context.studentId
     }, () => loadNotifications())
-    .subscribe((status) => {
-      if (status === "SUBSCRIBED") loadNotifications();
-      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-        console.warn("Student lesson notification sync interrupted");
-      }
-    });
+    .subscribe(createRealtimeStatusHandler({
+      onConnected: () => loadNotifications().catch(error => console.warn("Student notification reconnect refresh failed", { message: error?.message })),
+      onDisconnected: ({ status }) => console.warn("Student lesson notification sync interrupted", { status })
+    }));
 }
 
 async function init() {
@@ -165,7 +164,10 @@ async function init() {
     if (!state.context) return;
     await loadNotifications();
     subscribe();
-    bindRefreshLifecycle(supabase, state.channel, loadNotifications);
+    bindRefreshLifecycle(supabase, state.channel, loadNotifications, {
+      onOffline: () => console.warn("Student notification sync paused: browser offline"),
+      onOnline: () => console.info("Student notification sync resuming after network recovery")
+    });
   } catch (error) {
     console.error("Student notifications initialization failed", {
       message: error?.message || "Unknown error", code: error?.code || null
