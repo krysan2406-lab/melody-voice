@@ -77,7 +77,7 @@ export function applyStudentIdentity(context) {
     node.textContent = studioName;
   });
 
-  document.querySelectorAll("[data-student-email]").forEach((node) => {
+  document.querySelectorAll("[data-student-email]:not(body)").forEach((node) => {
     node.textContent = email;
   });
 
