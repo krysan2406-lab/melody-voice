@@ -6,6 +6,7 @@ import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLi
 import { createWorkspaceLayoutSync } from "./core/workspace-layout-sync.js?v=20261217-layout-sync2";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
+import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { createMaterialId, makeMaterialStoragePath, inspectMaterialFile, uploadMaterialFile, downloadMaterialFile, formatMaterialSize, materialTypeLabel, materialIcon, explainMaterialError } from "./classroom-materials-common.js";
 import { resolveLessonVideoEmbed } from "./resource-embed.js?v=20261217-room-beta1";
 
@@ -735,55 +736,57 @@ async function connectWorkspaceChannel() {
       resolve(false);
     }, 12000);
 
-    channel.subscribe((status, error) => {
+    channel.subscribe(createRealtimeStatusHandler({
+      onConnected: () => {
       if (state.destroyed || state.channel !== channel) { window.clearTimeout(fallback); if (!settled) { settled=true; resolve(false); } return; }
-      if (status === "SUBSCRIBED") {
-        state.rateLimiter.reset();
-        state.connected = true;
-        state.channelStatus = status;
-        window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
-          detail: { connected: true, status }
-        }));
-        loadAvailableMaterials().catch((error) => {
-          console.warn("Lesson material refresh after realtime connection failed", { message: error?.message || "Unknown error" });
-        });
-        // One presence update per subscription. Rapid layout changes use Broadcast only.
-        layoutSync?.resume();
-        trackWorkspacePresence()
-          .then(async () => {
-            reconcileWorkspacePresence();
-            await requestPianoState();
-            await sendPianoState();
-            if (state.pdf && state.activePdfMaterial) await loadPageStrokes();
-            await broadcast("youtube-state-request", { userId: state.userId, role: state.role });
-          })
-          .catch((presenceError) => {
-            console.warn("Lesson presence could not be published", {
-              message: presenceError?.message || "Unknown error"
-            });
-            setStatus("Sanntid er tilkoblet, men tilstedeværelsesstatus kunne ikke synkroniseres.", "warning");
+      state.rateLimiter.reset();
+      state.connected = true;
+      state.channelStatus = "SUBSCRIBED";
+      window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
+        detail: { connected: true, status: state.channelStatus }
+      }));
+      loadAvailableMaterials().catch((error) => {
+        console.warn("Lesson material refresh after realtime connection failed", { message: error?.message || "Unknown error" });
+      });
+      // One presence update per subscription. Rapid layout changes use Broadcast only.
+      layoutSync?.resume();
+      trackWorkspacePresence()
+        .then(async () => {
+          reconcileWorkspacePresence();
+          await requestPianoState();
+          await sendPianoState();
+          if (state.pdf && state.activePdfMaterial) await loadPageStrokes();
+          await broadcast("youtube-state-request", { userId: state.userId, role: state.role });
+        })
+        .catch((presenceError) => {
+          console.warn("Lesson presence could not be published", {
+            message: presenceError?.message || "Unknown error"
           });
-        if (!settled) {
-          settled = true;
-          window.clearTimeout(fallback);
-          resolve(true);
-        }
-      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-        state.connected = false;
-        state.channelStatus = status;
-        layoutSync?.pause();
-        window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
-          detail: { connected: false, status }
-        }));
-        clearAllRemoteWorkspaceState();
-        setStatus(error?.message || "Mistet sanntidstilkoblingen.", "warning");
-        if (!settled) {
-          settled = true;
-          window.clearTimeout(fallback);
-          resolve(false);
-        }
+          setStatus("Sanntid er tilkoblet, men tilstedeværelsesstatus kunne ikke synkroniseres.", "warning");
+        });
+      if (!settled) {
+        settled = true;
+        window.clearTimeout(fallback);
+        resolve(true);
       }
-    });
+      },
+      onDisconnected: ({ status, error }) => {
+      if (state.destroyed || state.channel !== channel) { window.clearTimeout(fallback); if (!settled) { settled=true; resolve(false); } return; }
+      state.connected = false;
+      state.channelStatus = status;
+      layoutSync?.pause();
+      window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
+        detail: { connected: false, status }
+      }));
+      clearAllRemoteWorkspaceState();
+      setStatus(error?.message || "Mistet sanntidstilkoblingen.", "warning");
+      if (!settled) {
+        settled = true;
+        window.clearTimeout(fallback);
+        resolve(false);
+      }
+      }
+    }));;
   });
 }
 
