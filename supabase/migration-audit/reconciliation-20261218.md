@@ -84,10 +84,10 @@ The issue was fixed with the new migration:
 
 Updated reconciliation counts:
 
-- Repository SQL migration files: **59**.
-- Applied Supabase migration versions: **57**.
+- Repository SQL migration files: **60**.
+- Applied Supabase migration versions: **58**.
 - The two previously identified ledger gaps remain unaltered; no blind replay or ledger repair was performed.
-- The historical manifest still has 47 records and is intentionally retained as a dated audit artifact, not rewritten without a full hash reconciliation. It now predates ten applied versions.
+- The historical manifest still has 47 records and is intentionally retained as a dated audit artifact, not rewritten without a full hash reconciliation. It now predates eleven applied versions.
 
 Additional live security checks after the fix:
 
@@ -106,3 +106,12 @@ The second migration applied during this audit was:
 - Repository file: `supabase/migrations/20261218102136_consolidate_overlapping_select_policies.sql`
 - Applied Supabase migration version: `20261218102136`
 - Both SELECT policy pairs were consolidated using equivalent OR predicates; the advisor was re-run and returned no performance findings.
+
+
+A final privacy hardening migration was also applied:
+
+- Repository file: `supabase/migrations/20261218103354_remove_legacy_public_teacher_note.sql`
+- Applied Supabase migration version: `20261218103354`
+- The legacy `public.lessons.teacher_note` column was constrained to the empty string, had no non-empty values, and was not referenced by active Classroom client code or database functions/views.
+- The column and its legacy constraint were removed from the Realtime-published `lessons` table, eliminating an unnecessary authenticated read surface. Future teacher-only notes must use a private table and a teacher-authorized RPC.
+- The live schema was checked after application: the column no longer exists.
