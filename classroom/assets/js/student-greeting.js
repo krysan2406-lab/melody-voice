@@ -1,4 +1,4 @@
-import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
+import { getStudentContext } from "./student-auth-context.js?v=20261218-bodyemailfix1";
 
 // Keep the same time-of-day boundaries as the teacher dashboard:
 // night 22–05, morning 05–11, day 11–17, evening 17–22.
