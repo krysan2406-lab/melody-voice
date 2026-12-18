@@ -422,3 +422,61 @@
     overflow-wrap:anywhere;
   }
 }
+
+
+/* Student pages: keep translated headings and supporting copy inside the
+   mobile content track without clipping or shrinking the calendar itself. */
+@media (max-width:720px) {
+  .app-shell .student-materials-page {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .app-shell .student-materials-page .student-library-heading {
+    display:flex;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .app-shell .student-materials-page .student-library-heading h1 {
+    min-width:0;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+  .app-shell .student-materials-page .student-library-heading button {
+    min-width:0;
+    max-width:100%;
+    white-space:normal;
+  }
+  .app-shell .student-materials-page .student-library-meta,
+  .app-shell .student-materials-page .student-library-meta > * ,
+  .app-shell .student-materials-page .student-material-empty,
+  .app-shell .student-materials-page .student-material-empty p {
+    min-width:0;
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  .app-shell .student-calendar-page .student-calendar-page-heading,
+  .app-shell .student-calendar-page .student-calendar-page-heading > div {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .app-shell .student-calendar-page .student-calendar-page-heading h1,
+  .app-shell .student-calendar-page .student-calendar-page-heading p {
+    min-width:0;
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+  .app-shell .student-calendar-page .student-calendar-full {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+}
