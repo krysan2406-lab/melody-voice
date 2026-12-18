@@ -246,6 +246,7 @@ test('Fair Time pauses outside the server window and schedules one retry at the 
   let currentTime = Date.parse('2026-12-18T10:00:00.000Z');
   const lessonStartsAt = new Date(currentTime + 30 * 60 * 1000).toISOString();
   const actions = [];
+  const statuses = [];
   let nextId = 0;
   const intervals = new Map();
   const timeouts = new Map();
@@ -262,6 +263,7 @@ test('Fair Time pauses outside the server window and schedules one retry at the 
   };
   const session = createFairTimeSession({
     client, lessonId: 'lesson-1', lessonStartsAt,
+    onStatus: status => statuses.push(status),
     makeId: () => 'connection-1',
     now: () => currentTime,
     schedule, cancel, scheduleTimeout, cancelTimeout
@@ -270,6 +272,7 @@ test('Fair Time pauses outside the server window and schedules one retry at the 
   session.start();
   for (let i = 0; i < 10; i++) await Promise.resolve();
   assert.deepEqual(actions, ['join']);
+  assert.ok(statuses.includes('scheduled'));
   assert.equal(intervals.size, 0);
   assert.equal(timeouts.size, 1);
   const [retryId, retry] = [...timeouts.entries()][0];
