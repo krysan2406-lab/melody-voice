@@ -472,8 +472,8 @@ begin
     ('policy|public.classroom_materials.classroom_materials_select_staff_or_student|SELECT'),
     ('policy|public.classroom_materials.classroom_materials_update_staff|UPDATE'),
     ('policy|public.classroom_messages.classroom_messages_insert_participants|INSERT'),
-    ('policy|public.classroom_messages.classroom_messages_select_participants|SELECT'),
-    ('policy|public.classroom_messages.classroom_messages_select_staff_history|SELECT'),
+
+
     ('policy|public.classroom_messages.classroom_messages_update_recipients|UPDATE'),
     ('policy|public.lesson_history.lesson_history_select_staff_or_student|SELECT'),
     ('policy|public.lesson_package_ledger.lesson_package_ledger_select_staff_or_student|SELECT'),
@@ -500,8 +500,8 @@ begin
     ('policy|public.student_profiles.student_profiles_insert_staff|INSERT'),
     ('policy|public.student_profiles.student_profiles_select_self_or_staff|SELECT'),
     ('policy|public.student_profiles.student_profiles_update_staff|UPDATE'),
-    ('policy|public.studio_members.studio_members_select_self_or_owner|SELECT'),
-    ('policy|public.studio_members.studio_members_select_student_staff|SELECT'),
+
+
     ('policy|public.studios.studios_select_members|SELECT'),
     ('policy|storage.objects.classroom_material_storage_delete|DELETE'),
     ('policy|storage.objects.classroom_material_storage_insert|INSERT'),
@@ -689,6 +689,8 @@ begin
     ('table|public.lesson_time_records|rls=true'),
     ('trigger|public.lessons.fair_time_guard_lesson'),
     ('trigger|public.lessons.fair_time_settle_lesson'),
+    ('policy|public.classroom_messages.classroom_messages_select_access|SELECT'),
+    ('policy|public.studio_members.studio_members_select_access|SELECT'),
   ), drift as (
     select 'missing: '||signature as detail from (select signature from expected except select signature from signatures) missing
     union all
@@ -698,4 +700,4 @@ begin
   if differences is not null then raise exception 'Replay schema drift:%', E'\n'||differences; end if;
 end
 $parity$;
-select '669 catalog signatures match the 2026-12-18 replay snapshot' as result;
+select '667 catalog signatures match the 2026-12-18 replay snapshot' as result;
