@@ -4233,6 +4233,67 @@
     "Jeg forstår · fortsett i test":"Понимаю · продолжить в тестовом режиме","Arkivert":"Архивный"
   });
 
+
+  Object.assign(dictionaries.uk, {
+    "Betalingsoversikt":"Облік оплат","BETALINGSOVERSIKT":"ОБЛІК ОПЛАТ",
+    "TEACHER STUDIO · PERSONAL RECORDS":"TEACHER STUDIO · ОСОБИСТІ ЗАПИСИ",
+    "＋ Registrer betaling":"＋ Додати оплату","DIN REGISTRERING":"ВАШІ ЗАПИСИ","Handlinger":"Дії",
+    "PAYMENT LOG":"ЖУРНАЛ ОПЛАТ","TEACHER PAYMENT LOG":"ЖУРНАЛ ОПЛАТ TEACHER",
+    "Registrer informasjonen slik du selv kjenner den. Melody Voice kontrollerer ikke transaksjonen.":"Вносьте інформацію відповідно до власних даних. Melody Voice не перевіряє транзакції.",
+    "MELODY VOICE · UTVIKLINGSVERSJON":"MELODY VOICE · ТЕСТОВА ВЕРСІЯ",
+    "Tilbake":"Назад","(valgfritt)":"(необов'язково)","NOK":"NOK","EUR":"EUR","USD":"USD","GBP":"GBP","SEK":"SEK","DKK":"DKK","UAH":"UAH"
+  });
+  Object.assign(dictionaries.ru, {
+    "Betalingsoversikt":"Журнал оплат","BETALINGSOVERSIKT":"ЖУРНАЛ ОПЛАТ",
+    "TEACHER STUDIO · PERSONAL RECORDS":"TEACHER STUDIO · ЛИЧНЫЕ ЗАПИСИ",
+    "＋ Registrer betaling":"＋ Добавить оплату","DIN REGISTRERING":"ВАШИ ЗАПИСИ","Handlinger":"Действия",
+    "PAYMENT LOG":"ЖУРНАЛ ОПЛАТ","TEACHER PAYMENT LOG":"ЖУРНАЛ ОПЛАТ TEACHER",
+    "Registrer informasjonen slik du selv kjenner den. Melody Voice kontrollerer ikke transaksjonen.":"Вносите сведения в соответствии с имеющейся у вас информацией. Melody Voice не проверяет транзакции.",
+    "MELODY VOICE · UTVIKLINGSVERSJON":"MELODY VOICE · ТЕСТОВАЯ ВЕРСИЯ",
+    "Tilbake":"Назад","(valgfritt)":"(необязательно)","NOK":"NOK","EUR":"EUR","USD":"USD","GBP":"GBP","SEK":"SEK","DKK":"DKK","UAH":"UAH"
+  });
+  Object.assign(dictionaries.en, {
+    "Inntekter":"Payment log","INNTEKTER":"PAYMENT LOG","Betalingsoversikt":"Payment log","BETALINGSOVERSIKT":"PAYMENT LOG",
+    "Betalingsoversikt | Melody Voice Classroom":"Payment log | Melody Voice Classroom",
+    "TEACHER STUDIO · PERSONAL RECORDS":"TEACHER STUDIO · PERSONAL RECORDS",
+    "＋ Registrer betaling":"＋ Record payment","DIN REGISTRERING":"YOUR RECORDS","Handlinger":"Actions",
+    "PAYMENT LOG":"PAYMENT LOG","TEACHER PAYMENT LOG":"TEACHER PAYMENT LOG",
+    "Registrer betaling":"Record payment","Registrer mottatt betaling":"Record received payment","Rediger registrering":"Edit record","Rediger":"Edit","Annuller":"Void",
+    "Registrer betalinger du selv har mottatt fra elevene dine. Alle beløp og opplysninger er lagt inn av deg og kontrolleres ikke av Melody Voice.":"Record payments you say you have received from your students. You enter all amounts and details; Melody Voice does not verify them.",
+    "Kun egenregistrerte opplysninger":"Teacher-entered information only",
+    "Melody Voice mottar eller verifiserer ikke betalinger fra elevene dine. Summene nedenfor viser bare det du har registrert, og er ikke bekreftede banktransaksjoner eller et offisielt regnskap.":"Melody Voice does not receive or verify payments from your students. The amounts below show only what you have entered and are not verified bank transactions or official accounts.",
+    "REGISTRERTE BELØP":"RECORDED AMOUNTS","ANTALL REGISTRERINGER":"NUMBER OF RECORDS",
+    "Basert på dine aktive registreringer":"Based on your active records","Ekskluderer annullerte poster":"Excludes voided records",
+    "Kun aktive registreringer, gruppert per valuta":"Active records only, grouped by currency","Registrert av deg · ikke verifisert av Melody Voice":"Entered by you · not verified by Melody Voice",
+    "Betalingshistorikk":"Payment history","Velg periode, elev eller søk i dine egne registreringer.":"Choose a period or student, or search your own records.",
+    "Søk etter elev eller notat":"Search student or note","Filtrer etter elev":"Filter by student","Velg periode":"Choose period",
+    "Denne måneden":"This month","Siste 3 måneder":"Last 3 months","Siste 12 måneder":"Last 12 months","Hele perioden":"All time",
+    "DATO":"DATE","ELEV":"STUDENT","BETALINGSMÅTE":"PAYMENT METHOD","NOTAT":"NOTE","REGISTRERT BELØP":"RECORDED AMOUNT","STATUS":"STATUS",
+    "Registrert av deg":"Entered by you","Annullert":"Voided","Ingen handlinger":"No actions","Ingen registreringer i den valgte perioden.":"No records in the selected period.",
+    "Elev":"Student","Velg elev":"Choose student","Beløp":"Amount","Valuta":"Currency","Dato for mottak":"Date received",
+    "Betalingsmåte":"Payment method","Ikke spesifisert":"Unspecified","Bankoverføring":"Bank transfer","Kontant":"Cash",
+    "Kort / annen betalingstjeneste":"Card / other payment service","Annet":"Other","Notat":"Note",
+    "Kort intern merknad. Ikke skriv kort- eller bankopplysninger.":"Short internal note. Do not enter card or bank details.",
+    "Lagre registrering":"Save record","Lagre endringer":"Save changes","Avbryt":"Cancel","Lukk":"Close",
+    "Velg en elev fra studioet ditt.":"Choose a student from your studio.","Beløpet må være større enn null.":"Amount must be greater than zero.",
+    "Kontroller valuta, dato, betalingsmåte og notat.":"Check currency, date, payment method and note.",
+    "Kunne ikke lagre registreringen.":"Could not save the record.","Hvorfor skal registreringen annulleres? Skriv en kort begrunnelse.":"Why should this record be voided? Enter a short reason.",
+    "Skriv en kort begrunnelse på opptil 500 tegn.":"Enter a short reason of up to 500 characters.","Kunne ikke annullere registreringen.":"Could not void the record.",
+    "Kunne ikke laste betalingsoversikten. Kontroller tilgangen din og prøv igjen.":"Could not load the payment log. Check your access and try again.",
+    "Før du bruker betalingsoversikten":"Before using the payment log","Juridisk gjennomgang gjenstår":"Legal review is still pending",
+    "Dette er en testversjon av vilkårene. Ikke legg inn reelle elev- eller betalingsopplysninger før endelige vilkår, personverntekst og databehandleravtale er godkjent.":"These are draft terms for testing. Do not enter real student or payment information until the final terms, privacy notice and data processing agreement have been approved.",
+    "Betalingsoversikten er et valgfritt verktøy for dine egne notater. Du registrerer selv beløp, dato, betalingsmåte og elev.":"The payment log is an optional tool for your own notes. You enter the amount, date, payment method and student.",
+    "Melody Voice mottar, behandler eller verifiserer ikke betalingene mellom deg og elevene dine. En registrering viser bare informasjonen du har lagt inn, og er ikke bevis på at penger er mottatt.":"Melody Voice does not receive, process or verify payments between you and your students. A record only displays information you entered and is not proof that money was received.",
+    "Du er ansvarlig for at opplysningene du legger inn er riktige, for å korrigere feil og for egne avtaler, innkreving, refusjoner, fakturaer, skatt og bokføring. Funksjonen er ikke et regnskaps- eller faktureringssystem.":"You are responsible for the accuracy of your entries, correcting errors, your own agreements, collections, refunds, invoices, taxes and bookkeeping. This feature is not an accounting or invoicing system.",
+    "Du må bare registrere personopplysninger du har lovlig grunnlag for å behandle, informere elevene der det kreves og ikke legge inn kortdata, bankinnloggingsinformasjon eller unødvendige sensitive opplysninger.":"Only enter personal data you have a lawful basis to process, inform students where required, and do not enter card data, banking credentials or unnecessary sensitive information.",
+    "Disse vilkårene begrenser ikke plikter eller ansvar som Melody Voice ikke lovlig kan fraskrive seg, herunder egne plikter til informasjonssikkerhet og personvern.":"These terms do not limit duties or liability that Melody Voice cannot lawfully exclude, including its own information security and privacy obligations.",
+    "Jeg forstår at dette er mine egne registreringer, at Melody Voice ikke kontrollerer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn.":"I understand these are my own records, Melody Voice does not verify the payments, and I am responsible for the information I enter.",
+    "Jeg forstår · fortsett i test":"I understand · continue in test mode","Arkivert":"Archived",
+    "MELODY VOICE · UTVIKLINGSVERSJON":"MELODY VOICE · DEVELOPMENT VERSION",
+    "Tilbake":"Back","(valgfritt)":"(optional)","NOK":"NOK","EUR":"EUR","USD":"USD","GBP":"GBP","SEK":"SEK","DKK":"DKK","UAH":"UAH",
+    "Registrer informasjonen slik du selv kjenner den. Melody Voice kontrollerer ikke transaksjonen.":"Enter information based on what you know. Melody Voice does not verify the transaction."
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
