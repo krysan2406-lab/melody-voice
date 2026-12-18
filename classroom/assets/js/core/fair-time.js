@@ -82,6 +82,7 @@ export function createFairTimeSession({
     // The server accepts heartbeats only from 15 minutes before the lesson
     // until 4 hours after its scheduled start. Wait once for that boundary.
     if(current<opensAt){
+      onStatus("scheduled");
       retryTimer=scheduleTimeout(()=>{
         retryTimer=null;
         if(stopped||epoch!==generation)return;
