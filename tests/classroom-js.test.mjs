@@ -318,3 +318,43 @@ test('Fair Time does not retry or send leave after the allowed window has ended'
   assert.equal(timeouts.size, 0);
   assert.equal(intervals.size, 0);
 });
+
+
+test('Fair Time does not send a leave request when an active session expires outside the server window', async () => {
+  let calls = 0;
+  let nextId = 0;
+  const intervals = new Map();
+  const timeouts = new Map();
+  const schedule = (fn, ms) => { const id = ++nextId; intervals.set(id, { fn, ms }); return id; };
+  const cancel = id => intervals.delete(id);
+  const scheduleTimeout = (fn, ms) => { const id = ++nextId; timeouts.set(id, { fn, ms }); return id; };
+  const cancelTimeout = id => timeouts.delete(id);
+  const client = {
+    rpc: async (_name, args) => {
+      calls++;
+      if (args.p_action === 'join') return { data: { actual_ms: 0, planned_ms: 3600000, both_active: false }, error: null };
+      return { data: null, error: { code: '23514', message: 'FAIR_TIME_OUTSIDE_WINDOW' } };
+    }
+  };
+  const session = createFairTimeSession({
+    client,
+    lessonId: 'lesson-3',
+    lessonStartsAt: '2026-12-18T10:00:00.000Z',
+    makeId: () => 'connection-3',
+    now: () => Date.parse('2026-12-18T15:00:00.000Z'),
+    schedule, cancel, scheduleTimeout, cancelTimeout
+  });
+
+  session.start();
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  assert.equal(calls, 1);
+  const heartbeat = [...intervals.values()][0];
+  heartbeat.fn();
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  assert.equal(calls, 2);
+  assert.equal(intervals.size, 0);
+  assert.equal(timeouts.size, 0);
+
+  await session.stop();
+  assert.equal(calls, 2);
+});
