@@ -877,6 +877,7 @@ begin
     ('constraint|public.teacher_payment_records.teacher_payment_records_voided_by_fkey|f'),
     ('function|private.audit_teacher_payment_record()|definer=true'),
     ('function|private.guard_teacher_payment_record()|definer=false'),
+    ('function|private.guard_teacher_payment_log_acceptance()|definer=false'),
     ('index|public.student_profiles.student_profiles_id_studio_key'),
     ('index|public.teacher_payment_log_acceptances.teacher_payment_log_acceptances_pkey'),
     ('index|public.teacher_payment_log_acceptances.teacher_payment_log_acceptances_user_idx'),
@@ -897,6 +898,7 @@ begin
     ('table|public.teacher_payment_record_events|rls=true'),
     ('table|public.teacher_payment_records|rls=true'),
     ('trigger|public.teacher_payment_records.teacher_payment_records_audit'),
+    ('trigger|public.teacher_payment_log_acceptances.teacher_payment_log_acceptances_guard'),
     ('trigger|public.teacher_payment_records.teacher_payment_records_guard')
   ), drift as (
     select 'missing: '||signature as detail from (select signature from expected except select signature from signatures) missing
@@ -907,4 +909,4 @@ begin
   if differences is not null then raise exception 'Replay schema drift:%', E'\n'||differences; end if;
 end
 $parity$;
-select '740 catalog signatures match the 2026-12-18 replay snapshot' as result;
+select '742 catalog signatures match the 2026-12-18 replay snapshot' as result;
