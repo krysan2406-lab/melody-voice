@@ -64,16 +64,24 @@ test("both material libraries validate stored URLs before producing links",()=>{
     assert.ok(!source.includes('href="${esc(item.external_url)}"'));
   }
 });
-test("Classroom scoped security headers enforce baseline and stage strict script policy",()=>{
+test("Classroom CSP enforces safe style/font rules while staging script and network policy",()=>{
   const h=readFileSync(new URL("../_headers",import.meta.url),"utf8");
   assert.match(h,/^\/classroom\/\*/m);
   assert.match(h,/X-Content-Type-Options: nosniff/);
   assert.match(h,/X-Frame-Options: DENY/);
-  assert.match(h,/Content-Security-Policy: object-src 'none'; base-uri 'self'; frame-ancestors 'none'/);
+  const enforced=h.split("\n").filter(l=>l.includes("Content-Security-Policy:")&&!l.includes("Report-Only"));
+  assert.equal(enforced.length,2);
+  const classroomPolicy=enforced.find(l=>l.includes("style-src"));
+  assert.ok(classroomPolicy);
+  assert.match(classroomPolicy,/object-src 'none'; base-uri 'self'; frame-ancestors 'none'/);
+  assert.match(classroomPolicy,/script-src-attr 'none'/);
+  assert.match(classroomPolicy,/style-src 'self' 'unsafe-inline' https:\/\/fonts\.googleapis\.com/);
+  assert.match(classroomPolicy,/font-src 'self' https:\/\/fonts\.gstatic\.com data:/);
+  assert.doesNotMatch(classroomPolicy,/script-src 'self'/);
   const report=h.split("\n").find(l=>l.includes("Content-Security-Policy-Report-Only:"));
   assert.ok(report);assert.match(report,/script-src-attr 'none'/);
   assert.doesNotMatch(report.match(/script-src [^;]+/)[0],/unsafe-inline|unsafe-eval|https:\s/);
-  assert.match(report,/wss:\/\/ljnxozzpbbrtwhthjsdi\.supabase\.co/);
+  assert.match(report,/connect-src [^;]*wss:\/\/ljnxozzpbbrtwhthjsdi\.supabase\.co/);
 });
 
 test("both PDF readers disable PDF.js code evaluation and XFA rendering",()=>{
