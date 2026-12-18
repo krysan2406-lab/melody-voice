@@ -690,7 +690,7 @@ begin
     ('trigger|public.lessons.fair_time_guard_lesson'),
     ('trigger|public.lessons.fair_time_settle_lesson'),
     ('policy|public.classroom_messages.classroom_messages_select_access|SELECT'),
-    ('policy|public.studio_members.studio_members_select_access|SELECT'),
+    ('policy|public.studio_members.studio_members_select_access|SELECT')
   ), drift as (
     select 'missing: '||signature as detail from (select signature from expected except select signature from signatures) missing
     union all
