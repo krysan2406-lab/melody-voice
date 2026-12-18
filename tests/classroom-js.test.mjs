@@ -5,6 +5,7 @@ import { createQueuedRefresh, bindRefreshLifecycle } from '../classroom/assets/j
 import { createRealtimeStatusHandler } from '../classroom/assets/js/core/realtime-status.js';
 import { readMembershipWithRetry } from '../classroom/assets/js/core/membership-verification.js';
 import { createStudentMaterialsRealtimeChannels } from '../classroom/assets/js/student-materials-realtime.js';
+import { createFairTimeSession } from '../classroom/assets/js/core/fair-time.js';
 
 const deferred = () => {
   let resolve, reject;
@@ -238,4 +239,82 @@ test('page lifecycle removes every channel in a grouped subscription on real nav
     if(oldWindow===undefined) delete globalThis.window; else globalThis.window=oldWindow;
     if(oldDocument===undefined) delete globalThis.document; else globalThis.document=oldDocument;
   }
+});
+
+
+test('Fair Time pauses outside the server window and schedules one retry at the opening boundary', async () => {
+  let currentTime = Date.parse('2026-12-18T10:00:00.000Z');
+  const lessonStartsAt = new Date(currentTime + 30 * 60 * 1000).toISOString();
+  const actions = [];
+  let nextId = 0;
+  const intervals = new Map();
+  const timeouts = new Map();
+  const schedule = (fn, ms) => { const id = ++nextId; intervals.set(id, { fn, ms }); return id; };
+  const cancel = id => intervals.delete(id);
+  const scheduleTimeout = (fn, ms) => { const id = ++nextId; timeouts.set(id, { fn, ms }); return id; };
+  const cancelTimeout = id => timeouts.delete(id);
+  const client = {
+    rpc: async (_name, args) => {
+      actions.push(args.p_action);
+      if (actions.length === 1) return { data: null, error: { code: '23514', message: 'FAIR_TIME_OUTSIDE_WINDOW' } };
+      return { data: { actual_ms: 0, planned_ms: 3600000, both_active: false }, error: null };
+    }
+  };
+  const session = createFairTimeSession({
+    client, lessonId: 'lesson-1', lessonStartsAt,
+    makeId: () => 'connection-1',
+    now: () => currentTime,
+    schedule, cancel, scheduleTimeout, cancelTimeout
+  });
+
+  session.start();
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  assert.deepEqual(actions, ['join']);
+  assert.equal(intervals.size, 0);
+  assert.equal(timeouts.size, 1);
+  const retry = [...timeouts.values()][0];
+  assert.equal(retry.ms, 15 * 60 * 1000 + 1500);
+
+  currentTime = Date.parse(lessonStartsAt) - 15 * 60 * 1000 + 1500;
+  retry.fn();
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  assert.deepEqual(actions, ['join', 'join']);
+  assert.equal(intervals.size, 1);
+
+  await session.stop();
+  assert.deepEqual(actions, ['join', 'join', 'leave']);
+  assert.equal(timeouts.size, 0);
+  assert.equal(intervals.size, 0);
+});
+
+test('Fair Time does not retry or send leave after the allowed window has ended', async () => {
+  let calls = 0;
+  let nextId = 0;
+  const intervals = new Map();
+  const timeouts = new Map();
+  const schedule = (fn, ms) => { const id = ++nextId; intervals.set(id, { fn, ms }); return id; };
+  const cancel = id => intervals.delete(id);
+  const scheduleTimeout = (fn, ms) => { const id = ++nextId; timeouts.set(id, { fn, ms }); return id; };
+  const cancelTimeout = id => timeouts.delete(id);
+  const now = Date.parse('2026-12-18T15:00:00.000Z');
+  const client = {
+    rpc: async () => { calls++; return { data: null, error: { code: '23514', message: 'FAIR_TIME_OUTSIDE_WINDOW' } }; }
+  };
+  const session = createFairTimeSession({
+    client,
+    lessonId: 'lesson-2',
+    lessonStartsAt: '2026-12-18T10:00:00.000Z',
+    makeId: () => 'connection-2',
+    now: () => now,
+    schedule, cancel, scheduleTimeout, cancelTimeout
+  });
+
+  session.start();
+  for (let i = 0; i < 10; i++) await Promise.resolve();
+  session.start();
+  await session.stop();
+
+  assert.equal(calls, 1);
+  assert.equal(timeouts.size, 0);
+  assert.equal(intervals.size, 0);
 });
