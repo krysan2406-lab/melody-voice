@@ -14,34 +14,133 @@ export function fairTimeBalances(records){
   }
   return result;
 }
-export function createFairTimeSession({client,lessonId,onUpdate=()=>{},onStatus=()=>{},interval=10000,makeId=()=>crypto.randomUUID(),schedule=setInterval,cancel=clearInterval}){
+
+const errorToken=error=>{
+  const message=[error?.message,error?.details,error?.hint,error?.code].filter(Boolean).join(" ");
+  return message.match(/FAIR_TIME_[A-Z_]+/)?.[0]||"";
+};
+
+export function createFairTimeSession({
+  client,
+  lessonId,
+  onUpdate=()=>{},
+  onStatus=()=>{},
+  interval=10000,
+  makeId=()=>crypto.randomUUID(),
+  schedule=setInterval,
+  cancel=clearInterval,
+  scheduleTimeout=setTimeout,
+  cancelTimeout=clearTimeout,
+  now=Date.now,
+  lessonStartsAt=null
+}){
   const connectionId=makeId();
-  let timer=null, joined=false, stopped=false, inFlight=null, latest=null, generation=0, attempted=false;
+  let timer=null,retryTimer=null,joined=false,hasPresence=false,stopped=false,inFlight=null,latest=null,generation=0;
+  const clearHeartbeat=()=>{
+    if(timer!==null){cancel(timer);timer=null;}
+  };
+  const clearRetry=()=>{
+    if(retryTimer!==null){cancelTimeout(retryTimer);retryTimer=null;}
+  };
   const rpc=async action=>{
     const {data,error}=await client.rpc("fair_time_heartbeat",{p_lesson_id:lessonId,p_connection_id:connectionId,p_action:action});
     if(error)throw error;
-    latest=data;onUpdate(data);
+    latest=data;
+    if(action==="leave")hasPresence=false;
+    else hasPresence=true;
+    onUpdate(data);
     if(action!=="leave")onStatus(data.both_active?"active":"waiting");
     return data;
   };
+  async function resolveLessonStart(){
+    if(lessonStartsAt)return lessonStartsAt;
+    if(typeof client?.from!=="function")return null;
+    const {data,error}=await client.from("lessons").select("starts_at").eq("id",lessonId).maybeSingle();
+    if(error)throw error;
+    return data?.starts_at||null;
+  }
+  async function deferOutsideWindow(epoch){
+    joined=false;
+    clearHeartbeat();
+    onStatus("waiting");
+    let startsAt;
+    try{startsAt=await resolveLessonStart();}
+    catch(error){
+      console.warn("Fair Time could not resolve the lesson start after an outside-window response",error?.message||error);
+      return;
+    }
+    if(stopped||epoch!==generation||!startsAt)return;
+    const start=Date.parse(startsAt);
+    if(!Number.isFinite(start))return;
+    const opensAt=start-15*60*1000;
+    const closesAt=start+4*60*60*1000;
+    const current=now();
+    // The server accepts heartbeats only from 15 minutes before the lesson
+    // until 4 hours after its scheduled start. Wait once for that boundary.
+    if(current<opensAt){
+      retryTimer=scheduleTimeout(()=>{
+        retryTimer=null;
+        if(stopped||epoch!==generation)return;
+        void tick();
+        if(!stopped&&timer===null)timer=schedule(()=>void tick(),interval);
+      },opensAt-current+1500);
+      return;
+    }
+    // A response outside the server window while the local clock says the
+    // lesson is already in-window (or the window has ended) is not transient.
+    onStatus("paused");
+  }
   async function tick(){
-    if(stopped||inFlight)return;
+    if(stopped||inFlight||retryTimer!==null)return;
     const epoch=generation;
-    attempted=true;
     inFlight=(async()=>{
-      try{await rpc(joined?"beat":"join");if(epoch===generation)joined=true;}
-      catch(error){joined=false;onStatus("paused");console.warn("Fair Time connection unavailable",error?.code||error?.message);}
+      try{
+        await rpc(joined?"beat":"join");
+        if(epoch===generation)joined=true;
+      }catch(error){
+        joined=false;
+        const code=errorToken(error);
+        if(code==="FAIR_TIME_OUTSIDE_WINDOW"){
+          await deferOutsideWindow(epoch);
+        }else if(["FAIR_TIME_NOT_ACTIVE","FAIR_TIME_ACCESS_DENIED","FAIR_TIME_BAD_ACTION"].includes(code)){
+          clearHeartbeat();
+          onStatus("paused");
+        }else{
+          onStatus("paused");
+          console.warn("Fair Time connection unavailable",code||error?.message||error);
+        }
+      }
     })();
     try{await inFlight;}finally{inFlight=null;}
   }
   return {
-    start(){if(stopped||timer!==null)return;void tick();timer=schedule(()=>void tick(),interval);},
-    async stop(){if(stopped)return latest;stopped=true;if(timer!==null){cancel(timer);timer=null;}
-      try{if(inFlight)await inFlight;if(attempted)await rpc("leave");}
-      catch(error){onStatus("paused");console.warn("Fair Time leave was not confirmed",error?.code||error?.message);}
+    start(){
+      if(stopped||timer!==null||retryTimer!==null)return;
+      void tick();
+      if(timer===null)timer=schedule(()=>void tick(),interval);
+    },
+    async stop(){
+      if(stopped)return latest;
+      stopped=true;
+      clearHeartbeat();
+      clearRetry();
+      if(inFlight)await inFlight;
+      if(hasPresence){
+        try{await rpc("leave");}
+        catch(error){
+          onStatus("paused");
+          console.warn("Fair Time leave was not confirmed",errorToken(error)||error?.message||error);
+        }
+      }
       return latest;
     },
-    pause(){generation++;if(timer!==null){cancel(timer);timer=null;}joined=false;onStatus("paused");},
+    pause(){
+      generation++;
+      clearHeartbeat();
+      clearRetry();
+      joined=false;
+      onStatus("paused");
+    },
     get latest(){return latest;}
   };
 }
