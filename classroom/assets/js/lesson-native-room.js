@@ -1,7 +1,7 @@
 import { supabase } from "./core/supabase-client.js";
 import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261218-realtime1";
 
-import { createFairTimeSession, formatFairTime } from "./core/fair-time.js?v=20261218-fair2";
+import { createFairTimeSession, formatFairTime } from "./core/fair-time.js?v=20261218-fair3";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
@@ -642,7 +642,7 @@ function registerConferenceEvents(conference) {
         $("room-fair-elapsed").textContent=formatFairTime(result.actual_ms)+" / "+formatFairTime(result.planned_ms);
       },onStatus:status=>{
         $("room-fair-time").dataset.state=status;
-        $("room-fair-status").textContent=({active:"Bekreftet undervisningstid",waiting:"Venter på begge deltakere",paused:"Tidsregistrering på pause"})[status];
+        const labels={no:{active:"Bekreftet undervisningstid",waiting:"Venter på begge deltakere",scheduled:"Venter på startvinduet",paused:"Tidsregistrering på pause"},en:{active:"Confirmed lesson time",waiting:"Waiting for both participants",scheduled:"Waiting for the lesson window",paused:"Time tracking paused"},uk:{active:"Навчальний час підтверджено",waiting:"Очікуємо обох учасників",scheduled:"Очікуємо початку часового вікна",paused:"Облік часу призупинено"},ru:{active:"Учебное время подтверждено",waiting:"Ожидаем обоих участников",scheduled:"Ожидаем начала временного окна",paused:"Учёт времени приостановлен"}};$("room-fair-status").textContent=(labels[document.documentElement.lang]||labels.no)[status]||"";
       }});
       state.fairTime.start();
     }
