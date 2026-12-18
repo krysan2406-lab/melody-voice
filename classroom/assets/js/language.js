@@ -3679,6 +3679,26 @@
     "Tilbake til oversikten": "Back to overview",
   });
 
+  Object.assign(dictionaries.en, {
+    "Undervisning": "Teaching",
+    "Pakker og priser": "Packages and pricing",
+    "Regler og vilkår": "Rules and terms",
+    "Personvern og data": "Privacy and data",
+    "Abonnement": "Subscription",
+    "Studio / virksomhet": "Studio / business",
+    "E-post for henvendelser": "Contact email",
+    "Kort presentasjon": "Short bio",
+    "Undervisningsformat": "Lesson format",
+    "Tidssone": "Time zone",
+    "Nye meldinger": "New messages",
+    "Fargetema": "Color theme",
+    "Ulagrede endringer": "Unsaved changes",
+    "Lagre innstillinger": "Save settings",
+    "Vokal": "Voice",
+    "Piano": "Piano",
+    "Avlyst": "Cancelled",
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
