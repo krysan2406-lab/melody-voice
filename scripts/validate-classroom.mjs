@@ -16,13 +16,13 @@ const ukStart = languageSource.indexOf('"uk": {', noStart);
 const ruStart = languageSource.indexOf('"ru": {', ukStart);
 const firstAssignment = languageSource.indexOf('Object.assign(dictionaries.uk', ruStart);
 function dictionaryKeys(block) {
-  return new Set([...block.matchAll(/^\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*:/gm)].map(match => {
+  return new Set([...block.matchAll(/^\s*"((?:[^"\\]|\\.)*)"\s*:/gm)].map(match => {
     try { return JSON.parse('"'+match[1]+'"'); } catch { return match[1]; }
   }));
 }
 function assignedDictionaryKeys(language) {
   const keys = new Set();
-  const expression = new RegExp('Object\\\\.assign\\\\(dictionaries\\\\.' + language + ',\\\\s*\\\\{', 'g');
+  const expression = new RegExp('Object\\.assign\\(dictionaries\\.' + language + ',\\s*\\{', 'g');
   let match;
   while ((match = expression.exec(languageSource))) {
     const end = languageSource.indexOf('});', expression.lastIndex);
