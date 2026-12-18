@@ -116,3 +116,32 @@ body.modal-open{overflow:hidden}
   .payment-log-welcome h1{max-width:100%;font-size:clamp(30px,9vw,42px);overflow-wrap:anywhere}
   .payment-log-welcome p:not(.eyebrow){max-width:100%;overflow-wrap:anywhere}
 }
+
+
+/* Revenue/payment log mobile containment: preserve table-local scrolling while
+   preventing intrinsic grid/flex widths from expanding the document. */
+@media(max-width:720px){
+  html,body{max-width:100%;overflow-x:clip}
+  .teacher-app-shell,
+  .teacher-app-shell>.main-area,
+  .teacher-app-shell>.main-area>.revenue-page-content,
+  .teacher-app-shell .payment-log-page,
+  .teacher-app-shell .payment-log-welcome,
+  .teacher-app-shell .payment-log-welcome>div,
+  .teacher-app-shell .payment-log-summary,
+  .teacher-app-shell .payment-log-panel,
+  .teacher-app-shell .payment-log-toolbar,
+  .teacher-app-shell .payment-log-table-wrap{
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .teacher-app-shell .payment-log-table-wrap{
+    display:block;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .teacher-app-shell .payment-log-table{width:760px;min-width:760px}
+}
