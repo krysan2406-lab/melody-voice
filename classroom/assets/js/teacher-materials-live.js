@@ -1,5 +1,6 @@
 import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
+import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
@@ -550,12 +551,15 @@ async function initialize() {
     const channel = supabase.channel("teacher-materials:" + state.studioId)
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.studioId }, loadMaterials)
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.studioId }, loadMaterials)
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") loadMaterials();
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.warn("Teacher materials realtime sync interrupted");
-      });
+      .subscribe(createRealtimeStatusHandler({
+        onConnected: () => loadMaterials().catch(error => console.warn("Teacher materials reconnect refresh failed", { message: error?.message })),
+        onDisconnected: ({ status }) => console.warn("Teacher materials realtime sync interrupted", { status })
+      }));
     state.channel = channel;
-    bindRefreshLifecycle(supabase, state.channel, loadMaterials);
+    bindRefreshLifecycle(supabase, state.channel, loadMaterials, {
+      onOffline: () => console.warn("Teacher materials sync paused: browser offline"),
+      onOnline: () => console.info("Teacher materials sync resuming after network recovery")
+    });
   } catch (error) {
     console.error("Teacher materials initialization failed", { message: error?.message || "Unknown error", code: error?.code || null });
     setFeedback(explainMaterialError(error), true);
