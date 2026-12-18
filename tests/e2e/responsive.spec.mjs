@@ -33,6 +33,25 @@ for (const file of pages) {
       await expect(page.locator('html')).toHaveAttribute('lang',lang);
     for (const size of sizes) {
       await page.setViewportSize(size);
+      // WebKit may dispatch MediaQueryList changes after setViewportSize resolves.
+      // Do not measure layout while a student sidebar still has stale desktop state.
+      await expect.poll(() => page.evaluate(() => {
+        const root = document.documentElement;
+        const shell = document.querySelector('.student-app-shell');
+        if (!shell) return 'not-applicable';
+        const desktop = root.clientWidth >= 721;
+        const savedCompact = localStorage.getItem('melodyVoiceStudentSidebarCollapsedV1') === '1';
+        return {
+          expanded: root.classList.contains('student-sidebar-expanded') &&
+            shell.classList.contains('sidebar-is-expanded'),
+          compact: root.classList.contains('student-sidebar-compact') &&
+            shell.classList.contains('sidebar-is-collapsed'),
+          expectedExpanded: desktop && !savedCompact,
+          expectedCompact: desktop && savedCompact
+        };
+      })).toEqual(size.width >= 721
+        ? {expanded:true,compact:false,expectedExpanded:true,expectedCompact:false}
+        : {expanded:false,compact:false,expectedExpanded:false,expectedCompact:false});
       for (const theme of ['light','dark']) {
         await page.locator('html').evaluate((element, theme) => {element.dataset.theme=theme},theme);
         const geometry = await page.evaluate(() => {
@@ -45,13 +64,24 @@ for (const file of pages) {
             const rect=el.getBoundingClientRect();
             return rect.width>0 && rect.height>0 && (el.scrollWidth>el.clientWidth+3 || el.scrollHeight>el.clientHeight+3);
           }).map(el=>el.textContent.trim());
-          const overflowCandidates = document.documentElement.scrollWidth>v+2 ? [...document.querySelectorAll('body *')].filter(el=>{
+          const overflowCandidates = [...document.querySelectorAll('html,body,body *')].filter(el=>{
             const rect=el.getBoundingClientRect(), css=getComputedStyle(el);
-            return rect.width>0 && rect.right>v+2 && css.position!=='fixed' && !el.closest('.sidebar,.students-table-wrap,.teacher-table-wrap,.revenue-table-scroll,.studio-piano-keyboard');
-          }).slice(0,12).map(el=>el.tagName+'.'+String(el.className?.baseVal??el.className).replace(/\s+/g,'.')) : [];
-          return { overflowCandidates, clippedRevenue, viewport:v, mainRight:r?.right, mainWidth:r?.width,
+            const ownOverflow=el.scrollWidth>el.clientWidth+3 && !['auto','scroll','clip','hidden'].includes(css.overflowX);
+            return rect.width>0 && (rect.right>v+2 || ownOverflow) &&
+              !el.closest('.sidebar,.students-table-wrap,.teacher-table-wrap,.revenue-table-scroll,.studio-piano-keyboard');
+          }).slice(0,16).map(el=>{
+            const rect=el.getBoundingClientRect(), css=getComputedStyle(el);
+            return {tag:el.tagName,className:String(el.className?.baseVal??el.className),
+              id:el.id,rect:{x:Math.round(rect.x*10)/10,right:Math.round(rect.right*10)/10,width:Math.round(rect.width*10)/10},
+              clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,overflowX:css.overflowX,position:css.position,minWidth:css.minWidth};
+          });
+          const pseudoOverflow=['html','body'].flatMap(selector=>['::before','::after'].map(pseudo=>{
+            const css=getComputedStyle(document.querySelector(selector),pseudo);
+            return {selector,pseudo,content:css.content,position:css.position,width:css.width,left:css.left,right:css.right,transform:css.transform};
+          })).filter(item=>item.content!=='none' && item.content!=='normal');
+          return { overflowCandidates, pseudoOverflow, clippedRevenue, viewport:v, mainRight:r?.right, mainWidth:r?.width,
             sidebarOverflow:sidebar && getComputedStyle(sidebar).overflowY,
-            pageWidth:document.documentElement.scrollWidth };
+            pageWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth };
         });
         if (geometry.mainRight !== undefined) {
           expect(geometry.mainRight, `${lang} ${size.width} ${theme} main boundary`).toBeLessThanOrEqual(geometry.viewport+2);
@@ -61,7 +91,7 @@ for (const file of pages) {
         expect(geometry.clippedRevenue, `${lang} ${size.width} ${theme} revenue text`).toEqual([]);
         // Public/auth routes and dashboard outer shell must fit the viewport.
         // Instrument and data tables have intentionally local scrolling.
-        expect(geometry.pageWidth, `${lang} ${size.width} ${theme} document width: ${geometry.overflowCandidates.join(", ")}`).toBeLessThanOrEqual(geometry.viewport+2);
+        expect(geometry.pageWidth, `${lang} ${size.width} ${theme} document width: ${JSON.stringify({overflowCandidates:geometry.overflowCandidates,pseudoOverflow:geometry.pseudoOverflow,bodyWidth:geometry.bodyWidth})}`).toBeLessThanOrEqual(geometry.viewport+2);
       }
     }
     }
