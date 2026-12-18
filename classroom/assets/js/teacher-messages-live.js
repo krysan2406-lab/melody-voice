@@ -1,6 +1,7 @@
 import { readPages } from "./core/query-pages.js";
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { supabase } from "./core/supabase-client.js";
+import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 
 const $ = (id) => document.getElementById(id);
 const state = {
@@ -311,15 +312,17 @@ function subscribeToMessages() {
         console.error("Teacher message sync failed", { message: error?.message || "Unknown error" });
       });
     })
-    .subscribe((status) => {
-      if (status === "SUBSCRIBED") {
+    .subscribe(createRealtimeStatusHandler({
+      onConnected: () => {
         setSyncStatus("Synkronisert", true);
         loadMessages().catch(error => console.warn("Message reconnect refresh failed", { message: error?.message }));
+      },
+      onDisconnected: ({ status }) => {
+        setSyncStatus(typeof navigator !== "undefined" && navigator.onLine === false
+          ? "Ingen internettforbindelse" : "Tilkoblingen ble avbrutt · prøver igjen");
+        console.warn("Teacher messages realtime channel interrupted", { status });
       }
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-        setSyncStatus("Tilkoblingen ble avbrutt");
-      }
-    });
+    }));
 }
 
 function bind() {
@@ -359,7 +362,10 @@ async function init() {
     bind();
     await loadMessages();
     subscribeToMessages();
-    bindRefreshLifecycle(supabase, state.channel, loadMessages);
+    bindRefreshLifecycle(supabase, state.channel, loadMessages, {
+      onOffline: () => setSyncStatus("Ingen internettforbindelse"),
+      onOnline: () => setSyncStatus("Gjenoppretter tilkoblingen …")
+    });
   } catch (error) {
     console.error("Teacher messages initialization failed", { message: error?.message || "Unknown error" });
     setSyncStatus("Kunne ikke koble til");
