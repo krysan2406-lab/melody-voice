@@ -1,12 +1,12 @@
 import { escapeHtml } from "./core/security.js";
 import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-roll1";
-import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
+import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime1";
 import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
 import { supabase } from "./core/supabase-client.js";
-import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
+import { getStudentContext } from "./student-auth-context.js?v=20261218-membership1";
 
 const $ = (selector) => document.querySelector(selector);
 const grid = $("#studentCalendarGrid");
