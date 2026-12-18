@@ -1184,14 +1184,36 @@ async function init() {
         $("lessonPackage").value = requestedPackage.id;
       }
     }
-    window.addEventListener("focus", async () => {
+    const refreshCalendarAfterNetworkReturn = async () => {
+      if (document.visibilityState === "hidden") return;
       try {
         await loadCalendarData();
         render();
       } catch (error) {
-        console.error("Calendar refresh failed", error);
+        console.error("Calendar refresh after focus/network recovery failed", {
+          message: error?.message || "Unknown error", code: error?.code || null
+        });
       }
-    });
+    };
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") refreshCalendarAfterNetworkReturn();
+    };
+    const cleanupCalendarRecovery = event => {
+      if (event.persisted) return;
+      window.removeEventListener("focus", refreshCalendarAfterNetworkReturn);
+      window.removeEventListener("online", refreshCalendarAfterNetworkReturn);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      window.removeEventListener("pageshow", handleCalendarPageShow);
+      window.removeEventListener("pagehide", cleanupCalendarRecovery);
+    };
+    const handleCalendarPageShow = event => {
+      if (event.persisted) refreshCalendarAfterNetworkReturn();
+    };
+    window.addEventListener("focus", refreshCalendarAfterNetworkReturn);
+    window.addEventListener("online", refreshCalendarAfterNetworkReturn);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    window.addEventListener("pageshow", handleCalendarPageShow);
+    window.addEventListener("pagehide", cleanupCalendarRecovery);
   } catch (error) {
     console.error("Teacher calendar initialization failed", { message: error?.message || "Unknown error" });
     document.body.dataset.teacherCalendarReady = "error";
