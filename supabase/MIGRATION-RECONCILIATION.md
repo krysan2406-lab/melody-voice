@@ -1,15 +1,37 @@
-# Migration reconciliation (2026-12-15)
+# Migration reconciliation — 2026-12-18
 
-All 47 recorded hosted development migration versions are present in the executable migration folder. The two repository-only migrations remain in chronological order; their live functions and related objects were previously inspected. No live history has been rewritten.
+Scope: GitHub branch `classroom-dev` and Supabase project `ljnxozzpbbrtwhthjsdi` (`melody-voice-classroom-dev`, development environment only).
 
-The original 2026-12-15 audit found 22 same-version file differences. The clean replay exposed a real historical dependency: the early student-profile migration had already removed teacher_notes, whereas the next migration explicitly drops it. To preserve chronological dependencies, all 22 differing executable files have now been restored from the normalized SQL recorded in the hosted database. Earlier edited copies remain in migration-archive/pre-replay, and recorded SQL remains in migration-audit/applied. The audit manifest is a historical snapshot, not the current executable file manifest.
+## Current ledger state
 
-## Intentional portability exception
+The two repository versions that were previously missing from the hosted migration ledger have now been reconciled:
 
-20261208120000 now creates the hosted RLS helper and trigger on fresh databases where absent, then revokes API execution. The original recorded SQL remains in migration-audit/applied. No platform helper is replaced on a database where it already exists.
+- `20261209113200_create_student_lesson_notifications`
+- `20261209140000_add_secure_teacher_message_identity_rpc`
 
-## Release gate
+The SQL was **not replayed**. Before recording either version as applied, the live database was checked for the objects and their effective security state.
 
-The isolated CI workflow starts a disposable Supabase instance, resets it locally without seeds, and runs rollback-only schema and RLS/lesson lifecycle checks. Never use --linked or a hosted database URL for this workflow. A successful replay is necessary but does not by itself prove full schema equivalence or reconcile the two unrecorded versions. Do not run db push or migration repair against development until schema and history reconciliation has been separately verified.
+For `20261209113200`, the live database has the expected `student_notifications` columns, RLS, both student-scoped policies, read-state guard, lesson-change trigger, supporting indexes, and Realtime publication membership. The private notification functions exist with the intended security boundaries.
 
-The bootstrap additionally mirrors the hosted postgres role's public-schema default API privileges (no implicit CRUD, sequence or named-role function grants). The student invitation migration explicitly enables RLS on private.studio_invitations, matching the live catalog. Both original recorded statements remain in migration-audit/applied. These are replay portability corrections, not changes to the hosted database.
+For `20261209140000`, the original public RPC has since been hardened by the later recorded migration `20261217184859`. The current database has the private SECURITY DEFINER implementation with an empty search path and a public SECURITY INVOKER wrapper. The older public SECURITY DEFINER body was not restored.
+
+Both history rows now contain the original repository SQL in their `statements` field and are tagged as history repairs after live-schema verification. The Supabase migration list now includes both versions. This resolves the former two-version gap without re-running DDL.
+
+## Historical hash clarification
+
+The 2026-12-15 audit manifest is a historical snapshot; it is not a current-file checksum manifest.
+
+For `20261208120000_secure_rls_auto_enable_function.sql`:
+- The hosted ledger's recorded SQL is the original `REVOKE EXECUTE` statement.
+- `supabase/migration-audit/applied/20261208120000_secure_rls_auto_enable_function.sql` preserves that exact historical statement; its Git blob SHA is `53f2aa5e4aee1cff587df630655c32b6fb08d344`, matching the manifest's `appliedSha`.
+- The active migration file has a different SHA (`0a49c8c650fa81c3ba7830481dafe69140d990f5`) because it intentionally adds a guarded bootstrap for clean local replay and restores the hosted default-privilege posture. It does not replace an existing hosted helper.
+
+Therefore the old report's claim that no historical snapshot existed was incorrect. The applied historical content is preserved and the active file's divergence is an intentional portability adjustment, not an unexplained loss of the original SQL. The 2026-12-15 manifest remains unchanged as a dated historical record.
+
+The earlier divergence in `20261208120248` also remains traceable to its archived applied snapshot. Do not overwrite historical snapshots to make current executable files appear identical.
+
+## Safe operating rule
+
+Do not replay the two repaired migrations against this database. Do not use `db reset`, `db push`, or `migration repair` to rewrite this history again without a new comparison. Future schema changes should be added as new timestamped migrations on `classroom-dev`; preserve the immutable historical snapshots.
+
+No production database or GitHub `main` branch was changed.
