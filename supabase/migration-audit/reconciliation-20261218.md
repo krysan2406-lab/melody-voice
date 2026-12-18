@@ -115,3 +115,23 @@ A final privacy hardening migration was also applied:
 - The legacy `public.lessons.teacher_note` column was constrained to the empty string, had no non-empty values, and was not referenced by active Classroom client code or database functions/views.
 - The column and its legacy constraint were removed from the Realtime-published `lessons` table, eliminating an unnecessary authenticated read surface. Future teacher-only notes must use a private table and a teacher-authorized RPC.
 - The live schema was checked after application: the column no longer exists.
+
+
+## Final reconciliation update — 2026-12-18
+
+The two historical ledger gaps are now closed by recording the exact original SQL in the existing migration ledger after verifying the live objects. Neither SQL migration was executed a second time:
+
+- `20261209113200_create_student_lesson_notifications`: verified table columns, RLS, two student-scoped policies, read-state guard function, lesson-change trigger, supporting indexes, and Realtime publication entry.
+- `20261209140000_add_secure_teacher_message_identity_rpc`: verified the private SECURITY DEFINER implementation, empty search path, and public SECURITY INVOKER wrapper. The later hardening version `20261217184859` remains recorded and its result was preserved.
+
+Both records were added with their original migration SQL in the `statements` field and an explicit repair provenance label. A fresh `list_migrations` read returned both versions.
+
+### Correction to the historical hash finding
+
+The earlier paragraph saying `20261208120000` had no archived applied snapshot was incorrect. The exact hosted SQL is retained at `supabase/migration-audit/applied/20261208120000_secure_rls_auto_enable_function.sql`; its blob SHA `53f2aa5e4aee1cff587df630655c32b6fb08d344` matches both the dated manifest's `appliedSha` and the statement currently stored in the hosted ledger.
+
+The active migration file is intentionally different (blob SHA `0a49c8c650fa81c3ba7830481dafe69140d990f5`) because it contains the guarded clean-replay bootstrap and hosted default-privilege setup. The historical SQL and the current portable executable migration are both preserved. This is a documented intentional divergence, not an unresolved historical hash loss.
+
+The 2026-12-15 manifest was not rewritten; it remains a dated snapshot. The current reconciliation state is documented in `supabase/MIGRATION-RECONCILIATION.md`.
+
+This repair affected only Supabase development project `ljnxozzpbbrtwhthjsdi`; no production project or GitHub `main` branch was changed.
