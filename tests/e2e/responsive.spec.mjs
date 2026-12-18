@@ -73,7 +73,7 @@ for (const file of pages) {
             const rect=el.getBoundingClientRect(), css=getComputedStyle(el);
             const ownOverflow=el.scrollWidth>el.clientWidth+3 && !['auto','scroll','clip','hidden'].includes(css.overflowX);
             return rect.width>0 && (rect.right>v+2 || ownOverflow) &&
-              !el.closest('.sidebar,.students-table-wrap,.teacher-table-wrap,.revenue-table-scroll,.studio-piano-keyboard');
+              !el.closest('.sidebar,.students-table-wrap,.teacher-table-wrap,.revenue-table-scroll,.payment-log-table-wrap,.studio-piano-keyboard');
           }).slice(0,16).map(el=>{
             const rect=el.getBoundingClientRect(), css=getComputedStyle(el);
             return {tag:el.tagName,className:String(el.className?.baseVal??el.className),
