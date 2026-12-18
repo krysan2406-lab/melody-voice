@@ -1,7 +1,11 @@
 import { supabase } from "./core/supabase-client.js";
+import { readMembershipWithRetry } from "./core/membership-verification.js";
 
 let contextPromise = null;
 let errorPanel = null;
+let membershipVerificationPromise = null;
+let membershipVerificationPending = false;
+let membershipVerificationReloading = false;
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -128,6 +132,42 @@ function showStudentPageError(error) {
   errorPanel = panel;
 }
 
+function showMembershipVerificationPending(error, retryVerification) {
+  membershipVerificationPending = true;
+  contextPromise = null;
+  document.body.dataset.studentAuth = "revalidating";
+  document.body.dataset.studentAuthReady = "false";
+
+  if (!errorPanel?.isConnected) {
+    showStudentPageError(new Error("Vi kan ikke bekrefte elevtilgangen akkurat nå."));
+  }
+
+  const title = errorPanel.querySelector("h1");
+  const copy = errorPanel.querySelector("p:not(.student-auth-error-eyebrow)");
+  const oldRetry = errorPanel.querySelector("button");
+  const login = errorPanel.querySelector("a");
+
+  if (title) title.textContent = "Kontrollerer elevtilgangen";
+  if (copy) {
+    copy.textContent = typeof navigator !== "undefined" && navigator.onLine === false
+      ? "Internettforbindelsen er brutt. Elevinnholdet skjules til tilgangen kan bekreftes. Vi prøver automatisk igjen når forbindelsen er tilbake."
+      : "En midlertidig tilkoblingsfeil hindrer oss i å bekrefte medlemskapet. Elevinnholdet skjules mens vi prøver igjen.";
+  }
+  if (oldRetry && !oldRetry.dataset.membershipRetry) {
+    const retry = oldRetry.cloneNode(false);
+    retry.dataset.membershipRetry = "true";
+    retry.textContent = "Kontroller på nytt";
+    retry.addEventListener("click", () => { void retryVerification(); });
+    oldRetry.replaceWith(retry);
+  }
+  if (login) login.hidden = true;
+
+  console.warn("Student membership verification is temporarily unavailable", {
+    message: error?.message || "Unknown error",
+    code: error?.code || null
+  });
+}
+
 async function loadStudentContext() {
   const { data: { session }, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
@@ -212,23 +252,56 @@ async function loadStudentContext() {
     if(!["no","uk","ru"].includes(locale))return;
     void supabase.from("notification_preferences").upsert({user_id:user.id,lesson_reminder_locale:locale},{onConflict:"user_id"}).then(({error})=>{if(error)console.warn("Could not synchronize reminder language",error.code);});
   });
-  // Existing tabs must not keep displaying cached classroom data after access is revoked.
-  let verifying = false;
-  const verifyMembership = async () => {
-    if (verifying) return;
-    verifying = true;
-    try {
-      const {data,error} = await supabase.from("studio_members").select("id,status")
-        .eq("id",membership.id).eq("user_id",user.id).maybeSingle();
-      if (!error && (!data || data.status !== "active")) {
-        contextPromise = null;
-        window.location.replace("./student-login.html");
+  // Re-check membership after tab restore and on a schedule. Transport failures
+  // are retried immediately; they never get mistaken for a revoked membership.
+  const verifyMembership = () => {
+    if (membershipVerificationPromise) return membershipVerificationPromise;
+    membershipVerificationPromise = (async () => {
+      try {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          throw new Error("The browser is offline.");
+        }
+        const currentMembership = await readMembershipWithRetry(() => supabase
+          .from("studio_members")
+          .select("id,status")
+          .eq("id", membership.id)
+          .eq("user_id", user.id)
+          .maybeSingle());
+
+        if (!currentMembership || currentMembership.status !== "active") {
+          contextPromise = null;
+          membershipVerificationPending = false;
+          window.location.replace("./student-login.html");
+          return false;
+        }
+
+        // Reload after recovery so page modules cannot retain old in-memory
+        // student/profile data from before verification became unavailable.
+        if (membershipVerificationPending && !membershipVerificationReloading) {
+          membershipVerificationReloading = true;
+          window.location.reload();
+          return false;
+        }
+        return true;
+      } catch (error) {
+        showMembershipVerificationPending(error, verifyMembership);
+        return false;
       }
-    } finally { verifying = false; }
+    })().finally(() => { membershipVerificationPromise = null; });
+    return membershipVerificationPromise;
   };
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)void verifyMembership().catch(()=>{});});
-  window.addEventListener("focus",()=>void verifyMembership().catch(()=>{}));
-  window.setInterval(()=>{if(!document.hidden)void verifyMembership().catch(()=>{});},30000);
+
+  window.addEventListener("offline", () => {
+    showMembershipVerificationPending(new Error("The browser is offline."), verifyMembership);
+  });
+  window.addEventListener("online", () => { void verifyMembership(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) void verifyMembership();
+  });
+  window.addEventListener("focus", () => { void verifyMembership(); });
+  window.setInterval(() => {
+    if (!document.hidden) void verifyMembership();
+  }, 30000);
   return context;
 }
 
