@@ -1,5 +1,5 @@
 import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
-import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
+import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime1";
 import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
