@@ -1,8 +1,8 @@
 # Supabase migration reconciliation — 2026-12-18
 
-Scope: repository branch `classroom-dev` at `d0a82338367d7f4756c2382c1e74da3fd5c41b8e`, Supabase project `ljnxozzpbbrtwhthjsdi` (`melody-voice-classroom-dev`).
+Initial scope: repository branch `classroom-dev` at `d0a82338367d7f4756c2382c1e74da3fd5c41b8e`, Supabase project `ljnxozzpbbrtwhthjsdi` (`melody-voice-classroom-dev`).
 
-This is a read-only reconciliation record. No SQL migrations were applied, no migration ledger rows were inserted or repaired, and no live database objects were changed.
+The section below preserves the initial read-only reconciliation state before the subsequent security fix. The update at the end records the later migration and verification.
 
 ## Repository and migration ledger
 
@@ -69,3 +69,33 @@ The manifest is retained as a historical audit record rather than silently rewri
 - Eight private-schema tables have RLS enabled with no client-facing policies; this is consistent with keeping those tables inaccessible to direct client roles and using restricted functions instead.
 
 These warnings were not changed as part of this read-only reconciliation. Leaked-password protection and the overlapping policies should be reviewed separately before release.
+
+
+## Update — security audit and applied fix (2026-12-18)
+
+After the initial read-only review, a further RLS inspection identified an overly broad SELECT policy on `public.lesson_time_records`. The original policy only checked that a referenced lesson existed; it did not verify that the requesting account belonged to the lesson's studio or was the active student attached to that lesson.
+
+The issue was fixed with the new migration:
+
+- Repository file: `supabase/migrations/20261218101626_restrict_lesson_time_record_reads.sql`
+- Applied Supabase migration version: `20261218101626`
+- New policy: staff must be active owner/teacher members of the lesson's studio, or the requester must be the active student associated with the same lesson, studio, and student profile.
+- The policy definition was read back from `pg_policies` after application and matched the intended predicate.
+
+Updated reconciliation counts:
+
+- Repository SQL migration files: **58**.
+- Applied Supabase migration versions: **56**.
+- The two previously identified ledger gaps remain unaltered; no blind replay or ledger repair was performed.
+- The historical manifest still has 47 records and is intentionally retained as a dated audit artifact, not rewritten without a full hash reconciliation.
+
+Additional live security checks after the fix:
+
+- All **18** tables in the exposed `public` schema have RLS enabled.
+- No `anon` role has direct SELECT privilege on those public tables.
+- The `classroom-materials` Storage bucket is private; object policies are tied to material rows and their RLS visibility.
+- The Realtime publication contains eight Classroom tables. Broadcast/presence access for lesson workspaces is checked by `private.can_access_lesson_workspace`, which restricts access to the scheduled lesson's teacher or active student.
+- Public SECURITY DEFINER RPCs are restricted to `service_role` or trigger-only execution; their search paths are empty. Private SECURITY DEFINER helpers also use an empty search path and explicit grants.
+- The Supabase advisor still reports leaked-password protection disabled and two overlapping permissive SELECT policy pairs on `classroom_messages` and `studio_members`. These were not changed: the first requires an Auth dashboard setting, and the latter are performance warnings whose predicates need a separate semantic consolidation review.
+
+The security migration was applied only to the Supabase development project named above. No production project or GitHub `main` branch was modified.
