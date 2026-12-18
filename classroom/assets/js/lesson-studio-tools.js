@@ -721,6 +721,22 @@ async function connectWorkspaceChannel() {
     .on("presence", { event: "leave" }, reconcileWorkspacePresence);
 
   state.channel = channel;
+  listen(window, "offline", () => {
+    if (state.destroyed) return;
+    state.connected = false;
+    state.channelStatus = "OFFLINE";
+    layoutSync?.pause();
+    window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
+      detail: { connected: false, status: state.channelStatus }
+    }));
+    clearAllRemoteWorkspaceState();
+    setStatus("Ingen internettforbindelse. Venter på at sanntidstilkoblingen gjenopprettes.", "warning");
+  });
+  listen(window, "online", () => {
+    if (!state.destroyed && !state.connected) {
+      setStatus("Internettforbindelsen er tilbake. Gjenoppretter sanntidssynkronisering …", "warning");
+    }
+  });
   return new Promise((resolve) => {
     let settled = false;
     const fallback = window.setTimeout(() => {
@@ -786,7 +802,7 @@ async function connectWorkspaceChannel() {
         resolve(false);
       }
       }
-    }));;
+    }));
   });
 }
 
