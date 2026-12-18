@@ -4196,8 +4196,8 @@
     "Du er ansvarlig for at opplysningene du legger inn er riktige, for å korrigere feil og for egne avtaler, innkreving, refusjoner, fakturaer, skatt og bokføring. Funksjonen er ikke et regnskaps- eller faktureringssystem.":"Ви відповідаєте за точність внесених даних, виправлення помилок, власні домовленості, отримання оплат, повернення коштів, рахунки, податки та бухгалтерський облік. Ця функція не є бухгалтерською системою чи сервісом виставлення рахунків.",
     "Du må bare registrere personopplysninger du har lovlig grunnlag for å behandle, informere elevene der det kreves og ikke legge inn kortdata, bankinnloggingsinformasjon eller unødvendige sensitive opplysninger.":"Вносьте лише ті персональні дані, для обробки яких маєте законні підстави; інформуйте учнів, коли це потрібно; не вказуйте дані карток, банківські облікові дані чи зайві чутливі відомості.",
     "Disse vilkårene begrenser ikke plikter eller ansvar som Melody Voice ikke lovlig kan fraskrive seg, herunder egne plikter til informasjonssikkerhet og personvern.":"Ці умови не обмежують обов'язки чи відповідальність Melody Voice, від яких компанія не може законно відмовитися, зокрема власні обов'язки щодо безпеки інформації та захисту персональних даних.",
-    "Jeg forstår at dette er mine egne registreringer, at Melody Voice ikke kontrollerer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn.":"Я розумію, що це мої власні записи, Melody Voice не перевіряє платежі, а я самостійно відповідаю за внесені відомості.",
-    "Jeg forstår · fortsett i test":"Розумію · продовжити в тестовому режимі","Arkivert":"Архівований"
+    "Jeg har lest og godtar disse vilkårene. Jeg bekrefter at registreringene er mine egne, at Melody Voice ikke verifiserer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn og lovligheten av behandlingen.":"Я прочитав(-ла) та погоджуюся з цими умовами. Підтверджую, що записи є моїми власними, Melody Voice не перевіряє платежі, а я відповідаю за внесені дані та законність їх обробки.",
+    "Jeg godtar utkastet · fortsett i test":"Погоджуюся з чернеткою · продовжити тест","Arkivert":"Архівований"
   });
   Object.assign(dictionaries.ru, {
     "Inntekter":"Журнал оплат","INNTEKTER":"ЖУРНАЛ ОПЛАТ","Betalingsoversikt":"Журнал оплат","BETALINGSOVERSIKT":"ЖУРНАЛ ОПЛАТ",
@@ -4229,8 +4229,8 @@
     "Du er ansvarlig for at opplysningene du legger inn er riktige, for å korrigere feil og for egne avtaler, innkreving, refusjoner, fakturaer, skatt og bokføring. Funksjonen er ikke et regnskaps- eller faktureringssystem.":"Вы отвечаете за точность внесённых данных, исправление ошибок, собственные договорённости, получение оплат, возвраты, счета, налоги и бухгалтерский учёт. Эта функция не является бухгалтерской системой или сервисом выставления счетов.",
     "Du må bare registrere personopplysninger du har lovlig grunnlag for å behandle, informere elevene der det kreves og ikke legge inn kortdata, bankinnloggingsinformasjon eller unødvendige sensitive opplysninger.":"Вносите только те персональные данные, для обработки которых у вас есть законные основания; информируйте учеников, когда это требуется; не указывайте данные карт, банковские учётные данные или лишние чувствительные сведения.",
     "Disse vilkårene begrenser ikke plikter eller ansvar som Melody Voice ikke lovlig kan fraskrive seg, herunder egne plikter til informasjonssikkerhet og personvern.":"Эти условия не ограничивают обязанности или ответственность Melody Voice, от которых компания не может законно отказаться, включая собственные обязательства по информационной безопасности и защите персональных данных.",
-    "Jeg forstår at dette er mine egne registreringer, at Melody Voice ikke kontrollerer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn.":"Я понимаю, что это мои собственные записи, Melody Voice не проверяет платежи, а я сам отвечаю за внесённые сведения.",
-    "Jeg forstår · fortsett i test":"Понимаю · продолжить в тестовом режиме","Arkivert":"Архивный"
+    "Jeg har lest og godtar disse vilkårene. Jeg bekrefter at registreringene er mine egne, at Melody Voice ikke verifiserer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn og lovligheten av behandlingen.":"Я прочитал(а) и принимаю эти условия. Подтверждаю, что записи являются моими собственными, Melody Voice не проверяет платежи, а я отвечаю за внесённые данные и законность их обработки.",
+    "Jeg godtar utkastet · fortsett i test":"Принимаю черновик · продолжить тест","Arkivert":"Архивный"
   });
 
 
@@ -4287,8 +4287,8 @@
     "Du er ansvarlig for at opplysningene du legger inn er riktige, for å korrigere feil og for egne avtaler, innkreving, refusjoner, fakturaer, skatt og bokføring. Funksjonen er ikke et regnskaps- eller faktureringssystem.":"You are responsible for the accuracy of your entries, correcting errors, your own agreements, collections, refunds, invoices, taxes and bookkeeping. This feature is not an accounting or invoicing system.",
     "Du må bare registrere personopplysninger du har lovlig grunnlag for å behandle, informere elevene der det kreves og ikke legge inn kortdata, bankinnloggingsinformasjon eller unødvendige sensitive opplysninger.":"Only enter personal data you have a lawful basis to process, inform students where required, and do not enter card data, banking credentials or unnecessary sensitive information.",
     "Disse vilkårene begrenser ikke plikter eller ansvar som Melody Voice ikke lovlig kan fraskrive seg, herunder egne plikter til informasjonssikkerhet og personvern.":"These terms do not limit duties or liability that Melody Voice cannot lawfully exclude, including its own information security and privacy obligations.",
-    "Jeg forstår at dette er mine egne registreringer, at Melody Voice ikke kontrollerer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn.":"I understand these are my own records, Melody Voice does not verify the payments, and I am responsible for the information I enter.",
-    "Jeg forstår · fortsett i test":"I understand · continue in test mode","Arkivert":"Archived",
+    "Jeg har lest og godtar disse vilkårene. Jeg bekrefter at registreringene er mine egne, at Melody Voice ikke verifiserer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn og lovligheten av behandlingen.":"I have read and agree to these terms. I confirm that these are my own records, Melody Voice does not verify payments, and I am responsible for the information I enter and its lawful processing.",
+    "Jeg godtar utkastet · fortsett i test":"I agree to the draft · continue in test","Arkivert":"Archived",
     "MELODY VOICE · UTVIKLINGSVERSJON":"MELODY VOICE · DEVELOPMENT VERSION",
     "Tilbake":"Back","(valgfritt)":"(optional)","NOK":"NOK","EUR":"EUR","USD":"USD","GBP":"GBP","SEK":"SEK","DKK":"DKK","UAH":"UAH",
     "Registrer informasjonen slik du selv kjenner den. Melody Voice kontrollerer ikke transaksjonen.":"Enter information based on what you know. Melody Voice does not verify the transaction."
@@ -4549,6 +4549,10 @@
   document.querySelectorAll('#studentLanguageSetting,#teacherLanguageSetting').forEach(select=>{
     if(!select.querySelector('option[value="en"]'))select.add(new Option('English','en'));
   });
+
+  Object.assign(dictionaries.uk, { "Bekreftelsen knyttes til lærerkontoen og studioet ditt, og lagres med vilkårsversjon og tidspunkt. Dette er foreløpig kun en testbekreftelse – ikke en endelig publisert avtale.":"Підтвердження пов’язується з обліковим записом викладача та студією і зберігається разом із версією умов та часом. Наразі це лише тестове підтвердження, а не остаточна опублікована угода." });
+  Object.assign(dictionaries.ru, { "Bekreftelsen knyttes til lærerkontoen og studioet ditt, og lagres med vilkårsversjon og tidspunkt. Dette er foreløpig kun en testbekreftelse – ikke en endelig publisert avtale.":"Подтверждение связывается с аккаунтом преподавателя и студией и сохраняется вместе с версией условий и временем. Сейчас это только тестовое подтверждение, а не окончательное опубликованное соглашение." });
+  Object.assign(dictionaries.en, { "Bekreftelsen knyttes til lærerkontoen og studioet ditt, og lagres med vilkårsversjon og tidspunkt. Dette er foreløpig kun en testbekreftelse – ikke en endelig publisert avtale.":"The acknowledgement is linked to your teacher account and studio and stored with the terms version and timestamp. For now, this is only a test acknowledgement, not a final published agreement." });
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
