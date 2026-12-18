@@ -106,3 +106,6 @@ body.modal-open{overflow:hidden}
 }
 @media(max-width:480px){.payment-log-summary{grid-template-columns:1fr}.payment-modal-actions{flex-direction:column-reverse}.payment-modal-actions>*{width:100%}}
 @media(prefers-reduced-motion:reduce){.payment-primary-button{transition:none}}
+
+.payment-terms-ack-note{margin:9px 0 0;color:#8b7d6c;font-size:8px;line-height:1.6}
+:root[data-theme="dark"] .payment-terms-ack-note{color:#c7bcae}
