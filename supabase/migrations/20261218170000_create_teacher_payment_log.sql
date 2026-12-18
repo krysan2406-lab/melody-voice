@@ -72,6 +72,18 @@ begin
         using errcode = '42501';
     end if;
 
+    if not exists (
+      select 1
+      from public.teacher_payment_log_acceptances acceptance
+      where acceptance.studio_id = new.studio_id
+        and acceptance.user_id = (select auth.uid())
+        and acceptance.feature_key = 'teacher_payment_log'
+        and acceptance.terms_version = 'draft-2026-12-18-v1'
+    ) then
+      raise exception 'TEACHER_PAYMENT_LOG_TERMS_NOT_ACCEPTED'
+        using errcode = '42501';
+    end if;
+
     new.recorded_by := (select auth.uid());
     new.updated_by := (select auth.uid());
     new.updated_at := now();
@@ -98,6 +110,18 @@ begin
 
   if not (select private.is_studio_staff(old.studio_id)) then
     raise exception 'TEACHER_PAYMENT_LOG_STUDIO_ACCESS_DENIED'
+      using errcode = '42501';
+  end if;
+
+  if not exists (
+    select 1
+    from public.teacher_payment_log_acceptances acceptance
+    where acceptance.studio_id = old.studio_id
+      and acceptance.user_id = (select auth.uid())
+      and acceptance.feature_key = 'teacher_payment_log'
+      and acceptance.terms_version = 'draft-2026-12-18-v1'
+  ) then
+    raise exception 'TEACHER_PAYMENT_LOG_TERMS_NOT_ACCEPTED'
       using errcode = '42501';
   end if;
 

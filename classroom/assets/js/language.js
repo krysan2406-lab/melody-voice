@@ -4164,6 +4164,75 @@
   "Ikke legg inn særlige kategorier av personopplysninger eller andre svært sensitive elevdata før databehandleravtale, personvernerklæring, lagringsrutiner og øvrige GDPR-krav er kontrollert. Statusen på denne siden er en teknisk oversikt, ikke en juridisk godkjenning.": "Do not enter special-category personal data or other highly sensitive student data until the DPA, privacy notice, retention practices, and other GDPR requirements have been reviewed. This page is a technical status overview, not a legal compliance approval."
 });
 
+
+  // Teacher Payment Log — teacher-entered records, never provider-verified.
+  Object.assign(dictionaries.uk, {
+    "Inntekter":"Облік оплат","INNTEKTER":"ОБЛІК ОПЛАТ","Betalingsoversikt":"Облік оплат","BETALINGSOVERSIKT":"ОБЛІК ОПЛАТ",
+    "Betalingsoversikt | Melody Voice Classroom":"Облік оплат | Melody Voice Classroom",
+    "Registrer betaling":"Додати оплату","Registrer mottatt betaling":"Записати отриману оплату","Rediger registrering":"Редагувати запис","Rediger":"Редагувати","Annuller":"Скасувати запис",
+    "Registrer betalinger du selv har mottatt fra elevene dine. Alle beløp og opplysninger er lagt inn av deg og kontrolleres ikke av Melody Voice.":"Записуйте оплати, які ви самостійно отримали від учнів. Усі суми та відомості вводите ви; Melody Voice їх не перевіряє.",
+    "Kun egenregistrerte opplysninger":"Лише самостійно внесені відомості",
+    "Melody Voice mottar eller verifiserer ikke betalinger fra elevene dine. Summene nedenfor viser bare det du har registrert, og er ikke bekreftede banktransaksjoner eller et offisielt regnskap.":"Melody Voice не приймає та не перевіряє платежі учнів. Суми нижче відображають лише ваші записи, а не підтверджені банківські транзакції чи офіційну бухгалтерію.",
+    "REGISTRERTE BELØP":"ЗАПИСАНІ СУМИ","ANTALL REGISTRERINGER":"КІЛЬКІСТЬ ЗАПИСІВ","Basert på dine aktive registreringer":"На основі ваших активних записів","Ekskluderer annullerte poster":"Без скасованих записів",
+    "Kun aktive registreringer, gruppert per valuta":"Лише активні записи, згруповані за валютою","Registrert av deg · ikke verifisert av Melody Voice":"Внесено вами · не перевірено Melody Voice",
+    "Betalingshistorikk":"Історія записів оплат","Velg periode, elev eller søk i dine egne registreringer.":"Оберіть період, учня або шукайте у власних записах.",
+    "Søk etter elev eller notat":"Пошук учня або нотатки","Filtrer etter elev":"Фільтр за учнем","Velg periode":"Оберіть період",
+    "Denne måneden":"Цей місяць","Siste 3 måneder":"Останні 3 місяці","Siste 12 måneder":"Останні 12 місяців","Hele perioden":"За весь період",
+    "DATO":"ДАТА","ELEV":"УЧЕНЬ","BETALINGSMÅTE":"СПОСІБ ОПЛАТИ","NOTAT":"НОТАТКА","REGISTRERT BELØP":"ЗАПИСАНА СУМА","STATUS":"СТАТУС",
+    "Registrert av deg":"Внесено вами","Annullert":"Скасовано","Ingen handlinger":"Немає дій","Ingen registreringer i den valgte perioden.":"За вибраний період записів немає.",
+    "Velg elev":"Оберіть учня","Beløp":"Сума","Valuta":"Валюта","Dato for mottak":"Дата отримання","Betalingsmåte":"Спосіб оплати","Ikke spesifisert":"Не вказано",
+    "Bankoverføring":"Банківський переказ","Kontant":"Готівка","Kort / annen betalingstjeneste":"Картка / інший платіжний сервіс","Annet":"Інше","Notat":"Нотатка",
+    "Kort intern merknad. Ikke skriv kort- eller bankopplysninger.":"Коротка внутрішня нотатка. Не вказуйте дані картки чи банку.",
+    "Lagre registrering":"Зберегти запис","Lagre endringer":"Зберегти зміни","Avbryt":"Скасувати","Lukk":"Закрити",
+    "Velg en elev fra studioet ditt.":"Оберіть учня зі своєї студії.","Beløpet må være større enn null.":"Сума має бути більшою за нуль.",
+    "Kontroller valuta, dato, betalingsmåte og notat.":"Перевірте валюту, дату, спосіб оплати та нотатку.",
+    "Kunne ikke lagre registreringen.":"Не вдалося зберегти запис.","Hvorfor skal registreringen annulleres? Skriv en kort begrunnelse.":"Чому потрібно скасувати запис? Вкажіть коротку причину.",
+    "Skriv en kort begrunnelse på opptil 500 tegn.":"Вкажіть коротку причину довжиною до 500 символів.","Kunne ikke annullere registreringen.":"Не вдалося скасувати запис.",
+    "Kunne ikke laste betalingsoversikten. Kontroller tilgangen din og prøv igjen.":"Не вдалося завантажити журнал оплат. Перевірте доступ і спробуйте ще раз.",
+    "Før du bruker betalingsoversikten":"Перед використанням журналу оплат","Juridisk gjennomgang gjenstår":"Юридична перевірка ще не завершена",
+    "Dette er en testversjon av vilkårene. Ikke legg inn reelle elev- eller betalingsopplysninger før endelige vilkår, personverntekst og databehandleravtale er godkjent.":"Це тестова версія умов. Не вносьте реальні дані учнів або платежів, доки остаточні умови, політику конфіденційності та угоду про обробку даних не буде погоджено.",
+    "Betalingsoversikten er et valgfritt verktøy for dine egne notater. Du registrerer selv beløp, dato, betalingsmåte og elev.":"Журнал оплат — це необов'язковий інструмент для ваших власних нотаток. Ви самостійно вносите суму, дату, спосіб оплати та учня.",
+    "Melody Voice mottar, behandler eller verifiserer ikke betalingene mellom deg og elevene dine. En registrering viser bare informasjonen du har lagt inn, og er ikke bevis på at penger er mottatt.":"Melody Voice не приймає, не обробляє та не перевіряє платежі між вами й учнями. Запис лише відображає внесену вами інформацію і не є доказом отримання коштів.",
+    "Du er ansvarlig for at opplysningene du legger inn er riktige, for å korrigere feil og for egne avtaler, innkreving, refusjoner, fakturaer, skatt og bokføring. Funksjonen er ikke et regnskaps- eller faktureringssystem.":"Ви відповідаєте за точність внесених даних, виправлення помилок, власні домовленості, отримання оплат, повернення коштів, рахунки, податки та бухгалтерський облік. Ця функція не є бухгалтерською системою чи сервісом виставлення рахунків.",
+    "Du må bare registrere personopplysninger du har lovlig grunnlag for å behandle, informere elevene der det kreves og ikke legge inn kortdata, bankinnloggingsinformasjon eller unødvendige sensitive opplysninger.":"Вносьте лише ті персональні дані, для обробки яких маєте законні підстави; інформуйте учнів, коли це потрібно; не вказуйте дані карток, банківські облікові дані чи зайві чутливі відомості.",
+    "Disse vilkårene begrenser ikke plikter eller ansvar som Melody Voice ikke lovlig kan fraskrive seg, herunder egne plikter til informasjonssikkerhet og personvern.":"Ці умови не обмежують обов'язки чи відповідальність Melody Voice, від яких компанія не може законно відмовитися, зокрема власні обов'язки щодо безпеки інформації та захисту персональних даних.",
+    "Jeg forstår at dette er mine egne registreringer, at Melody Voice ikke kontrollerer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn.":"Я розумію, що це мої власні записи, Melody Voice не перевіряє платежі, а я самостійно відповідаю за внесені відомості.",
+    "Jeg forstår · fortsett i test":"Розумію · продовжити в тестовому режимі","Arkivert":"Архівований"
+  });
+  Object.assign(dictionaries.ru, {
+    "Inntekter":"Журнал оплат","INNTEKTER":"ЖУРНАЛ ОПЛАТ","Betalingsoversikt":"Журнал оплат","BETALINGSOVERSIKT":"ЖУРНАЛ ОПЛАТ",
+    "Betalingsoversikt | Melody Voice Classroom":"Журнал оплат | Melody Voice Classroom",
+    "Registrer betaling":"Добавить оплату","Registrer mottatt betaling":"Записать полученную оплату","Rediger registrering":"Редактировать запись","Rediger":"Редактировать","Annuller":"Отменить запись",
+    "Registrer betalinger du selv har mottatt fra elevene dine. Alle beløp og opplysninger er lagt inn av deg og kontrolleres ikke av Melody Voice.":"Записывайте оплаты, которые вы самостоятельно получили от учеников. Все суммы и сведения вводите вы; Melody Voice их не проверяет.",
+    "Kun egenregistrerte opplysninger":"Только самостоятельно внесённые сведения",
+    "Melody Voice mottar eller verifiserer ikke betalinger fra elevene dine. Summene nedenfor viser bare det du har registrert, og er ikke bekreftede banktransaksjoner eller et offisielt regnskap.":"Melody Voice не принимает и не проверяет платежи учеников. Суммы ниже отражают только ваши записи, а не подтверждённые банковские транзакции или официальную бухгалтерию.",
+    "REGISTRERTE BELØP":"ЗАПИСАННЫЕ СУММЫ","ANTALL REGISTRERINGER":"КОЛИЧЕСТВО ЗАПИСЕЙ","Basert på dine aktive registreringer":"На основе ваших активных записей","Ekskluderer annullerte poster":"Без отменённых записей",
+    "Kun aktive registreringer, gruppert per valuta":"Только активные записи, сгруппированные по валюте","Registrert av deg · ikke verifisert av Melody Voice":"Внесено вами · не проверено Melody Voice",
+    "Betalingshistorikk":"История записей оплат","Velg periode, elev eller søk i dine egne registreringer.":"Выберите период, ученика или ищите в собственных записях.",
+    "Søk etter elev eller notat":"Поиск ученика или заметки","Filtrer etter elev":"Фильтр по ученику","Velg periode":"Выберите период",
+    "Denne måneden":"Этот месяц","Siste 3 måneder":"Последние 3 месяца","Siste 12 måneder":"Последние 12 месяцев","Hele perioden":"За весь период",
+    "DATO":"ДАТА","ELEV":"УЧЕНИК","BETALINGSMÅTE":"СПОСОБ ОПЛАТЫ","NOTAT":"ЗАМЕТКА","REGISTRERT BELØP":"ЗАПИСАННАЯ СУММА","STATUS":"СТАТУС",
+    "Registrert av deg":"Внесено вами","Annullert":"Отменено","Ingen handlinger":"Нет действий","Ingen registreringer i den valgte perioden.":"За выбранный период записей нет.",
+    "Velg elev":"Выберите ученика","Beløp":"Сумма","Valuta":"Валюта","Dato for mottak":"Дата получения","Betalingsmåte":"Способ оплаты","Ikke spesifisert":"Не указано",
+    "Bankoverføring":"Банковский перевод","Kontant":"Наличные","Kort / annen betalingstjeneste":"Карта / другой платёжный сервис","Annet":"Другое","Notat":"Заметка",
+    "Kort intern merknad. Ikke skriv kort- eller bankopplysninger.":"Краткая внутренняя заметка. Не указывайте данные карты или банка.",
+    "Lagre registrering":"Сохранить запись","Lagre endringer":"Сохранить изменения","Avbryt":"Отмена","Lukk":"Закрыть",
+    "Velg en elev fra studioet ditt.":"Выберите ученика из своей студии.","Beløpet må være større enn null.":"Сумма должна быть больше нуля.",
+    "Kontroller valuta, dato, betalingsmåte og notat.":"Проверьте валюту, дату, способ оплаты и заметку.",
+    "Kunne ikke lagre registreringen.":"Не удалось сохранить запись.","Hvorfor skal registreringen annulleres? Skriv en kort begrunnelse.":"Почему нужно отменить запись? Укажите краткую причину.",
+    "Skriv en kort begrunnelse på opptil 500 tegn.":"Укажите краткую причину длиной до 500 символов.","Kunne ikke annullere registreringen.":"Не удалось отменить запись.",
+    "Kunne ikke laste betalingsoversikten. Kontroller tilgangen din og prøv igjen.":"Не удалось загрузить журнал оплат. Проверьте доступ и попробуйте ещё раз.",
+    "Før du bruker betalingsoversikten":"Перед использованием журнала оплат","Juridisk gjennomgang gjenstår":"Юридическая проверка ещё не завершена",
+    "Dette er en testversjon av vilkårene. Ikke legg inn reelle elev- eller betalingsopplysninger før endelige vilkår, personverntekst og databehandleravtale er godkjent.":"Это тестовая версия условий. Не вносите реальные данные учеников или платежей, пока окончательные условия, политика конфиденциальности и соглашение об обработке данных не будут согласованы.",
+    "Betalingsoversikten er et valgfritt verktøy for dine egne notater. Du registrerer selv beløp, dato, betalingsmåte og elev.":"Журнал оплат — необязательный инструмент для ваших собственных заметок. Вы самостоятельно вносите сумму, дату, способ оплаты и ученика.",
+    "Melody Voice mottar, behandler eller verifiserer ikke betalingene mellom deg og elevene dine. En registrering viser bare informasjonen du har lagt inn, og er ikke bevis på at penger er mottatt.":"Melody Voice не принимает, не обрабатывает и не проверяет платежи между вами и учениками. Запись лишь отображает внесённую вами информацию и не является доказательством получения денег.",
+    "Du er ansvarlig for at opplysningene du legger inn er riktige, for å korrigere feil og for egne avtaler, innkreving, refusjoner, fakturaer, skatt og bokføring. Funksjonen er ikke et regnskaps- eller faktureringssystem.":"Вы отвечаете за точность внесённых данных, исправление ошибок, собственные договорённости, получение оплат, возвраты, счета, налоги и бухгалтерский учёт. Эта функция не является бухгалтерской системой или сервисом выставления счетов.",
+    "Du må bare registrere personopplysninger du har lovlig grunnlag for å behandle, informere elevene der det kreves og ikke legge inn kortdata, bankinnloggingsinformasjon eller unødvendige sensitive opplysninger.":"Вносите только те персональные данные, для обработки которых у вас есть законные основания; информируйте учеников, когда это требуется; не указывайте данные карт, банковские учётные данные или лишние чувствительные сведения.",
+    "Disse vilkårene begrenser ikke plikter eller ansvar som Melody Voice ikke lovlig kan fraskrive seg, herunder egne plikter til informasjonssikkerhet og personvern.":"Эти условия не ограничивают обязанности или ответственность Melody Voice, от которых компания не может законно отказаться, включая собственные обязательства по информационной безопасности и защите персональных данных.",
+    "Jeg forstår at dette er mine egne registreringer, at Melody Voice ikke kontrollerer betalingene, og at jeg selv har ansvar for opplysningene jeg legger inn.":"Я понимаю, что это мои собственные записи, Melody Voice не проверяет платежи, а я сам отвечаю за внесённые сведения.",
+    "Jeg forstår · fortsett i test":"Понимаю · продолжить в тестовом режиме","Arkivert":"Архивный"
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();

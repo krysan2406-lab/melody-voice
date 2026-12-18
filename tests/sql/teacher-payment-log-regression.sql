@@ -97,6 +97,15 @@ begin
     raise exception 'Authenticated clients must not execute the audit trigger function directly';
   end if;
 
+  if position('teacher_payment_log_acceptances' in pg_get_functiondef(
+       'private.guard_teacher_payment_record()'::regprocedure
+     )) = 0
+     or position('draft-2026-12-18-v1' in pg_get_functiondef(
+       'private.guard_teacher_payment_record()'::regprocedure
+     )) = 0 then
+    raise exception 'Teacher payment log writes must require accepted terms at database level';
+  end if;
+
   if not exists (
     select 1 from pg_constraint
     where conrelid='public.teacher_payment_records'::regclass

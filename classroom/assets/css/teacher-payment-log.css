@@ -1,0 +1,108 @@
+/* Teacher-entered payment log. Keeps the existing Melody Voice premium UI language. */
+.payment-log-welcome{align-items:flex-end}
+.payment-primary-button,.payment-secondary-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;
+  padding:0 17px;border:1px solid #9f8059;border-radius:5px;background:#3c352c;color:#fffaf2;
+  font:700 9px 'Manrope',Arial,sans-serif;letter-spacing:.03em;text-decoration:none;cursor:pointer;
+  transition:transform .2s,background .2s,box-shadow .2s
+}
+.payment-primary-button:hover{transform:translateY(-1px);background:#514536;box-shadow:0 7px 18px rgba(44,39,32,.12)}
+.payment-primary-button:disabled{opacity:.48;cursor:not-allowed;transform:none;box-shadow:none}
+.payment-secondary-button{border-color:#ddd3c6;background:transparent;color:#65594b}
+.payment-secondary-button:hover{background:#f4eee5}
+.payment-log-notice{
+  margin:0 0 16px;padding:13px 16px;border:1px solid #e8d9c3;border-left:3px solid #a9875d;
+  border-radius:5px;background:#f7f1e8;color:#655744
+}
+.payment-log-notice strong{display:block;margin-bottom:4px;color:#4d4030;font-size:10px}
+.payment-log-notice p{margin:0;font-size:9px;line-height:1.65}
+.payment-log-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:16px}
+.payment-summary-card{min-width:0;padding:17px;border:1px solid #e8e1d7;border-radius:6px;background:var(--white);box-shadow:0 6px 22px rgba(44,39,32,.025)}
+.payment-summary-card>span{display:block;color:#8f8579;font-size:7px;font-weight:700;letter-spacing:.14em}
+.payment-summary-card>strong{display:block;margin:10px 0 5px;color:var(--ink);font:500 32px/.95 'Cormorant Garamond',Georgia,serif}
+.payment-summary-card small{display:block;margin-top:7px;color:var(--muted);font-size:7px;line-height:1.5}
+.payment-summary-totals{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+.payment-summary-total{color:var(--ink);font:500 clamp(22px,2.8vw,32px)/1 'Cormorant Garamond',Georgia,serif}
+.payment-summary-zero{color:var(--ink);font:500 32px 'Cormorant Garamond',Georgia,serif}
+.payment-log-panel{margin-bottom:22px;overflow:hidden}
+.payment-log-toolbar>div:first-child p:not(.eyebrow){margin:6px 0 0;color:var(--muted);font-size:8px}
+.payment-log-tools{flex-wrap:wrap;justify-content:flex-end}
+.payment-log-tools select{max-width:170px}
+.payment-log-table-wrap{width:100%;overflow-x:auto}
+.payment-log-table{width:100%;min-width:760px;border-collapse:collapse}
+.payment-log-table th{padding:12px 14px;border-bottom:1px solid #eee8df;color:#9d9285;font-size:6px;font-weight:700;letter-spacing:.13em;text-align:left;white-space:nowrap}
+.payment-log-table td{padding:12px 14px;border-bottom:1px solid #f0ebe4;color:#62594f;font-size:8px;vertical-align:middle}
+.payment-log-table tbody tr:hover td{background:#fbf7f1}
+.payment-log-table td:first-child,.payment-log-table td:nth-child(5){white-space:nowrap}
+.payment-log-table td strong{color:#443d35;font-size:8px}
+.payment-log-note{max-width:210px;overflow-wrap:anywhere;color:#8f8579!important}
+.payment-log-amount{color:#684f31!important;font-weight:700;white-space:nowrap}
+.payment-log-state{display:inline-flex;align-items:center;padding:5px 7px;border:1px solid #dce7da;border-radius:20px;color:#597253;background:#f1f6ef;font-size:7px;white-space:nowrap}
+.payment-log-state.is-voided{border-color:#e8d9d2;color:#986e5f;background:#f8f0ed}
+.payment-log-actions{white-space:nowrap}
+.payment-log-row-action{padding:5px 6px;border:0;background:transparent;color:#775f3f;font:700 7px 'Manrope',Arial,sans-serif;cursor:pointer}
+.payment-log-row-action:hover{text-decoration:underline}
+.payment-log-row-action.is-danger{color:#9a6458}
+.payment-log-action-muted{color:#a09689;font-size:7px}
+.payment-log-table tr.is-voided td:not(:last-child){opacity:.63}
+.payment-log-empty,.payment-log-error{padding:28px 16px;text-align:center;color:#978c7f;font-size:9px}
+.payment-log-empty[hidden],.payment-log-error[hidden]{display:none}
+.payment-log-error{color:#a04e43}
+.payment-modal[hidden]{display:none}
+.payment-modal{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:20px}
+.payment-modal-backdrop{position:absolute;inset:0;background:rgba(24,21,18,.58);backdrop-filter:blur(5px)}
+.payment-modal-dialog{position:relative;z-index:1;width:min(570px,100%);max-height:min(88vh,850px);overflow:auto;padding:27px;border:1px solid #e6dccf;border-radius:9px;background:#fcfaf6;box-shadow:0 24px 80px rgba(0,0,0,.24);color:#4c443a}
+.payment-modal-dialog h2{margin:5px 0 8px;color:#40372c;font:500 32px/1 'Cormorant Garamond',Georgia,serif}
+.payment-modal-intro{margin:0 0 18px;color:#817568;font-size:9px;line-height:1.6}
+.payment-modal-close{position:absolute;top:13px;right:15px;width:32px;height:32px;border:1px solid #e9e1d8;border-radius:50%;background:transparent;color:#786e62;font-size:20px;cursor:pointer}
+.payment-modal-dialog form>label,.payment-modal-dialog form .payment-form-grid label{display:block;margin:13px 0 6px;color:#6e6254;font-size:8px;font-weight:700}
+.payment-modal-dialog form label span{color:#a2978a;font-weight:400}
+.payment-modal-dialog input:not([type=checkbox]),.payment-modal-dialog select,.payment-modal-dialog textarea{
+  width:100%;min-height:39px;padding:9px 11px;border:1px solid #e2d9ce;border-radius:4px;outline:none;
+  background:#fffdfa;color:#4a4239;font:400 10px 'Manrope',Arial,sans-serif
+}
+.payment-modal-dialog textarea{min-height:78px;resize:vertical;line-height:1.5}
+.payment-modal-dialog input:focus,.payment-modal-dialog select:focus,.payment-modal-dialog textarea:focus{border-color:#aa8b63;box-shadow:0 0 0 3px rgba(169,137,93,.12)}
+.payment-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.payment-modal-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-top:20px}
+.payment-modal-feedback{margin:10px 0 0;color:#9b5145;font-size:8px;line-height:1.5}
+.payment-modal-feedback[hidden]{display:none}
+.payment-terms-modal .payment-modal-dialog{width:min(660px,100%)}
+.payment-terms-copy{max-height:38vh;overflow:auto;padding:12px 14px;border:1px solid #eee5d9;border-radius:5px;background:#fffdfa}
+.payment-terms-copy p{margin:0 0 10px;color:#6e6254;font-size:9px;line-height:1.7}
+.payment-terms-copy p:last-child{margin-bottom:0}
+.payment-terms-draft-warning{margin:12px 0;padding:11px 13px;border:1px solid #e8d9c3;border-left:3px solid #a9875d;background:#f7f1e8}
+.payment-terms-draft-warning strong{display:block;margin-bottom:3px;color:#765d3b;font-size:9px}
+.payment-terms-draft-warning p{margin:0;color:#74695c;font-size:8px;line-height:1.6}
+.payment-terms-check{display:flex;align-items:flex-start;gap:9px;margin-top:14px;color:#554c41;font-size:9px;line-height:1.6}
+.payment-terms-check input{flex:0 0 auto;margin-top:2px;accent-color:#8f704a}
+.payment-log-page .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body.modal-open{overflow:hidden}
+:root[data-theme="dark"] .payment-log-notice,:root[data-theme="dark"] .payment-terms-draft-warning{border-color:#5b4b38;background:#302a22;color:#d1c2ae}
+:root[data-theme="dark"] .payment-log-notice strong,:root[data-theme="dark"] .payment-terms-draft-warning strong{color:#e0c49f}
+:root[data-theme="dark"] .payment-summary-card,:root[data-theme="dark"] .payment-log-panel{border-color:var(--line);background:var(--white)}
+:root[data-theme="dark"] .payment-log-table td,:root[data-theme="dark"] .payment-log-table th{border-color:var(--line)}
+:root[data-theme="dark"] .payment-log-table td strong{color:var(--ink)}
+:root[data-theme="dark"] .payment-log-table tbody tr:hover td{background:#332f29}
+:root[data-theme="dark"] .payment-log-state{border-color:#465a43;background:#283327;color:#c0d0b8}
+:root[data-theme="dark"] .payment-log-state.is-voided{border-color:#60443d;background:#382924;color:#dbb2a7}
+:root[data-theme="dark"] .payment-modal-dialog{border-color:#544b40;background:#292621;color:#e8ded1}
+:root[data-theme="dark"] .payment-modal-dialog h2,:root[data-theme="dark"] .payment-terms-check{color:#e8ded1}
+:root[data-theme="dark"] .payment-modal-dialog input:not([type=checkbox]),:root[data-theme="dark"] .payment-modal-dialog select,:root[data-theme="dark"] .payment-modal-dialog textarea,:root[data-theme="dark"] .payment-terms-copy{border-color:#51483d;background:#201e1a;color:#e8ded1}
+:root[data-theme="dark"] .payment-terms-copy p{color:#c7bcae}
+:root[data-theme="dark"] .payment-secondary-button{border-color:#5b5145;color:#e5d8c7}
+@media(max-width:760px){
+ .payment-log-welcome{align-items:flex-start;flex-direction:column}
+ .payment-log-welcome>.payment-primary-button{width:100%}
+ .payment-log-summary{grid-template-columns:1fr 1fr}
+ .payment-log-toolbar{align-items:flex-start;flex-direction:column}
+ .payment-log-tools{width:100%;justify-content:stretch}
+ .payment-log-tools .revenue-search{flex:1 1 100%}
+ .payment-log-tools select{flex:1;max-width:none}
+ .payment-form-grid{grid-template-columns:1fr}
+ .payment-modal{padding:10px}
+ .payment-modal-dialog{max-height:94vh;padding:22px 17px}
+ .payment-modal-actions>*{flex:1}
+}
+@media(max-width:480px){.payment-log-summary{grid-template-columns:1fr}.payment-modal-actions{flex-direction:column-reverse}.payment-modal-actions>*{width:100%}}
+@media(prefers-reduced-motion:reduce){.payment-primary-button{transition:none}}
