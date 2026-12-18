@@ -180,16 +180,14 @@ async function loadStudentContext() {
   }
 
   const user = session.user;
-  const { data: membership, error: membershipError } = await supabase
+  const membership = await readMembershipWithRetry(() => supabase
     .from("studio_members")
     .select("id, studio_id, role, status")
     .eq("user_id", user.id)
     .eq("role", "student")
     .eq("status", "active")
     .limit(1)
-    .maybeSingle();
-
-  if (membershipError) throw membershipError;
+    .maybeSingle());
   if (!membership) {
     const error = new Error(
       "Denne kontoen har ikke et aktivt elevmedlemskap. Logg inn med riktig elevkonto eller kontakt læreren din."
