@@ -21,7 +21,7 @@ begin
   if not exists(select 1 from storage.buckets where id='classroom-materials' and not public) then raise exception 'Missing private materials bucket'; end if;
   if not exists(select 1 from pg_event_trigger where evtfoid=to_regprocedure('public.rls_auto_enable()') and evtenabled <> 'D') then raise exception 'Missing automatic RLS event trigger'; end if;
   if has_function_privilege('authenticated','public.rls_auto_enable()','EXECUTE') or has_function_privilege('anon','public.rls_auto_enable()','EXECUTE') then raise exception 'RLS event helper executable by API roles'; end if;
-  if has_column_privilege('authenticated','public.lessons','teacher_note','UPDATE') or has_column_privilege('authenticated','public.lessons','teacher_note','INSERT') then raise exception 'Legacy note writable'; end if;
+  if exists(select 1 from information_schema.columns where table_schema='public' and table_name='lessons' and column_name='teacher_note') then raise exception 'Legacy public teacher note column still exists'; end if;
   if has_column_privilege('authenticated','public.classroom_messages','body','UPDATE') or not has_column_privilege('authenticated','public.classroom_messages','read_at','UPDATE') then raise exception 'Incorrect message grants'; end if;
   if has_function_privilege('authenticated','public.get_student_invitation_details(text)','EXECUTE') or not has_function_privilege('service_role','public.get_student_invitation_details(text)','EXECUTE') then raise exception 'Incorrect invitation RPC grants'; end if;
 end
