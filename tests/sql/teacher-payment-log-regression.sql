@@ -137,6 +137,25 @@ begin
   if not exists (
     select 1 from pg_constraint
     where conrelid='public.teacher_payment_records'::regclass
+      and conname='teacher_payment_records_currency_check'
+      and pg_get_constraintdef(oid) like '%NOK%'
+      and pg_get_constraintdef(oid) like '%UAH%'
+  ) then
+    raise exception 'Teacher payment record currency allow-list is missing';
+  end if;
+
+  if position('new.id := gen_random_uuid()' in pg_get_functiondef(
+       'private.guard_teacher_payment_record()'::regprocedure
+     )) = 0
+     or position('new.voided_at := null' in pg_get_functiondef(
+       'private.guard_teacher_payment_record()'::regprocedure
+     )) = 0 then
+    raise exception 'Client must not choose record identity or initial void state';
+  end if;
+
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid='public.teacher_payment_records'::regclass
       and conname='teacher_payment_records_amount_check'
   ) then
     raise exception 'Teacher payment record positive amount check is missing';

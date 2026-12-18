@@ -9,7 +9,7 @@ create table public.teacher_payment_records (
   studio_id uuid not null references public.studios(id) on delete restrict,
   student_profile_id uuid not null,
   amount numeric(14,2) not null check (amount > 0),
-  currency text not null default 'NOK' check (currency ~ '^[A-Z]{3}$'),
+  currency text not null default 'NOK' check (currency in ('NOK', 'EUR', 'USD', 'GBP', 'SEK', 'DKK', 'UAH')),
   received_on date not null default current_date,
   payment_method text not null default 'unspecified'
     check (payment_method in ('cash', 'bank_transfer', 'vipps', 'card_other', 'other', 'unspecified')),
@@ -84,9 +84,15 @@ begin
         using errcode = '42501';
     end if;
 
+    -- Never trust client-supplied identifiers, timestamps or initial void state.
+    new.id := gen_random_uuid();
     new.recorded_by := (select auth.uid());
     new.updated_by := (select auth.uid());
+    new.created_at := now();
     new.updated_at := now();
+    new.voided_at := null;
+    new.voided_by := null;
+    new.void_reason := null;
 
     if not exists (
       select 1
