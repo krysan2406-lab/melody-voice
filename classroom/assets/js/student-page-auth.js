@@ -1,4 +1,8 @@
-import { initializeStudentPage } from "./student-auth-context.js?v=20261218-membership1";
+import { applyStudentIdentity, initializeStudentPage } from "./student-auth-context.js?v=20261218-studentidentity2";
 
-// Every student-facing page calls the same session, membership and profile loader.
-initializeStudentPage();
+// Apply the identity after the protected context is ready. The explicit second
+// application keeps page-level account fields synchronized even when another
+// student module was loaded earlier from a different cache-busted URL.
+initializeStudentPage().then((context) => {
+  if (context) applyStudentIdentity(context);
+});
