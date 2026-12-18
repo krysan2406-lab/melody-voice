@@ -1,5 +1,6 @@
 import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
+import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { readPages } from "./core/query-pages.js";
 import { getMaterialReadIds, markMaterialRead, isTeacherMaterial } from "./student-material-reads.js?v=20261216-1";
 import { supabase } from "./core/supabase-client.js";
@@ -231,11 +232,14 @@ async function initialize() {
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.context.studioId }, loadMaterials)
       .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.context.studioId }, loadMaterials)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "student_material_reads", filter: "student_profile_id=eq." + state.context.studentId }, loadMaterials)
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") loadMaterials();
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") console.warn("Student materials realtime sync interrupted");
-      });
-    bindRefreshLifecycle(supabase, state.channel, loadMaterials);
+      .subscribe(createRealtimeStatusHandler({
+        onConnected: () => loadMaterials().catch(error => console.warn("Student materials reconnect refresh failed", { message: error?.message })),
+        onDisconnected: ({ status }) => console.warn("Student materials realtime sync interrupted", { status })
+      }));
+    bindRefreshLifecycle(supabase, state.channel, loadMaterials, {
+      onOffline: () => console.warn("Student materials sync paused: browser offline"),
+      onOnline: () => console.info("Student materials sync resuming after network recovery")
+    });
   } catch (error) {
     console.error("Student materials initialization failed", { message: error?.message || "Unknown error", code: error?.code || null });
     state.loadError=true;libraryFeedback("loadError",true);render();
