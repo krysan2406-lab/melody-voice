@@ -3961,6 +3961,72 @@
     "ABONNEMENT": "ПОДПИСКА",
   });
 
+  Object.assign(dictionaries.uk, {
+    "MELDINGER": "ПОВІДОМЛЕННЯ",
+    "HJELP OG STØTTE": "ДОПОМОГА ТА ПІДТРИМКА",
+    "Logg inn | Melody Voice Classroom": "Вхід | Melody Voice Classroom",
+    "Velkommen": "Ласкаво просимо",
+    "tilbake.": "знову.",
+    "Velkommen inn.": "Ласкаво просимо.",
+    "Jeg er elev": "Я учень",
+    "Jeg er lærer": "Я викладач",
+    "Innstillinger | Melody Voice Classroom": "Налаштування | Melody Voice Classroom",
+    "INNSTILLINGER": "НАЛАШТУВАННЯ",
+    "Innlogging": "Вхід",
+    "00 TIMER": "00 УРОКІВ",
+    "UNDERVISNINGSROM": "НАВЧАЛЬНА КІМНАТА",
+    "Læreren din": "Ваш викладач",
+    "LÆRER": "ВИКЛАДАЧ",
+    "Din lærer": "Ваш викладач",
+    "FAG": "ПРЕДМЕТ",
+    "INNTEKTER": "ДОХОДИ",
+    "UNDERVISNINGSPAKKER": "ПАКЕТИ УРОКІВ",
+  });
+
+  Object.assign(dictionaries.ru, {
+    "MELDINGER": "СООБЩЕНИЯ",
+    "HJELP OG STØTTE": "ПОМОЩЬ И ПОДДЕРЖКА",
+    "Logg inn | Melody Voice Classroom": "Вход | Melody Voice Classroom",
+    "Velkommen": "Добро пожаловать",
+    "tilbake.": "снова.",
+    "Velkommen inn.": "Добро пожаловать.",
+    "Jeg er elev": "Я ученик",
+    "Jeg er lærer": "Я преподаватель",
+    "Innstillinger | Melody Voice Classroom": "Настройки | Melody Voice Classroom",
+    "INNSTILLINGER": "НАСТРОЙКИ",
+    "Innlogging": "Вход",
+    "00 TIMER": "00 УРОКОВ",
+    "UNDERVISNINGSROM": "УЧЕБНАЯ КОМНАТА",
+    "Læreren din": "Ваш преподаватель",
+    "LÆRER": "ПРЕПОДАВАТЕЛЬ",
+    "Din lærer": "Ваш преподаватель",
+    "FAG": "ПРЕДМЕТ",
+    "INNTEKTER": "ДОХОДЫ",
+    "UNDERVISNINGSPAKKER": "ПАКЕТЫ УРОКОВ",
+  });
+
+  Object.assign(dictionaries.en, {
+    "MELDINGER": "MESSAGES",
+    "HJELP OG STØTTE": "HELP AND SUPPORT",
+    "Logg inn | Melody Voice Classroom": "Log in | Melody Voice Classroom",
+    "Velkommen": "Welcome",
+    "tilbake.": "back.",
+    "Velkommen inn.": "Welcome in.",
+    "Jeg er elev": "I'm a student",
+    "Jeg er lærer": "I'm a teacher",
+    "Innstillinger | Melody Voice Classroom": "Settings | Melody Voice Classroom",
+    "INNSTILLINGER": "SETTINGS",
+    "Innlogging": "Sign-in",
+    "00 TIMER": "00 LESSONS",
+    "UNDERVISNINGSROM": "LESSON ROOM",
+    "Læreren din": "Your teacher",
+    "LÆRER": "TEACHER",
+    "Din lærer": "Your teacher",
+    "FAG": "SUBJECT",
+    "INNTEKTER": "REVENUE",
+    "UNDERVISNINGSPAKKER": "LESSON PACKAGES",
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
