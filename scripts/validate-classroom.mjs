@@ -97,9 +97,9 @@ for (const file of htmlFiles) {
         .replace(/&#39;|&apos;/gi, "'")
         .replace(/&lt;/gi, '<')
         .replace(/&gt;/gi, '>')
-        .replace(/\\s+/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim())
-      .filter(value => value.length > 1 && !/^[\\d\\s.,:;!?…/()\\-–—+%]+$/.test(value) && !nonTranslatable.has(value));
+      .filter(value => value.length > 1 && !/^[\d\s.,:;!?…/()\-–—+%]+$/.test(value) && !nonTranslatable.has(value));
     for (const language of ['uk', 'ru', 'en']) {
       const missing = [...new Set(visibleText.filter(value => !localeKeys[language].has(value)))];
       if (missing.length) {
