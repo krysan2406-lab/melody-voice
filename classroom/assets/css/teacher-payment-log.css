@@ -109,3 +109,10 @@ body.modal-open{overflow:hidden}
 
 .payment-terms-ack-note{margin:9px 0 0;color:#8b7d6c;font-size:8px;line-height:1.6}
 :root[data-theme="dark"] .payment-terms-ack-note{color:#c7bcae}
+
+/* Keep long payment headings inside narrow mobile viewports. */
+@media(max-width:480px){
+  .payment-log-welcome>div{width:100%;min-width:0;max-width:100%}
+  .payment-log-welcome h1{max-width:100%;font-size:clamp(30px,9vw,42px);overflow-wrap:anywhere}
+  .payment-log-welcome p:not(.eyebrow){max-width:100%;overflow-wrap:anywhere}
+}
