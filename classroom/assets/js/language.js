@@ -4305,6 +4305,17 @@
     "Registreringene endrer ikke automatisk betalingsstatus eller booking i Undervisningspakker.":"These entries do not automatically update package payment status or booking availability in Lesson Packages."
   });
 
+
+  Object.assign(dictionaries.uk, {
+    "Melody Voice mottar eller verifiserer ikke betalinger fra elevene dine. Summene nedenfor viser bare det du har registrert, og er ikke bekreftede banktransaksjoner eller et offisielt regnskap. Registreringene endrer ikke automatisk betalingsstatus eller booking i Undervisningspakker.":"Melody Voice не приймає та не перевіряє платежі учнів. Суми нижче відображають лише ваші записи, а не підтверджені банківські транзакції чи офіційну бухгалтерію. Записи не змінюють автоматично статус оплати або можливість бронювання в розділі пакетів занять."
+  });
+  Object.assign(dictionaries.ru, {
+    "Melody Voice mottar eller verifiserer ikke betalinger fra elevene dine. Summene nedenfor viser bare det du har registrert, og er ikke bekreftede banktransaksjoner eller et offisielt regnskap. Registreringene endrer ikke automatisk betalingsstatus eller booking i Undervisningspakker.":"Melody Voice не принимает и не проверяет платежи учеников. Суммы ниже отражают только ваши записи, а не подтверждённые банковские транзакции или официальную бухгалтерию. Записи не меняют автоматически статус оплаты или возможность бронирования в разделе пакетов занятий."
+  });
+  Object.assign(dictionaries.en, {
+    "Melody Voice mottar eller verifiserer ikke betalinger fra elevene dine. Summene nedenfor viser bare det du har registrert, og er ikke bekreftede banktransaksjoner eller et offisielt regnskap. Registreringene endrer ikke automatisk betalingsstatus eller booking i Undervisningspakker.":"Melody Voice does not receive or verify payments from your students. The amounts below show only what you have recorded, not verified bank transactions or official accounts. These entries do not automatically update package payment status or booking availability in Lesson Packages."
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
