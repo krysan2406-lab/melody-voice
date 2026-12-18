@@ -4027,6 +4027,75 @@
     "UNDERVISNINGSPAKKER": "LESSON PACKAGES",
   });
 
+  Object.assign(dictionaries.uk, {
+    "Nye materialer": "Нові матеріали",
+    "Laster materialer …": "Завантаження матеріалів …",
+    "Vis alle spørsmål": "Переглянути всі запитання",
+    "Fant du ikke svaret?": "Не знайшли відповіді?",
+    "Kontakt læreren": "Зв’яжіться з викладачем",
+    "For spørsmål om timer, pakker, undervisning eller delte materialer.": "З питань щодо уроків, пакетів, навчання або спільних матеріалів.",
+    "Teknisk support": "Технічна підтримка",
+    "For tekniske problemer som ikke ble løst med veiledningen.": "Для технічних проблем, які не вдалося вирішити за допомогою інструкції.",
+    "Send e-post": "Надіслати електронний лист",
+    "Beskriv problemet, siden, enheten og nettleseren. Ikke send passord, betalingsopplysninger eller sensitive personopplysninger.": "Опишіть проблему, сторінку, пристрій і браузер. Не надсилайте паролі, платіжні дані або конфіденційну особисту інформацію.",
+    "Omvisning": "Огляд",
+    "FULLSKJERM": "НА ПОВНИЙ ЕКРАН",
+    "Start omvisning på nytt": "Почати огляд знову",
+    "Få en e-post før neste time.": "Отримувати електронний лист перед наступним уроком.",
+    "Påminnelse før timen": "Нагадування перед уроком",
+    "Se kalenderen": "Переглянути календар",
+    "Henter undervisningstimer …": "Завантаження уроків …",
+    "Én time igjen": "Залишився один урок",
+    "Elevadministrasjon": "Керування учнями",
+    "Native Music Classroom Prototype | Melody Voice": "Native Music Classroom | Melody Voice",
+  });
+
+  Object.assign(dictionaries.ru, {
+    "Nye materialer": "Новые материалы",
+    "Laster materialer …": "Загрузка материалов …",
+    "Vis alle spørsmål": "Посмотреть все вопросы",
+    "Fant du ikke svaret?": "Не нашли ответ?",
+    "Kontakt læreren": "Свяжитесь с преподавателем",
+    "For spørsmål om timer, pakker, undervisning eller delte materialer.": "По вопросам об уроках, пакетах, занятиях или общих материалах.",
+    "Teknisk support": "Техническая поддержка",
+    "For tekniske problemer som ikke ble løst med veiledningen.": "Для технических проблем, которые не удалось решить с помощью инструкции.",
+    "Send e-post": "Отправить электронное письмо",
+    "Beskriv problemet, siden, enheten og nettleseren. Ikke send passord, betalingsopplysninger eller sensitive personopplysninger.": "Опишите проблему, страницу, устройство и браузер. Не отправляйте пароли, платёжные данные или конфиденциальную личную информацию.",
+    "Omvisning": "Обзор",
+    "FULLSKJERM": "НА ВЕСЬ ЭКРАН",
+    "Start omvisning på nytt": "Начать обзор заново",
+    "Få en e-post før neste time.": "Получать электронное письмо перед следующим уроком.",
+    "Påminnelse før timen": "Напоминание перед уроком",
+    "Se kalenderen": "Посмотреть календарь",
+    "Henter undervisningstimer …": "Загрузка уроков …",
+    "Én time igjen": "Остался один урок",
+    "Elevadministrasjon": "Управление учениками",
+    "Native Music Classroom Prototype | Melody Voice": "Native Music Classroom | Melody Voice",
+  });
+
+  Object.assign(dictionaries.en, {
+    "Nye materialer": "New materials",
+    "Laster materialer …": "Loading materials …",
+    "Vis alle spørsmål": "View all questions",
+    "Fant du ikke svaret?": "Didn't find the answer?",
+    "Kontakt læreren": "Contact the teacher",
+    "For spørsmål om timer, pakker, undervisning eller delte materialer.": "For questions about lessons, packages, teaching, or shared materials.",
+    "Teknisk support": "Technical support",
+    "For tekniske problemer som ikke ble løst med veiledningen.": "For technical issues that the guide did not resolve.",
+    "Send e-post": "Send email",
+    "Beskriv problemet, siden, enheten og nettleseren. Ikke send passord, betalingsopplysninger eller sensitive personopplysninger.": "Describe the issue, page, device, and browser. Do not send passwords, payment details, or sensitive personal information.",
+    "Omvisning": "Tour",
+    "FULLSKJERM": "FULL SCREEN",
+    "Start omvisning på nytt": "Restart the tour",
+    "Få en e-post før neste time.": "Get an email before your next lesson.",
+    "Påminnelse før timen": "Reminder before the lesson",
+    "Se kalenderen": "View calendar",
+    "Henter undervisningstimer …": "Loading lessons …",
+    "Én time igjen": "One lesson remaining",
+    "Elevadministrasjon": "Student management",
+    "Native Music Classroom Prototype | Melody Voice": "Native Music Classroom | Melody Voice",
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
