@@ -33,6 +33,10 @@ for (const file of pages) {
       await expect(page.locator('html')).toHaveAttribute('lang',lang);
     for (const size of sizes) {
       await page.setViewportSize(size);
+      // Wait for WebKit's viewport, media-query and layout updates to settle
+      // before measuring document geometry. Two frames avoid sampling the
+      // intermediate width during rapid language/theme/viewport transitions.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
       // WebKit may dispatch MediaQueryList changes after setViewportSize resolves.
       // Check the persisted sidebar mode only on pages that actually render it.
       if (await page.locator('.student-app-shell').count()) {
