@@ -1,6 +1,7 @@
 import { escapeHtml } from "./core/security.js";
 import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-roll1";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
+import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
@@ -32,12 +33,49 @@ const state = {
   notificationUpdating: false,
   notificationLimit: 10,
   realtimeChannel: null,
+  realtimeStatus: "connecting",
   refreshing: false,
   cursor: new Date(),
   selectedDate: "",
   view: "month",
   loading: false
 };
+
+function setCalendarRealtimeStatus(status) {
+  state.realtimeStatus = status;
+  const node = document.getElementById("studentCalendarSyncStatus");
+  if (!node) return;
+  const language = locale().slice(0, 2);
+  const messages = {
+    no: {
+      connecting: "Kobler til kalendersynkronisering …",
+      reconnecting: "Tilkoblingen ble avbrutt. Synkroniserer på nytt …",
+      offline: "Ingen internettforbindelse. Viser sist lastede kalenderdata.",
+      connected: "Kalenderen er synkronisert."
+    },
+    en: {
+      connecting: "Connecting calendar sync …",
+      reconnecting: "Connection interrupted. Reconnecting …",
+      offline: "No internet connection. Showing the last loaded calendar data.",
+      connected: "Calendar is synchronized."
+    },
+    uk: {
+      connecting: "Підключення синхронізації календаря …",
+      reconnecting: "Зв'язок перервано. Повторна синхронізація …",
+      offline: "Немає інтернет-з'єднання. Показано останні завантажені дані.",
+      connected: "Календар синхронізовано."
+    },
+    ru: {
+      connecting: "Подключение синхронизации календаря …",
+      reconnecting: "Соединение прервано. Повторная синхронизация …",
+      offline: "Нет подключения к интернету. Показаны последние загруженные данные.",
+      connected: "Календарь синхронизирован."
+    }
+  };
+  node.dataset.state = status;
+  node.textContent = (messages[language] || messages.no)[status] || messages.no.reconnecting;
+  node.hidden = status === "connected";
+}
 
 const locale = () => ({
   en: "en-GB",
@@ -508,7 +546,18 @@ function subscribeStudentUpdates() {
     .on("postgres_changes", { event: "*", schema: "public", table: "lesson_packages", filter: "student_profile_id=eq." + state.student.id }, refresh)
     .on("postgres_changes", { event: "*", schema: "public", table: "lesson_package_ledger", filter: "studio_id=eq." + state.studioId }, refresh)
     .on("postgres_changes", { event: "*", schema: "public", table: "student_notifications", filter: "student_profile_id=eq." + state.student.id }, refresh)
-    .subscribe(status => { if (status === "SUBSCRIBED") refresh(); });
+    .subscribe(createRealtimeStatusHandler({
+      onConnected: () => {
+        setCalendarRealtimeStatus("connected");
+        refresh();
+      },
+      onDisconnected: ({ status }) => {
+        setCalendarRealtimeStatus(typeof navigator !== "undefined" && navigator.onLine === false
+          ? "offline" : "reconnecting");
+        console.warn("Student calendar realtime channel interrupted", { status });
+      },
+      onOther: () => setCalendarRealtimeStatus("connecting")
+    }));
 }
 
 function lessonClasses(lesson) {
@@ -805,6 +854,7 @@ async function init() {
   if (!grid) return;
   state.selectedDate = dateKey(new Date());
   state.cursor = dateFromKey(state.selectedDate);
+  setCalendarRealtimeStatus("connecting");
   grid.innerHTML = '<div class="student-calendar-empty"><span>♪</span><strong>Laster kalenderen</strong></div>';
 
   try {
@@ -815,7 +865,10 @@ async function init() {
     document.body.dataset.studentCalendarReady = "true";
     subscribeStudentUpdates();
 
-    bindRefreshLifecycle(supabase, state.realtimeChannel, refreshStudentData);
+    bindRefreshLifecycle(supabase, state.realtimeChannel, refreshStudentData, {
+      onOffline: () => setCalendarRealtimeStatus("offline"),
+      onOnline: () => setCalendarRealtimeStatus("reconnecting")
+    });
   } catch (error) {
     console.error("Student calendar initialization failed", {
       message: error?.message || "Unknown error"
