@@ -20,7 +20,28 @@ function setText(id, value) {
 let welcomeTimer;
 function startWelcomeClock(timezone, user) {
   const metadata = user?.user_metadata || {};
-  const name = String(metadata.full_name || metadata.display_name || metadata.name || document.querySelector(".teacher-top-copy strong")?.textContent || "").trim().split(/\s+/)[0];
+  // Use one canonical identity source for both the greeting and the account menu.
+  // The menu previously kept its static HTML fallback (Alona Krysan) after
+  // Google OAuth had already supplied the signed-in teacher's actual name.
+  const fullName = String(
+    metadata.full_name ||
+    metadata.name ||
+    metadata.display_name ||
+    [metadata.given_name, metadata.family_name].filter(Boolean).join(" ") ||
+    ""
+  ).trim().replace(/\s+/g, " ");
+  const name = fullName.split(/\s+/)[0] || "";
+  if (fullName) {
+    document.querySelectorAll("[data-teacher-name]").forEach(node => {
+      if (node.textContent !== fullName) node.textContent = fullName;
+    });
+    const avatar = document.querySelector("[data-teacher-avatar]");
+    if (avatar) {
+      const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2)
+        .map(part => part.charAt(0)).join("").toLocaleUpperCase("no");
+      if (avatar.textContent !== initials) avatar.textContent = initials;
+    }
+  }
   let clock;
   try { clock = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone: timezone, hour:"2-digit", hourCycle:"h23"}); }
   catch { clock = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone:"Europe/Oslo", hour:"2-digit", hourCycle:"h23"}); }
