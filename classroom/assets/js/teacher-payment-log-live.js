@@ -196,6 +196,10 @@ async function loadContext() {
   }
   state.studioId = memberships[0].studio_id;
 
+  return true;
+}
+
+async function loadStudents() {
   const [members, profiles] = await Promise.all([
     readPages(() => supabase.from("studio_members")
       .select("id, status, archived_at")
@@ -213,7 +217,6 @@ async function loadContext() {
     archived: memberMap.get(profile.studio_member_id)?.status !== "active"
   })).sort((a, b) => nameOf(a).localeCompare(nameOf(b), "nb-NO"));
   renderStudentOptions();
-  return true;
 }
 
 async function checkTermsAcceptance() {
@@ -261,6 +264,7 @@ async function acceptTerms() {
     state.accepted = true;
     $("paymentTermsModal").hidden = true;
     document.body.classList.remove("modal-open");
+    await loadStudents();
     await loadRecords();
   } catch (error) {
     $("paymentTermsFeedback").textContent = error?.message || "Kunne ikke lagre bekreftelsen. Prøv igjen.";
@@ -399,8 +403,12 @@ async function init() {
     if (!ready) return;
     bind();
     await checkTermsAcceptance();
-    if (state.accepted) await loadRecords();
-    else document.body.dataset.paymentLogReady = "true";
+    if (state.accepted) {
+      await loadStudents();
+      await loadRecords();
+    } else {
+      document.body.dataset.paymentLogReady = "true";
+    }
   } catch (error) {
     console.error("Teacher payment log could not load", {
       message: error?.message || "Unknown error"
