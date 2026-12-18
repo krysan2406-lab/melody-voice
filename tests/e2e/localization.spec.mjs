@@ -54,7 +54,7 @@ test("revenue labels and lesson quantities switch reversibly",async({page})=>{
   for(const lang of ["uk","ru","no"]){
     await page.evaluate(lang=>document.querySelector('.language-menu [data-lang="'+lang+'"]').click(),lang);
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
-    await expect(page.locator('.revenue-welcome h1')).toContainText({uk:"Доходи",ru:"Доходы",no:"Inntekter"}[lang]);
+    await expect(page.locator('.revenue-welcome h1')).toContainText({uk:"Облік оплат",ru:"Журнал оплат",no:"Betalingsoversikt"}[lang]);
     expect(await page.evaluate(()=>window.classroomTranslateText("2 gjennomførte timer"))).toBe({uk:"2 проведені заняття",ru:"2 проведённых занятия",no:"2 gjennomførte timer"}[lang]);
   }
   await page.goto("/classroom/teacher-settings.html");
