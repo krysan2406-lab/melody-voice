@@ -36,6 +36,7 @@ jobs:
           docker exec -i "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < tests/sql/schema-parity.sql
           docker exec -i "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < tests/sql/replay-smoke.sql
           docker exec -i "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < tests/sql/student-archive-regression.sql
+          docker exec -i "$db" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < tests/sql/fair-time-regression.sql
       - name: Stop disposable stack
         if: always()
         run: supabase stop --no-backup
