@@ -2,6 +2,9 @@ import {supabase} from "./core/supabase-client.js";
 import {getStudentContext} from "./student-auth-context.js?v=20261218-membership1";
 const $=id=>document.getElementById(id);
 const enabled=$("lessonReminderEnabled"),minutes=$("lessonReminderMinutes"),status=$("lessonReminderStatus");
+// The reminder module is shared by student-facing shells; pages without the
+// reminder controls must not throw during module initialization.
+if(!enabled||!minutes||!status)return;
 const copy={
  en:["Lesson reminder","Get an email before your next lesson.","Remind me","minutes","Loading notification preferences…","The reminder is enabled.","The reminder is off.","Saving…","Could not load your preferences. Refresh the page and try again.","Could not save your preference. Please try again."],
  no:["Påminnelse før undervisning","Få en e-post før neste time.","Påminnelse før timen","minutter","Laster varslingsvalg fra kontoen…","Påminnelsen er aktivert.","Påminnelsen er slått av.","Lagrer…","Kunne ikke hente varslingsvalg. Oppdater siden og prøv igjen.","Kunne ikke lagre valget. Prøv igjen."],
