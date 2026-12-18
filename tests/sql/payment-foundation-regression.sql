@@ -9,7 +9,9 @@ begin
   foreach v_table in array array[
     'teacher_payment_accounts',
     'teacher_subscriptions',
-    'lesson_payment_orders'
+    'lesson_payment_orders',
+    'payment_webhook_events',
+    'platform_fee_settings'
   ] loop
     select c.relrowsecurity into v_rls_enabled
     from pg_class c
@@ -20,18 +22,6 @@ begin
       raise exception 'RLS is not enabled on public.%', v_table;
     end if;
   end loop;
-
-  if not (select c.relrowsecurity
-          from pg_class c join pg_namespace n on n.oid = c.relnamespace
-          where n.nspname = 'private' and c.relname = 'payment_webhook_events') then
-    raise exception 'RLS is not enabled on private.payment_webhook_events';
-  end if;
-
-  if not (select c.relrowsecurity
-          from pg_class c join pg_namespace n on n.oid = c.relnamespace
-          where n.nspname = 'private' and c.relname = 'platform_fee_settings') then
-    raise exception 'RLS is not enabled on private.platform_fee_settings';
-  end if;
 
   if has_table_privilege('authenticated', 'public.teacher_payment_accounts', 'INSERT')
      or has_table_privilege('authenticated', 'public.teacher_payment_accounts', 'UPDATE')
@@ -51,6 +41,14 @@ begin
     raise exception 'Authenticated clients must not write lesson_payment_orders';
   end if;
 
+  if has_table_privilege('authenticated', 'public.payment_webhook_events', 'SELECT')
+     or has_table_privilege('authenticated', 'public.payment_webhook_events', 'INSERT')
+     or has_table_privilege('authenticated', 'public.payment_webhook_events', 'UPDATE')
+     or has_table_privilege('authenticated', 'public.platform_fee_settings', 'SELECT')
+     or has_table_privilege('authenticated', 'public.platform_fee_settings', 'UPDATE') then
+    raise exception 'Webhook inbox and fee configuration must be server-only';
+  end if;
+
   if has_column_privilege('authenticated', 'public.teacher_payment_accounts', 'stripe_account_id', 'SELECT')
      or has_column_privilege('authenticated', 'public.teacher_subscriptions', 'stripe_subscription_id', 'SELECT')
      or has_column_privilege('authenticated', 'public.lesson_payment_orders', 'stripe_payment_intent_id', 'SELECT')
@@ -64,20 +62,15 @@ begin
     raise exception 'Expected safe payment status columns are not selectable';
   end if;
 
-  if has_table_privilege('authenticated', 'private.payment_webhook_events', 'SELECT')
-     or has_table_privilege('authenticated', 'private.platform_fee_settings', 'SELECT') then
-    raise exception 'Private webhook and fee tables must not be readable by authenticated clients';
-  end if;
-
-  if not has_table_privilege('service_role', 'private.payment_webhook_events', 'SELECT')
-     or not has_table_privilege('service_role', 'private.platform_fee_settings', 'SELECT')
+  if not has_table_privilege('service_role', 'public.payment_webhook_events', 'SELECT')
+     or not has_table_privilege('service_role', 'public.platform_fee_settings', 'SELECT')
      or not has_table_privilege('service_role', 'public.lesson_payment_orders', 'INSERT')
      or not has_table_privilege('service_role', 'public.lesson_payment_orders', 'UPDATE') then
     raise exception 'Service role is missing required payment backend privileges';
   end if;
 
   if (select fee_basis_points
-      from private.platform_fee_settings
+      from public.platform_fee_settings
       where setting_key = 'student_package') <> 0 then
     raise exception 'Student package platform fee must start at zero basis points';
   end if;
