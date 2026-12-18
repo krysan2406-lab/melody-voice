@@ -559,7 +559,7 @@ test('teacher payment log requires the feature terms and supports auditable manu
         { id: 'student-member', studio_id: 'studio-test', user_id: 'student-user', role: 'student', status: 'active' }
       ],
       student_profiles: [
-        { id: 'student-test', studio_member_id: 'student-member', preferred_name: 'Anna', email: 'anna@example.test' }
+        { id: 'student-test', studio_id: 'studio-test', studio_member_id: 'student-member', preferred_name: 'Anna', email: 'anna@example.test' }
       ],
       teacher_payment_log_acceptances: [],
       teacher_payment_records: []
