@@ -204,3 +204,26 @@ body.student-lesson-open{overflow:hidden}
 @media(max-width:720px){.student-dashboard .student-calendar-overview{padding:15px 12px}.student-overview-calendar-grid{gap:3px}.student-overview-calendar-day{min-height:42px}.student-overview-calendar-switch{min-width:148px;grid-template-columns:repeat(2,minmax(68px,1fr))}.student-overview-calendar-switch button{min-height:33px;padding:0 11px}.student-overview-calendar-period h3{font-size:18px}.student-overview-calendar-lesson{gap:7px;padding:8px}.student-overview-calendar-duration{font-size:7px}}
 @media(max-width:380px){.student-overview-calendar-lesson{flex-wrap:wrap}.student-overview-calendar-duration{margin-left:49px}.student-overview-calendar-weekday{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.student-overview-calendar-switch::before,.student-overview-calendar-switch button,.student-overview-calendar-day,.student-overview-calendar-lesson{transition:none}}
+
+
+/* Visible connection state for the student's live calendar. */
+.student-calendar-sync-status{
+  display:flex;align-items:center;gap:9px;margin:-8px 0 15px;padding:10px 12px;
+  border:1px solid var(--line);border-radius:4px;color:var(--muted);
+  background:var(--paper);font:500 9px/1.5 'Manrope',sans-serif;
+}
+.student-calendar-sync-status[hidden]{display:none}
+.student-calendar-sync-status:before{
+  content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;
+  background:var(--bronze);box-shadow:0 0 0 3px color-mix(in srgb,var(--bronze) 15%,transparent);
+}
+.student-calendar-sync-status[data-state="offline"]{
+  border-color:#b98270;color:var(--ink);background:color-mix(in srgb,#b98270 9%,var(--paper));
+}
+.student-calendar-sync-status[data-state="offline"]:before{background:#b98270;box-shadow:0 0 0 3px color-mix(in srgb,#b98270 16%,transparent)}
+.student-calendar-sync-status[data-state="reconnecting"]:before{animation:student-calendar-sync-pulse 1.2s ease-in-out infinite}
+:root[data-theme="dark"] .student-calendar-sync-status{background:#302b24;color:var(--muted)}
+:root[data-theme="dark"] .student-calendar-sync-status[data-state="offline"]{border-color:#946e61;background:#3a2f2a;color:#ead9cf}
+@keyframes student-calendar-sync-pulse{50%{opacity:.35;transform:scale(.82)}}
+@media(prefers-reduced-motion:reduce){.student-calendar-sync-status:before{animation:none!important}}
+@media(max-width:620px){.student-calendar-sync-status{margin:-4px 0 12px;padding:9px 10px;font-size:8px}}
