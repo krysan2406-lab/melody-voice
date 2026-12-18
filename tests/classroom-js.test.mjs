@@ -272,10 +272,11 @@ test('Fair Time pauses outside the server window and schedules one retry at the 
   assert.deepEqual(actions, ['join']);
   assert.equal(intervals.size, 0);
   assert.equal(timeouts.size, 1);
-  const retry = [...timeouts.values()][0];
+  const [retryId, retry] = [...timeouts.entries()][0];
   assert.equal(retry.ms, 15 * 60 * 1000 + 1500);
 
   currentTime = Date.parse(lessonStartsAt) - 15 * 60 * 1000 + 1500;
+  timeouts.delete(retryId);
   retry.fn();
   for (let i = 0; i < 10; i++) await Promise.resolve();
   assert.deepEqual(actions, ['join', 'join']);
