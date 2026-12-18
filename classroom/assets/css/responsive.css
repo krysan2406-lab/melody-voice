@@ -339,3 +339,86 @@
   .app-shell .student-upload-fields { grid-template-columns:minmax(0,1fr); }
   .app-shell .student-upload-footer { flex-wrap:wrap; }
 }
+
+/* Narrow localized pages: keep long headings inside their available flex tracks. */
+@media(max-width:720px) {
+  html {
+    max-width:100%;
+    overflow-x:clip;
+  }
+  body {
+    max-width:100%;
+  }
+  .app-shell {
+    max-width:100%;
+  }
+  .app-shell .main-area,
+  .app-shell .content-wrap {
+    min-width:0;
+    max-width:100%;
+  }
+
+  .app-shell :is(.messages-page-content,.student-messages-page) {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .app-shell .messages-welcome,
+  .app-shell .messages-welcome>div {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .app-shell .messages-welcome h1 {
+    min-width:0;
+    max-width:100%;
+    font-size:clamp(30px,9vw,36px);
+    line-height:1.04;
+    letter-spacing:-.02em;
+    overflow-wrap:anywhere;
+  }
+  .app-shell .messages-welcome>div>p {
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+
+  .app-shell .materials-wrap,
+  .app-shell .materials-hero,
+  .app-shell .materials-hero>div {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .app-shell .materials-hero h1 {
+    min-width:0;
+    max-width:100%;
+    font-size:clamp(30px,9vw,36px);
+    line-height:1.04;
+    letter-spacing:-.025em;
+    overflow-wrap:anywhere;
+  }
+  .app-shell .materials-hero p {
+    max-width:100%;
+    overflow-wrap:anywhere;
+  }
+
+  .app-shell .student-materials-page,
+  .app-shell .student-materials-page .student-library-heading,
+  .app-shell .student-materials-page .student-library {
+    box-sizing:border-box;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+  }
+  .app-shell .student-materials-page .student-library-heading h1 {
+    min-width:0;
+    max-width:100%;
+    font-size:clamp(26px,8.5vw,32px);
+    line-height:1.05;
+    letter-spacing:-.025em;
+    overflow-wrap:anywhere;
+  }
+}
