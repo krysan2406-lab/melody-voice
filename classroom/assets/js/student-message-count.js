@@ -1,7 +1,7 @@
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-roll1";
 import { supabase } from "./core/supabase-client.js";
-import { getStudentContext } from "./student-auth-context.js?v=20261217-archive1";
+import { getStudentContext } from "./student-auth-context.js?v=20261218-bodyemailfix1";
 
 const nodes = () => document.querySelectorAll("#studentMessageNavCount");
 let userId = null;
