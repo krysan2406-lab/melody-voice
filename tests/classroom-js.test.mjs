@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readPages, readInBatches } from '../classroom/assets/js/core/query-pages.js';
 import { createQueuedRefresh, bindRefreshLifecycle } from '../classroom/assets/js/core/refresh-lifecycle.js';
+import { createRealtimeStatusHandler } from '../classroom/assets/js/core/realtime-status.js';
+import { readMembershipWithRetry } from '../classroom/assets/js/core/membership-verification.js';
 
 const deferred = () => {
   let resolve, reject;
@@ -88,6 +90,84 @@ test('page lifecycle retains channel for BFCache and removes it on real navigati
     fakeWindow.dispatchEvent(new Event('focus'));
     await Promise.resolve(); await Promise.resolve();
     assert.equal(refreshed,1);
+  } finally {
+    if(oldWindow===undefined) delete globalThis.window; else globalThis.window=oldWindow;
+    if(oldDocument===undefined) delete globalThis.document; else globalThis.document=oldDocument;
+  }
+});
+
+
+test('Realtime status handler classifies all supported channel states consistently', () => {
+  const events = [];
+  const handler = createRealtimeStatusHandler({
+    onConnected: event => events.push(['connected', event.status]),
+    onDisconnected: event => events.push(['disconnected', event.status]),
+    onOther: event => events.push(['other', event.status])
+  });
+  assert.equal(handler('SUBSCRIBED'), 'connected');
+  for (const status of ['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED']) {
+    assert.equal(handler(status), 'disconnected');
+  }
+  assert.equal(handler('JOINING'), 'other');
+  assert.deepEqual(events, [
+    ['connected', 'SUBSCRIBED'],
+    ['disconnected', 'CHANNEL_ERROR'],
+    ['disconnected', 'TIMED_OUT'],
+    ['disconnected', 'CLOSED'],
+    ['other', 'JOINING']
+  ]);
+});
+
+test('membership verification retries a transient error immediately and returns the active row', async () => {
+  let calls = 0;
+  const waits = [];
+  const membership = { id: 'member-1', status: 'active' };
+  const result = await readMembershipWithRetry(async () => {
+    calls += 1;
+    if (calls === 1) return { data: null, error: Error('temporary network error') };
+    return { data: membership, error: null };
+  }, { wait: async delay => waits.push(delay) });
+  assert.equal(result, membership);
+  assert.equal(calls, 2);
+  assert.deepEqual(waits, [0]);
+});
+
+test('membership verification does not turn repeated network errors into a revoked membership', async () => {
+  let calls = 0;
+  const waits = [];
+  await assert.rejects(
+    readMembershipWithRetry(async () => {
+      calls += 1;
+      return { data: null, error: Error('offline') };
+    }, { wait: async delay => waits.push(delay) }),
+    /offline/
+  );
+  assert.equal(calls, 4);
+  assert.deepEqual(waits, [0, 400, 1200]);
+});
+
+test('page lifecycle refreshes immediately when the browser reports network recovery', async () => {
+  const oldWindow=globalThis.window, oldDocument=globalThis.document;
+  const fakeWindow=new EventTarget(), fakeDocument=new EventTarget();
+  fakeDocument.visibilityState='visible';
+  globalThis.window=fakeWindow; globalThis.document=fakeDocument;
+  let removed=0, refreshed=0, online=0, offline=0;
+  const channel={};
+  try {
+    bindRefreshLifecycle(
+      {removeChannel: async actual=>{assert.equal(actual,channel);removed++;}},
+      channel,
+      ()=>{refreshed++;},
+      {onOnline:()=>{online++;},onOffline:()=>{offline++;}}
+    );
+    fakeWindow.dispatchEvent(new Event('offline'));
+    assert.equal(offline,1);
+    fakeWindow.dispatchEvent(new Event('online'));
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(online,1);
+    assert.equal(refreshed,1);
+    fakeWindow.dispatchEvent(new Event('pagehide'));
+    assert.equal(removed,1);
   } finally {
     if(oldWindow===undefined) delete globalThis.window; else globalThis.window=oldWindow;
     if(oldDocument===undefined) delete globalThis.document; else globalThis.document=oldDocument;
