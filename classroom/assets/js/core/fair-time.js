@@ -35,7 +35,7 @@ export function createFairTimeSession({
   lessonStartsAt=null
 }){
   const connectionId=makeId();
-  let timer=null,retryTimer=null,joined=false,hasPresence=false,stopped=false,inFlight=null,latest=null,generation=0;
+  let timer=null,retryTimer=null,joined=false,hasPresence=false,stopped=false,blocked=false,inFlight=null,latest=null,generation=0;
   const clearHeartbeat=()=>{
     if(timer!==null){cancel(timer);timer=null;}
   };
@@ -66,10 +66,13 @@ export function createFairTimeSession({
     let startsAt;
     try{startsAt=await resolveLessonStart();}
     catch(error){
+      blocked=true;
+      onStatus("paused");
       console.warn("Fair Time could not resolve the lesson start after an outside-window response",error?.message||error);
       return;
     }
-    if(stopped||epoch!==generation||!startsAt)return;
+    if(stopped||epoch!==generation)return;
+    if(!startsAt){blocked=true;onStatus("paused");return;}
     const start=Date.parse(startsAt);
     if(!Number.isFinite(start))return;
     const opensAt=start-15*60*1000;
@@ -88,6 +91,7 @@ export function createFairTimeSession({
     }
     // A response outside the server window while the local clock says the
     // lesson is already in-window (or the window has ended) is not transient.
+    blocked=true;
     onStatus("paused");
   }
   async function tick(){
@@ -103,6 +107,7 @@ export function createFairTimeSession({
         if(code==="FAIR_TIME_OUTSIDE_WINDOW"){
           await deferOutsideWindow(epoch);
         }else if(["FAIR_TIME_NOT_ACTIVE","FAIR_TIME_ACCESS_DENIED","FAIR_TIME_BAD_ACTION"].includes(code)){
+          blocked=true;
           clearHeartbeat();
           onStatus("paused");
         }else{
@@ -115,7 +120,7 @@ export function createFairTimeSession({
   }
   return {
     start(){
-      if(stopped||timer!==null||retryTimer!==null)return;
+      if(stopped||blocked||timer!==null||retryTimer!==null)return;
       void tick();
       if(timer===null)timer=schedule(()=>void tick(),interval);
     },
