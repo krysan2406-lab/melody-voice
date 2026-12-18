@@ -131,6 +131,9 @@ body.modal-open{overflow:hidden}
   .teacher-app-shell .payment-log-summary,
   .teacher-app-shell .payment-log-panel,
   .teacher-app-shell .payment-log-toolbar,
+  .teacher-app-shell .payment-log-page{
+    overflow-x:clip;
+  }
   .teacher-app-shell .payment-log-table-wrap{
     box-sizing:border-box;
     width:100%;
