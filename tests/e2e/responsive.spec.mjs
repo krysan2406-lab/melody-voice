@@ -34,24 +34,25 @@ for (const file of pages) {
     for (const size of sizes) {
       await page.setViewportSize(size);
       // WebKit may dispatch MediaQueryList changes after setViewportSize resolves.
-      // Do not measure layout while a student sidebar still has stale desktop state.
-      await expect.poll(() => page.evaluate(() => {
-        const root = document.documentElement;
-        const shell = document.querySelector('.student-app-shell');
-        if (!shell) return 'not-applicable';
-        const desktop = root.clientWidth >= 721;
-        const savedCompact = localStorage.getItem('melodyVoiceStudentSidebarCollapsedV1') === '1';
-        return {
-          expanded: root.classList.contains('student-sidebar-expanded') &&
-            shell.classList.contains('sidebar-is-expanded'),
-          compact: root.classList.contains('student-sidebar-compact') &&
-            shell.classList.contains('sidebar-is-collapsed'),
-          expectedExpanded: desktop && !savedCompact,
-          expectedCompact: desktop && savedCompact
-        };
-      })).toEqual(size.width >= 721
-        ? {expanded:true,compact:false,expectedExpanded:true,expectedCompact:false}
-        : {expanded:false,compact:false,expectedExpanded:false,expectedCompact:false});
+      // Check the persisted sidebar mode only on pages that actually render it.
+      if (await page.locator('.student-app-shell').count()) {
+        await expect.poll(() => page.evaluate(() => {
+          const root = document.documentElement;
+          const shell = document.querySelector('.student-app-shell');
+          const desktop = root.clientWidth >= 721;
+          const savedCompact = localStorage.getItem('melodyVoiceStudentSidebarCollapsedV1') === '1';
+          return {
+            expanded: root.classList.contains('student-sidebar-expanded') &&
+              shell.classList.contains('sidebar-is-expanded'),
+            compact: root.classList.contains('student-sidebar-compact') &&
+              shell.classList.contains('sidebar-is-collapsed'),
+            expectedExpanded: desktop && !savedCompact,
+            expectedCompact: desktop && savedCompact
+          };
+        })).toEqual(size.width >= 721
+          ? {expanded:true,compact:false,expectedExpanded:true,expectedCompact:false}
+          : {expanded:false,compact:false,expectedExpanded:false,expectedCompact:false});
+      }
       for (const theme of ['light','dark']) {
         await page.locator('html').evaluate((element, theme) => {element.dataset.theme=theme},theme);
         const geometry = await page.evaluate(() => {
