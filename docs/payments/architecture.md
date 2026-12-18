@@ -101,8 +101,8 @@ The teacher is intended to decide why and what student-payment data is entered a
 
 Before enabling the log for real users:
 1. Publish product Terms of Service with a clearly scoped Teacher Payment Log section.
-2. Put a GDPR Article 28 Data Processing Agreement in place for teacher-controlled student data.
-3. Update the Privacy Notice, processing purposes, data categories, recipient/subprocessor list, transfer locations and retention periods.
+2. Put a GDPR Article 28 Data Processing Agreement in place for teacher-controlled student data (see the scope checklist in `docs/legal/teacher-payment-log-dpa-scope.md`).
+3. Update the Privacy Notice using `docs/legal/teacher-payment-log-privacy-notice-addendum-draft.md`; verify processing purposes, data categories, recipient/subprocessor list, transfer locations and retention periods.
 4. Provide teacher-facing guidance about informing students and choosing a lawful basis.
 5. Set retention/deletion rules, including backup and audit-history handling.
 6. Obtain Norwegian legal/accounting review before presenting this feature as suitable for statutory bookkeeping.
