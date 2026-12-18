@@ -3622,6 +3622,63 @@
     "Lyst tema er aktivert og lagret i denne nettleseren.": "Light theme is enabled and saved in this browser.",
   });
 
+  Object.assign(dictionaries.uk, {
+    "Mørkt tema er aktivert og lagret i denne nettleseren.": "Темну тему ввімкнено та збережено в цьому браузері.",
+    "Lyst tema er aktivert og lagret i denne nettleseren.": "Світлу тему ввімкнено та збережено в цьому браузері.",
+  });
+
+  Object.assign(dictionaries.en, {
+    "Arkiver elev": "Archive student",
+    "Arkiverte elevkontoer. Historikk og betalinger er bevart.": "Archived student accounts. History and payments are preserved.",
+    "Eleven får tilgang til Classroom igjen med samme profil og historikk.": "The student regains access to Classroom with the same profile and history.",
+    "Eleven mister tilgang til Classroom. Historikk, materiell og betalinger beholdes.": "The student loses access to Classroom. History, materials and payments are retained.",
+    "Uavklarte timer må registreres eller avlyses før arkivering.": "Outstanding lessons must be recorded or cancelled before archiving.",
+    "Ubrukte betalte timer. Saldoen beholdes.": "Unused paid lessons. The balance is retained.",
+    "Jeg har avklart ubrukte betalte timer med eleven.": "I have clarified unused paid lessons with the student.",
+    "Kontrollerer timer og betalinger …": "Checking lessons and payments …",
+    "Kunne ikke kontrollere elevstatus. Prøv igjen.": "Could not verify student status. Please try again.",
+    "Eleven er gjenopprettet.": "The student has been restored.",
+    "Eleven er arkivert. Historikk og betalinger er bevart.": "The student has been archived. History and payments are preserved.",
+    "Ubrukte betalte timer må bekreftes. Lukk og prøv igjen.": "Unused paid lessons must be confirmed. Close and try again.",
+    "Kunne ikke endre elevstatus. Prøv igjen.": "Could not change student status. Please try again.",
+    "Velg MIDI-enhet": "Choose a MIDI device",
+    "MIDI er ikke tilkoblet.": "MIDI is not connected.",
+    "Gjør deg klar til timen.": "Get ready for your lesson.",
+    "Møtekontroller": "Meeting controls",
+    "Tastatur: A S D F G H J K · W E T Y U (svarte tangenter). Velg oktav og aktiver pianolyden. Klikk på pianoet etter bruk av videospilleren.": "Keyboard: A S D F G H J K · W E T Y U (black keys). Choose an octave and enable piano sound. Click the piano after using the video player.",
+    "Lim inn YouTube-lenke …": "Paste a YouTube link …",
+    "Videoen vises her": "The video will appear here",
+    "Lim inn en YouTube-lenke for å starte.": "Paste a YouTube link to get started.",
+    "Åpne i ny fane": "Open in a new tab",
+    "Velg noter …": "Choose sheet music …",
+    "Last opp noter": "Upload sheet music",
+    "Tilgjengelige PDF-noter": "Available PDF sheet music",
+    "Kun kameraer": "Cameras only",
+    "Spill mens du leser noter": "Play while reading sheet music",
+    "YouTube-avspilling": "YouTube playback",
+    "Videoressurs + noter": "Video resource + sheet music",
+    "Se og les samtidig": "Watch and read at the same time",
+    "Videoressurs + piano": "Video resource + piano",
+    "Se og spill samtidig": "Watch and play at the same time",
+    "Noter + piano": "Sheet music + piano",
+    "KONFIGURER DITT ARBEIDSOMRÅDE": "CONFIGURE YOUR WORKSPACE",
+    "Samle profil, undervisning, booking, regler og kontovalg på ett sted.": "Bring your profile, teaching, booking, rules and account options together in one place.",
+    "OFFENTLIG LÆRERPROFIL": "PUBLIC TEACHER PROFILE",
+    "FAGOMRÅDER": "SUBJECT AREAS",
+    "Sangteknikk, pust, klang, repertoar og scenetrening": "Vocal technique, breathing, tone, repertoire and stage training",
+    "Standard pakkestørrelse": "Default package size",
+    "Frist for avbestilling": "Cancellation deadline",
+    "Viktig før publisering": "Important before publishing",
+    "Nye meldinger på e-post": "New messages by email",
+    "Laster varslingsvalg fra kontoen…": "Loading notification preferences from your account…",
+    "Skjul innboks": "Hide inbox",
+    "Innstillingene er lagret i denne nettleseren.": "Settings are saved in this browser.",
+    "Undervisningsfag": "Subjects taught",
+    "Timeplan for undervisningen": "Teaching schedule",
+    "Her ser du alle planlagte timer med elev, dato, klokkeslett og varighet.": "Here you can see all scheduled lessons with the student, date, time and duration.",
+    "Tilbake til oversikten": "Back to overview",
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
