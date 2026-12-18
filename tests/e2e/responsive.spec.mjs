@@ -91,7 +91,30 @@ for (const file of pages) {
               clientWidth:el.clientWidth,scrollWidth:el.scrollWidth,offsetWidth:el.offsetWidth,
               position:css.position,display:css.display,transform:css.transform,overflowX:css.overflowX,minWidth:css.minWidth,width:css.width};
           });
-          return { overflowCandidates, pseudoOverflow, clippedRevenue, metrics, viewport:v, mainRight:r?.right, mainWidth:r?.width,
+          const positioned = [...document.querySelectorAll('body *')].map(el => {
+            const css=getComputedStyle(el), rect=el.getBoundingClientRect();
+            return {el,css,rect};
+          }).filter(x => ['fixed','absolute'].includes(x.css.position));
+          const positionedDiagnostics = positioned.map(({el,css,rect}) => ({
+            tag:el.tagName,id:el.id,className:String(el.className?.baseVal??el.className),
+            position:css.position,display:css.display,visibility:css.visibility,opacity:css.opacity,
+            rect:{x:Math.round(rect.x*10)/10,left:Math.round(rect.left*10)/10,right:Math.round(rect.right*10)/10,width:Math.round(rect.width*10)/10},
+            width:css.width,minWidth:css.minWidth,maxWidth:css.maxWidth,left:css.left,right:css.right,
+            transform:css.transform,overflowX:css.overflowX,zIndex:css.zIndex,
+            scrollWidth:el.scrollWidth,clientWidth:el.clientWidth
+          })).filter(x => x.rect.right>v+2 || x.rect.left < -2 || x.scrollWidth>x.clientWidth+3).slice(0,80);
+          const isolation = [];
+          for (const {el,css,rect} of positioned) {
+            if (css.display==='none' || rect.width===0 || rect.height===0) continue;
+            const before=document.documentElement.scrollWidth;
+            const old=el.style.getPropertyValue('display'), priority=el.style.getPropertyPriority('display');
+            el.style.setProperty('display','none','important');
+            const after=document.documentElement.scrollWidth;
+            if (after < before) isolation.push({tag:el.tagName,id:el.id,className:String(el.className?.baseVal??el.className),before,after,
+              rect:{left:rect.left,right:rect.right,width:rect.width},position:css.position});
+            if (old) el.style.setProperty('display',old,priority); else el.style.removeProperty('display');
+          }
+          return { overflowCandidates, pseudoOverflow, positionedDiagnostics, isolation, clippedRevenue, metrics, viewport:v, mainRight:r?.right, mainWidth:r?.width,
             sidebarOverflow:sidebar && getComputedStyle(sidebar).overflowY,
             pageWidth:document.documentElement.scrollWidth,htmlClientWidth:document.documentElement.clientWidth,bodyWidth:document.body.scrollWidth };
         });
