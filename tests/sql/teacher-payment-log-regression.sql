@@ -70,6 +70,26 @@ begin
 
   if not exists (
     select 1 from pg_trigger
+    where tgrelid='public.teacher_payment_log_acceptances'::regclass
+      and tgname='teacher_payment_log_acceptances_guard' and not tgisinternal
+  ) then
+    raise exception 'Teacher payment log acceptance guard trigger is missing';
+  end if;
+
+  if position('new.id is distinct from old.id' in pg_get_functiondef(
+       'private.guard_teacher_payment_record()'::regprocedure
+     )) = 0 then
+    raise exception 'Teacher payment log record ID must be immutable';
+  end if;
+
+  if position('new.accepted_at := now()' in pg_get_functiondef(
+       'private.guard_teacher_payment_log_acceptance()'::regprocedure
+     )) = 0 then
+    raise exception 'Terms acceptance timestamp must be database-generated';
+  end if;
+
+  if not exists (
+    select 1 from pg_trigger
     where tgrelid='public.teacher_payment_records'::regclass
       and tgname='teacher_payment_records_guard' and not tgisinternal
   ) then

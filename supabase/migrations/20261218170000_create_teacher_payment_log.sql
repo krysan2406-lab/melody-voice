@@ -101,7 +101,8 @@ begin
     return new;
   end if;
 
-  if new.studio_id is distinct from old.studio_id
+  if new.id is distinct from old.id
+     or new.studio_id is distinct from old.studio_id
      or new.recorded_by is distinct from old.recorded_by
      or new.created_at is distinct from old.created_at then
     raise exception 'TEACHER_PAYMENT_LOG_IDENTITY_FIELDS_IMMUTABLE'
@@ -211,6 +212,41 @@ create table public.teacher_payment_log_acceptances (
   constraint teacher_payment_log_acceptances_version_key
     unique (studio_id, user_id, feature_key, terms_version)
 );
+
+create or replace function private.guard_teacher_payment_log_acceptance()
+returns trigger
+language plpgsql
+set search_path = ''
+as $function$
+begin
+  if auth.uid() is null then
+    raise exception 'TEACHER_PAYMENT_LOG_AUTH_REQUIRED'
+      using errcode = '42501';
+  end if;
+
+  if not (select private.is_studio_staff(new.studio_id))
+     or new.user_id is distinct from (select auth.uid()) then
+    raise exception 'TEACHER_PAYMENT_LOG_ACCEPTANCE_ACCESS_DENIED'
+      using errcode = '42501';
+  end if;
+
+  if new.feature_key <> 'teacher_payment_log'
+     or new.terms_version <> 'draft-2026-12-18-v1' then
+    raise exception 'TEACHER_PAYMENT_LOG_TERMS_VERSION_INVALID'
+      using errcode = '23514';
+  end if;
+
+  -- The acceptance timestamp is set by the database, never trusted from the browser.
+  new.accepted_at := now();
+  return new;
+end;
+$function$;
+
+revoke all on function private.guard_teacher_payment_log_acceptance() from public, anon, authenticated;
+
+create trigger teacher_payment_log_acceptances_guard
+  before insert on public.teacher_payment_log_acceptances
+  for each row execute function private.guard_teacher_payment_log_acceptance();
 
 create index teacher_payment_log_acceptances_user_idx
   on public.teacher_payment_log_acceptances (user_id, studio_id, accepted_at desc);

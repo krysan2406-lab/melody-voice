@@ -631,6 +631,12 @@ test('teacher payment log requires the feature terms and supports auditable manu
       from
     };
   `;
+  await page.route('**/assets/js/teacher-student-count.js*', route => route.fulfill({
+    contentType: 'application/javascript', body: 'export {};'
+  }));
+  await page.route('**/assets/js/teacher-message-count.js*', route => route.fulfill({
+    contentType: 'application/javascript', body: 'export {};'
+  }));
   await page.route('**/core/supabase-client.js*', route => route.fulfill({
     status: 200,
     contentType: 'application/javascript',
