@@ -267,6 +267,8 @@ test('student settings use real-profile semantics and persist theme, language an
   await page.goto('/classroom/settings.html');
   await page.waitForFunction(() => document.body.dataset.studentAuthReady === 'true' || document.body.dataset.studentAuthError === 'true');
   expect(await page.locator('body').getAttribute('data-student-auth-error')).not.toBe('true');
+  await expect(page.locator('body')).toHaveAttribute('data-student-email', 'student@example.test');
+  await expect(page.locator('#main-content')).toBeVisible();
   await expect(page.locator('#studentAccountDisplayName')).toHaveText('Test Student');
   await expect(page.locator('#studentAccountEmail')).toHaveText('student@example.test');
   await expect(page.locator('#studentAccountStatus')).toHaveText('AKTIV KONTO');
