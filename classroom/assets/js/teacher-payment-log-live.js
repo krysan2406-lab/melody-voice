@@ -329,10 +329,11 @@ async function saveRecord(event) {
 async function voidRecord(id) {
   const record = state.records.find(item => item.id === id);
   if (!record || record.voided_at) return;
-  const reason = window.prompt("Hvorfor skal registreringen annulleres? Skriv en kort begrunnelse.");
+  const promptText = window.classroomTranslateText?.("Hvorfor skal registreringen annulleres? Skriv en kort begrunnelse.") || "Hvorfor skal registreringen annulleres? Skriv en kort begrunnelse.";
+  const reason = window.prompt(promptText);
   if (reason === null) return;
   if (!reason.trim() || reason.trim().length > 500) {
-    window.alert("Skriv en kort begrunnelse på opptil 500 tegn.");
+    window.alert(window.classroomTranslateText?.("Skriv en kort begrunnelse på opptil 500 tegn.") || "Skriv en kort begrunnelse på opptil 500 tegn.");
     return;
   }
   try {
@@ -346,7 +347,7 @@ async function voidRecord(id) {
     if (error) throw error;
     await loadRecords();
   } catch (error) {
-    window.alert(error?.message || "Kunne ikke annullere registreringen.");
+    window.alert(error?.message || window.classroomTranslateText?.("Kunne ikke annullere registreringen.") || "Kunne ikke annullere registreringen.");
   }
 }
 

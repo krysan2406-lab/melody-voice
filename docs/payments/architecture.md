@@ -45,7 +45,7 @@ A teacher may create a record with:
 - payment/receipt date entered by the teacher;
 - payment method label (cash, bank transfer, Vipps, card/other or unspecified);
 - optional short note;
-- optional link to a lesson package where that relationship is clear.
+- the initial release does not link records to lesson packages; package-linked records and transactional booking-status synchronization are a separately reviewed follow-up.
 
 Records are displayed with filters by period, student, currency and method. Totals must be grouped by currency; do not add NOK to EUR or UAH into one total. The page must make clear that totals reflect only records entered in the system, not independently verified transactions.
 
@@ -63,7 +63,7 @@ The current `lesson_packages.payment_status` is also used by lesson scheduling t
 The intended end state is:
 - lesson package balance and lesson-usage ledger govern lesson availability;
 - teacher-entered payment log records remain a separate, optional financial note;
-- if a package is linked to a payment record, the UI clearly identifies the association;
+- in the initial release, payment records do not automatically change package payment status or booking eligibility; the UI must state this clearly;
 - no payment log entry may be treated as platform confirmation of receipt.
 
 ## 4. Data model and authorization direction
@@ -72,7 +72,7 @@ Proposed table: `teacher_payment_records`
 - `id` UUID primary key;
 - `studio_id` tenant boundary;
 - `student_profile_id` belonging to the same studio;
-- optional `lesson_package_id` belonging to the same studio/student;
+- no package foreign key in the initial release; add only after a separate transaction and scheduling design is approved;
 - `amount` numeric positive value and `currency` ISO 4217;
 - `received_on` date entered by the teacher;
 - `payment_method` constrained to an explicit allow-list;
@@ -138,7 +138,7 @@ Do not drop the legacy tables or columns in the same step as the first journal r
 
 1. Approve this business/data-flow architecture.
 2. Implement the teacher-entered Payment Log schema, RLS, validation and audit trail on `classroom-dev`; add isolated replay regression tests.
-3. Replace inferred revenue analytics with explicit recorded-entry summaries and clear disclaimers; preserve lesson-package scheduling behavior.
+3. Replace inferred revenue analytics with explicit recorded-entry summaries and clear disclaimers; state that package scheduling/payment status remains separate until an atomic integration is implemented.
 4. Prepare legal Terms, DPA and Privacy Notice for Norwegian legal review; do not call drafts final legal advice.
 5. Remove Connect-only schema in a separate reviewed migration after dependency and data checks.
 6. Implement Stripe Billing subscription Checkout, Customer Portal and verified webhooks in test mode.

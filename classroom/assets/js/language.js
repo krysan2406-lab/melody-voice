@@ -4294,6 +4294,17 @@
     "Registrer informasjonen slik du selv kjenner den. Melody Voice kontrollerer ikke transaksjonen.":"Enter information based on what you know. Melody Voice does not verify the transaction."
   });
 
+
+  Object.assign(dictionaries.uk, {
+    "Registreringene endrer ikke automatisk betalingsstatus eller booking i Undervisningspakker.":"Записи не змінюють автоматично статус оплати або можливість бронювання в розділі пакетів занять."
+  });
+  Object.assign(dictionaries.ru, {
+    "Registreringene endrer ikke automatisk betalingsstatus eller booking i Undervisningspakker.":"Записи не меняют автоматически статус оплаты или возможность бронирования в разделе пакетов занятий."
+  });
+  Object.assign(dictionaries.en, {
+    "Registreringene endrer ikke automatisk betalingsstatus eller booking i Undervisningspakker.":"These entries do not automatically update package payment status or booking availability in Lesson Packages."
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();

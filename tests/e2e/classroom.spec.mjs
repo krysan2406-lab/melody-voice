@@ -547,3 +547,130 @@ test('login role choice is clear, responsive and localized', async ({ page }) =>
   await roles.nth(0).click();
   await expect(page).toHaveURL(/\/classroom\/student-login\.html/);
 });
+
+
+test('teacher payment log requires the feature terms and supports auditable manual records', async ({ page }) => {
+  const fakeSupabase = `
+    const tables = {
+      studio_members: [
+        { id: 'teacher-member', studio_id: 'studio-test', user_id: 'teacher-test', role: 'owner', status: 'active' },
+        { id: 'student-member', studio_id: 'studio-test', user_id: 'student-user', role: 'student', status: 'active' }
+      ],
+      student_profiles: [
+        { id: 'student-test', studio_member_id: 'student-member', preferred_name: 'Anna', email: 'anna@example.test' }
+      ],
+      teacher_payment_log_acceptances: [],
+      teacher_payment_records: []
+    };
+    let nextRecord = 1;
+    function matches(row, filters) {
+      return filters.every(filter => {
+        if (filter.op === 'eq') return row[filter.key] === filter.value;
+        if (filter.op === 'in') return filter.values.includes(row[filter.key]);
+        if (filter.op === 'is') return row[filter.key] === filter.value;
+        return true;
+      });
+    }
+    function from(table) {
+      let filters = [];
+      let operation = 'select';
+      let payload = null;
+      let limit = null;
+      const rows = tables[table] || [];
+      const query = {
+        select() { return query; },
+        eq(key, value) { filters.push({ op: 'eq', key, value }); return query; },
+        in(key, values) { filters.push({ op: 'in', key, values }); return query; },
+        is(key, value) { filters.push({ op: 'is', key, value }); return query; },
+        order() { return query; },
+        limit(value) { limit = value; return query; },
+        range(start, end) {
+          const data = rows.filter(row => matches(row, filters)).slice(start, end + 1);
+          return Promise.resolve({ data, error: null });
+        },
+        insert(value) {
+          if (table === 'teacher_payment_log_acceptances') {
+            if (!rows.some(row => row.terms_version === value.terms_version && row.user_id === value.user_id)) {
+              rows.push({ id: 'acceptance-test', ...value, accepted_at: new Date().toISOString() });
+            }
+          } else if (table === 'teacher_payment_records') {
+            rows.push({
+              id: 'record-' + nextRecord++,
+              ...value,
+              created_at: new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+              voided_at: null,
+              void_reason: null
+            });
+          }
+          return Promise.resolve({ error: null });
+        },
+        update(value) { operation = 'update'; payload = value; return query; },
+        then(resolve, reject) {
+          let data = rows.filter(row => matches(row, filters));
+          if (operation === 'update') {
+            for (const row of data) Object.assign(row, payload);
+            data = null;
+          }
+          if (limit !== null && Array.isArray(data)) data = data.slice(0, limit);
+          return Promise.resolve({ data, error: null }).then(resolve, reject);
+        }
+      };
+      return query;
+    }
+
+    export const supabase = {
+      auth: {
+        getSession: async () => ({
+          data: { session: { user: { id: 'teacher-test' } } },
+          error: null
+        }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+        signOut: async () => ({ error: null })
+      },
+      from
+    };
+  `;
+  await page.route('**/core/supabase-client.js*', route => route.fulfill({
+    status: 200,
+    contentType: 'application/javascript',
+    body: fakeSupabase
+  }));
+
+  await page.goto('/classroom/teacher-revenue.html');
+  await expect(page.locator('#paymentTermsModal')).toBeVisible();
+  await expect(page.locator('#paymentTermsCheck')).not.toBeChecked();
+  await expect(page.locator('#acceptPaymentTerms')).toBeDisabled();
+
+  await page.locator('#paymentTermsCheck').check();
+  await page.locator('#acceptPaymentTerms').click();
+  await expect(page.locator('#paymentTermsModal')).toBeHidden();
+  await expect(page.locator('#paymentLogEmpty')).toBeVisible();
+
+  await page.locator('#openPaymentRecord').click();
+  await expect(page.locator('#paymentRecordModal')).toBeVisible();
+  await page.locator('#paymentRecordStudent').selectOption('student-test');
+  await page.locator('#paymentRecordAmount').fill('1500');
+  await page.locator('#paymentRecordCurrency').selectOption('NOK');
+  await page.locator('#paymentRecordDate').fill('2026-12-18');
+  await page.locator('#paymentRecordMethod').selectOption('bank_transfer');
+  await page.locator('#paymentRecordNote').fill('Monthly lesson package');
+  await page.locator('#savePaymentRecord').click();
+
+  const row = page.locator('#paymentLogRows tr').first();
+  await expect(row).toContainText('Anna');
+  await expect(row).toContainText('Bankoverføring');
+  await expect(row.locator('.payment-log-amount')).toContainText(/1.?500/);
+  await expect(row.locator('.payment-log-state')).toContainText('Registrert av deg');
+
+  await row.locator('[data-edit-payment]').click();
+  await page.locator('#paymentRecordAmount').fill('1600');
+  await page.locator('#savePaymentRecord').click();
+  await expect(page.locator('#paymentLogRows tr').first().locator('.payment-log-amount')).toContainText(/1.?600/);
+
+  page.on('dialog', dialog => dialog.accept('Duplicate entry entered by mistake'));
+  await page.locator('#paymentLogRows tr').first().locator('[data-void-payment]').click();
+  await expect(page.locator('#paymentLogRows tr').first()).toHaveClass(/is-voided/);
+  await expect(page.locator('#paymentLogRows tr').first().locator('.payment-log-state')).toContainText('Annullert');
+  await expect(page.locator('#paymentLogSummary')).toContainText('0');
+});

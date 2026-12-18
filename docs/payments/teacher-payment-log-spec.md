@@ -14,7 +14,7 @@ The page should be named **Облік оплат / Betalingsoversikt / Журн�
 1. Open the Payment Log.
 2. Select an existing student from the teacher's own studio.
 3. Enter amount, currency, payment date and method.
-4. Optionally associate the entry with a lesson package and add a short note.
+4. Add an optional short note. The first release does not associate records with lesson packages.
 5. Save. The entry is labeled "Entered by teacher".
 6. Correct an entry by editing it with an auditable change history, or void it with a reason. Do not silently erase financial history.
 
@@ -37,7 +37,7 @@ The page should be named **Облік оплат / Betalingsoversikt / Журн�
 | Currency | Yes | ISO 4217; default may follow studio setting but must be editable |
 | Received date | Yes | Date selected by teacher; no claim of independent verification |
 | Payment method | Yes | Cash, bank transfer, Vipps, card/other, unspecified |
-| Package | No | Must belong to same student and studio |
+
 | Note | No | Short, max 500 chars; warn users not to enter bank/card credentials or sensitive IDs |
 
 ## Terminology and UI disclaimers
@@ -53,7 +53,7 @@ Do not use "verified payment", "confirmed deposit", "actual revenue" or similar.
 
 - Only studio staff/teachers can read and manage the studio's records.
 - Students cannot read the teacher's Payment Log.
-- RLS and database constraints enforce studio/student/package relationships.
+- RLS and database constraints enforce studio/student tenant relationships.
 - Write `recorded_by` and audit actor on the server/database from the authenticated identity; do not trust client-supplied actor IDs.
 - No hard delete in the initial release; use a void action and an audit trail.
 - Audit logs must be append-only and not directly writable by clients.
@@ -64,7 +64,7 @@ Do not use "verified payment", "confirmed deposit", "actual revenue" or similar.
 
 Today, `lesson_packages.payment_status` is used as a booking prerequisite and not only as a display label. Preserve it until a separate migration replaces the dependency.
 
-The payment log and package status must not silently contradict one another:
+The initial Payment Log is deliberately separate from lesson-package scheduling and its current payment flag. This is a known limitation, not an automatic reconciliation workflow:
 - A payment entry is a teacher-entered financial record.
 - A package status is a teacher-managed operational flag used by scheduling.
 - The first implementation must explicitly decide whether a package-linked entry synchronizes the package flag, and if so, perform that in one database transaction with an audit event.
@@ -75,7 +75,7 @@ The payment log and package status must not silently contradict one another:
 
 1. Teacher A cannot read or mutate Teacher B's records.
 2. Student role cannot read or write Payment Log records.
-3. A student/package belonging to another studio is rejected at database level.
+3. A student belonging to another studio is rejected at database level.
 4. Client cannot set another `recorded_by`, change studio ownership or write audit rows.
 5. Amount must be positive; currency and method must be valid; note is length-bounded.
 6. Void/correction is auditable; void records are excluded from totals.
