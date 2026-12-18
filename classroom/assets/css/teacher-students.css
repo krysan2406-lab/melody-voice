@@ -202,10 +202,9 @@ body.modal-open{overflow:hidden}
 .student-profile-empty{padding:17px;border:1px dashed var(--line);color:var(--muted);font-size:11px;line-height:1.6}
 .student-profile-next{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:14px;border:1px solid rgba(166,138,102,.35);background:rgba(166,138,102,.07)}
 .student-profile-next>div{display:grid;gap:5px}.student-profile-next span{color:var(--bronze);font-size:8px;letter-spacing:.12em}.student-profile-next strong{font-size:11px}
-.student-profile-next .lesson-accounting-primary{width:auto;margin:0;padding:11px 14px;font-size:10px}
 .student-profile-footer{display:flex;justify-content:flex-end;gap:9px;margin-top:26px;padding-top:17px;border-top:1px solid var(--line)}
 .student-profile-footer a{display:inline-flex;align-items:center;padding:0 16px;border-radius:3px;background:var(--ink);color:#fff;text-decoration:none;font-size:10px}
-@media(max-width:620px){.student-profile-modal{padding:9px}.student-profile-card{max-height:calc(100svh - 18px);padding:22px 17px}.student-profile-stats{gap:6px}.student-profile-stats>div{padding:10px}.student-profile-history-item{grid-template-columns:76px minmax(0,1fr);gap:9px}.student-profile-status{grid-column:2;justify-self:start}.student-profile-next{align-items:stretch;flex-direction:column}.student-profile-next .lesson-accounting-primary{width:100%}.student-profile-footer{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.student-profile-modal{padding:9px}.student-profile-card{max-height:calc(100svh - 18px);padding:22px 17px}.student-profile-stats{gap:6px}.student-profile-stats>div{padding:10px}.student-profile-history-item{grid-template-columns:76px minmax(0,1fr);gap:9px}.student-profile-status{grid-column:2;justify-self:start}.student-profile-next{align-items:stretch;flex-direction:column}.student-profile-footer{display:grid;grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.student-profile-card,.student-profile-backdrop,.student-profile-close{animation:none!important;transition:none!important}}
 
 

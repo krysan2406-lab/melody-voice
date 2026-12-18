@@ -28,7 +28,7 @@
 .app-shell :is(.calendar-toolbar,.calendar-toolbar-actions,.student-calendar-controls,.teacher-calendar-toolbar-actions,.student-library-toolbar,.student-library-tools,.materials-toolbar,.materials-tools,.packages-filters,.revenue-table-tools,.history-controls) { min-width:0; flex-wrap:wrap; }
 .app-shell :is(dialog,.student-library-dialog,.student-archive-dialog) { max-width:calc(100vw - 24px); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; }
 .app-shell .student-pdf-dialog { overflow:hidden; }
-.app-shell :is(.lesson-modal-card,.package-modal-card,.student-profile-card,.reschedule-card,.lesson-accounting-card) { max-width:100%; max-height:calc(100dvh - 20px); overflow-y:auto; overscroll-behavior:contain; }
+.app-shell :is(.lesson-modal-card,.package-modal-card,.student-profile-card,.reschedule-card) { max-width:100%; max-height:calc(100dvh - 20px); overflow-y:auto; overscroll-behavior:contain; }
 .app-shell :is(.student-library-row,.student-library-file,.student-library-action-cell,.student-new-material-row,.student-inbox-item,.revenue-recent-card,.teacher-calendar-lesson-copy) { min-width:0; }
 .app-shell .revenue-kpi-top>span:first-child { min-width:0; overflow-wrap:anywhere; }
 .app-shell .revenue-kpi-icon { flex-shrink:0; }
