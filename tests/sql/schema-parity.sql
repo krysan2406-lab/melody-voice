@@ -551,7 +551,7 @@ begin
     ('trigger|public.student_notifications.student_notifications_guard_read_update'),
     ('trigger|public.student_private_notes.student_private_notes_set_updated_at'),
     ('trigger|public.student_profiles.student_profiles_set_updated_at'),
-    ('trigger|public.studios.studios_set_updated_at')
+    ('trigger|public.studios.studios_set_updated_at'),
     ('column|private.fair_time_config.activated_at|timestamp with time zone|notnull=true'),
     ('column|private.fair_time_config.singleton|boolean|notnull=true'),
     ('column|private.fair_time_intervals.ends_at|timestamp with time zone|notnull=true'),
