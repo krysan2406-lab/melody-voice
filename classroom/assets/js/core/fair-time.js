@@ -61,6 +61,7 @@ export function createFairTimeSession({
   }
   async function deferOutsideWindow(epoch){
     joined=false;
+    hasPresence=false;
     clearHeartbeat();
     onStatus("waiting");
     let startsAt;
