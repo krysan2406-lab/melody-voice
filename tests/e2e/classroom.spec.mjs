@@ -647,6 +647,15 @@ test('teacher payment log requires the feature terms and supports auditable manu
   await expect(page.locator('#paymentTermsModal')).toBeVisible();
   await expect(page.locator('#paymentTermsCheck')).not.toBeChecked();
   await expect(page.locator('#acceptPaymentTerms')).toBeDisabled();
+  await expect(page.locator('.payment-terms-check')).toContainText('Jeg har lest og godtar');
+  await expect(page.locator('.payment-terms-ack-note')).toContainText('testbekreftelse');
+
+  await page.locator('.language-trigger').click();
+  await page.locator('.language-menu [data-lang="uk"]').click();
+  await expect(page.locator('.payment-terms-check')).toContainText('Я прочитав');
+  await expect(page.locator('#acceptPaymentTerms')).toContainText('Погоджуюся з чернеткою');
+  await page.locator('.language-trigger').click();
+  await page.locator('.language-menu [data-lang="no"]').click();
 
   await page.locator('#paymentTermsCheck').check();
   await page.locator('#acceptPaymentTerms').click();
