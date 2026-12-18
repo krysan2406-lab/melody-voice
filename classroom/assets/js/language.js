@@ -3577,6 +3577,51 @@
     "· Elever og timer er kun eksempeldata. Ingen personlig informasjon lagres.": "· Students and lessons are sample data only. No personal information is stored."
   });
 
+  Object.assign(dictionaries.en, {
+    "Aktive elever": "Active students",
+    "Arkiverte elever": "Archived students",
+    "Elevstatus": "Student status",
+    "Arkiver": "Archive",
+    "Arkivert": "Archived",
+    "Gjenopprett": "Restore",
+    "Gjenopprett elev": "Restore student",
+    "Ingen arkiverte elever.": "No archived students.",
+    "Ingen aktive elever.": "No active students.",
+    "Fremtidige timer": "Upcoming lessons",
+    "Åpne kalender": "Open calendar",
+    "Koble til MIDI": "Connect MIDI",
+    "Koble fra MIDI": "Disconnect MIDI",
+    "Kameraet er av": "Camera is off",
+    "Forhåndsvisning": "Preview",
+    "Ditt navn": "Your name",
+    "Kamera": "Camera",
+    "Mikrofon": "Microphone",
+    "Enheter": "Devices",
+    "Forlat": "Leave",
+    "Videolenke": "Video link",
+    "Vis video": "Show video",
+    "Forrige side": "Previous page",
+    "Neste side": "Next page",
+    "Videoressurs": "Video resource",
+    "VIDEORESSURS": "VIDEO RESOURCE",
+    "OPPSETT": "LAYOUT",
+    "Velg oppsett": "Choose layout",
+    "Profil og studio": "Profile and studio",
+    "Visningsnavn": "Display name",
+    "Standard varighet": "Default duration",
+    "Utseende og språk": "Appearance and language",
+    "Måned": "Month",
+    "Uke": "Week",
+    "Dag": "Day",
+    "I dag": "Today",
+    "Kommende timer": "Upcoming lessons",
+    "Aktivt demospråk": "Active demo language",
+    "AKTIVT": "ACTIVE",
+    "Ingen treff. Prøv et annet søkeord.": "No results. Try a different search term.",
+    "Mørkt tema er aktivert og lagret i denne nettleseren.": "Dark theme is enabled and saved in this browser.",
+    "Lyst tema er aktivert og lagret i denne nettleseren.": "Light theme is enabled and saved in this browser.",
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
@@ -3717,20 +3762,20 @@
     if (activeLanguageName) {
       activeLanguageName.textContent = ({ no: 'Norsk bokmål', uk: 'Українська', ru: 'Русский', en: 'English' })[language];
     }
-    if (activeLanguageNote) activeLanguageNote.textContent = 'Aktivt demospråk';
-    if (activeLanguageTag) activeLanguageTag.textContent = 'AKTIVT';
+    if (activeLanguageNote) activeLanguageNote.textContent = translateText('Aktivt demospråk', language);
+    if (activeLanguageTag) activeLanguageTag.textContent = translateText('AKTIVT', language);
   }
 
   function translateDynamicLabels(language) {
     const emptySearch = document.getElementById('searchEmpty');
-    if (emptySearch) emptySearch.textContent = 'Ingen treff. Prøv et annet søkeord.';
+    if (emptySearch) emptySearch.textContent = translateText('Ingen treff. Prøv et annet søkeord.', language);
 
     const themeStatus = document.getElementById('themeStatus');
     if (themeStatus) {
       const themeMessage = document.documentElement.dataset.theme === 'dark'
         ? 'Mørkt tema er aktivert og lagret i denne nettleseren.'
         : 'Lyst tema er aktivert og lagret i denne nettleseren.';
-      themeStatus.textContent = themeMessage;
+      themeStatus.textContent = translateText(themeMessage, language);
     }
   }
 
