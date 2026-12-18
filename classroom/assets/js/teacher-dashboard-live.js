@@ -2,6 +2,7 @@ import { escapeHtml } from "./core/security.js";
 import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
+import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { loadActivePackages, loadUpcomingLessons } from "./teacher-data.js";
 
 const $ = (id) => document.getElementById(id);
@@ -534,19 +535,31 @@ async function loadTeacherDashboard() {
           refreshCurrentCalendarData();
         }, 220);
       })
-      .subscribe(status => {
-        if (status === "SUBSCRIBED") {
+      .subscribe(createRealtimeStatusHandler({
+        onConnected: () => {
           setCalendarSyncState("live", "Live · Synkronisert");
           refreshCurrentCalendarData();
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          setCalendarSyncState("offline", "Live-tilkobling avbrutt");
+        },
+        onDisconnected: ({ status }) => {
+          setCalendarSyncState("offline", typeof navigator !== "undefined" && navigator.onLine === false
+            ? "Ingen internettforbindelse" : "Live-tilkobling avbrutt · prøver igjen");
+          console.warn("Teacher dashboard calendar realtime interrupted", { status });
         }
-      });
+      }));
 
     const handleCalendarVisibility = () => {
       if (document.visibilityState === "visible") refreshCurrentCalendarData();
     };
+    const handleCalendarOffline = () => {
+      setCalendarSyncState("offline", "Ingen internettforbindelse");
+    };
+    const handleCalendarOnline = () => {
+      setCalendarSyncState("offline", "Gjenoppretter tilkoblingen …");
+      refreshCurrentCalendarData();
+    };
     window.addEventListener("focus", refreshCurrentCalendarData);
+    window.addEventListener("offline", handleCalendarOffline);
+    window.addEventListener("online", handleCalendarOnline);
     document.addEventListener("visibilitychange", handleCalendarVisibility);
     calendarFallbackTimer = window.setInterval(() => {
       if (document.visibilityState === "visible") refreshCurrentCalendarData();
@@ -557,6 +570,8 @@ async function loadTeacherDashboard() {
       if (calendarFallbackTimer) window.clearInterval(calendarFallbackTimer);
       if (calendarRealtimeChannel) supabase.removeChannel(calendarRealtimeChannel);
       window.removeEventListener("focus", refreshCurrentCalendarData);
+      window.removeEventListener("offline", handleCalendarOffline);
+      window.removeEventListener("online", handleCalendarOnline);
       document.removeEventListener("visibilitychange", handleCalendarVisibility);
     });
 
