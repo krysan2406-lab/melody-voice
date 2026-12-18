@@ -9,6 +9,50 @@ const CLASSROOM = path.join(ROOT, 'classroom');
 const errors = [];
 const summary = { html: 0, inlineScripts: 0, javascript: 0, css: 0, localReferences: 0 };
 
+const languageSource = fs.readFileSync(path.join(CLASSROOM, 'assets', 'js', 'language.js'), 'utf8');
+const dictionaryStart = languageSource.indexOf('const dictionaries = {');
+const noStart = languageSource.indexOf('"no": {', dictionaryStart);
+const ukStart = languageSource.indexOf('"uk": {', noStart);
+const ruStart = languageSource.indexOf('"ru": {', ukStart);
+const firstAssignment = languageSource.indexOf('Object.assign(dictionaries.uk', ruStart);
+function dictionaryKeys(block) {
+  return new Set([...block.matchAll(/^\\s*"((?:[^"\\\\]|\\\\.)*)"\\s*:/gm)].map(match => {
+    try { return JSON.parse('"'+match[1]+'"'); } catch { return match[1]; }
+  }));
+}
+function assignedDictionaryKeys(language) {
+  const keys = new Set();
+  const expression = new RegExp('Object\\\\.assign\\\\(dictionaries\\\\.' + language + ',\\\\s*\\\\{', 'g');
+  let match;
+  while ((match = expression.exec(languageSource))) {
+    const end = languageSource.indexOf('});', expression.lastIndex);
+    const block = languageSource.slice(expression.lastIndex, end < 0 ? languageSource.length : end);
+    for (const key of dictionaryKeys(block)) keys.add(key);
+    expression.lastIndex = end < 0 ? languageSource.length : end + 3;
+  }
+  return keys;
+}
+const norwegianKeys = dictionaryKeys(languageSource.slice(noStart, ukStart));
+const localeKeys = {
+  uk: dictionaryKeys(languageSource.slice(ukStart, ruStart)),
+  ru: dictionaryKeys(languageSource.slice(ruStart, firstAssignment)),
+  en: new Set()
+};
+for (const language of ['uk', 'ru', 'en']) {
+  for (const key of assignedDictionaryKeys(language)) localeKeys[language].add(key);
+}
+const dynamicLocalizationKeys = [
+  'Aktivt demospråk',
+  'AKTIVT',
+  'Ingen treff. Prøv et annet søkeord.',
+  'Mørkt tema er aktivert og lagret i denne nettleseren.',
+  'Lyst tema er aktivert og lagret i denne nettleseren.'
+];
+for (const language of ['uk', 'ru', 'en']) {
+  const missing = [...norwegianKeys, ...dynamicLocalizationKeys].filter(key => !localeKeys[language].has(key));
+  if (missing.length) errors.push('Classroom ' + language + ' translations missing: ' + [...new Set(missing)].join(', '));
+}
+
 function walk(directory) {
   if (!fs.existsSync(directory)) return [];
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
