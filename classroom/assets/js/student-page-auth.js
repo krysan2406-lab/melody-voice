@@ -1,4 +1,4 @@
-import { applyStudentIdentity, initializeStudentPage } from "./student-auth-context.js?v=20261218-studentidentity2";
+import { applyStudentIdentity, initializeStudentPage } from "./student-auth-context.js?v=20261218-bodyemailfix1";
 
 // Apply the identity after the protected context is ready. The explicit second
 // application keeps page-level account fields synchronized even when another
