@@ -32,9 +32,10 @@ const state = {
   upcomingRefreshTimer: null
 };
 
-const calendarLocale = () => window.classroomLocale?.() || ({
-  uk: "uk-UA", ru: "ru-RU", no: "nb-NO", en: "en-GB"
-}[document.documentElement.lang] || "nb-NO");
+const calendarLocale = () => {
+  const language = String(document.documentElement.lang || "no").toLowerCase().split("-")[0];
+  return ({ uk: "uk-UA", ru: "ru-RU", no: "nb-NO", en: "en-GB" })[language] || "nb-NO";
+};
 
 function localParts(dateValue) {
   const parts = new Intl.DateTimeFormat("en-CA", {
