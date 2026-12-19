@@ -15,7 +15,7 @@ const subjectName = (subject) => subject === "piano" ? "Piano" : "Vokal";
 function statusOf(pkg) {
   const left = remaining(pkg);
   if (pkg.status === "cancelled") return { label: "AVSLUTTET", tone: "complete" };
-  if (pkg.status === "completed" || left === 0) return { label: "FULLFØRT", tone: "complete" };
+  if (pkg.status === "completed" || left <= 0) return { label: "FULLFØRT", tone: "complete" };
   if (pkg.payment_status !== "paid") return { label: "AVVENTER BETALING", tone: "warning" };
   if (left <= Number(pkg.duration_minutes) * 60000) return { label: "LITE TID IGJEN", tone: "warning" };
   return { label: "AKTIV · BETALT", tone: pkg.subject === "piano" ? "piano" : "voice" };
@@ -81,7 +81,7 @@ function packageCard(pkg, index) {
     ? new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Oslo" }).format(new Date(pkg.purchased_at))
     : "Dato ikke registrert";
   const archived = !isActiveStudent(pkg);
-  const canUse = !archived && status.tone !== "complete" && pkg.payment_status === "paid" && available > 0 && pkg.status === "active";
+  const canUse = !archived && status.tone !== "complete" && pkg.payment_status === "paid" && available >= 300000 && pkg.status === "active";
   return `<article class="package-card package-${esc(status.tone)}" style="--card-index:${index}">
     <div class="package-card-top">
       <span class="package-subject">${subjectName(pkg.subject)}</span>
