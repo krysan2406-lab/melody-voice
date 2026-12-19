@@ -153,7 +153,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
             <div class="availability-grid">
               <label><input type="checkbox" data-setting name="dayMon" checked><span>Man</span></label><label><input type="checkbox" data-setting name="dayTue" checked><span>Tir</span></label><label><input type="checkbox" data-setting name="dayWed" checked><span>Ons</span></label><label><input type="checkbox" data-setting name="dayThu" checked><span>Tor</span></label><label><input type="checkbox" data-setting name="dayFri" checked><span>Fre</span></label><label><input type="checkbox" data-setting name="daySat"><span>Lør</span></label><label><input type="checkbox" data-setting name="daySun"><span>Søn</span></label>
             </div>
-            <div class="teacher-settings-form-grid compact-grid availability-hours"><label class="teacher-field">Fra<input type="time" name="availableFrom" data-setting value="10:00"></label><label class="teacher-field">Til<input type="time" name="availableTo" data-setting value="18:00"></label></div>
+            <div class="teacher-settings-form-grid compact-grid availability-hours"><label class="teacher-field">Fra<input type="text" name="availableFrom" data-setting data-time-format="24h" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="5" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" placeholder="10:00" value="10:00" required></label><label class="teacher-field">Til<input type="text" name="availableTo" data-setting data-time-format="24h" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="5" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" placeholder="18:00" value="18:00" required></label></div>
             <p class="settings-footnote">Dette er standardtilgjengelighet. Faktiske ledige tider skal senere beregnes mot kalenderen og allerede bookede timer.</p>
           </section>
           <section class="teacher-settings-card" id="packages">
@@ -315,8 +315,26 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
  function apply(values){fields.forEach(field=>{if(Object.prototype.hasOwnProperty.call(values,field.name)){if(field.type==='checkbox')field.checked=Boolean(values[field.name]);else field.value=values[field.name]}})}
  function save(show=true){try{localStorage.setItem(STORE,JSON.stringify(collect()));if(show)status.textContent=translate('Innstillingene er lagret i denne nettleseren.')}catch{status.textContent=translate('Kunne ikke lagre. Kontroller nettleserens lagringsinnstillinger.')}}
  apply(read());
- fields.forEach(field=>field.addEventListener('change',()=>save()));
- fields.forEach(field=>{if(field.tagName==='TEXTAREA'||field.type==='text'||field.type==='email'||field.type==='url'||field.type==='number')field.addEventListener('input',()=>{status.textContent=translate('Ulagrede endringer');});});
+ const timeFields=fields.filter(field=>field.dataset.timeFormat==='24h');
+ const valid24HourTime=value=>/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(String(value||''));
+ const validateTimeField=field=>{
+   const valid=valid24HourTime(field.value);
+   field.setCustomValidity(valid?'':translate('Bruk 24-timers format, f.eks. 18:00.'));
+   field.setAttribute('aria-invalid',String(!valid));
+   return valid;
+ };
+ timeFields.forEach(field=>{
+   validateTimeField(field);
+   field.addEventListener('input',()=>{validateTimeField(field);status.textContent=translate('Ulagrede endringer');});
+   field.addEventListener('change',()=>{if(!validateTimeField(field)){field.reportValidity();return;}save();});
+ });
+ const timeFieldSet=new Set(timeFields);
+ fields.forEach(field=>{
+   if(!timeFieldSet.has(field))field.addEventListener('change',()=>save());
+   if(field.tagName==='TEXTAREA'||field.type==='text'||field.type==='email'||field.type==='url'||field.type==='number'){
+     if(!timeFieldSet.has(field))field.addEventListener('input',()=>{status.textContent=translate('Ulagrede endringer');});
+   }
+ });
  document.getElementById('saveTeacherSettings').addEventListener('click',()=>save());
  themeSelect.addEventListener('change',()=>{localStorage.setItem('melodyVoiceClassroomTheme',themeSelect.value);document.documentElement.dataset.theme=themeSelect.value;});
  languageSelect.addEventListener('change',()=>{localStorage.setItem('melodyVoiceLanguage',languageSelect.value);window.location.reload();});
