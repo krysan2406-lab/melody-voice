@@ -1,7 +1,7 @@
 import { supabase } from "./core/supabase-client.js";
 import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261218-realtime1";
 
-import { createFairTimeSession, formatFairTime } from "./core/fair-time.js?v=20261218-fair3";
+import { createFairTimeSession, createFairTimeDisplayClock, formatFairTime } from "./core/fair-time.js?v=20261219-fair-sync1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
@@ -35,6 +35,10 @@ const state = {
 };
 
 let lessonInitializationPromise = null;
+const fairTimeDisplayClock=createFairTimeDisplayClock({onUpdate:result=>{
+  const timer=$("room-fair-elapsed");
+  if(timer){const value=formatFairTime(result.actual_ms)+" / "+formatFairTime(result.planned_ms);if(timer.textContent!==value)timer.textContent=value;}
+}});
 const sessionClock = createLessonSessionClock({onTick:(value)=>{
   const timer=$("room-session-elapsed");
   if(timer&&timer.textContent!==value)timer.textContent=value;
@@ -637,9 +641,10 @@ function registerConferenceEvents(conference) {
     }
     $("room-session-timer").hidden=false;
     $("room-fair-time").hidden=false;
+    fairTimeDisplayClock.start();
     if(!state.fairTime){
       state.fairTime=createFairTimeSession({client:supabase,lessonId,onUpdate:result=>{
-        $("room-fair-elapsed").textContent=formatFairTime(result.actual_ms)+" / "+formatFairTime(result.planned_ms);
+        fairTimeDisplayClock.update(result);
       },onStatus:status=>{
         $("room-fair-time").dataset.state=status;
         const labels={no:{active:"Bekreftet undervisningstid",waiting:"Venter på begge deltakere",scheduled:"Venter på startvinduet",paused:"Tidsregistrering på pause"},en:{active:"Confirmed lesson time",waiting:"Waiting for both participants",scheduled:"Waiting for the lesson window",paused:"Time tracking paused"},uk:{active:"Навчальний час підтверджено",waiting:"Очікуємо обох учасників",scheduled:"Очікуємо початку часового вікна",paused:"Облік часу призупинено"},ru:{active:"Учебное время подтверждено",waiting:"Ожидаем обоих участников",scheduled:"Ожидаем начала временного окна",paused:"Учёт времени приостановлен"}};$("room-fair-status").textContent=(labels[document.documentElement.lang]||labels.no)[status]||"";
@@ -679,8 +684,8 @@ function registerConferenceEvents(conference) {
       $("studio-sync-status").dataset.state = "error";
     }
   });
-  if(events.CONNECTION_INTERRUPTED) conference.on(events.CONNECTION_INTERRUPTED,()=>state.fairTime?.pause());
-  if(events.CONNECTION_RESTORED) conference.on(events.CONNECTION_RESTORED,()=>{if(state.connected&&!state.leaving)state.fairTime?.start();});
+  if(events.CONNECTION_INTERRUPTED) conference.on(events.CONNECTION_INTERRUPTED,()=>{state.fairTime?.pause();fairTimeDisplayClock.pause();});
+  if(events.CONNECTION_RESTORED) conference.on(events.CONNECTION_RESTORED,()=>{if(state.connected&&!state.leaving){state.fairTime?.start();fairTimeDisplayClock.start();}});
   conference.on(events.CONFERENCE_LEFT, () => {
     if(!state.disposed&&!state.leaving&&state.conference===conference&&sessionClock.hasStarted)void leaveMeeting();
   });
@@ -794,6 +799,7 @@ async function leaveMeeting() {
   state.leaving=true;
   document.dispatchEvent(new Event("melody:room-guide-close"));
   const elapsed=sessionClock.stop();
+  fairTimeDisplayClock.stop();
   state.connected=false;
   syncWorkspaceModeControls();
   try {
@@ -999,8 +1005,8 @@ $("native-microphone-device").addEventListener("change", async (event) => {
     await refreshDevices().catch(() => {});
   }
 });
-window.addEventListener("offline",()=>state.fairTime?.pause());
-window.addEventListener("online",()=>{if(state.connected&&!state.leaving)state.fairTime?.start();});
+window.addEventListener("offline",()=>{state.fairTime?.pause();fairTimeDisplayClock.pause();});
+window.addEventListener("online",()=>{if(state.connected&&!state.leaving){state.fairTime?.start();fairTimeDisplayClock.start();}});
 navigator.mediaDevices?.addEventListener?.("devicechange", () => refreshDevices().catch(() => {}));
 $("native-leave").addEventListener("click", leaveMeeting);
 
