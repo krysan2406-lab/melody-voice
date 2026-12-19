@@ -161,8 +161,8 @@ function errorMessage(error) {
     return "Tidspunktet overlapper med en annen time for læreren eller eleven. Velg et annet klokkeslett.";
   }
   const code = String(error?.message || "");
-  if(code.includes("FAIR_TIME") || code.includes("PACKAGE_TIME")) return "Kontroller at undervisningstiden er bekreftet før du fullfører timen.";
   if(code.includes("PACKAGE_TIME_BALANCE_INSUFFICIENT")) return "Pakken har ikke nok ledig tid til å reservere denne undervisningen.";
+  if(code.includes("FAIR_TIME") || code.includes("PACKAGE_TIME")) return "Kontroller at undervisningstiden er bekreftet før du fullfører timen.";
   if (code.includes("PACKAGE_BALANCE_EMPTY")) return "Denne pakken har ingen timer igjen. Opprett eller velg en ny betalt pakke.";
   if (code.includes("PACKAGE_NOT_ACTIVE_OR_PAID")) return "Pakken er ikke aktiv eller betalingen er ikke registrert.";
   if (code.includes("PACKAGE_SUBJECT_OR_DURATION_MISMATCH")) return "Fag eller varighet stemmer ikke med den valgte pakken.";
