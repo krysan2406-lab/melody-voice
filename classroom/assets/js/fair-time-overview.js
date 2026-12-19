@@ -1,6 +1,6 @@
 import {supabase} from "./core/supabase-client.js";
 import {readPages} from "./core/query-pages.js";
-import {fairTimeBalances,fairTimeMinutes} from "./core/fair-time.js?v=20261217-fair1";
+import {fairTimeBalances,fairTimeMinutes,fairTimeOutstandingMs} from "./core/fair-time.js?v=20261219-roster-time1";
 const root=document.querySelector("[data-fair-overview]");
 const teacher=root?.dataset.fairOverview==="teacher";
 const words={
@@ -32,7 +32,8 @@ function render(){
   const row=el("div",null,"fair-entry");const stamp=lessons.get(r.lesson_id)?.starts_at||r.created_at;
   row.append(el("strong",[teacher?name(r.student_profile_id):"",subject(r.subject),stamp?date(stamp):""].filter(Boolean).join(" · ")));
   const cells=el("div",null,"fair-metrics");
-  for(const [label,value] of [[t(4),fmt(r.planned_ms)],[t(5),r.source==="unverified"?t(15):fmt(r.actual_ms)],[t(6),fmt(r.credit_ms)],[t(7),fmt(r.compensated_ms)],[t(8),fmt(r.bonus_ms)]]){const c=el("span");c.append(el("small",label),el("b",value));cells.append(c);}
+  const pendingOwed=r.state==="tracking"&&r.finalized_at?fairTimeOutstandingMs(r):Number(r.credit_ms||0);
+  for(const [label,value] of [[t(4),fmt(r.planned_ms)],[t(5),r.source==="unverified"?t(15):fmt(r.actual_ms)],[t(6),fmt(pendingOwed)],[t(7),fmt(r.compensated_ms)],[t(8),fmt(r.bonus_ms)]]){const c=el("span");c.append(el("small",label),el("b",value));cells.append(c);}
   row.append(cells);if(r.state==="tracking")row.append(el("small",t(19)));history.append(row);
  }
  const confirm=el("div",null,"fair-confirm");
