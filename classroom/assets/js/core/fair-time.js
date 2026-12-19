@@ -180,3 +180,44 @@ export function createFairTimeSession({
     get latest(){return latest;}
   };
 }
+
+
+export function createFairTimeFinalizer({
+  client,
+  lessonId,
+  onUpdate=()=>{},
+  interval=2000,
+  maxWait=300000,
+  scheduleTimeout=setTimeout,
+  cancelTimeout=clearTimeout,
+  now=Date.now
+}){
+  let timer=null,startedAt=0,stopped=false,inFlight=false;
+  const stop=()=>{stopped=true;if(timer!==null){cancelTimeout(timer);timer=null;}};
+  const poll=async()=>{
+    if(stopped||inFlight)return;
+    inFlight=true;
+    try{
+      const {data,error}=await client.rpc("fair_time_snapshot",{p_lesson_id:lessonId});
+      if(error)throw error;
+      if(data)onUpdate(data);
+      if(data?.finalized){stop();return;}
+    }catch(error){
+      onUpdate({error});
+    }finally{
+      inFlight=false;
+    }
+    if(stopped)return;
+    if(now()-startedAt>=maxWait){
+      onUpdate({timed_out:true});
+      stop();
+      return;
+    }
+    timer=scheduleTimeout(()=>{timer=null;void poll();},interval);
+  };
+  return {
+    start(){if(stopped||startedAt)return;startedAt=now();void poll();},
+    stop,
+    get running(){return !stopped&&startedAt>0;}
+  };
+}
