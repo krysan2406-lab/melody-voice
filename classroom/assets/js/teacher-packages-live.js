@@ -91,7 +91,7 @@ function packageCard(pkg, index) {
     </div>
     <div class="package-card-student">
       <span class="package-avatar">${esc(name.slice(0, 1).toLocaleUpperCase("no"))}</span>
-      <div><h3>${esc(name)}</h3><p>${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(pkg.total_ms)} ${esc(translatePackage("totalt"))}</p><small>${archived ? esc(translatePackage("Arkivert")) : esc(student?.email || "")}</small></div>
+      <div><h3>${esc(name)}</h3><p>${pkg.total_lessons} × ${pkg.duration_minutes} ${esc(translatePackage("min"))} · ${formatPackageTime(pkg.total_ms)} ${esc(translatePackage("totalt"))}</p><small>${archived ? esc(translatePackage("Arkivert")) : esc(student?.email || "")}</small></div>
     </div>
     <div class="package-progress-copy"><span>${esc(translatePackage("PAKKEFREMGANG"))}</span><strong>${formatPackageTime(used)} <i>/</i> ${formatPackageTime(pkg.total_ms)}</strong></div>
     <div class="package-progress-track"><i style="width:${percent}%"></i></div>
