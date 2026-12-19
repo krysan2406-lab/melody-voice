@@ -4379,6 +4379,15 @@
     "Profilbildet er fjernet.":"Фото профиля удалено."
   });
 
+  Object.assign(dictionaries.uk, {
+    "Velg et JPG-, PNG-, WebP- eller HEIC-bilde.":"Виберіть фото у форматі JPG, PNG, WebP або HEIC.",
+    "JPG, PNG, WebP eller HEIC · maks. 5 MB etter optimalisering.":"JPG, PNG, WebP або HEIC · до 5 МБ після оптимізації."
+  });
+  Object.assign(dictionaries.ru, {
+    "Velg et JPG-, PNG-, WebP- eller HEIC-bilde.":"Выберите фото в формате JPG, PNG, WebP или HEIC.",
+    "JPG, PNG, WebP eller HEIC · maks. 5 MB etter optimalisering.":"JPG, PNG, WebP или HEIC · до 5 МБ после оптимизации."
+  });
+
   const normalize = value => String(value).replace(/\s+/g, ' ').trim();
   const normalizedDictionaries = Object.fromEntries(['uk','ru','en'].map(language => [language, new Map(Object.entries(dictionaries[language]).map(([key,value])=>[normalize(key).toLowerCase(),value]))]));
   function translateText(source, language = currentLanguage) {
