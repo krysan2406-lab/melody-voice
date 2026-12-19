@@ -58,10 +58,15 @@ export function fairTimeOutstandingMs(record){
 export function fairTimeBalances(records){
   const result=new Map();
   for(const r of records||[]){
-    const outstanding=fairTimeOutstandingMs(r);
-    if(outstanding<=0)continue;
+    // Settled compensation rows may be negative and must offset prior credit.
+    const delta=r.state==="settled"
+      ? Number(r.credit_ms||0)-Number(r.compensated_ms||0)
+      : r.state==="tracking"&&r.finalized_at
+        ? Math.max(0,Number(r.planned_ms||0)-Number(r.actual_ms||0))
+        : 0;
+    if(!delta)continue;
     const key=r.student_profile_id+"|"+r.subject;
-    result.set(key,(result.get(key)||0)+outstanding);
+    result.set(key,(result.get(key)||0)+delta);
   }
   return result;
 }
