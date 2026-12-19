@@ -522,7 +522,16 @@ function refreshPackageOptions() {
       const reserved = Math.max(0, (state.packageReservations.get(preferredPackage.id) || 0) -
         (state.lessons.find((lesson) => lesson.id === state.editingLessonId && lesson.package_id === preferredPackage.id) ? 1 : 0));
       const available = Math.max(0, remaining - reserved);
-      hint.textContent = `Pakke valgt automatisk: ${formatPackageTime(remaining)} gjenstår, ${formatPackageTime(available)} er tilgjengelig etter reservasjoner. Planlagte timer reserverer tid; faktisk tid trekkes først når timen er bekreftet gjennomført.`;
+      const language = document.documentElement.lang;
+      const remainingLabel = formatPackageTime(remaining);
+      const availableLabel = formatPackageTime(available);
+      hint.textContent = language === "uk"
+        ? `Пакет вибрано автоматично: залишок ${remainingLabel}, доступно для планування ${availableLabel} після резервувань. Фактичний час списується після підтвердження заняття.`
+        : language === "ru"
+          ? `Пакет выбран автоматически: остаток ${remainingLabel}, доступно для планирования ${availableLabel} после резервирования. Фактическое время списывается после подтверждения занятия.`
+          : language === "en"
+            ? `Package selected automatically: ${remainingLabel} remaining, ${availableLabel} available after reservations. Actual time is deducted after the lesson is confirmed.`
+            : `Pakke valgt automatisk: ${remainingLabel} gjenstår, ${availableLabel} er tilgjengelig etter reservasjoner. Faktisk tid trekkes etter at timen er bekreftet.`;
     } else {
       hint.textContent = "Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
     }
