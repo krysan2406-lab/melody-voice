@@ -45,10 +45,13 @@ export function fairTimeCompletedCounts(records, studentIds){
   return counts;
 }
 export function fairTimeOutstandingMs(record){
-  if(record?.package_id)return 0;
+  // Settled package lessons can carry make-up debt in credit_ms. This is
+  // separate from the package's remaining purchased-time balance.
   if(record?.state==="settled"){
     return Math.max(0,Number(record.credit_ms||0)-Number(record.compensated_ms||0));
   }
+  // A package shortfall is not owed until the server settles the lesson.
+  if(record?.package_id)return 0;
   // A finalized tracking row already has an authoritative two-party duration.
   // Show its shortfall immediately, before the teacher later settles the lesson.
   if(record?.state==="tracking"&&record.finalized_at){
