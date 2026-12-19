@@ -32,10 +32,11 @@ const state = {
   upcomingRefreshTimer: null
 };
 
-const calendarLocale = () => {
-  const language = String(document.documentElement.lang || "no").toLowerCase().split("-")[0];
-  return ({ uk: "uk-UA", ru: "ru-RU", no: "nb-NO", en: "en-GB" })[language] || "nb-NO";
+const activeCalendarLocale = () => {
+  const language = String(window.classroomCurrentLanguage?.() || document.documentElement.lang || "no").toLowerCase().split("-")[0];
+  return ({ no: "nb-NO", uk: "uk-UA", ru: "ru-RU", en: "en-GB" })[language] || "nb-NO";
 };
+const calendarLocale = activeCalendarLocale;
 
 function localParts(dateValue) {
   const parts = new Intl.DateTimeFormat("en-CA", {
