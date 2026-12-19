@@ -195,3 +195,20 @@
 @media(forced-colors:active){.teacher-settings-card .teacher-field select{appearance:auto;background-image:none}}
 
 #privacy .data-status-list b.status-warning{border-color:#e5d8c4;color:#987c57;background:#f7f1e7}
+
+
+/* Profile photo controls — responsive, keyboard accessible and consistent with the studio UI. */
+.teacher-avatar-editor{display:flex;align-items:center;gap:16px;margin:0 0 20px;padding:15px 16px;border:1px solid var(--line);border-radius:4px;background:var(--cream)}
+.teacher-avatar-editor-copy{display:grid;gap:6px;min-width:0}
+.teacher-avatar-editor-copy>strong{color:var(--ink);font-size:12px;font-weight:700}
+.teacher-avatar-editor-copy>p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
+.teacher-avatar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.teacher-avatar-action,.teacher-avatar-remove{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border:1px solid #b99a72;border-radius:3px;color:#fffaf2;background:#a98b64;font:600 10px/1.3 inherit;cursor:pointer;transition:background .2s ease,border-color .2s ease,opacity .2s ease}
+.teacher-avatar-action:hover{border-color:#8e704c;background:#8e704c}
+.teacher-avatar-remove{color:var(--ink-soft,var(--ink));border-color:var(--line);background:transparent}
+.teacher-avatar-remove:hover{border-color:#b99a72;background:rgba(185,154,114,.08)}
+.teacher-avatar-action:focus-visible,.teacher-avatar-remove:focus-visible{outline:2px solid #c3a47a;outline-offset:3px}
+.teacher-avatar-action:disabled,.teacher-avatar-remove:disabled{opacity:.55;cursor:wait}
+.teacher-avatar-status{min-height:15px}
+.teacher-avatar-status[data-error="true"]{color:#a34d43}
+@media(max-width:720px){.teacher-avatar-editor{padding:13px}.teacher-avatar-actions{display:grid;grid-template-columns:1fr 1fr}.teacher-avatar-action,.teacher-avatar-remove{width:100%;min-height:42px}}
