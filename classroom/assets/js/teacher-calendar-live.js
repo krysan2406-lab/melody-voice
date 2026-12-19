@@ -285,7 +285,7 @@ function lessonsFor(dateKey) {
 function packageSummary(lesson) {
   const pkg = packageFor(lesson.package_id);
   if (!pkg) return lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke";
-  return `${balanceFor(pkg.id)} av ${pkg.total_lessons} timer igjen`;
+  return `${formatPackageTime(balanceFor(pkg.id))} igjen`;
 }
 
 function eventCard(lesson, compact = false) {
@@ -392,7 +392,7 @@ function renderUpcoming() {
       <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : hasStarted ? '<small class="upcoming-overdue-label">Pågår</small>' : ""}</div>
       <div class="upcoming-info">
         <strong>${escapeHtml(fullName(student))}</strong>
-        <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${modeLabel(lesson.delivery_mode)} · <b>${pkg ? `${balance} igjen` : lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke"}</b></span>
+        <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${modeLabel(lesson.delivery_mode)} · <b>${pkg ? `${formatPackageTime(balance)} igjen` : lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke"}</b></span>
         ${lesson.topic ? `<small>${escapeHtml(lesson.topic)}</small>` : ""}
       </div>
       <div class="upcoming-action-group">
