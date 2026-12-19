@@ -519,9 +519,11 @@ function refreshPackageOptions() {
       hint.textContent = "Kompensasjon uten ny betaling.";
     } else if (preferredPackage) {
       const remaining = balanceFor(preferredPackage.id);
-      const used = Math.max(0, Number(preferredPackage.total_lessons) - remaining);
+      const editingReservation = state.lessons.find(
+        lesson => lesson.id === state.editingLessonId && lesson.package_id === preferredPackage.id
+      );
       const reserved = Math.max(0, (state.packageReservations.get(preferredPackage.id) || 0) -
-        (state.lessons.find((lesson) => lesson.id === state.editingLessonId && lesson.package_id === preferredPackage.id) ? 1 : 0));
+        (editingReservation ? Number(editingReservation.duration_minutes || 0) * 60000 : 0));
       const available = Math.max(0, remaining - reserved);
       const language = document.documentElement.lang;
       const remainingLabel = formatPackageTime(remaining);
