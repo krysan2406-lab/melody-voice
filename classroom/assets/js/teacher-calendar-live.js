@@ -990,7 +990,7 @@ function bindForm() {
 
   $("lessonDeliveryMode").addEventListener("change", () => { $("lessonLocationField").hidden = $("lessonDeliveryMode").value !== "in_person"; });
   $("lessonSubject").addEventListener("change", refreshPackageOptions);
-  $("lessonDuration").addEventListener("change", refreshPackageOptions);
+  $("lessonDuration").addEventListener("change", () => { updateDurationButtons(); refreshPackageOptions(); });
   document.querySelectorAll("[data-duration]").forEach((button) => button.addEventListener("click", () => {
     $("lessonDuration").value = button.dataset.duration;
     updateDurationButtons();
