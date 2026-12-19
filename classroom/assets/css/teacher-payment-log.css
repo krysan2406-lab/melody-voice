@@ -205,3 +205,128 @@ body.modal-open{overflow:hidden}
   .payment-chart-axis-label,.payment-chart-x-label{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.payment-chart-controls button,.payment-chart-bar{transition:none}}
+
+
+/* Income chart period selector — reuse the calendar's sliding segmented control. */
+.payment-chart-controls{
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:3px;
+  padding:4px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#f5f0e8;
+  overflow:hidden;
+}
+.payment-chart-controls::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:4px;
+  bottom:4px;
+  left:4px;
+  width:calc((100% - 17px)/4);
+  box-sizing:border-box;
+  border:1px solid #e5d5bf;
+  border-radius:7px;
+  background:#fffdfa;
+  box-shadow:0 2px 7px rgba(57,44,29,.075);
+  transform:translateX(0);
+  transition:transform .42s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+.payment-chart-controls:has([data-chart-period="month"][aria-pressed="true"])::before{
+  transform:translateX(calc(100% + 3px));
+}
+.payment-chart-controls:has([data-chart-period="halfYear"][aria-pressed="true"])::before{
+  transform:translateX(calc(200% + 6px));
+}
+.payment-chart-controls:has([data-chart-period="year"][aria-pressed="true"])::before{
+  transform:translateX(calc(300% + 9px));
+}
+.payment-chart-controls button,
+.payment-chart-controls button[aria-pressed="true"]{
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:35px;
+  padding:0 12px;
+  border:1px solid transparent;
+  border-radius:7px;
+  background:transparent;
+  color:#8a765b;
+  box-shadow:none;
+  font-size:8px;
+  line-height:1.2;
+  white-space:nowrap;
+  transition:color .24s ease;
+}
+.payment-chart-controls button[aria-pressed="true"]{
+  color:#765a38;
+}
+:root[data-theme="dark"] .payment-chart-controls{
+  background:#25221e;
+  border-color:var(--line);
+}
+:root[data-theme="dark"] .payment-chart-controls::before{
+  background:#44392b;
+  border-color:#786447;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .payment-chart-controls button,
+:root[data-theme="dark"] .payment-chart-controls button[aria-pressed="true"]{
+  border-color:transparent;
+  background:transparent;
+  box-shadow:none;
+  color:#b9afa1;
+}
+:root[data-theme="dark"] .payment-chart-controls button[aria-pressed="true"]{
+  color:#f0e6d7;
+}
+@media(max-width:850px){
+  .payment-chart-controls{
+    width:min(100%,520px);
+  }
+}
+@media(max-width:520px){
+  .payment-chart-controls{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    width:100%;
+    gap:2px;
+    padding:3px;
+  }
+  .payment-chart-controls::before{
+    top:3px;
+    bottom:3px;
+    left:3px;
+    width:calc((100% - 12px)/4);
+    border-radius:6px;
+  }
+  .payment-chart-controls:has([data-chart-period="month"][aria-pressed="true"])::before{
+    transform:translateX(calc(100% + 2px));
+  }
+  .payment-chart-controls:has([data-chart-period="halfYear"][aria-pressed="true"])::before{
+    transform:translateX(calc(200% + 4px));
+  }
+  .payment-chart-controls:has([data-chart-period="year"][aria-pressed="true"])::before{
+    transform:translateX(calc(300% + 6px));
+  }
+  .payment-chart-controls button,
+  .payment-chart-controls button[aria-pressed="true"]{
+    min-height:35px;
+    padding:0 2px;
+    font-size:clamp(6px,1.8vw,8px);
+    white-space:normal;
+    text-align:center;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .payment-chart-controls::before,
+  .payment-chart-controls button{transition:none}
+}
