@@ -272,7 +272,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
  avatarChoose.addEventListener("click",()=>avatarInput.click());
  avatarInput.addEventListener("change",async()=>{
    const file=avatarInput.files?.[0];if(!file)return;
-   if(!file.type.startsWith("image/")||file.type==="image/svg+xml"){announceAvatar("Velg et JPG-, PNG-, WebP- eller bildefil fra telefonen.",true);avatarInput.value="";return;}
+   if(!file.type.startsWith("image/")||file.type==="image/svg+xml"){announceAvatar("Velg et JPG-, PNG-, WebP- eller HEIC-bilde.",true);avatarInput.value="";return;}
    if(file.size>12*1024*1024){announceAvatar("Bildet er for stort. Velg et bilde under 12 MB.",true);avatarInput.value="";return;}
    setAvatarBusy(true);announceAvatar("Optimaliserer og laster opp bildet …");
    let uploadedPath=null;
