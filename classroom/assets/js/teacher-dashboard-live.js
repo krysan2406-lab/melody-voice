@@ -4,6 +4,7 @@ import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
 import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { loadActivePackages, loadUpcomingLessons } from "./teacher-data.js";
+import { formatPackageTime } from "./core/package-time.js?v=20261219-package-time2";
 
 const $ = (id) => document.getElementById(id);
 
@@ -266,7 +267,7 @@ function renderStudentRows(students, packages = [], balances = new Map(), upcomi
       <td><span class="student-cell"><i class="student-avatar">${escapeHtml(initials(name))}</i>
       <span><strong>${escapeHtml(name)}</strong></span></span></td>
       <td>${["voice","piano"].filter(subject => student.subjects?.includes(subject)).map(subject => `<span class="student-subject-tag is-${subject}">${subject === "voice" ? "Vokal" : "Piano"}</span>`).join(" ") || '<span class="student-subject-tag">Ikke registrert</span>'}</td>
-      <td>${active.length || "—"}</td><td><span class="lesson-balance"><b>${active.length ? active.reduce((sum,p)=>sum+(balances.get(p.id)||0),0) : "—"}</b></span></td>
+      <td>${active.length || "—"}</td><td><span class="lesson-balance"><b>${active.length ? formatPackageTime(active.reduce((sum,p)=>sum+(balances.get(p.id)||0),0)) : "—"}</b></span></td>
       <td>${next ? escapeHtml(new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO",{timeZone:timezone,dateStyle:"short",timeStyle:"short"}).format(new Date(next.starts_at))) : upcoming === null ? "Kunne ikke hente" : "Ikke planlagt"}</td><td><span class="student-status status-active">AKTIV</span></td>
     </tr>`;
   }).join("");
@@ -291,9 +292,9 @@ function renderPackageSummary(packages, balances) {
   host.className = "teacher-live-package-breakdown";
   host.innerHTML = `
     <div class="package-breakdown-row"><span class="package-type-mark mark-30">♫</span>
-      <div><strong>Vokalundervisning</strong><small>${voice.length} aktive pakker · ${sum(voice)} timer igjen</small></div><b>${voice.length}</b></div>
+      <div><strong>Vokalundervisning</strong><small>${voice.length} aktive pakker · ${formatPackageTime(sum(voice))} igjen</small></div><b>${voice.length}</b></div>
     <div class="package-breakdown-row"><span class="package-type-mark mark-45">♬</span>
-      <div><strong>Pianoundervisning</strong><small>${piano.length} aktive pakker · ${sum(piano)} timer igjen</small></div><b>${piano.length}</b></div>
+      <div><strong>Pianoundervisning</strong><small>${piano.length} aktive pakker · ${formatPackageTime(sum(piano))} igjen</small></div><b>${piano.length}</b></div>
     <p class="teacher-panel-note">Saldoen beregnes fra registrerte gjennomførte timer. Planlagte timer reserveres, og trekkes først når de markeres som gjennomført.</p>`;
 }
 
