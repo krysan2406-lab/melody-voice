@@ -292,6 +292,9 @@
     "Neste måned": "Наступний місяць",
     "TEACHER STUDIO · ONLINE": "КАБІНЕТ ВИКЛАДАЧА · ОНЛАЙН",
     "Vokalteknikk": "Вокальна техніка",
+    "Dra til en annen dato for å flytte timen": "Перетягніть на іншу дату, щоб перенести заняття.",
+    "Ingen timer denne dagen.": "На цей день немає занять.",
+    "Undervisningstime": "Заняття",
     "Repertoar": "Репертуар",
     "Pust og støtte": "Дихання та опора",
     "Tilbake": "Назад",
@@ -1338,6 +1341,9 @@
     "Neste måned": "Следующий месяц",
     "TEACHER STUDIO · ONLINE": "КАБИНЕТ ПРЕПОДАВАТЕЛЯ · ОНЛАЙН",
     "Vokalteknikk": "Вокальная техника",
+    "Dra til en annen dato for å flytte timen": "Перетащите на другую дату, чтобы перенести занятие.",
+    "Ingen timer denne dagen.": "На этот день нет занятий.",
+    "Undervisningstime": "Занятие",
     "min": "мин",
     "Forrige": "Назад",
     "Neste": "Далее",
@@ -4846,6 +4852,9 @@
     "Ingen kommende timer planlagt.": "No upcoming lessons scheduled.",
     "Kan registreres fra planlagt starttid": "Can be marked as completed from the scheduled start time.",
     "Vokalteknikk": "Vocal technique",
+    "Dra til en annen dato for å flytte timen": "Drag to another date to reschedule the lesson.",
+    "Ingen timer denne dagen.": "No lessons on this day.",
+    "Undervisningstime": "Lesson",
     "igjen": "remaining"
   });
   applyLanguage(readLanguage(), false);
