@@ -90,14 +90,13 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
 </div></div>
     </header>
     <div class="content-wrap teacher-settings-wrap">
-      <div class="teacher-settings-heading"><div><p class="eyebrow">KONFIGURER DITT ARBEIDSOMRÅDE</p><h1>Innstillinger<span>.</span></h1><p>Samle profil, undervisning, booking, regler og kontovalg på ett sted.</p></div><span class="settings-heading-mark">M</span></div>
+      <div class="teacher-settings-heading"><div><p class="eyebrow">KONFIGURER DITT ARBEIDSOMRÅDE</p><h1>Innstillinger<span>.</span></h1><p>Samle profil, undervisning, booking og kontovalg på ett sted.</p></div><span class="settings-heading-mark">M</span></div>
       <div class="teacher-settings-layout">
         <nav class="teacher-settings-nav" aria-label="Innstillingsmeny">
           <a href="#profile" class="is-current"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span> Profil og studio</a>
           <a href="#teaching"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg></span> Undervisning</a>
           <a href="#booking"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18m-13 5h2m4 0h2"/></svg></span> Booking og tilgjengelighet</a>
           <a href="#packages"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v8l9 5 9-5V8M12 13v8"/></svg></span> Pakker og priser</a>
-          <a href="#policies"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span> Regler og vilkår</a>
           <a href="#notifications"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span> Varsler</a>
           <a href="#appearance"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/></svg></span> Utseende og språk</a>
           <a href="#privacy"><span aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span> Personvern og data</a>
@@ -167,17 +166,6 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
               <label class="teacher-field">Pris piano per standardpakke<input type="number" name="pianoPrice" data-setting min="0" step="50" placeholder="For eksempel 2400"></label>
             </div>
             <p class="settings-footnote">Prisene er valgfrie demo-felt. Betaling, faktura og automatisk fornyelse er ikke aktivert.</p>
-          </section>
-          <section class="teacher-settings-card" id="policies">
-            <div class="teacher-settings-card-head"><div><p class="eyebrow">FORVENTNINGER OG AVTALER</p><h2>Regler og vilkår</h2><p>Gjør avbestilling, betaling og pakkevilkår tydelige før en elev booker.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span></div>
-            <div class="teacher-settings-form-grid compact-grid">
-              <label class="teacher-field">Frist for avbestilling<select name="cancellationHours" data-setting><option value="6" data-i18n-unit="hour">6 timer</option><option value="12" selected data-i18n-unit="hour">12 timer</option><option value="24" data-i18n-unit="hour">24 timer</option><option value="48" data-i18n-unit="hour">48 timer</option></select></label>
-              <label class="teacher-field">Overføringer per måned<select name="monthlyTransfers" data-setting><option value="0">Ingen</option><option value="1" selected>1 overføring</option><option value="2">2 overføringer</option><option value="unlimited">Etter avtale</option></select></label>
-              <label class="teacher-field">Gebyr ved sen avbestilling<input type="number" name="lateCancellationFee" data-setting min="0" step="50" value="0"></label>
-              <label class="teacher-field">Gebyr ved flytting av time<input type="number" name="rescheduleFee" data-setting min="0" step="50" value="100"></label>
-            </div>
-            <label class="teacher-field policy-text-field">Regler som vises til elever<textarea name="policyText" data-setting rows="5">Avbestilling må meldes senest 12 timer før avtalt time. Ved senere avbestilling kan timen belastes i henhold til avtalen. Én overføring av time per måned kan avtales. Pakker og betaling avtales før oppstart.</textarea></label>
-            <div class="settings-caution"><strong>Viktig før publisering</strong><p>Dette er redigerbare utkast, ikke juridisk kvalitetssikrede vilkår. Kontroller reglene mot norsk forbrukerrett, personvernregler og eventuelle regler for undervisningslokalet før de tas i bruk.</p></div>
           </section>
           <section class="teacher-settings-card" id="notifications">
             <div class="teacher-settings-card-head"><div><p class="eyebrow">HOLD DEG OPPDATERT</p><h2>Varsler</h2><p>Velg hvilke hendelser du ønsker å følge opp.</p></div><span class="settings-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span></div>
