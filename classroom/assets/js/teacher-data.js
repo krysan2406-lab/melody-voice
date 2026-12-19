@@ -1,7 +1,7 @@
 import { supabase } from "./core/supabase-client.js";
 
 import { readPages, readInBatches } from "./core/query-pages.js";
-import { calculatePackageTimeBalances } from "./core/package-time.js?v=20261219-package-time1";
+import { calculatePackageTimeBalances } from "./core/package-time.js?v=20261219-package-time2";
 export { readPages };
 
 export function loadUpcomingLessons(studioId) {
