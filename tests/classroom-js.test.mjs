@@ -435,6 +435,12 @@ test('Fair Time finalizer reports pending when the other participant does not le
   finalizer.start();
   for(let i=0;i<10;i++)await Promise.resolve();
   assert.equal(updates.at(-1).finalized,false);
+  assert.equal(timers.size,1);
+  const pending=[...timers.values()][0];
+  timers.clear();
+  now+=2000;
+  pending.fn();
+  for(let i=0;i<10;i++)await Promise.resolve();
   assert.equal(timers.size,0);
   assert.equal(finalizer.running,false);
   assert.equal(updates.at(-1).timed_out,true);
