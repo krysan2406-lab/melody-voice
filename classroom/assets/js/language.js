@@ -4685,6 +4685,24 @@
     "SIST OPPDATERT 19. DESEMBER 2026": "LAST UPDATED 19 DECEMBER 2026",
     ". Vi svarer uten ugrunnet opphold og normalt innen én måned. Du kan også klage til": ". We respond without undue delay and normally within one month. You may also lodge a complaint with"
   });
+  Object.assign(dictionaries.uk, {
+    "Classroom ber ikke om tilgang til Gmail, Google Drive, Google Kalender eller Google Kontakter. Google-kontodata brukes ikke til annonsering eller til å selge brukerprofiler. De skal ikke brukes til andre formål enn funksjonene som er beskrevet her. Google behandler også opplysninger i forbindelse med sin egen innloggingstjeneste i samsvar med": "Classroom не запитує доступу до Gmail, Google Drive, Google Calendar або Google Contacts. Дані Google не використовуються для реклами чи продажу профілів користувачів і не повинні використовуватися для інших цілей, крім описаних тут функцій. Google також обробляє дані під час роботи власної служби входу відповідно до",
+    ". Classrooms bruk av informasjon mottatt fra Google API-er skal følge": ". Використання Classroom інформації, отриманої через Google API, має відповідати",
+    ", inkludert kravene om begrenset bruk (Limited Use).": ", зокрема вимогам обмеженого використання (Limited Use).",
+    "Googles personvernregler": "політики конфіденційності Google"
+  });
+  Object.assign(dictionaries.ru, {
+    "Classroom ber ikke om tilgang til Gmail, Google Drive, Google Kalender eller Google Kontakter. Google-kontodata brukes ikke til annonsering eller til å selge brukerprofiler. De skal ikke brukes til andre formål enn funksjonene som er beskrevet her. Google behandler også opplysninger i forbindelse med sin egen innloggingstjeneste i samsvar med": "Classroom не запрашивает доступ к Gmail, Google Drive, Google Calendar или Google Contacts. Данные Google не используются для рекламы или продажи пользовательских профилей и не должны использоваться для целей, отличных от описанных здесь функций. Google также обрабатывает данные при работе собственной службы входа в соответствии с",
+    ". Classrooms bruk av informasjon mottatt fra Google API-er skal følge": ". Использование Classroom информации, полученной через Google API, должно соответствовать",
+    ", inkludert kravene om begrenset bruk (Limited Use).": ", включая требования ограниченного использования (Limited Use).",
+    "Googles personvernregler": "политикой конфиденциальности Google"
+  });
+  Object.assign(dictionaries.en, {
+    "Classroom ber ikke om tilgang til Gmail, Google Drive, Google Kalender eller Google Kontakter. Google-kontodata brukes ikke til annonsering eller til å selge brukerprofiler. De skal ikke brukes til andre formål enn funksjonene som er beskrevet her. Google behandler også opplysninger i forbindelse med sin egen innloggingstjeneste i samsvar med": "Classroom does not request access to Gmail, Google Drive, Google Calendar or Google Contacts. Google account data is not used for advertising or to sell user profiles, and must not be used for purposes other than the features described here. Google also processes information in connection with its own sign-in service under",
+    ". Classrooms bruk av informasjon mottatt fra Google API-er skal følge": ". Classroom’s use of information received from Google APIs will adhere to",
+    ", inkludert kravene om begrenset bruk (Limited Use).": ", including the Limited Use requirements.",
+    "Googles personvernregler": "Google’s Privacy Policy"
+  });
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
