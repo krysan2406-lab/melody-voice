@@ -64,10 +64,22 @@ begin
   end;
   insert into public.lessons(studio_id,student_profile_id,teacher_user_id,package_id,subject,starts_at,duration_minutes,created_by)
   values(studio,student,a,pkg,'voice',now()-interval '1 day',45,a) returning id into lesson;
-  result := public.complete_teacher_lesson(lesson);
-  if result->>'status' is distinct from 'completed' or result->>'package_debited' is distinct from 'true' then raise exception 'Lesson completion failed: %', result; end if;
-  if (select count(*) from public.lesson_package_ledger where lesson_id=lesson and entry_type='debit') <> 1 then raise exception 'Expected exactly one debit'; end if;
-  if not exists(select 1 from public.lesson_packages where id=pkg and status='completed') then raise exception 'Package did not close'; end if;
+  -- A package lesson without a verified/finalized Fair Time record must not complete
+  -- or debit its package. The dedicated Fair Time regression covers the verified path.
+  begin
+    perform public.complete_teacher_lesson(lesson);
+    raise exception 'Unverified package lesson completion incorrectly allowed';
+  exception when check_violation then
+    if sqlerrm not in ('PACKAGE_TIME_NOT_VERIFIED','PACKAGE_TIME_NOT_FINALIZED') then
+      raise;
+    end if;
+  end;
+  if exists(select 1 from public.lesson_package_ledger where lesson_id=lesson and entry_type='debit') then
+    raise exception 'Unverified lesson unexpectedly debited package';
+  end if;
+  if not exists(select 1 from public.lesson_packages where id=pkg and status='active') then
+    raise exception 'Package changed after rejected unverified completion';
+  end if;
   insert into public.lessons(studio_id,student_profile_id,teacher_user_id,subject,starts_at,duration_minutes,created_by)
   values(studio,student,a,'voice',now()+interval '1 day',45,a) returning id into lesson;
   update public.lessons set starts_at=now()+interval '2 days' where id=lesson;
