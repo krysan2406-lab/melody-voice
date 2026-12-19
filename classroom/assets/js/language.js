@@ -4322,6 +4322,55 @@
     "Melody Voice mottar eller verifiserer ikke betalinger fra elevene dine. Summene nedenfor viser bare det du har registrert, og er ikke bekreftede banktransaksjoner eller et offisielt regnskap. Registreringene endrer ikke automatisk betalingsstatus eller booking i Undervisningspakker.":"Melody Voice does not receive or verify payments from your students. The amounts below show only what you have recorded, not verified bank transactions or official accounts. These entries do not automatically update package payment status or booking availability in Lesson Packages."
   });
 
+  Object.assign(dictionaries.uk, {
+    "DIN INNTEKTSUTVIKLING": "ДИНАМІКА ВАШИХ ДОХОДІВ",
+    "Registrerte betalinger over tid": "Динаміка записаних оплат",
+    "Grafen bygger kun på betalinger du selv har registrert.": "Графік побудовано лише на оплатах, які ви внесли самостійно.",
+    "Velg diagramperiode": "Оберіть період графіка",
+    "Denne uken": "Цього тижня",
+    "Denne måneden": "Цього місяця",
+    "6 måneder": "6 місяців",
+    "1 år": "1 рік",
+    "Valuta": "Валюта",
+    "Sum i perioden": "Сума за період",
+    "Antall registreringer": "Кількість записів",
+    "Diagram over egne registrerte betalinger": "Графік власних записів оплат",
+    "Ingen registrerte betalinger i denne perioden.": "За цей період немає записаних оплат.",
+    "Dette er dine egne registreringer, ikke verifiserte transaksjoner eller et offisielt regnskap.": "Це ваші власні записи, а не перевірені транзакції чи офіційна бухгалтерська звітність."
+  });
+  Object.assign(dictionaries.ru, {
+    "DIN INNTEKTSUTVIKLING": "ДИНАМИКА ВАШИХ ДОХОДОВ",
+    "Registrerte betalinger over tid": "Динамика записанных оплат",
+    "Grafen bygger kun på betalinger du selv har registrert.": "График построен только по оплатам, которые вы внесли самостоятельно.",
+    "Velg diagramperiode": "Выберите период графика",
+    "Denne uken": "На этой неделе",
+    "Denne måneden": "В этом месяце",
+    "6 måneder": "6 месяцев",
+    "1 år": "1 год",
+    "Valuta": "Валюта",
+    "Sum i perioden": "Сумма за период",
+    "Antall registreringer": "Количество записей",
+    "Diagram over egne registrerte betalinger": "График собственных записей оплат",
+    "Ingen registrerte betalinger i denne perioden.": "За этот период нет записанных оплат.",
+    "Dette er dine egne registreringer, ikke verifiserte transaksjoner eller et offisielt regnskap.": "Это ваши собственные записи, а не проверенные транзакции или официальная бухгалтерская отчётность."
+  });
+  Object.assign(dictionaries.en, {
+    "DIN INNTEKTSUTVIKLING": "YOUR INCOME TREND",
+    "Registrerte betalinger over tid": "Recorded payments over time",
+    "Grafen bygger kun på betalinger du selv har registrert.": "The chart uses only payments you have entered yourself.",
+    "Velg diagramperiode": "Choose chart period",
+    "Denne uken": "This week",
+    "Denne måneden": "This month",
+    "6 måneder": "6 months",
+    "1 år": "1 year",
+    "Valuta": "Currency",
+    "Sum i perioden": "Total for period",
+    "Antall registreringer": "Number of records",
+    "Diagram over egne registrerte betalinger": "Chart of your own recorded payments",
+    "Ingen registrerte betalinger i denne perioden.": "No payments have been recorded in this period.",
+    "Dette er dine egne registreringer, ikke verifiserte transaksjoner eller et offisielt regnskap.": "These are your own entries, not verified transactions or official accounting records."
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
