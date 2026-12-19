@@ -2,6 +2,7 @@ import { escapeHtml } from "./core/security.js";
 import { supabase } from "./core/supabase-client.js";
 import { readPages, loadUpcomingLessons, loadActivePackages } from "./teacher-data.js";
 import { fairTimeCompletedCounts } from "./core/fair-time.js?v=20261219-roster-time1";
+import { formatPackageTime } from "./core/package-time.js?v=20261219-package-time1";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 
 const $ = (id) => document.getElementById(id);
@@ -37,6 +38,7 @@ let currentQuery = "";
 let currentStudioId = null;
 let studioTimezone = "Europe/Oslo";
 let lessonSummary = null;
+let packageSummary = new Map();
 let activePackageCount = null;
 let rosterSummaryRefresh = null;
 let rosterRealtimeChannel = null;
@@ -45,6 +47,7 @@ async function loadRosterSummary(studioId, activeStudents) {
   const ids = new Set(activeStudents.map(student => student.id));
   if (!ids.size) {
     lessonSummary = { counts: new Map(), next: new Map() };
+    packageSummary = new Map();
     activePackageCount = 0;
     return;
   }
@@ -60,7 +63,15 @@ async function loadRosterSummary(studioId, activeStudents) {
     if (ids.has(lesson.student_profile_id) && !next.has(lesson.student_profile_id)) next.set(lesson.student_profile_id, lesson.starts_at);
   }
   lessonSummary = { counts, next };
-  activePackageCount = packageData.packages.filter(pkg => activeStudents().some(s => s.id === pkg.student_profile_id) && packageData.balances.get(pkg.id) > 0).length;
+  packageSummary = new Map();
+  for (const pkg of packageData.packages) {
+    if (!ids.has(pkg.student_profile_id)) continue;
+    const list = packageSummary.get(pkg.student_profile_id) || [];
+    list.push({ subject: pkg.subject, balance: packageData.balances.get(pkg.id) || 0,
+      available: packageData.available.get(pkg.id) || 0, reserved: packageData.reservations.get(pkg.id) || 0 });
+    packageSummary.set(pkg.student_profile_id, list);
+  }
+  activePackageCount = [...packageData.balances.values()].filter(value => value > 0).length;
 }
 
 function setRosterStatus(message) {
@@ -163,7 +174,7 @@ function render() {
         </div>
       </td>
       <td><div class="student-subject-tags">${studentSubjectTags(student)}</div></td>
-      <td><span class="student-duration">${student.default_lesson_duration_minutes ? `${Number(student.default_lesson_duration_minutes)} min` : "—"}</span></td>
+      <td><div class="student-package-summary">${(packageSummary.get(student.id) || []).length ? (packageSummary.get(student.id) || []).map(pkg => `<span class="student-package-line"><strong>${pkg.subject === "piano" ? "Piano" : "Vokal"}</strong><small>${escapeHtml(formatPackageTime(pkg.balance))} igjen${pkg.reserved ? ` · ${escapeHtml(formatPackageTime(pkg.reserved))} planlagt` : ""}</small></span>`).join("") : `<span class="student-duration">Ingen aktiv pakke</span>`}</div></td>
       <td><span class="student-progress"><strong>${completed}</strong><small>Gjennomførte timer</small></span></td>
       <td class="student-next-lesson">${escapeHtml(nextLabel)}</td>
       <td>${student.archived_at ? `<span class="student-state archived">Arkivert</span><small class="student-roster-joined">${escapeHtml(new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO",{timeZone:studioTimezone,dateStyle:"medium"}).format(new Date(student.archived_at)))}</small>` : `<span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small>`}</td>
