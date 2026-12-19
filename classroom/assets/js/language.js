@@ -4769,6 +4769,45 @@
     "Elever bør følges opp før neste time.": "Рекомендуется связаться с учениками до следующего занятия.",
     "Ingen betalte pakker med én time igjen.": "Нет оплаченных пакетов, в которых осталось одно занятие."
   });
+  Object.assign(dictionaries.uk, {
+    "AKTIVE ELEVKONTOER": "АКТИВНІ ОБЛІКОВІ ЗАПИСИ УЧНІВ",
+    "Aktive elevkontoer i": "Активні облікові записи учнів у",
+    "Fag, pakker og undervisning vises når disse opplysningene er registrert.": "Предмети, пакети та заняття відображатимуться після внесення відповідних даних.",
+    "Saldoen beregnes fra registrerte gjennomførte timer. Planlagte timer reserveres, og trekkes først når de markeres som gjennomført.": "Залишок обчислюється за зареєстрованими проведеними заняттями. Заплановані заняття резервуються, а час списується лише після позначення заняття як проведеного.",
+    "Ingen aktive elevkontoer ennå. Når en invitert elev godtar invitasjonen, vises kontoen her.": "Активних облікових записів учнів поки немає. Коли запрошений учень прийме запрошення, його обліковий запис з’явиться тут.",
+    "Ingen aktive undervisningspakker": "Немає активних пакетів занять",
+    "Opprett en pakke i pakkeoversikten for å følge saldo og gjenstående timer.": "Створіть пакет у розділі огляду пакетів, щоб відстежувати залишок занять і часу.",
+    "aktive pakker": "активні пакети",
+    "igjen": "залишилося",
+    "Vokalundervisning": "Заняття з вокалу",
+    "Pianoundervisning": "Заняття з фортепіано"
+  });
+  Object.assign(dictionaries.ru, {
+    "AKTIVE ELEVKONTOER": "АКТИВНЫЕ УЧЁТНЫЕ ЗАПИСИ УЧЕНИКОВ",
+    "Aktive elevkontoer i": "Активные учётные записи учеников в",
+    "Fag, pakker og undervisning vises når disse opplysningene er registrert.": "Предметы, пакеты и занятия будут отображаться после внесения соответствующих данных.",
+    "Saldoen beregnes fra registrerte gjennomførte timer. Planlagte timer reserveres, og trekkes først når de markeres som gjennomført.": "Остаток рассчитывается по зарегистрированным проведённым занятиям. Запланированные занятия резервируют время, а списание происходит только после отметки занятия как проведённого.",
+    "Ingen aktive elevkontoer ennå. Når en invitert elev godtar invitasjonen, vises kontoen her.": "Активных учётных записей учеников пока нет. Когда приглашённый ученик примет приглашение, его учётная запись появится здесь.",
+    "Ingen aktive undervisningspakker": "Нет активных пакетов занятий",
+    "Opprett en pakke i pakkeoversikten for å følge saldo og gjenstående timer.": "Создайте пакет в обзоре пакетов, чтобы отслеживать остаток занятий и времени.",
+    "aktive pakker": "активных пакетов",
+    "igjen": "осталось",
+    "Vokalundervisning": "Уроки вокала",
+    "Pianoundervisning": "Уроки фортепиано"
+  });
+  Object.assign(dictionaries.en, {
+    "AKTIVE ELEVKONTOER": "ACTIVE STUDENT ACCOUNTS",
+    "Aktive elevkontoer i": "Active student accounts in",
+    "Fag, pakker og undervisning vises når disse opplysningene er registrert.": "Subjects, packages and lessons will appear here as the information is added.",
+    "Saldoen beregnes fra registrerte gjennomførte timer. Planlagte timer reserveres, og trekkes først når de markeres som gjennomført.": "The balance is calculated from recorded completed lessons. Scheduled lessons are reserved and deducted only after they are marked as completed.",
+    "Ingen aktive elevkontoer ennå. Når en invitert elev godtar invitasjonen, vises kontoen her.": "There are no active student accounts yet. When an invited student accepts the invitation, their account will appear here.",
+    "Ingen aktive undervisningspakker": "No active lesson packages",
+    "Opprett en pakke i pakkeoversikten for å følge saldo og gjenstående timer.": "Create a package in the package overview to track the remaining lesson balance and time.",
+    "aktive pakker": "active packages",
+    "igjen": "remaining",
+    "Vokalundervisning": "Voice lessons",
+    "Pianoundervisning": "Piano lessons"
+  });
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
