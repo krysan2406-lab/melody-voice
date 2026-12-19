@@ -138,7 +138,7 @@ function render() {
     const text = `${nameOf(student)} ${student?.email || ""} ${subjectName(pkg.subject)}`.toLocaleLowerCase("no");
     const statusMatches = statusFilter === "all" ||
       (statusFilter === "active" && isActivePaid(pkg)) ||
-      (statusFilter === "ending" && isActivePaid(pkg) && left === 1) ||
+      (statusFilter === "ending" && isActivePaid(pkg) && left <= Number(pkg.duration_minutes) * 60000) ||
       (statusFilter === "completed" && isCompleted(pkg)) ||
       (statusFilter === "unpaid" && pkg.payment_status !== "paid");
     return (studentId === "all" || pkg.student_profile_id === studentId) &&
