@@ -32,7 +32,7 @@ const state = {
   upcomingRefreshTimer: null
 };
 
-const calendarLocale = () => ({
+const calendarLocale = () => window.classroomLocale?.() || ({
   uk: "uk-UA", ru: "ru-RU", no: "nb-NO", en: "en-GB"
 }[document.documentElement.lang] || "nb-NO");
 
@@ -473,6 +473,10 @@ function render() {
   renderHistory();
   window.classroomRefreshTranslations?.();
 }
+
+window.addEventListener("classroom-language-change", () => {
+  render();
+});
 
 function matchingPackages(studentId, subject, duration, exceptLessonId = null) {
   const editingLesson = exceptLessonId ? state.lessons.find(lesson => lesson.id === exceptLessonId) : null;
