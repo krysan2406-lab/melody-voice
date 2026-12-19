@@ -115,6 +115,7 @@
 .duration-options{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
 .duration-options button{min-height:42px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--white);font:600 11px Manrope,Arial,sans-serif;cursor:pointer;transition:all .18s}
 .duration-options button small{font-size:8px;font-weight:400}
+.duration-custom{display:flex;align-items:center;gap:8px;margin-top:8px}.duration-custom label{font-size:10px;color:var(--muted);white-space:nowrap}.duration-custom input{width:92px;min-height:36px;padding:6px 9px;border:1px solid var(--line);border-radius:5px;background:var(--white);color:var(--ink);font:600 12px Manrope,Arial,sans-serif}.duration-custom input:focus{outline:2px solid rgba(173,140,97,.25);border-color:#ad8c61}
 .duration-options button:hover{border-color:#ad8c61}
 .duration-options button.is-selected{border-color:#9b7951;color:#fffaf2;background:#9b7951;box-shadow:0 4px 10px rgba(130,96,57,.15)}
 .date-input-wrap,.time-input-wrap{position:relative;display:flex;align-items:center}
