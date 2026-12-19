@@ -9,6 +9,8 @@ import { formatPackageTime } from "./core/package-time.js?v=20261219-package-tim
 
 const $ = (id) => document.getElementById(id);
 
+const translateDashboard = source => window.classroomTranslateText?.(source) || source;
+
 
 function initials(name) {
   return String(name || "Elev").trim().split(/\s+/).filter(Boolean).slice(0, 2)
@@ -406,8 +408,8 @@ async function loadTeacherDashboard() {
       const plannedCount = weekLessons.filter(lesson => lesson.status === "scheduled").length;
       const completedCount = weekLessons.filter(lesson => lesson.status === "completed").length;
       renderDashboardStat($("teacherWeekLessonCount"), weekLessons.length);
-      setText("teacherWeekLessonMeta", `${plannedCount} planlagt · ${completedCount} gjennomført`);
-      setText("teacherWeekLessonHint", "Timer i den aktive undervisningsuken.");
+      setText("teacherWeekLessonMeta", `${plannedCount} ${translateDashboard("planlagt")} · ${completedCount} ${translateDashboard("gjennomført")}`);
+      setText("teacherWeekLessonHint", translateDashboard("Timer i den aktive undervisningsuken."));
     };
     const setCalendarSyncState = (state, message) => {
       const node = $("teacherCalendarSyncState");
@@ -584,11 +586,11 @@ async function loadTeacherDashboard() {
     renderWeekSummary();
     renderDashboardStat($("teacherActivePackageCount"), activePackages.length);
     const activePackageBalanceMs = activePackages.reduce((total, pkg) => total + Math.max(0, Number(balances.get(pkg.id)) || 0), 0);
-    setText("teacherActivePackageMeta", `${formatPackageTime(activePackageBalanceMs)} gjenstående`);
+    setText("teacherActivePackageMeta", `${formatPackageTime(activePackageBalanceMs)} ${translateDashboard("gjenstående")}`);
     renderDashboardStat($("teacherPackagesEndingCount"), endingPackages.length);
     setText("teacherPackagesEndingMeta", endingPackages.length
-      ? "Elever bør følges opp før neste time."
-      : "Ingen betalte pakker med én time igjen.");
+      ? translateDashboard("Elever bør følges opp før neste time.")
+      : translateDashboard("Ingen betalte pakker med én time igjen."));
     renderPackageSummary(packages, balances);
     renderStudentRows(students, packages, balances, upcoming, timezone);
 
