@@ -1703,3 +1703,83 @@ html[data-theme="dark"] .teacher-app-shell .topbar .teacher-theme-sun{opacity:1;
 @media(prefers-reduced-motion:reduce){
  .teacher-app-shell .topbar .teacher-theme-toggle,.teacher-app-shell .topbar .teacher-theme-toggle svg{transition:none!important}
 }
+
+
+/* Locale-independent sizing for the three main teacher dashboard panels.
+   Fixed desktop grid rows prevent translated headings and descriptions from
+   changing the card height. Longer content scrolls inside the relevant panel. */
+@media (min-width:901px) {
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas {
+    grid-auto-rows:clamp(420px, 31.25vw, 480px)!important;
+    align-items:stretch!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget {
+    height:clamp(420px, 31.25vw, 480px)!important;
+    min-height:clamp(420px, 31.25vw, 480px)!important;
+    max-height:clamp(420px, 31.25vw, 480px)!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget>.teacher-students-panel,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget>.teacher-packages-panel,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget>.teacher-materials-panel {
+    display:flex!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    flex:1 1 auto!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="students"] .teacher-students-heading,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="packages"]>.teacher-packages-panel>.panel-heading,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="materials"]>.teacher-materials-panel>.panel-heading {
+    flex:0 0 auto!important;
+    min-width:0!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="students"] .teacher-table-wrap {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:auto!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="students"] .teacher-table-footer {
+    flex:0 0 auto!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="packages"] #teacherLivePackageSummary,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="packages"] .teacher-live-package-breakdown {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:auto!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="materials"] #teacherRecentMaterials {
+    flex:1 1 auto!important;
+    min-height:0!important;
+    overflow:auto!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas [data-widget-id="materials"] #teacherRecentMaterials>.teacher-live-empty {
+    min-height:0!important;
+    height:100%!important;
+    box-sizing:border-box!important;
+  }
+}
+
+/* Tablet and mobile layouts remain content-driven and do not clip translated text. */
+@media (max-width:900px) {
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas {
+    grid-auto-rows:auto!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget {
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+  }
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget>.teacher-students-panel,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget>.teacher-packages-panel,
+  .teacher-app-shell main.main-area>.content-wrap.teacher-content>.teacher-dashboard-canvas>.teacher-dashboard-widget>.teacher-materials-panel {
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+}
