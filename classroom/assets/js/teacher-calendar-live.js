@@ -2,8 +2,16 @@ import { escapeHtml } from "./core/security.js";
 import { fairTimeBalances, fairTimeMinutes } from "./core/fair-time.js?v=20261219-package-time2";
 import { readPages, readInBatches } from "./core/query-pages.js";
 import { calculatePackageTimeBalances, formatPackageTime } from "./core/package-time.js?v=20261219-package-time2";
-function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
-function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
+const translateCalendar = (source) => window.classroomTranslateText?.(source) || source;
+function modeLabel(mode) {
+  return translateCalendar(mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format");
+}
+function modeIcon(mode) {
+  const online = mode === "online";
+  if (!online && mode !== "in_person") return "";
+  const label = modeLabel(mode);
+  return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+escapeHtml(label)+'"><title>'+escapeHtml(label)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>';
+}
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
@@ -131,11 +139,12 @@ function fullName(student) {
 }
 
 function subjectLabel(subject) {
-  return subject === "piano" ? "Piano" : "Vokal";
+  return translateCalendar(subject === "piano" ? "Piano" : "Vokal");
 }
 
 function statusLabel(status) {
-  return ({ scheduled: "Planlagt", completed: "Gjennomført", cancelled: "Avlyst" })[status] || status;
+  const label = ({ scheduled: "Planlagt", completed: "Gjennomført", cancelled: "Avlyst" })[status] || status;
+  return translateCalendar(label);
 }
 
 function setText(id, value) {
@@ -284,11 +293,16 @@ function lessonsFor(dateKey) {
     .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
 }
 
+function packageBalanceLabel(balance) {
+  return balance < 0
+    ? `${translateCalendar("Overtrukket")} ${formatPackageTime(-balance)}`
+    : `${formatPackageTime(balance)} ${translateCalendar("igjen")}`;
+}
+
 function packageSummary(lesson) {
   const pkg = packageFor(lesson.package_id);
-  if (!pkg) return lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke";
-  const balance = balanceFor(pkg.id);
-  return balance < 0 ? `Overtrukket ${formatPackageTime(-balance)}` : `${formatPackageTime(balance)} igjen`;
+  if (!pkg) return translateCalendar(lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke");
+  return packageBalanceLabel(balanceFor(pkg.id));
 }
 
 function eventCard(lesson, compact = false) {
@@ -391,22 +405,27 @@ function renderUpcoming() {
     const startsAt = new Date(lesson.starts_at).getTime();
     const hasStarted = Number.isFinite(startsAt) && startsAt <= now;
     const isPast = startsAt + Number(lesson.duration_minutes) * 60000 <= now;
+    const balanceLabel = pkg
+      ? packageBalanceLabel(balance)
+      : translateCalendar(lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke");
+    const overdueLabel = isPast ? translateCalendar("Forfalt") : hasStarted ? translateCalendar("Pågår") : "";
+    const disabledTitle = translateCalendar("Kan registreres fra planlagt starttid");
     return `<article class="upcoming-row ${isPast ? "is-overdue" : ""}">
-      <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${isPast ? '<small class="upcoming-overdue-label">Forfalt</small>' : hasStarted ? '<small class="upcoming-overdue-label">Pågår</small>' : ""}</div>
+      <div class="upcoming-date"><strong>${escapeHtml(formatDateTime(lesson.starts_at,{day:"numeric",month:"short"}))}</strong><span>${escapeHtml(localTimeValue(lesson.starts_at))}</span>${overdueLabel ? `<small class="upcoming-overdue-label">${escapeHtml(overdueLabel)}</small>` : ""}</div>
       <div class="upcoming-info">
         <strong>${escapeHtml(fullName(student))}</strong>
-        <span class="upcoming-meta">${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${modeLabel(lesson.delivery_mode)} · <b>${pkg ? (balance < 0 ? `Overtrukket ${formatPackageTime(-balance)}` : `${formatPackageTime(balance)} igjen`) : lesson.fair_time_compensation ? "Kompensasjon" : "Uten pakke"}</b></span>
-        ${lesson.topic ? `<small>${escapeHtml(lesson.topic)}</small>` : ""}
+        <span class="upcoming-meta">${escapeHtml(subjectLabel(lesson.subject))} · ${lesson.duration_minutes} min · ${escapeHtml(modeLabel(lesson.delivery_mode))} · <b>${escapeHtml(balanceLabel)}</b></span>
+        ${lesson.topic ? `<small>${escapeHtml(translateCalendar(lesson.topic))}</small>` : ""}
       </div>
       <div class="upcoming-action-group">
-        <button type="button" data-edit-lesson="${escapeHtml(lesson.id)}">Rediger</button>
-        <button type="button" data-complete-lesson="${escapeHtml(lesson.id)}" ${hasStarted ? "" : 'disabled title="Kan registreres fra planlagt starttid"'}>Gjennomført</button>
-        <button type="button" data-cancel-lesson="${escapeHtml(lesson.id)}">Avlys</button>
+        <button type="button" data-edit-lesson="${escapeHtml(lesson.id)}">${escapeHtml(translateCalendar("Rediger"))}</button>
+        <button type="button" data-complete-lesson="${escapeHtml(lesson.id)}" ${hasStarted ? "" : `disabled title="${escapeHtml(disabledTitle)}"`}>${escapeHtml(translateCalendar("Gjennomført"))}</button>
+        <button type="button" data-cancel-lesson="${escapeHtml(lesson.id)}">${escapeHtml(translateCalendar("Avlys"))}</button>
       </div>
     </article>`;
 
   };
-  $("upcomingList").innerHTML = current.length ? current.slice(0, 40).map(renderRow).join("") : '<p class="calendar-empty">Ingen kommende timer planlagt.</p>';
+  $("upcomingList").innerHTML = current.length ? current.slice(0, 40).map(renderRow).join("") : `<p class="calendar-empty">${escapeHtml(translateCalendar("Ingen kommende timer planlagt."))}</p>`;
   $("overdueList").innerHTML = overdue.map(renderRow).join("");
   $("overdueCount").textContent = String(overdue.length);
   $("overduePanel").hidden = !overdue.length;
