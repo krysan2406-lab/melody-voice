@@ -3,7 +3,7 @@ import { supabase } from "./core/supabase-client.js";
 const BUCKET = "teacher-avatars";
 
 function initials(name) {
-  return String(name || "Teacher").trim().split(/\\s+/).filter(Boolean).slice(0, 2)
+  return String(name || "Teacher").trim().split(/\s+/).filter(Boolean).slice(0, 2)
     .map(part => part.charAt(0)).join("").toLocaleUpperCase("no") || "T";
 }
 
