@@ -327,6 +327,16 @@ function setupRosterRealtime() {
       }
     });
   bindRefreshLifecycle(supabase, rosterRealtimeChannel, rosterSummaryRefresh);
+  // lesson_time_records is not currently in supabase_realtime publication.
+  // Keep the roster fresh while visible until database publication is enabled.
+  const fallbackRefresh = window.setInterval(() => {
+    if (document.visibilityState === "visible") {
+      void rosterSummaryRefresh().catch(error => console.warn("Could not poll confirmed lesson time", error?.message || error));
+    }
+  }, 15000);
+  window.addEventListener("pagehide", event => {
+    if (!event.persisted) window.clearInterval(fallbackRefresh);
+  }, { once: true });
 }
 
 async function loadTeacherRoster() {
