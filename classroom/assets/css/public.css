@@ -1309,3 +1309,32 @@ body{font-size:15px;line-height:1.75}
 @media(max-width:420px){
   .teacher-account-card .account-mode-button{min-height:40px;padding:7px 5px;font-size:8px}
 }
+
+
+/* Teacher account introduction is useful for first-time signup, not returning users. */
+.teacher-account-main.is-login-mode{
+  grid-template-columns:minmax(0,760px);
+  justify-content:center;
+}
+.teacher-account-main.is-login-mode .teacher-account-intro{
+  display:none;
+}
+/* Minimal brand marker instead of platform-dependent emoji rendering. */
+.teacher-account-benefits i{
+  position:relative;
+  display:inline-block;
+  flex:0 0 11px;
+  width:11px;
+  height:11px;
+  margin:0 2px 0 1px;
+  border:1px solid rgba(166,138,102,.58);
+  border-radius:50%;
+  color:transparent;
+  background:radial-gradient(circle at center,#a68a66 0 2px,transparent 2.5px);
+  box-shadow:0 0 0 3px rgba(166,138,102,.09);
+  font-size:0;
+}
+@media(max-width:850px){
+  .teacher-account-main.is-login-mode{grid-template-columns:minmax(0,1fr)}
+  .teacher-account-main.is-login-mode .teacher-account-card{width:min(100%,620px)}
+}
