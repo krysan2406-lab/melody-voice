@@ -4498,6 +4498,10 @@
     "Aktiv elev": "Active student"
   });
 
+  Object.assign(dictionaries.uk, { "min": "хв" });
+  Object.assign(dictionaries.ru, { "min": "мин" });
+  Object.assign(dictionaries.en, { "min": "min" });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
