@@ -4808,6 +4808,46 @@
     "Vokalundervisning": "Voice lessons",
     "Pianoundervisning": "Piano lessons"
   });
+  Object.assign(dictionaries.uk, {
+    "Ukjent format": "Невідомий формат",
+    "Overtrukket": "Перевитрачено",
+    "Avlys": "Скасувати",
+    "Kompensasjon": "Компенсація",
+    "Uten pakke": "Без пакета",
+    "Forfalt": "Прострочено",
+    "Pågår": "Триває",
+    "Avlyst": "Скасовано",
+    "Ingen kommende timer planlagt.": "Немає запланованих майбутніх занять.",
+    "Kan registreres fra planlagt starttid": "Можна позначити проведеним із запланованого часу початку.",
+    "Vokalteknikk": "Вокальна техніка"
+  });
+  Object.assign(dictionaries.ru, {
+    "Ukjent format": "Неизвестный формат",
+    "Overtrukket": "Перерасходовано",
+    "Avlys": "Отменить",
+    "Kompensasjon": "Компенсация",
+    "Uten pakke": "Без пакета",
+    "Forfalt": "Просрочено",
+    "Pågår": "Идёт",
+    "Avlyst": "Отменено",
+    "Ingen kommende timer planlagt.": "Нет запланированных предстоящих занятий.",
+    "Kan registreres fra planlagt starttid": "Можно отметить проведённым с запланированного времени начала.",
+    "Vokalteknikk": "Вокальная техника"
+  });
+  Object.assign(dictionaries.en, {
+    "Ukjent format": "Unknown format",
+    "Overtrukket": "Overdrawn",
+    "Avlys": "Cancel",
+    "Kompensasjon": "Compensation",
+    "Uten pakke": "No package",
+    "Forfalt": "Overdue",
+    "Pågår": "In progress",
+    "Avlyst": "Cancelled",
+    "Ingen kommende timer planlagt.": "No upcoming lessons scheduled.",
+    "Kan registreres fra planlagt starttid": "Can be marked as completed from the scheduled start time.",
+    "Vokalteknikk": "Vocal technique",
+    "igjen": "remaining"
+  });
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
