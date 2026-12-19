@@ -1,6 +1,31 @@
 // The browser never supplies a teaching duration for an online lesson.
 import { formatLessonElapsed } from "./lesson-session-clock.js?v=20261217-lesson-finish1";
 export const formatFairTime=ms=>formatLessonElapsed(Math.floor(Math.max(0,Number(ms)||0)/1000));
+// Renders a shared server snapshot smoothly without changing persisted lesson time.
+export function createFairTimeDisplayClock({now=Date.now,schedule=setInterval,cancel=clearInterval,onUpdate=()=>{},maxProjectionMs=10000}={}){
+  let actualMs=0,plannedMs=0,serverAt=0,serverOffsetMs=0,bothActive=false,ticker=null;
+  const value=()=>{
+    const projected=bothActive&&serverAt>0?Math.min(maxProjectionMs,Math.max(0,now()+serverOffsetMs-serverAt)):0;
+    return actualMs+Math.floor(projected/1000)*1000;
+  };
+  const render=()=>onUpdate({actual_ms:value(),planned_ms:plannedMs});
+  return {
+    update(result){
+      actualMs=Math.max(0,Number(result?.actual_ms)||0);
+      plannedMs=Math.max(0,Number(result?.planned_ms)||0);
+      serverAt=Date.parse(result?.server_now)||0;
+      serverOffsetMs=Number.isFinite(Number(result?._serverOffsetMs))?Number(result._serverOffsetMs):0;
+      bothActive=!!result?.both_active&&serverAt>0;
+      render();
+    },
+    start(){if(ticker===null){render();ticker=schedule(render,1000);}},
+    pause(){actualMs=value();bothActive=false;render();},
+    stop(){if(ticker!==null){cancel(ticker);ticker=null;}this.pause();},
+    refresh:render,
+    get actualMs(){return value();}
+  };
+}
+
 export const fairTimeMinutes=ms=>{
   const total=Math.max(0,Math.floor((Number(ms)||0)/1000));
   return total%60 ? `${Math.floor(total/60)}:${String(total%60).padStart(2,"0")}` : String(total/60);
