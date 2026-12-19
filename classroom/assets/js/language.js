@@ -4673,6 +4673,18 @@
     "Opplysninger lagres bare så lenge det er nødvendig for formålet eller for å oppfylle lovpålagte krav. Kontoopplysninger beholdes mens kontoen er aktiv. Når en konto avsluttes, skal opplysninger slettes eller anonymiseres når de ikke lenger er nødvendige, med unntak av opplysninger som må beholdes etter loven eller for å fastsette, gjøre gjeldende eller forsvare rettskrav. Meldinger, invitasjoner, undervisningsdata, filer, sikkerhetslogger og sikkerhetskopier må få egne dokumenterte slettefrister. Disse fristene og den tekniske gjennomføringen må fastsettes før ordinær lansering; de er ennå ikke endelig bekreftet.": "Information is kept only for as long as necessary for its purpose or to meet legal requirements. Account information is retained while the account is active. When an account is closed, information will be deleted or anonymised when no longer necessary, except for information that must be retained by law or to establish, exercise or defend legal claims. Separate documented deletion periods must be set for messages, invitations, teaching records, files, security logs and backups. These periods and the technical deletion process still need to be finalised before ordinary launch.",
     "UTVIKLINGSVERSJON · SIST OPPDATERT 9. DESEMBER 2026": "LAST UPDATED 19 DECEMBER 2026"
   });
+  Object.assign(dictionaries.uk, {
+    "SIST OPPDATERT 19. DESEMBER 2026": "ОНОВЛЕНО 19 ГРУДНЯ 2026 РОКУ",
+    ". Vi svarer uten ugrunnet opphold og normalt innen én måned. Du kan også klage til": ". Ми відповідаємо без невиправданої затримки, зазвичай протягом одного місяця. Ви також можете подати скаргу до"
+  });
+  Object.assign(dictionaries.ru, {
+    "SIST OPPDATERT 19. DESEMBER 2026": "ОБНОВЛЕНО 19 ДЕКАБРЯ 2026 ГОДА",
+    ". Vi svarer uten ugrunnet opphold og normalt innen én måned. Du kan også klage til": ". Мы отвечаем без неоправданной задержки, обычно в течение одного месяца. Вы также можете подать жалобу в"
+  });
+  Object.assign(dictionaries.en, {
+    "SIST OPPDATERT 19. DESEMBER 2026": "LAST UPDATED 19 DECEMBER 2026",
+    ". Vi svarer uten ugrunnet opphold og normalt innen én måned. Du kan også klage til": ". We respond without undue delay and normally within one month. You may also lodge a complaint with"
+  });
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
