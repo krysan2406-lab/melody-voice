@@ -1,5 +1,5 @@
 import { escapeHtml } from "./core/security.js";
-import { fairTimeBalances, fairTimeMinutes } from "./core/fair-time.js?v=20261217-fair1";
+import { fairTimeBalances, fairTimeMinutes } from "./core/fair-time.js?v=20261219-package-time2";
 import { readPages, readInBatches } from "./core/query-pages.js";
 import { calculatePackageTimeBalances, formatPackageTime } from "./core/package-time.js?v=20261219-package-time1";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
