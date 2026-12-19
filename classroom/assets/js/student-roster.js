@@ -2,7 +2,7 @@ import { escapeHtml } from "./core/security.js";
 import { supabase } from "./core/supabase-client.js";
 import { readPages, loadUpcomingLessons, loadActivePackages } from "./teacher-data.js";
 import { fairTimeCompletedCounts } from "./core/fair-time.js?v=20261219-roster-time1";
-import { formatPackageTime } from "./core/package-time.js?v=20261219-package-time1";
+import { formatPackageTime } from "./core/package-time.js?v=20261219-package-time2";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 
 const $ = (id) => document.getElementById(id);
