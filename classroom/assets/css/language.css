@@ -20,3 +20,21 @@
  .login-header-actions .back-link{font-size:0}
  .login-header-actions .back-link::after{content:'←';font-size:16px}
 }
+
+/* Keep the public language popover above animated hero sections on mobile.
+   The header animation creates a stacking context, so elevate the whole header. */
+.public-header.marketing-header{
+  position:relative;
+  z-index:100;
+}
+.public-header.marketing-header .languages{
+  position:relative;
+  z-index:101;
+}
+.public-header.marketing-header .language-menu{
+  z-index:102;
+  opacity:1;
+  background:#fbf9f5;
+  isolation:isolate;
+  box-shadow:0 16px 38px rgba(41,39,34,.18);
+}
