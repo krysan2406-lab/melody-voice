@@ -1,13 +1,15 @@
-export function formatPackageTime(milliseconds, locale = "nb-NO") {
+export function formatPackageTime(milliseconds, locale = null) {
+  const language = locale || (typeof document !== "undefined" ? document.documentElement.lang : "no");
+  const units = language.startsWith("uk") ? ["год","хв","с"] : language.startsWith("ru") ? ["ч","мин","с"] : language.startsWith("en") ? ["hr","min","sec"] : ["t","min","sek"];
   const value = Math.max(0, Math.floor(Number(milliseconds) || 0));
   const totalSeconds = Math.floor(value / 1000);
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
   const parts = [];
-  if (hours) parts.push(`${hours} t`);
-  if (minutes || hours) parts.push(`${minutes} min`);
-  if (seconds || (!hours && !minutes)) parts.push(`${seconds} sek`);
+  if (hours) parts.push(`${hours} ${units[0]}`);
+  if (minutes || hours) parts.push(`${minutes} ${units[1]}`);
+  if (seconds || (!hours && !minutes)) parts.push(`${seconds} ${units[2]}`);
   return parts.join(" ");
 }
 
