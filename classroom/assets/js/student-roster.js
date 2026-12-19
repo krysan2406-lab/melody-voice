@@ -1,6 +1,8 @@
 import { escapeHtml } from "./core/security.js";
 import { supabase } from "./core/supabase-client.js";
 import { readPages, loadUpcomingLessons, loadActivePackages } from "./teacher-data.js";
+import { fairTimeCompletedCounts } from "./core/fair-time.js?v=20261219-roster-time1";
+import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -36,6 +38,8 @@ let currentStudioId = null;
 let studioTimezone = "Europe/Oslo";
 let lessonSummary = null;
 let activePackageCount = null;
+let rosterSummaryRefresh = null;
+let rosterRealtimeChannel = null;
 
 async function loadRosterSummary(studioId, activeStudents) {
   const ids = new Set(activeStudents.map(student => student.id));
@@ -44,15 +48,14 @@ async function loadRosterSummary(studioId, activeStudents) {
     activePackageCount = 0;
     return;
   }
-  const [completed, upcoming, packageData] = await Promise.all([
-    readPages(() => supabase.from("lessons").select("id, student_profile_id").eq("studio_id", studioId).eq("status", "completed").order("id")),
+  const [timeRecords, upcoming, packageData] = await Promise.all([
+    readPages(() => supabase.from("lesson_time_records")
+      .select("lesson_id, student_profile_id, actual_ms, finalized_at, state, source")
+      .eq("studio_id", studioId).order("lesson_id")),
     loadUpcomingLessons(studioId),
     loadActivePackages(studioId)
   ]);
-  const counts = new Map(), next = new Map();
-  for (const lesson of completed) {
-    if (ids.has(lesson.student_profile_id)) counts.set(lesson.student_profile_id, (counts.get(lesson.student_profile_id) || 0) + 1);
-  }
+  const counts = fairTimeCompletedCounts(timeRecords, ids), next = new Map();
   for (const lesson of upcoming) {
     if (ids.has(lesson.student_profile_id) && !next.has(lesson.student_profile_id)) next.set(lesson.student_profile_id, lesson.starts_at);
   }
@@ -303,6 +306,29 @@ async function saveStudentProfile(event) {
   }
 }
 
+function setupRosterRealtime() {
+  if (!currentStudioId || rosterRealtimeChannel) return;
+  rosterSummaryRefresh = createQueuedRefresh(async () => {
+    await loadRosterSummary(currentStudioId, activeStudents());
+    render();
+  });
+  rosterRealtimeChannel = supabase.channel(`teacher-roster-time:${currentStudioId}`)
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "lesson_time_records",
+      filter: `studio_id=eq.${currentStudioId}`
+    }, () => { void rosterSummaryRefresh().catch(error => console.warn("Could not refresh confirmed lesson time", error?.message || error)); })
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "lessons",
+      filter: `studio_id=eq.${currentStudioId}`
+    }, () => { void rosterSummaryRefresh().catch(error => console.warn("Could not refresh roster lessons", error?.message || error)); })
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        void rosterSummaryRefresh().catch(error => console.warn("Could not load latest roster time", error?.message || error));
+      }
+    });
+  bindRefreshLifecycle(supabase, rosterRealtimeChannel, rosterSummaryRefresh);
+}
+
 async function loadTeacherRoster() {
   try {
     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
@@ -479,6 +505,6 @@ archiveConfirm?.addEventListener("click",async()=>{
   }finally{archiveBusy=false;$("studentArchiveCancel").disabled=false;updateArchiveConfirm();}
 });
 document.querySelectorAll("[data-roster-view]").forEach(button=>button.addEventListener("click",()=>{rosterView=button.dataset.rosterView;render();}));
-loadTeacherRoster();
+loadTeacherRoster().then(setupRosterRealtime);
 
 window.addEventListener("classroom-language-change",()=>{if(currentStudioId&&lessonSummary!==null)render()});
