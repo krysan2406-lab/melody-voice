@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {fairTimeBalances,fairTimeCompletedCounts,fairTimeMinutes,createFairTimeSession} from "../classroom/assets/js/core/fair-time.js";
+import {fairTimeBalances,fairTimeCompletedCounts,fairTimeMinutes,fairTimeOutstandingMs,createFairTimeSession} from "../classroom/assets/js/core/fair-time.js";
 test("only settled balances count, and compensation stays with student and subject",()=>{
  const r=(credit_ms,compensated_ms,state="settled",student_profile_id="a",subject="voice")=>({credit_ms,compensated_ms,state,student_profile_id,subject});
  const balances=fairTimeBalances([r(1800000,0),r(0,900000),r(0,900000,"tracking"),r(600000,0,"settled","b"),r(300000,0,"settled","a","piano")]);
@@ -30,4 +30,14 @@ test("student roster counts only real Fair Time sessions confirmed by both parti
  assert.equal(counts.get("a"),2);
  assert.equal(counts.get("b"),1);
  assert.equal(counts.has("c"),false);
+});
+
+test("finalized but unsettled sessions immediately contribute their verified shortfall",()=>{
+ const pending={student_profile_id:"a",subject:"voice",state:"tracking",source:"online",planned_ms:1800000,actual_ms:810000,finalized_at:"2026-12-19T12:00:00Z",credit_ms:0,compensated_ms:0};
+ const stillLive={...pending,finalized_at:null};
+ const settled={...pending,state:"settled",credit_ms:990000,compensated_ms:0};
+ assert.equal(fairTimeOutstandingMs(pending),990000);
+ assert.equal(fairTimeOutstandingMs(stillLive),0);
+ assert.equal(fairTimeOutstandingMs(settled),990000);
+ assert.equal(fairTimeBalances([pending]).get("a|voice"),990000);
 });
