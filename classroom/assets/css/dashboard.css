@@ -942,3 +942,22 @@ html.teacher-sidebar-compact .app-shell .sidebar-collapse-toggle svg{transform:n
  .teacher-app-shell .sidebar .sidebar-bottom{margin-top:auto!important;gap:12px!important;flex-shrink:0}
  .teacher-app-shell .sidebar .sidebar-bottom>.nav-link{margin:0!important}
 }
+
+
+/* Mobile expanded drawer: reset compact-tablet badge typography.
+   Keep notification counts centered inside their fixed circular badges. */
+@media (max-width: 720px) {
+  .app-shell .sidebar .nav-count {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin-left: auto;
+    font-size: 9px;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
