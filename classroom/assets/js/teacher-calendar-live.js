@@ -1,6 +1,7 @@
 import { escapeHtml } from "./core/security.js";
 import { fairTimeBalances, fairTimeMinutes } from "./core/fair-time.js?v=20261217-fair1";
 import { readPages, readInBatches } from "./core/query-pages.js";
+import { calculatePackageTimeBalances, formatPackageTime } from "./core/package-time.js?v=20261219-package-time1";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
 import { supabase } from "./core/supabase-client.js";
@@ -17,6 +18,7 @@ const state = {
   packages: [],
   packageBalances: new Map(),
   packageReservations: new Map(),
+  timeRecords: [],
   lessons: [],
   history: [],
   view: "month",
@@ -159,7 +161,8 @@ function errorMessage(error) {
     return "Tidspunktet overlapper med en annen time for læreren eller eleven. Velg et annet klokkeslett.";
   }
   const code = String(error?.message || "");
-  if(code.includes("FAIR_TIME")) return "Kontroller registrert undervisningstid og kompensasjon før du fortsetter.";
+  if(code.includes("FAIR_TIME") || code.includes("PACKAGE_TIME")) return "Kontroller at undervisningstiden er bekreftet før du fullfører timen.";
+  if(code.includes("PACKAGE_TIME_BALANCE_INSUFFICIENT")) return "Pakken har ikke nok ledig tid til å reservere denne undervisningen.";
   if (code.includes("PACKAGE_BALANCE_EMPTY")) return "Denne pakken har ingen timer igjen. Opprett eller velg en ny betalt pakke.";
   if (code.includes("PACKAGE_NOT_ACTIVE_OR_PAID")) return "Pakken er ikke aktiv eller betalingen er ikke registrert.";
   if (code.includes("PACKAGE_SUBJECT_OR_DURATION_MISMATCH")) return "Fag eller varighet stemmer ikke med den valgte pakken.";
@@ -239,7 +242,7 @@ async function loadStudioContext() {
 async function loadCalendarData() {
   const [packages, lessons, historyResult, fairRecords] = await Promise.all([
     readPages(() => supabase.from("lesson_packages")
-      .select("id, studio_id, student_profile_id, subject, duration_minutes, total_lessons, payment_status, status, price_amount, currency, purchased_at, created_at")
+      .select("id, studio_id, student_profile_id, subject, duration_minutes, total_lessons, total_ms, payment_status, status, price_amount, currency, purchased_at, created_at")
       .eq("studio_id", state.studioId)
       .order("created_at", { ascending: false }).order("id")),
     readPages(() => supabase.from("lessons")
@@ -249,40 +252,25 @@ async function loadCalendarData() {
     supabase.from("lesson_history")
       .select("id, lesson_id, student_profile_id, actor_user_id, event_type, previous_values, new_values, created_at")
       .eq("studio_id", state.studioId)
-      .order("created_at", { ascending: false })
-      .limit(120),
-    readPages(() => supabase.from("lesson_time_records").select("lesson_id,student_profile_id,subject,state,credit_ms,compensated_ms").eq("studio_id",state.studioId).order("lesson_id"))
+      .order("created_at", { ascending: false }).limit(120),
+    readPages(() => supabase.from("lesson_time_records")
+      .select("lesson_id,student_profile_id,package_id,subject,state,credit_ms,compensated_ms,actual_ms,finalized_at,source")
+      .eq("studio_id",state.studioId).order("lesson_id"))
   ]);
-  state.fairBalances = fairTimeBalances(fairRecords);
+  state.fairBalances = fairTimeBalances(fairRecords.filter(record => !record.package_id));
+  state.timeRecords = fairRecords;
   if (historyResult.error) throw historyResult.error;
   state.packages = packages;
   state.lessons = lessons;
   state.history = historyResult.data || [];
-  state.packageReservations = new Map();
-  for (const lesson of state.lessons) {
-    if (lesson.status !== "scheduled" || !lesson.package_id) continue;
-    state.packageReservations.set(lesson.package_id,
-      (state.packageReservations.get(lesson.package_id) || 0) + 1);
-  }
 
-  const packageIds = state.packages.map((item) => item.id);
-  state.packageBalances = new Map();
-  if (packageIds.length) {
-    const entries = await readInBatches(packageIds, batch => supabase
-      .from("lesson_package_ledger")
-      .select("package_id, entry_type, quantity")
-      .eq("studio_id", state.studioId)
-      .in("package_id", batch).order("id"));
-    for (const entry of entries) {
-      const current = state.packageBalances.get(entry.package_id) || 0;
-      state.packageBalances.set(entry.package_id, current +
-        (entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity)));
-    }
-  }
-  for (const pkg of state.packages) {
-    const balance = Number(pkg.total_lessons) + balanceFor(pkg.id);
-    state.packageBalances.set(pkg.id, balance);
-  }
+  const packageIds = state.packages.map(item => item.id);
+  const entries = packageIds.length ? await readInBatches(packageIds, batch => supabase
+    .from("lesson_package_ledger").select("package_id,entry_type,quantity_ms")
+    .eq("studio_id",state.studioId).in("package_id",batch).order("id")) : [];
+  const packageTime = calculatePackageTimeBalances(state.packages,entries,state.lessons);
+  state.packageBalances = packageTime.balances;
+  state.packageReservations = packageTime.reservations;
 }
 
 function lessonsFor(dateKey) {
@@ -486,19 +474,16 @@ function render() {
 }
 
 function matchingPackages(studentId, subject, duration, exceptLessonId = null) {
-  const editingLesson = exceptLessonId
-    ? state.lessons.find((lesson) => lesson.id === exceptLessonId)
-    : null;
-  return state.packages.filter((pkg) => {
-    const ownReservation = editingLesson?.package_id === pkg.id ? 1 : 0;
-    const reservedForOthers = Math.max(0, (state.packageReservations.get(pkg.id) || 0) - ownReservation);
-    const availableToSchedule = balanceFor(pkg.id) - reservedForOthers;
-    return pkg.student_profile_id === studentId &&
-      pkg.subject === subject &&
-      Number(pkg.duration_minutes) === Number(duration) &&
-      pkg.status === "active" &&
-      pkg.payment_status === "paid" &&
-      availableToSchedule > 0;
+  const editingLesson = exceptLessonId ? state.lessons.find(lesson => lesson.id === exceptLessonId) : null;
+  const requestedMs = Math.max(0, Number(duration) || 0) * 60000;
+  return state.packages.filter(pkg => {
+    const ownReservationMs = editingLesson?.package_id === pkg.id
+      ? Number(editingLesson.duration_minutes || 0) * 60000 : 0;
+    const reservedForOthers = Math.max(0,(state.packageReservations.get(pkg.id)||0)-ownReservationMs);
+    const availableToSchedule = balanceFor(pkg.id)-reservedForOthers;
+    return pkg.student_profile_id===studentId && pkg.subject===subject
+      && pkg.status==="active" && pkg.payment_status==="paid"
+      && availableToSchedule>=requestedMs;
   });
 }
 
@@ -510,12 +495,13 @@ function refreshPackageOptions() {
   const current = select.value;
   const list = matchingPackages(studentId, subject, duration, state.editingLessonId);
   select.innerHTML = '<option value="">Ingen pakke · prøvetime / uten pakke</option>' +
-    list.map((pkg) => {
-      const reserved = Math.max(0, (state.packageReservations.get(pkg.id) || 0) - (state.lessons.find((lesson) => lesson.id === state.editingLessonId && lesson.package_id === pkg.id) ? 1 : 0));
+    list.map(pkg => {
+      const ownReservationMs = state.lessons.find(lesson => lesson.id===state.editingLessonId && lesson.package_id===pkg.id)
+        ? Number(state.lessons.find(lesson => lesson.id===state.editingLessonId)?.duration_minutes||0)*60000 : 0;
+      const reserved = Math.max(0,(state.packageReservations.get(pkg.id)||0)-ownReservationMs);
       const remaining = balanceFor(pkg.id);
-      const available = Math.max(0, remaining - reserved);
-      const used = Math.max(0, Number(pkg.total_lessons) - remaining);
-      return `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons}-pakke · ${used} brukt · ${remaining} igjen · ${available} ledig</option>`;
+      const available = Math.max(0,remaining-reserved);
+      return `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(remaining)} igjen · ${formatPackageTime(available)} ledig</option>`;
     }).join("");
 
   // Keep the teacher's explicit choice when it is still valid; otherwise
@@ -536,7 +522,7 @@ function refreshPackageOptions() {
       const reserved = Math.max(0, (state.packageReservations.get(preferredPackage.id) || 0) -
         (state.lessons.find((lesson) => lesson.id === state.editingLessonId && lesson.package_id === preferredPackage.id) ? 1 : 0));
       const available = Math.max(0, remaining - reserved);
-      hint.textContent = `Pakke valgt automatisk: ${used} av ${preferredPackage.total_lessons} brukt, ${remaining} igjen og ${available} tilgjengelig for planlegging. En planlagt time reserverer én time; saldoen trekkes først når læreren markerer timen som gjennomført.`;
+      hint.textContent = `Pakke valgt automatisk: ${formatPackageTime(remaining)} gjenstår, ${formatPackageTime(available)} er tilgjengelig etter reservasjoner. Planlagte timer reserverer tid; faktisk tid trekkes først når timen er bekreftet gjennomført.`;
     } else {
       hint.textContent = "Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
     }
@@ -742,7 +728,7 @@ async function saveLesson(event) {
   const compensation = $("lessonPackage").value === "fair-time";
   const packageId = compensation ? null : $("lessonPackage").value || null;
 
-  if (!studentId || !date || !time || ![30,45,60].includes(duration)) {
+  if (!studentId || !date || !time || !Number.isInteger(duration) || duration < 5 || duration > 240 || duration % 5 !== 0) {
     showFormError("Velg elev, dato, starttid og varighet.");
     return;
   }
@@ -862,10 +848,11 @@ async function completeLesson(lesson) {
     return;
   }
   const pkg = packageFor(lesson.package_id);
-  const remaining = pkg ? balanceFor(pkg.id) : 0;
+  const timeRecord = state.timeRecords.find(record => record.lesson_id === lesson.id);
+  const actualLabel = timeRecord?.actual_ms > 0 ? formatPackageTime(timeRecord.actual_ms) : "ikke bekreftet";
   const confirmation = pkg
-    ? `Marker timen som gjennomført? Ett av ${pkg.total_lessons} pakketimer trekkes fra. ${remaining} timer er tilgjengelig før registreringen.`
-    : "Marker timen som gjennomført? Ingen pakke er knyttet til timen, så ingen saldo trekkes fra.";
+    ? `Marker timen som gjennomført? Bekreftet tid: ${actualLabel}. Саме цей час буде списано з пакета. Поточний баланс: ${formatPackageTime(balanceFor(pkg.id))}.`
+    : "Marker timen som gjennomført? Ingen pakke er knyttet til timen, så ingen pakke-saldo trekkes fra.";
   if (!window.confirm(confirmation)) return;
 
   const { data, error } = await supabase.rpc("complete_teacher_lesson", { p_lesson_id: lesson.id });
@@ -875,10 +862,8 @@ async function completeLesson(lesson) {
   }
   await loadCalendarData();
   render();
-  if (data?.package_debited && data.remaining_lessons === 1) {
-    alert("Timen er registrert. Pakken har nå én time igjen.");
-  } else if (data?.package_debited && data.remaining_lessons === 0) {
-    alert("Timen er registrert. Pakken er fullført.");
+  if (data?.package_debited) {
+    alert(`Timen er registrert. ${formatPackageTime(data.remaining_ms)} gjenstår i pakken.`);
   }
 }
 
