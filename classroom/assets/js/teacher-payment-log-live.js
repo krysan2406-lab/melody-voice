@@ -6,7 +6,7 @@ const TERMS_VERSION = "draft-2026-12-18-v1";
 const $ = id => document.getElementById(id);
 const state = {
   studioId: null, userId: null, students: [], records: [],
-  period: "month", student: "all", query: "", busy: false, accepted: false
+  period: "month", chartPeriod: "month", chartCurrency: "", student: "all", query: "", busy: false, accepted: false
 };
 
 const METHODS = Object.freeze({
@@ -58,6 +58,174 @@ function dateLabel(value) {
   return new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {
     day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Oslo"
   }).format(new Date(`${value}T12:00:00`));
+}
+
+
+function chartDateKey(date) {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
+function chartPeriodBuckets(period = state.chartPeriod) {
+  const today = new Date(`${osloDate()}T12:00:00Z`);
+  let start;
+  let end;
+  let mode;
+
+  if (period === "week") {
+    const mondayOffset = (today.getUTCDay() + 6) % 7;
+    start = new Date(today);
+    start.setUTCDate(start.getUTCDate() - mondayOffset);
+    end = new Date(start);
+    end.setUTCDate(end.getUTCDate() + 6);
+    mode = "day";
+  } else if (period === "month") {
+    start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+    end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0));
+    mode = "day";
+  } else {
+    const monthCount = period === "halfYear" ? 6 : 12;
+    start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - monthCount + 1, 1));
+    end = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0));
+    mode = "month";
+  }
+
+  const buckets = [];
+  if (mode === "day") {
+    for (const date = new Date(start); date <= end; date.setUTCDate(date.getUTCDate() + 1)) {
+      const key = chartDateKey(date);
+      buckets.push({ key, date: new Date(date), value: 0, count: 0 });
+    }
+  } else {
+    for (const date = new Date(start); date <= end; date.setUTCMonth(date.getUTCMonth() + 1)) {
+      const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
+      buckets.push({ key, date: new Date(date), value: 0, count: 0 });
+    }
+  }
+  return { buckets, mode };
+}
+
+function chartCandidateRecords() {
+  const query = state.query.trim().toLocaleLowerCase("no");
+  return state.records.filter(record => {
+    if (record.voided_at) return false;
+    if (state.student !== "all" && record.student_profile_id !== state.student) return false;
+    if (!query) return true;
+    const student = state.students.find(item => item.id === record.student_profile_id);
+    const text = `${nameOf(student)} ${student?.email || ""} ${record.note || ""}`.toLocaleLowerCase("no");
+    return text.includes(query);
+  });
+}
+
+function chartLabel(bucket, mode, index, length) {
+  const locale = window.classroomLocale?.() || "nb-NO";
+  if (mode === "month") {
+    return new Intl.DateTimeFormat(locale, {
+      month: "short",
+      ...(state.chartPeriod === "year" ? { year: "2-digit" } : {}),
+      timeZone: "UTC"
+    }).format(bucket.date);
+  }
+  if (state.chartPeriod === "week") {
+    return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(bucket.date);
+  }
+  if (index === 0 || index % 5 === 0 || index === length - 1) {
+    return new Intl.DateTimeFormat(locale, { day: "numeric", timeZone: "UTC" }).format(bucket.date);
+  }
+  return "";
+}
+
+function renderIncomeChart() {
+  const host = $("paymentIncomeChart");
+  if (!host) return;
+
+  const candidates = chartCandidateRecords();
+  const currencies = [...new Set(candidates.map(record => record.currency).filter(Boolean))].sort();
+  const selectedCurrency = currencies.includes(state.chartCurrency)
+    ? state.chartCurrency
+    : currencies[0] || "NOK";
+  state.chartCurrency = selectedCurrency;
+
+  const currencyWrap = $("paymentChartCurrencyWrap");
+  const currencySelect = $("paymentChartCurrency");
+  const currencyStatic = $("paymentChartCurrencyStatic");
+  if (currencies.length > 1) {
+    currencyWrap.hidden = false;
+    currencyStatic.hidden = true;
+    const currentOptions = [...currencySelect.options].map(option => option.value);
+    if (currentOptions.join("|") !== currencies.join("|")) {
+      currencySelect.innerHTML = currencies.map(currency => `<option value="${esc(currency)}">${esc(currency)}</option>`).join("");
+    }
+    currencySelect.value = selectedCurrency;
+  } else {
+    currencyWrap.hidden = true;
+    currencyStatic.hidden = false;
+    currencyStatic.textContent = selectedCurrency;
+  }
+
+  const { buckets, mode } = chartPeriodBuckets();
+  const bucketMap = new Map(buckets.map(bucket => [bucket.key, bucket]));
+  const included = candidates.filter(record => {
+    if (record.currency !== selectedCurrency || !record.received_on) return false;
+    const key = mode === "month" ? String(record.received_on).slice(0, 7) : String(record.received_on);
+    const bucket = bucketMap.get(key);
+    if (!bucket) return false;
+    bucket.value += Number(record.amount) || 0;
+    bucket.count += 1;
+    return true;
+  });
+
+  const total = included.reduce((sum, record) => sum + (Number(record.amount) || 0), 0);
+  $("paymentChartTotals").innerHTML = `
+    <div><small>${esc(window.classroomTranslateText?.("Sum i perioden") || "Sum i perioden")}</small><strong>${esc(money(total, selectedCurrency))}</strong></div>
+    <div><small>${esc(window.classroomTranslateText?.("Antall registreringer") || "Antall registreringer")}</small><strong>${included.length}</strong></div>`;
+
+  document.querySelectorAll("[data-chart-period]").forEach(button => {
+    button.setAttribute("aria-pressed", String(button.dataset.chartPeriod === state.chartPeriod));
+  });
+
+  const empty = $("paymentChartEmpty");
+  if (!included.length) {
+    host.innerHTML = "";
+    host.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+
+  host.hidden = false;
+  empty.hidden = true;
+
+  const width = 1000;
+  const height = 300;
+  const left = 58;
+  const right = 18;
+  const top = 22;
+  const plotHeight = 208;
+  const plotWidth = width - left - right;
+  const baseline = top + plotHeight;
+  const maximum = Math.max(1, ...buckets.map(bucket => bucket.value));
+  const slot = plotWidth / buckets.length;
+  const barWidth = Math.max(5, Math.min(38, slot * 0.62));
+  const locale = window.classroomLocale?.() || "nb-NO";
+  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
+  const grid = [0, 1, 2, 3, 4].map(step => {
+    const y = top + plotHeight * (1 - step / 4);
+    const value = maximum * step / 4;
+    return `<line class="payment-chart-gridline" x1="${left}" y1="${y}" x2="${width-right}" y2="${y}"></line><text class="payment-chart-axis-label" x="${left-10}" y="${y+4}" text-anchor="end">${esc(compact.format(value))}</text>`;
+  }).join("");
+
+  const bars = buckets.map((bucket, index) => {
+    const x = left + slot * index + (slot - barWidth) / 2;
+    const barHeight = bucket.value > 0 ? Math.max(2, (bucket.value / maximum) * plotHeight) : 0;
+    const y = baseline - barHeight;
+    const titleDate = mode === "month"
+      ? new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(bucket.date)
+      : dateLabel(chartDateKey(bucket.date));
+    const title = `${titleDate}: ${money(bucket.value, selectedCurrency)} · ${bucket.count}`;
+    const label = chartLabel(bucket, mode, index, buckets.length);
+    return `<rect class="payment-chart-bar" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="4"><title>${esc(title)}</title></rect>${label ? `<text class="payment-chart-x-label" x="${x+barWidth/2}" y="${baseline+25}" text-anchor="middle">${esc(label)}</text>` : ""}`;
+  }).join("");
+
+  host.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(window.classroomTranslateText?.("Diagram over egne registrerte betalinger") || "Diagram over egne registrerte betalinger")}">${grid}<line class="payment-chart-baseline" x1="${left}" y1="${baseline}" x2="${width-right}" y2="${baseline}"></line>${bars}</svg>`;
 }
 
 function showError(message = "") {
@@ -139,6 +307,7 @@ function renderSummary(records) {
 function renderRows() {
   const records = visibleRecords();
   renderSummary(records);
+  renderIncomeChart();
   $("paymentLogRows").innerHTML = records.map(record => {
     const student = state.students.find(item => item.id === record.student_profile_id);
     const voided = Boolean(record.voided_at);
@@ -381,6 +550,16 @@ function bind() {
   $("paymentLogPeriodFilter").addEventListener("change", event => {
     state.period = event.target.value;
     renderRows();
+  });
+  document.querySelectorAll("[data-chart-period]").forEach(button => {
+    button.addEventListener("click", () => {
+      state.chartPeriod = button.dataset.chartPeriod;
+      renderIncomeChart();
+    });
+  });
+  $("paymentChartCurrency").addEventListener("change", event => {
+    state.chartCurrency = event.target.value;
+    renderIncomeChart();
   });
   $("paymentTermsCheck").addEventListener("change", event => {
     $("acceptPaymentTerms").disabled = !event.target.checked;
