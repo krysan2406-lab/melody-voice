@@ -116,7 +116,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
                   <button type="button" class="teacher-avatar-action" id="teacherAvatarChoose">Last opp bilde</button>
                   <button type="button" class="teacher-avatar-remove" id="teacherAvatarRemove" hidden>Fjern bilde</button>
                 </div>
-                <input type="file" id="teacherAvatarFile" accept="image/jpeg,image/png,image/webp" hidden>
+                <input type="file" id="teacherAvatarFile" accept="image/*" hidden>
                 <p class="teacher-avatar-status" id="teacherAvatarStatus" role="status" aria-live="polite">JPG, PNG eller WebP · maks. 5 MB etter optimalisering.</p>
               </div>
             </div>
@@ -249,13 +249,15 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
  const setAvatarBusy=(busy)=>{avatarChoose.disabled=busy;avatarRemove.disabled=busy;avatarInput.disabled=busy;};
  const makeAvatarBlob=async(file)=>{
    if(typeof createImageBitmap==="function"){
-     const bitmap=await createImageBitmap(file);
-     const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
-     const canvas=document.createElement("canvas");
-     canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-     const context=canvas.getContext("2d");if(!context)throw new Error("Kunne ikke behandle bildet.");
-     context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
-     return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Kunne ikke optimalisere bildet.")),"image/jpeg",0.86));
+     try{
+       const bitmap=await createImageBitmap(file);
+       const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+       const canvas=document.createElement("canvas");
+       canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+       const context=canvas.getContext("2d");if(!context)throw new Error("Kunne ikke behandle bildet.");
+       context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+       return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Kunne ikke optimalisere bildet.")),"image/jpeg",0.86));
+     }catch(error){console.info("ImageBitmap decode unavailable; trying browser image decoder.",error?.message||error);}
    }
    const objectUrl=URL.createObjectURL(file);
    try{
@@ -270,7 +272,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
  avatarChoose.addEventListener("click",()=>avatarInput.click());
  avatarInput.addEventListener("change",async()=>{
    const file=avatarInput.files?.[0];if(!file)return;
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){announceAvatar("Velg et JPG-, PNG- eller WebP-bilde.",true);avatarInput.value="";return;}
+   if(!file.type.startsWith("image/")||file.type==="image/svg+xml"){announceAvatar("Velg et JPG-, PNG-, WebP- eller bildefil fra telefonen.",true);avatarInput.value="";return;}
    if(file.size>12*1024*1024){announceAvatar("Bildet er for stort. Velg et bilde under 12 MB.",true);avatarInput.value="";return;}
    setAvatarBusy(true);announceAvatar("Optimaliserer og laster opp bildet …");
    let uploadedPath=null;
