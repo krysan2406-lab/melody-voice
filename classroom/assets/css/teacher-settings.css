@@ -203,7 +203,7 @@
 .teacher-avatar-editor-copy>strong{color:var(--ink);font-size:12px;font-weight:700}
 .teacher-avatar-editor-copy>p{margin:0;color:var(--muted);font-size:10px;line-height:1.6}
 .teacher-avatar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.teacher-avatar-action,.teacher-avatar-remove{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border:1px solid #b99a72;border-radius:3px;color:#fffaf2;background:#a98b64;font:600 10px/1.3 inherit;cursor:pointer;transition:background .2s ease,border-color .2s ease,opacity .2s ease}
+.teacher-avatar-action,.teacher-avatar-remove{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border:1px solid #b99a72;border-radius:3px;color:#fffaf2;background:#a98b64;font-family:inherit;font-size:10px;font-weight:600;line-height:1.3;cursor:pointer;transition:background .2s ease,border-color .2s ease,opacity .2s ease}
 .teacher-avatar-action:hover{border-color:#8e704c;background:#8e704c}
 .teacher-avatar-remove{color:var(--ink-soft,var(--ink));border-color:var(--line);background:transparent}
 .teacher-avatar-remove:hover{border-color:#b99a72;background:rgba(185,154,114,.08)}
