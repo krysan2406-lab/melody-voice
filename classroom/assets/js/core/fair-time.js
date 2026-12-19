@@ -68,14 +68,18 @@ export function createFairTimeSession({
     if(retryTimer!==null){cancelTimeout(retryTimer);retryTimer=null;}
   };
   const rpc=async action=>{
+    const requestStartedAt=now();
     const {data,error}=await client.rpc("fair_time_heartbeat",{p_lesson_id:lessonId,p_connection_id:connectionId,p_action:action});
     if(error)throw error;
-    latest=data;
+    const receivedAt=now();
+    const serverAt=Date.parse(data?.server_now);
+    const serverOffsetMs=Number.isFinite(serverAt)?serverAt-((requestStartedAt+receivedAt)/2):0;
+    latest={...data,_serverOffsetMs:serverOffsetMs};
     if(action==="leave")hasPresence=false;
     else hasPresence=true;
-    onUpdate(data);
+    onUpdate(latest);
     if(action!=="leave")onStatus(data.both_active?"active":"waiting");
-    return data;
+    return latest;
   };
   async function resolveLessonStart(){
     if(lessonStartsAt)return lessonStartsAt;
