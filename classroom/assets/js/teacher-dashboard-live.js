@@ -16,6 +16,14 @@ const activeCalendarLocale = () => {
 
 const translateDashboard = source => window.classroomTranslateText?.(source) || source;
 
+function formatStudentTableCount(count) {
+  const language = window.classroomCurrentLanguage?.() || "no";
+  if (language === "uk") return `Активні учні: ${count}`;
+  if (language === "ru") return `Активные ученики: ${count}`;
+  if (language === "en") return `Active students: ${count}`;
+  return `Viser ${count} ${count === 1 ? "aktiv elev" : "aktive elever"}`;
+}
+
 
 function initials(name) {
   return String(name || "Elev").trim().split(/\s+/).filter(Boolean).slice(0, 2)
@@ -259,7 +267,7 @@ function renderStudentRows(students, packages = [], balances = new Map(), upcomi
   if (!body) return;
   if (!students.length) {
     body.innerHTML = `<tr><td colspan="6"><div class="teacher-live-empty-inline">
-      Ingen aktive elevkontoer ennå. Når en invitert elev godtar invitasjonen, vises kontoen her.
+      ${translateDashboard("Ingen aktive elevkontoer ennå. Når en invitert elev godtar invitasjonen, vises kontoen her.")}
     </div></td></tr>`;
     return;
   }
@@ -285,8 +293,8 @@ function renderPackageSummary(packages, balances) {
   if (!active.length) {
     host.className = "teacher-live-empty teacher-live-empty-compact";
     host.innerHTML = `<span class="teacher-live-empty-mark">▤</span>
-      <strong>Ingen aktive undervisningspakker</strong>
-      <p>Opprett en pakke i pakkeoversikten for å følge saldo og gjenstående timer.</p>`;
+      <strong>${translateDashboard("Ingen aktive undervisningspakker")}</strong>
+      <p>${translateDashboard("Opprett en pakke i pakkeoversikten for å følge saldo og gjenstående timer.")}</p>`;
     return;
   }
 
@@ -294,12 +302,13 @@ function renderPackageSummary(packages, balances) {
   const piano = active.filter((pkg) => pkg.subject === "piano");
   const sum = (list) => list.reduce((total, pkg) => total + (balances.get(pkg.id) || 0), 0);
   host.className = "teacher-live-package-breakdown";
+  const packageMeta = (list) => `${list.length} ${translateDashboard("aktive pakker")} · ${formatPackageTime(sum(list))} ${translateDashboard("igjen")}`;
   host.innerHTML = `
     <div class="package-breakdown-row"><span class="package-type-mark mark-30">♫</span>
-      <div><strong>Vokalundervisning</strong><small>${voice.length} aktive pakker · ${formatPackageTime(sum(voice))} igjen</small></div><b>${voice.length}</b></div>
+      <div><strong>${translateDashboard("Vokalundervisning")}</strong><small>${packageMeta(voice)}</small></div><b>${voice.length}</b></div>
     <div class="package-breakdown-row"><span class="package-type-mark mark-45">♬</span>
-      <div><strong>Pianoundervisning</strong><small>${piano.length} aktive pakker · ${formatPackageTime(sum(piano))} igjen</small></div><b>${piano.length}</b></div>
-    <p class="teacher-panel-note">Saldoen beregnes fra registrerte gjennomførte timer. Planlagte timer reserveres, og trekkes først når de markeres som gjennomført.</p>`;
+      <div><strong>${translateDashboard("Pianoundervisning")}</strong><small>${packageMeta(piano)}</small></div><b>${piano.length}</b></div>
+    <p class="teacher-panel-note">${translateDashboard("Saldoen beregnes fra registrerte gjennomførte timer. Planlagte timer reserveres, og trekkes først når de markeres som gjennomført.")}</p>`;
 }
 
 function showLoadError(message) {
@@ -370,11 +379,16 @@ async function loadTeacherDashboard() {
     }
     renderDashboardStat($("teacherStudentCount"), students.length);
     setText("teacherActiveNavCount", String(students.length));
-    setText("teacherStudentTableCount", `Viser ${students.length} ${students.length === 1 ? "aktiv elev" : "aktive elever"}`);
-    const tableDescription = document.querySelector(".teacher-students-heading > div > p:last-child");
-    if (tableDescription) tableDescription.textContent = `Aktive elevkontoer i ${studioName}. Fag, pakker og undervisning vises når disse opplysningene er registrert.`;
-    const tableHeading = document.querySelector(".teacher-students-heading .eyebrow");
-    if (tableHeading) tableHeading.textContent = "AKTIVE ELEVKONTOER";
+    const renderStudentTableLabels = () => {
+      setText("teacherStudentTableCount", formatStudentTableCount(students.length));
+      const tableDescription = document.querySelector(".teacher-students-heading > div > p:last-child");
+      if (tableDescription) {
+        tableDescription.textContent = `${translateDashboard("Aktive elevkontoer i")} ${studioName}. ${translateDashboard("Fag, pakker og undervisning vises når disse opplysningene er registrert.")}`;
+      }
+      const tableHeading = document.querySelector(".teacher-students-heading .eyebrow");
+      if (tableHeading) tableHeading.textContent = translateDashboard("AKTIVE ELEVKONTOER");
+    };
+    renderStudentTableLabels();
 
     const currentMonth = range.today.slice(0,7);
     const calendarState = { view: "month", month: currentMonth, selected: range.today };
@@ -603,6 +617,9 @@ async function loadTeacherDashboard() {
       renderCalendar();
       renderWeekSummary();
       renderPackageSummaryMeta();
+      renderStudentTableLabels();
+      renderPackageSummary(packages, balances);
+      renderStudentRows(students, packages, balances, upcoming, timezone);
     };
     window.addEventListener("classroom-language-change", refreshDashboardLanguage);
     window.addEventListener("pagehide", () => window.removeEventListener("classroom-language-change", refreshDashboardLanguage), { once: true });
