@@ -49,18 +49,31 @@ test("language changes preserve dynamic sources, messages and select values",asy
 });
 
 
-test("revenue labels and lesson quantities switch reversibly",async({page})=>{
+test("payment log chart labels and lesson quantities switch reversibly",async({page})=>{
   await page.goto("/classroom/teacher-revenue.html");
   for(const lang of ["uk","ru","no"]){
     await page.evaluate(lang=>document.querySelector('.language-menu [data-lang="'+lang+'"]').click(),lang);
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
     await expect(page.locator('.revenue-welcome h1')).toContainText({uk:"Облік оплат",ru:"Журнал оплат",no:"Betalingsoversikt"}[lang]);
+    await expect(page.locator("#paymentChartTitle")).toHaveText({uk:"Динаміка записаних оплат",ru:"Динамика записанных оплат",no:"Registrerte betalinger over tid"}[lang]);
+    await expect(page.locator('[data-chart-period="week"]')).toHaveText({uk:"Цього тижня",ru:"На этой неделе",no:"Denne uken"}[lang]);
+    await expect(page.locator('[data-chart-period="halfYear"]')).toHaveText({uk:"6 місяців",ru:"6 месяцев",no:"6 måneder"}[lang]);
     expect(await page.evaluate(()=>window.classroomTranslateText("2 gjennomførte timer"))).toBe({uk:"2 проведені заняття",ru:"2 проведённых занятия",no:"2 gjennomførte timer"}[lang]);
   }
+  await page.evaluate(()=>localStorage.setItem("melodyVoiceLanguage","en"));
+  await page.goto("/classroom/teacher-revenue.html");
+  await expect(page.locator('html')).toHaveAttribute('lang',"en");
+  await expect(page.locator("#paymentChartTitle")).toHaveText("Recorded payments over time");
+  await expect(page.locator('[data-chart-period="week"]')).toHaveText("This week");
+  await expect(page.locator('[data-chart-period="year"]')).toHaveText("1 year");
+
   await page.goto("/classroom/teacher-settings.html");
   await page.evaluate(()=>document.querySelector('.language-menu [data-lang="uk"]').click());
-  await expect(page.locator('select[name="packageSize"] option[value="4"]')).toHaveText("4 заняття");
-  await expect(page.locator('select[name="cancellationHours"] option[value="6"]')).toHaveText("6 годин");
+  await expect(page.locator('input[name="availableFrom"]')).toHaveValue("10:00");
+  await expect(page.locator('input[name="availableFrom"]')).toHaveAttribute("data-time-format","24h");
+  await expect(page.locator('input[name="availableTo"]')).toHaveValue("18:00");
+  await expect(page.locator('select[name="packageSize"]')).toHaveCount(0);
+  await expect(page.locator('select[name="cancellationHours"]')).toHaveCount(0);
 });
 
 test("English selection translates settings and remains selected after navigation",async({page})=>{
