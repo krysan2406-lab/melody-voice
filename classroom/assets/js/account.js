@@ -45,6 +45,7 @@ function status(message, { focus = false } = {}) {
 function setMode(next) {
   mode = next === "login" ? "login" : "signup";
   const signup = mode === "signup";
+  $("teacher-account-main").classList.toggle("is-login-mode", !signup);
 
   $("accountTitle").textContent = signup ? "Opprett lærerkonto." : "Velkommen tilbake.";
   $("accountIntro").textContent = signup
