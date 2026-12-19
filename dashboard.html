@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#292722">
+  <meta name="description" content="Melody Voice Classroom — ditt personlige rom for sangundervisning.">
+  <title>Elevoversikt | Melody Voice Classroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/dashboard.css?v=abbae11a3c3b">
+  <link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d">
+  <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
+  <script src="./assets/js/language.js?v=20261217-fair-time1" defer></script>
+  <script src="./assets/js/preferences.js?v=20261216-studenttheme1" defer></script>
+  <link rel="stylesheet" href="./assets/css/student-dashboard-refinement.css?v=20261216-materials1">
+  <link rel="stylesheet" href="./assets/css/student-calendar.css?v=20261216-overview2">
+  <script src="./assets/js/student-sidebar.js?v=20261216-roomroute2"></script>
+  <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-studenttheme1">
+  <style>
+    body.student-dashboard[data-student-access-denied="true"] .sidebar,
+    body.student-dashboard[data-student-access-denied="true"] .topbar { display: none; }
+    body.student-dashboard[data-student-access-denied="true"] .main-area { margin-left: 0; width: 100%; }
+    @keyframes student-auth-spin { to { transform: rotate(360deg); } }
+    @media(prefers-reduced-motion:reduce) { .student-auth-boot-spinner { animation: none; } }
+  </style>
+  <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
+<link rel="stylesheet" href="./assets/css/account-menu.css?v=20261217-menu1">
+<script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
+<link rel="stylesheet" href="./assets/css/fair-time.css?v=20261217-fair1">
+  <link rel="stylesheet" href="./assets/css/onboarding-tour.css?v=20261217-tour1">
+<link rel="stylesheet" href="./assets/css/responsive.css?v=20261217-responsive1">
+</head>
+<body data-onboarding-role="student" class="student-dashboard">
+  <a class="skip-link" href="#main-content">Hopp til hovedinnhold</a>
+  <div class="app-shell student-app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="./index.html" class="brand-mark" aria-label="Melody Voice Classroom">
+          <img src="../assets/images/melody-voice-logo.svg" alt="" width="52" height="52">
+        </a>
+        <button class="sidebar-collapse-toggle" type="button" data-sidebar-toggle aria-expanded="true" aria-label="Skjul meny" title="Skjul meny"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      </div> 
+      <nav class="side-nav" aria-label="Hovedmeny">
+        <p class="nav-label">ARBEIDSOMRÅDE</p>
+        <a class="nav-link is-active" href="#overview" data-nav-link aria-current="page" aria-labelledby="student-nav-label-1" data-onboarding-target="student-overview">
+          <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./assets/icons/student-navigation.svg?v=20261216-icons2#overview"></use></svg>
+          <span id="student-nav-label-1">Oversikt</span>
+        </a>
+        <a class="nav-link" href="./student-calendar.html" data-nav-link aria-labelledby="student-nav-label-2" data-onboarding-target="student-calendar">
+          <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./assets/icons/student-navigation.svg?v=20261216-icons2#calendar"></use></svg>
+          <span id="student-nav-label-2">Kalender</span>
+        </a>
+        <a class="nav-link" href="./student-lesson-room.html" aria-labelledby="student-nav-label-3" data-onboarding-target="student-lesson-room">
+          <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./assets/icons/student-navigation.svg?v=20261216-icons2#lesson"></use></svg>
+          <span id="student-nav-label-3">Undervisningsrom</span>
+          
+        </a>
+
+        <p class="nav-label nav-label-spaced">LÆRINGSMATERIELL</p>
+        <a class="nav-link" href="./student-materials.html" data-nav-link aria-labelledby="student-nav-label-4" data-onboarding-target="student-materials">
+          <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./assets/icons/student-navigation.svg?v=20261216-icons2#materials"></use></svg>
+          <span id="student-nav-label-4">Materiell</span>
+        </a>
+        <a class="nav-link" href="./student-messages.html" data-nav-link aria-labelledby="student-nav-label-6" data-onboarding-target="student-messages">
+          <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./assets/icons/student-navigation.svg?v=20261216-icons2#messages"></use></svg>
+          <span id="student-nav-label-6">Meldinger</span>
+          <span class="nav-count" id="studentMessageNavCount">—</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a class="nav-link" href="./settings.html" aria-labelledby="student-nav-label-7">
+          <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./assets/icons/student-navigation.svg?v=20261216-icons2#settings"></use></svg>
+          <span id="student-nav-label-7">Innstillinger</span>
+        </a>
+        <a class="nav-link" href="./help-support.html" aria-labelledby="student-nav-label-8">
+          <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./assets/icons/student-navigation.svg?v=20261216-icons2#help"></use></svg>
+          <span id="student-nav-label-8">Hjelp og støtte</span>
+        </a>
+        <a class="nav-link signout-link" href="./index.html" aria-labelledby="student-nav-label-9">
+          <svg class="student-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="./assets/icons/student-navigation.svg?v=20261216-icons2#logout"></use></svg>
+          <span id="student-nav-label-9">Logg ut</span>
+        </a>
+        <div class="sidebar-footer">
+          <span>MELODY VOICE</span>
+          <span>CLASSROOM <b>·</b> 01</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area" id="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+        </button>
+        <div class="topbar-context">
+          <span class="context-overline">MELODY VOICE</span>
+          <span class="context-divider">/</span>
+          <span>CLASSROOM</span>
+        </div>
+        <div class="topbar-actions">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+            <input id="dashboardSearch" type="search" placeholder="Søk i læringsrommet" aria-label="Søk i Classroom">
+            <span class="search-shortcut">⌘ K</span>
+          </label>
+          <button type="button" class="student-theme-toggle" data-student-theme-toggle aria-label="Mørkt tema" aria-pressed="false" title="Mørkt tema"><svg class="student-theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><svg class="student-theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+          <div class="languages">
+  <button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button>
+  <div class="language-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button>
+    <button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button>
+    <button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button>
+  </div>
+</div>
+          <div class="profile-menu-wrap account-menu" data-account-menu>
+  <button class="top-profile account-menu-trigger" id="profileMenuButton" type="button" aria-label="Profil og innstillinger" aria-haspopup="menu" aria-expanded="false" aria-controls="profileDropdown">
+    <span class="avatar">E</span><span class="top-profile-copy account-menu-copy"><strong>Elev</strong><span>Elev</span></span><span class="profile-chevron account-menu-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></span>
+  </button>
+  <div class="profile-dropdown account-menu-dropdown" id="profileDropdown" role="menu" hidden>
+    <div class="dropdown-user account-menu-head" role="presentation"><strong>Elev</strong><span class="account-menu-role">Elevkonto</span></div>
+    <a href="./settings.html#account" role="menuitem" tabindex="-1"><span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="m19 13 2 2-2 3-2-.6-2 1-.4 2h-3.5l-.4-2-2-1-2 .6-2-3 2-2v-2L5 9l2-3 2 .6 2-1 .4-2h3.5l.4 2 2 1 2-.6 2 3-2 2z"/></svg></span><span>Profil og innstillinger</span></a>
+    <a class="account-menu-logout" href="./index.html" role="menuitem" tabindex="-1" data-classroom-logout><span class="account-menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span>Logg ut</span></a>
+  </div>
+</div>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="welcome-row" id="overview">
+          <div>
+            <h1 id="studentWelcomeHeading">Hei <em>♡</em></h1>
+            <p class="welcome-copy">Her får du oversikt over sangtimene dine, øvelsene og fremgangen din.</p>
+          </div>
+        </section>
+
+        <section class="student-overview-grid" aria-label="Personlig oversikt">
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>UNDERVISNING</span><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 15l2 2 4-4"/></svg></span></div><strong id="studentRegisteredLessonCount" aria-live="polite" aria-busy="true">—</strong><p>Registrerte undervisningstimer</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>GJENNOMFØRTE TIMER</span><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg></span></div><strong id="studentCompletedLessonCount" aria-live="polite" aria-busy="true">—</strong><p>Gjennomførte undervisningstimer</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>MATERIELL</span><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5zM4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8m-8 4h6"/></svg></span></div><strong id="studentMaterialCount" aria-live="polite" aria-busy="true">—</strong><p>Tilgjengelige materialer</p></article>
+          <article class="stat-card student-empty-metric"><div class="stat-top"><span>MELDINGER</span><span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 9h8m-8 4h5"/></svg></span></div><strong id="studentTotalMessageCount" aria-live="polite" aria-busy="true">—</strong><p>Sendte og mottatte meldinger</p></article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel calendar-panel student-calendar-panel student-calendar-overview search-item" id="calendar" data-search="kalender ukeplan time sangtime timeplan">
+            <div class="student-overview-calendar-head">
+              <h2>Min kalender</h2>
+              <p class="student-calendar-subtitle">Alle undervisningstimene dine med læreren din, samlet på ett sted.</p>
+            </div>
+            <div class="student-overview-calendar-toolbar">
+              <div class="student-overview-calendar-period">
+                <button type="button" id="studentCalendarPrev" aria-label="Forrige periode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+                <h3 id="studentCalendarHeading" aria-live="polite">Desember 2026</h3>
+                <button type="button" id="studentCalendarNext" aria-label="Neste periode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+              </div>
+              <div class="student-overview-calendar-actions">
+                <div class="student-overview-calendar-switch" role="group" aria-label="Kalendervisning" data-view="month"><button type="button" data-student-view="month" class="is-active" aria-pressed="true">Måned</button><button type="button" data-student-view="week" aria-pressed="false">Uke</button></div>
+              </div>
+            </div>
+            <div class="student-calendar-grid" id="studentCalendarGrid" aria-live="polite"></div>
+            <section class="student-overview-calendar-selection" id="studentCalendarSelection" hidden>
+              <div class="student-overview-calendar-selection-head"><div><p class="eyebrow">VALGT DAG</p><h3 id="studentCalendarSelectedLabel">Undervisning</h3></div><span id="studentCalendarCount">—</span></div>
+              <div class="student-overview-calendar-lessons" id="studentCalendarSelectedLessons" aria-live="polite"></div>
+            </section>
+          </article>
+          <div class="student-lesson-dialog" id="studentLessonDialog" hidden>
+            <button type="button" class="student-lesson-backdrop" data-close-student-lesson aria-label="Lukk detaljer"></button>
+            <section class="student-lesson-dialog-card" role="dialog" aria-modal="true" aria-labelledby="studentLessonTitle">
+              <button type="button" class="student-lesson-close" data-close-student-lesson aria-label="Lukk">×</button>
+              <p class="eyebrow">UNDERVISNINGSTIME</p><h2 id="studentLessonTitle">Time</h2>
+              <div id="studentLessonDetails"></div>
+            </section>
+          </div>
+
+          <div class="right-column">
+            <article class="panel package-panel student-empty-panel search-item" data-search="pakke undervisning timer">
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">DIN UNDERVISNING</p><h2>Min pakke</h2></div></div>
+              <div id="studentPackageContent" aria-live="polite"><div class="student-empty-state"><span class="student-empty-icon" aria-hidden="true">✳</span><strong>Laster undervisningspakken</strong><p>Henter oppdatert informasjon fra læreren din.</p></div></div>
+            </article>
+
+            <article class="panel message-panel student-message-dashboard-panel search-item" id="messages" data-search="meldinger kommunikasjon lærer">
+              <div class="panel-heading compact-heading"><div><p class="eyebrow">KOMMUNIKASJON</p><h2>Meldinger fra læreren</h2></div></div>
+              <div class="student-message-preview-list" id="studentMessagePreviewList" aria-live="polite"><div class="student-empty-state student-message-empty"><span class="student-empty-icon" aria-hidden="true">✉</span><strong>Ingen nye meldinger</strong><p>Her vises navnet på læreren når du mottar en melding.</p></div></div>
+              <div class="student-teacher-social" id="studentTeacherSocial" hidden aria-label="Lærerens sosiale medier"></div>
+            </article>
+
+            <article class="panel tasks-panel student-empty-panel search-item student-new-materials-panel" id="studentNewMaterials" data-search="materiell materialer nye filer" data-no-i18n>
+              <div class="panel-heading compact-heading"><h2 id="studentNewMaterialsTitle">Nye materialer</h2><span class="student-new-materials-count" id="studentNewMaterialsCount" hidden></span></div>
+              <div id="studentNewMaterialsList" aria-live="polite" aria-busy="true"><p class="student-new-materials-status">Laster materialer …</p></div>
+              <p id="studentNewMaterialsError" class="student-new-materials-status" role="status" hidden></p>
+            </article>
+          </div>
+        </section>
+
+        <section class="student-notifications-panel student-history-panel" id="studentLessonNotifications" hidden>
+          <h2 class="student-history-heading">
+            <button class="student-history-toggle" id="studentHistoryToggle" type="button" aria-expanded="false" aria-controls="studentHistoryBody">
+              <span class="student-history-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg></span>
+              <span class="student-history-heading-copy"><strong>Endringer i undervisningen</strong><small>Her ser du når læreren avlyser eller flytter en time.</small></span>
+              <span class="student-notifications-count" id="studentLessonNotificationCount" data-no-i18n aria-live="polite" aria-atomic="true">—</span>
+              <svg class="student-history-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </h2>
+          <div class="student-history-body" id="studentHistoryBody" inert>
+            <div class="student-history-inner">
+              <div class="student-history-controls">
+                <label class="student-history-field"><span>Hendelsestype</span><select id="studentHistoryType"><option value="">Alle hendelser</option><option value="lesson_rescheduled">Time flyttet</option><option value="lesson_cancelled">Time avlyst</option></select></label>
+                <label class="student-history-field"><span>Lesestatus</span><select id="studentHistoryRead"><option value="">Alle varsler</option><option value="unread">Uleste</option><option value="read">Leste</option></select></label>
+                <button class="student-history-action" type="button" id="studentNotificationsMarkAllRead" data-no-i18n hidden>Marker alle som lest</button>
+              </div>
+              <p class="student-history-status" id="studentHistoryStatus" data-no-i18n role="status" hidden></p>
+              <div class="student-notifications-list" id="studentLessonNotificationList" data-no-i18n></div>
+              <button class="student-history-more" type="button" id="studentHistoryMore" hidden>Vis flere hendelser</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="bottom-grid student-bottom-note">
+          <article class="panel encouragement-panel">
+            <span class="encouragement-mark">“</span>
+            <p class="eyebrow">EN LITEN PÅMINNELSE</p>
+            <h2>Stemmen din utvikler seg, én øvelse om gangen.</h2>
+            <span class="encouragement-signature">Melody Voice</span>
+          </article>
+        </section>
+
+        <div class="search-empty" id="searchEmpty" hidden>Ingen treff. Prøv et annet søkeord.</div>
+        <section class="fair-overview" data-fair-overview="student" aria-label="Undervisningstid"></section>
+<footer class="main-footer"><span>© MELODY VOICE CLASSROOM</span><span>ET PERSONLIG ROM FOR UTVIKLING <b>·</b> OSLO</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      function renderTeacherSocialLinks(){
+        const container=document.getElementById('studentTeacherSocial');
+        if(!container)return;
+        let settings={};
+        try{settings=JSON.parse(localStorage.getItem('melodyVoiceTeacherSettingsDemoV1')||'{}')}catch{}
+        const safeUrl=value=>{try{const url=new URL(String(value||''));return ['https:','http:'].includes(url.protocol)?url.href:''}catch{return ''}};
+        const links=[['instagram','Instagram','◎'],['facebook','Facebook','f']].map(([key,label,icon])=>({label,icon,url:safeUrl(settings[key])})).filter(item=>item.url);
+        container.innerHTML=links.map(item=>'<a href="'+item.url.replace(/&/g,'&amp;').replace(/\"/g,'&quot;')+'" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">'+item.icon+'</span>'+item.label+' <b aria-hidden="true">↗</b></a>').join('');
+        container.hidden=links.length===0;
+      }
+      renderTeacherSocialLinks();
+      window.addEventListener('storage',event=>{if(event.key==='melodyVoiceTeacherSettingsDemoV1')renderTeacherSocialLinks()});
+
+      const menuButton = document.getElementById('mobileMenu');
+      const sidebar = document.getElementById('sidebar');
+      const search = document.getElementById('dashboardSearch');
+      const searchable = [...document.querySelectorAll('.search-item')];
+      const empty = document.getElementById('searchEmpty');
+      const navLinks = [...document.querySelectorAll('[data-nav-link]')];
+
+      menuButton?.addEventListener('click', () => {
+        const isOpen = sidebar.classList.toggle('is-open');
+        menuButton.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          sidebar.classList.remove('is-open');
+          menuButton?.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      search?.addEventListener('input', () => {
+        const query = search.value.trim().toLocaleLowerCase('no');
+        let visible = 0;
+        searchable.forEach(item => {
+          const matches = !query || (item.dataset.search || item.textContent).toLocaleLowerCase('no').includes(query);
+          item.hidden = !matches;
+          if (matches) visible++;
+        });
+        if (empty) {
+          empty.textContent = window.classroomTranslateText ? window.classroomTranslateText('Ingen treff. Prøv et annet søkeord.') : 'Ingen treff. Prøv et annet søkeord.';
+          empty.hidden = visible !== 0;
+        }
+      });
+
+      document.addEventListener('keydown', event => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          search?.focus();
+        }
+        if (event.key === 'Escape') {
+          sidebar.classList.remove('is-open');
+          menuButton?.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+  </script>
+
+
+  <script type="module" src="./assets/js/student-page-auth.js?v=20261218-bodyemailfix1"></script>
+  <script type="module" src="./assets/js/student-greeting.js?v=20261217-archive1"></script>
+  <script type="module" src="./assets/js/student-calendar-live.js?v=20261218-realtime1"></script>
+  <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
+  <script type="module" src="./assets/js/student-message-count.js?v=20261218-bodyemailfix1"></script>
+  <script type="module" src="./assets/js/student-new-materials.js?v=20261218-realtime2"></script>
+<script type="module" src="./assets/js/fair-time-overview.js?v=20261219-package-owed1"></script>
+  <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour2"></script>
+<script defer src="./assets/js/responsive-navigation.js?v=20261217-responsive1"></script>
+</body>
+</html>
