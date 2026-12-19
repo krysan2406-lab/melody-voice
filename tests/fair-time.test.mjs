@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {fairTimeBalances,fairTimeMinutes,createFairTimeSession} from "../classroom/assets/js/core/fair-time.js";
+import {fairTimeBalances,fairTimeCompletedCounts,fairTimeMinutes,createFairTimeSession} from "../classroom/assets/js/core/fair-time.js";
 test("only settled balances count, and compensation stays with student and subject",()=>{
  const r=(credit_ms,compensated_ms,state="settled",student_profile_id="a",subject="voice")=>({credit_ms,compensated_ms,state,student_profile_id,subject});
  const balances=fairTimeBalances([r(1800000,0),r(0,900000),r(0,900000,"tracking"),r(600000,0,"settled","b"),r(300000,0,"settled","a","piano")]);
@@ -15,4 +15,19 @@ test("heartbeat never sends client duration, rejoins after pause, and leaves",as
  s.start();await new Promise(setImmediate);tick();await new Promise(setImmediate);s.pause();s.start();await new Promise(setImmediate);await s.stop();
  assert.deepEqual(calls.map(x=>x[1].p_action),["join","beat","join","leave"]);
  assert.ok(calls.every(x=>Object.keys(x[1]).sort().join(",")==="p_action,p_connection_id,p_lesson_id"));
+});
+
+test("student roster counts only real Fair Time sessions confirmed by both participants",()=>{
+ const rows=[
+  {student_profile_id:"a",actual_ms:3600000,finalized_at:"2026-12-19T12:00:00Z",state:"tracking",source:"online"},
+  {student_profile_id:"a",actual_ms:0,finalized_at:"2026-12-19T12:00:00Z",state:"tracking",source:"online"},
+  {student_profile_id:"a",actual_ms:900000,finalized_at:null,state:"tracking",source:"online"},
+  {student_profile_id:"a",actual_ms:1800000,finalized_at:null,state:"tracking",source:"in_person"},
+  {student_profile_id:"b",actual_ms:2700000,finalized_at:null,state:"settled",source:"online"},
+  {student_profile_id:"c",actual_ms:600000,finalized_at:"2026-12-19T12:00:00Z",state:"tracking",source:"online"}
+ ];
+ const counts=fairTimeCompletedCounts(rows,new Set(["a","b"]));
+ assert.equal(counts.get("a"),2);
+ assert.equal(counts.get("b"),1);
+ assert.equal(counts.has("c"),false);
 });
