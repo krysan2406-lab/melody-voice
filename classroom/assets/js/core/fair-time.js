@@ -30,6 +30,20 @@ export const fairTimeMinutes=ms=>{
   const total=Math.max(0,Math.floor((Number(ms)||0)/1000));
   return total%60 ? `${Math.floor(total/60)}:${String(total%60).padStart(2,"0")}` : String(total/60);
 };
+// Count only sessions whose real duration has been confirmed by both participants.
+ // Online sessions are final when both participants have left; in-person sessions
+ // become measurable only after matching confirmations; settled legacy rows count too.
+export function fairTimeCompletedCounts(records, studentIds){
+  const allowed=studentIds?new Set(studentIds):null;
+  const counts=new Map();
+  for(const record of records||[]){
+    const actual=Math.max(0,Number(record.actual_ms)||0);
+    const confirmed=Boolean(record.finalized_at)||record.state==="settled"||record.source==="in_person";
+    if(actual<=0||!confirmed||(allowed&&!allowed.has(record.student_profile_id)))continue;
+    counts.set(record.student_profile_id,(counts.get(record.student_profile_id)||0)+1);
+  }
+  return counts;
+}
 export function fairTimeBalances(records){
   const result=new Map();
   for(const r of records||[]){
