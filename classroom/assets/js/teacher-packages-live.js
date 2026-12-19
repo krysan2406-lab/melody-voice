@@ -15,7 +15,8 @@ const subjectName = (subject) => subject === "piano" ? "Piano" : "Vokal";
 function statusOf(pkg) {
   const left = remaining(pkg);
   if (pkg.status === "cancelled") return { label: "AVSLUTTET", tone: "complete" };
-  if (pkg.status === "completed" || left <= 0) return { label: "FULLFØRT", tone: "complete" };
+  if (left < 0) return { label: "OVERTRUKKET TID", tone: "warning" };
+  if (pkg.status === "completed" || left === 0) return { label: "FULLFØRT", tone: "complete" };
   if (pkg.payment_status !== "paid") return { label: "AVVENTER BETALING", tone: "warning" };
   if (left <= Number(pkg.duration_minutes) * 60000) return { label: "LITE TID IGJEN", tone: "warning" };
   return { label: "AKTIV · BETALT", tone: pkg.subject === "piano" ? "piano" : "voice" };
@@ -32,7 +33,7 @@ function renderPackageOdometer(element, value) { renderSharedOdometer(element, v
 
 const isActiveStudent = pkg => state.students.some(student => student.id === pkg.student_profile_id);
 const isActivePaid = pkg => isActiveStudent(pkg) && pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0;
-const isCompleted = pkg => pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) <= 0);
+const isCompleted = pkg => pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0);
 let selectedPackageView = "all";
 const packageViewTitles = {all:"Alle pakker",active:"Aktive pakker",remaining:"Pakker med gjenstående tid",ending:"Pakker med lite tid igjen",completed:"Fullførte pakker"};
 function updateSummary() {
@@ -93,7 +94,7 @@ function packageCard(pkg, index) {
     </div>
     <div class="package-progress-copy"><span>PAKKEFREMGANG</span><strong>${formatPackageTime(used)} <i>/</i> ${formatPackageTime(pkg.total_ms)}</strong></div>
     <div class="package-progress-track"><i style="width:${percent}%"></i></div>
-    <div class="package-balance"><span><strong>${formatPackageTime(left)}</strong> igjen${planned ? ` · ${formatPackageTime(planned)} reservert` : ""}<small>${formatPackageTime(available)} tilgjengelig for planlegging</small></span><span>${esc(price)}</span></div>
+    <div class="package-balance"><span><strong>${left < 0 ? `Overtrukket ${formatPackageTime(-left)}` : `${formatPackageTime(left)} igjen`}</strong>${planned ? ` · ${formatPackageTime(planned)} reservert` : ""}<small>${formatPackageTime(available)} tilgjengelig for planlegging</small></span><span>${esc(price)}</span></div>
     <div class="package-card-meta"><span>Kjøpt ${esc(purchasedDate)}</span><span>${pkg.payment_status === "paid" ? "Betalt" : "Ikke betalt"}</span></div>
     <div class="package-card-actions">
       ${canUse
