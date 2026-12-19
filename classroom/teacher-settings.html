@@ -335,7 +335,11 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
      if(!timeFieldSet.has(field))field.addEventListener('input',()=>{status.textContent=translate('Ulagrede endringer');});
    }
  });
- document.getElementById('saveTeacherSettings').addEventListener('click',()=>save());
+ document.getElementById('saveTeacherSettings').addEventListener('click',()=>{
+   const invalidTimeField=timeFields.find(field=>!validateTimeField(field));
+   if(invalidTimeField){invalidTimeField.reportValidity();return;}
+   save();
+ });
  themeSelect.addEventListener('change',()=>{localStorage.setItem('melodyVoiceClassroomTheme',themeSelect.value);document.documentElement.dataset.theme=themeSelect.value;});
  languageSelect.addEventListener('change',()=>{localStorage.setItem('melodyVoiceLanguage',languageSelect.value);window.location.reload();});
  document.getElementById('resetSettings').addEventListener('click',()=>{if(!confirm(translate('Er du sikker på at du vil tilbakestille alle lokale innstillinger?')))return;localStorage.removeItem(STORE);location.reload();});
