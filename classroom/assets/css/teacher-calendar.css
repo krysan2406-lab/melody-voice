@@ -900,3 +900,45 @@
 .calendar-toolbar .calendar-view-switch:has([data-view="day"].is-active)::before{transform:translateX(calc(200% + 6px))}
 
 .calendar-legend{display:flex;flex-wrap:wrap;gap:18px;padding-top:13px}.calendar-legend span{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.calendar-legend i{display:inline-block;width:8px;height:8px;border-radius:50%}.calendar-legend .legend-voice{background:#b99a6e}.calendar-legend .legend-piano{background:#9b91bc}.calendar-legend .legend-online{background:#8daac7}.calendar-legend .legend-physical{background:#8fa98a}.lesson-mode-icon{display:inline-block;width:13px;height:13px;vertical-align:middle;margin-left:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mode-online{color:#426b91}.mode-physical{color:#47734a}:root[data-theme="dark"] .mode-online{color:#8daac7}:root[data-theme="dark"] .mode-physical{color:#8fa98a}:root[data-theme="dark"] .calendar-event.subject-piano:not(.is-completed):not(.is-cancelled),:root[data-theme="dark"] .calendar-mini-event.subject-piano:not(.is-completed):not(.is-cancelled){background:#393342;color:#e7dff5;border-left-color:#9b91bc}.lesson-location-field[hidden]{display:none}
+
+
+/* Mobile upcoming lessons: keep all three actions in one compact, readable row. */
+@media(max-width:650px){
+  .upcoming-row,
+  :root[data-theme="dark"] .upcoming-row{
+    grid-template-columns:54px minmax(0,1fr);
+    align-items:start;
+    gap:8px 10px;
+  }
+  .upcoming-action-group{
+    display:grid;
+    grid-column:2;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:stretch;
+    justify-content:stretch;
+    width:100%;
+    min-width:0;
+    max-width:100%;
+    margin-top:3px;
+    padding:0;
+    gap:6px;
+    transform:none;
+  }
+  .upcoming-action-group button{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:0;
+    min-height:38px;
+    padding:5px 3px;
+    font-size:9px;
+    line-height:1.2;
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+}
+@media(max-width:370px){
+  .upcoming-action-group{gap:4px}
+  .upcoming-action-group button{font-size:8px;padding-inline:2px}
+}
