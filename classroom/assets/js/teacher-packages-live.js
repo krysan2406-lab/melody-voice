@@ -32,7 +32,7 @@ function showFeedback(message, isError = false) {
 function renderPackageOdometer(element, value) { renderSharedOdometer(element, value); }
 
 const isActiveStudent = pkg => state.students.some(student => student.id === pkg.student_profile_id);
-const isActivePaid = pkg => isActiveStudent(pkg) && pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0;
+const isActivePaid = pkg => isActiveStudent(pkg) && pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) !== 0;
 const isCompleted = pkg => pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0);
 let selectedPackageView = "all";
 const packageViewTitles = {all:"Alle pakker",active:"Aktive pakker",remaining:"Pakker med gjenstående tid",ending:"Pakker med lite tid igjen",completed:"Fullførte pakker"};
@@ -41,7 +41,7 @@ function updateSummary() {
     isActivePaid(pkg)
   );
   renderPackageOdometer($("activePackageCount"), activePaid.length);
-  renderPackageOdometer($("remainingLessonCount"), Math.floor(activePaid.reduce((sum, pkg) => sum + remaining(pkg), 0) / 60000));
+  renderPackageOdometer($("remainingLessonCount"), Math.floor(activePaid.reduce((sum, pkg) => sum + Math.max(0, remaining(pkg)), 0) / 60000));
   renderPackageOdometer($("renewalPackageCount"), activePaid.filter((pkg) => remaining(pkg) <= Number(pkg.duration_minutes) * 60000).length);
   renderPackageOdometer($("completedPackageCount"), state.packages.filter((pkg) =>
     isCompleted(pkg)
