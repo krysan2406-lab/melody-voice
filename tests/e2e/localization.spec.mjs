@@ -87,3 +87,57 @@ test("English selection translates settings and remains selected after navigatio
   await expect(page.locator(".language-trigger")).toContainText("EN");
   expect(await page.evaluate(()=>window.classroomTranslateText("Kunne ikke logge inn. Kontroller opplysningene."))).toBe("Could not sign in. Check your details.");
 });
+
+
+test("teacher package card labels switch correctly in all supported languages", async ({page}) => {
+  await page.goto("/classroom/teacher-packages.html");
+  const expected = {
+    no: {
+      subject: "Vokal", total: "totalt", remaining: "igjen", reserved: "reservert",
+      available: "tilgjengelig for planlegging", purchased: "Kjøpt", paid: "Betalt",
+      progress: "PAKKEFREMGANG", schedule: "Planlegg undervisning", edit: "Rediger plan"
+    },
+    uk: {
+      subject: "Вокал", total: "загалом", remaining: "залишилося", reserved: "зарезервовано",
+      available: "доступно для планування", purchased: "Придбано", paid: "Оплачено",
+      progress: "ПРОГРЕС ПАКЕТА", schedule: "Планувати заняття", edit: "Редагувати план"
+    },
+    ru: {
+      subject: "Вокал", total: "всего", remaining: "осталось", reserved: "зарезервировано",
+      available: "доступно для планирования", purchased: "Куплено", paid: "Оплачено",
+      progress: "ПРОГРЕСС ПАКЕТА", schedule: "Запланировать занятие", edit: "Редактировать план"
+    },
+    en: {
+      subject: "Voice", total: "total", remaining: "remaining", reserved: "reserved",
+      available: "available for scheduling", purchased: "Purchased", paid: "Paid",
+      progress: "PACKAGE PROGRESS", schedule: "Schedule lesson", edit: "Edit plan"
+    }
+  };
+  for (const language of ["no", "uk", "ru", "en"]) {
+    await page.evaluate(lang => {
+      const button = document.querySelector('.language-menu [data-lang="' + lang + '"]');
+      if (button) button.click();
+      else {
+        localStorage.setItem("melodyVoiceLanguage", lang);
+        location.reload();
+      }
+    }, language);
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    const actual = await page.evaluate(() => {
+      const t = window.classroomTranslateText;
+      return {
+        subject: t("Vokal"),
+        total: t("totalt"),
+        remaining: t("igjen"),
+        reserved: t("reservert"),
+        available: t("tilgjengelig for planlegging"),
+        purchased: t("Kjøpt"),
+        paid: t("Betalt"),
+        progress: t("PAKKEFREMGANG"),
+        schedule: t("Planlegg undervisning"),
+        edit: t("Rediger plan")
+      };
+    });
+    expect(actual, language).toEqual(expected[language]);
+  }
+});
