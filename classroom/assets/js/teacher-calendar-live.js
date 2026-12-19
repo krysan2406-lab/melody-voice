@@ -851,7 +851,7 @@ async function completeLesson(lesson) {
   const timeRecord = state.timeRecords.find(record => record.lesson_id === lesson.id);
   const actualLabel = timeRecord?.actual_ms > 0 ? formatPackageTime(timeRecord.actual_ms) : "ikke bekreftet";
   const confirmation = pkg
-    ? `Marker timen som gjennomført? Bekreftet tid: ${actualLabel}. Саме цей час буде списано з пакета. Поточний баланс: ${formatPackageTime(balanceFor(pkg.id))}.`
+    ? `Marker timen som gjennomført? Bekreftet tid: ${actualLabel}. Denne faktiske tiden trekkes fra pakken. Nåværende saldo: ${formatPackageTime(balanceFor(pkg.id))}.`
     : "Marker timen som gjennomført? Ingen pakke er knyttet til timen, så ingen pakke-saldo trekkes fra.";
   if (!window.confirm(confirmation)) return;
 
