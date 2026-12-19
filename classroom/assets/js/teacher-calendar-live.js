@@ -317,7 +317,7 @@ function eventCard(lesson, compact = false) {
   return `<button type="button"
     class="calendar-event ${lesson.subject === "piano" ? "subject-piano" : "subject-voice"} ${statusClass}"
     data-event-id="${escapeHtml(lesson.id)}"
-    ${canDrag ? 'draggable="true" title="Dra til en annen dato for å flytte timen"' : ""}>
+    ${canDrag ? `draggable="true" title="${escapeHtml(translateCalendar("Dra til en annen dato for å flytte timen"))}"` : ""}>
     <strong>${escapeHtml(name)}</strong>
     <span>${escapeHtml(time)}–${escapeHtml(endTime)}</span>
     <small>${subjectLabel(lesson.subject)} · ${lesson.duration_minutes} min · ${escapeHtml(modeLabel(lesson.delivery_mode))} ${modeIcon(lesson.delivery_mode)}</small>
@@ -386,7 +386,7 @@ function renderDay() {
   grid.className = "calendar-grid day-view";
   grid.innerHTML = `<div class="calendar-day-focus" data-date="${escapeHtml(state.selectedDate)}">
     <p class="eyebrow">${escapeHtml(heading)}</p>
-    ${entries.length ? entries.map((lesson) => `<div class="calendar-day-detail">${eventCard(lesson)}<p>${escapeHtml(lesson.topic || "Undervisningstime")}</p></div>`).join("") : '<p class="calendar-empty">Ingen timer denne dagen.</p>'}
+    ${entries.length ? entries.map((lesson) => `<div class="calendar-day-detail">${eventCard(lesson)}<p>${escapeHtml(translateCalendar(lesson.topic || "Undervisningstime"))}</p></div>`).join("") : `<p class="calendar-empty">${escapeHtml(translateCalendar("Ingen timer denne dagen."))}</p>`}
   </div>`;
 }
 
