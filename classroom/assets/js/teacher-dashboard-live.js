@@ -2,6 +2,7 @@ import { escapeHtml } from "./core/security.js";
 import { readPages } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
+import { renderTeacherAvatar } from "./teacher-profile-avatar.js";
 import { createRealtimeStatusHandler } from "./core/realtime-status.js";
 import { loadActivePackages, loadUpcomingLessons } from "./teacher-data.js";
 import { formatPackageTime } from "./core/package-time.js?v=20261219-package-time2";
@@ -20,12 +21,13 @@ function setText(id, value) {
 }
 
 let welcomeTimer;
-function startWelcomeClock(timezone, user) {
+function startWelcomeClock(timezone, user, profile = null) {
   const metadata = user?.user_metadata || {};
   // Use one canonical identity source for both the greeting and the account menu.
   // The menu previously kept its static HTML fallback (Alona Krysan) after
   // Google OAuth had already supplied the signed-in teacher's actual name.
   const fullName = String(
+    profile?.display_name ||
     metadata.full_name ||
     metadata.name ||
     metadata.display_name ||
@@ -37,12 +39,7 @@ function startWelcomeClock(timezone, user) {
     document.querySelectorAll("[data-teacher-name]").forEach(node => {
       if (node.textContent !== fullName) node.textContent = fullName;
     });
-    const avatar = document.querySelector("[data-teacher-avatar]");
-    if (avatar) {
-      const initials = fullName.split(/\s+/).filter(Boolean).slice(0, 2)
-        .map(part => part.charAt(0)).join("").toLocaleUpperCase("no");
-      if (avatar.textContent !== initials) avatar.textContent = initials;
-    }
+    renderTeacherAvatar(profile?.avatar_path || null, fullName);
   }
   let clock;
   try { clock = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone: timezone, hour:"2-digit", hourCycle:"h23"}); }
@@ -336,8 +333,14 @@ async function loadTeacherDashboard() {
     if (studioError) throw studioError;
     const studioName = studio?.name?.trim() || "Lærerstudio";
     const timezone = studio?.timezone || "Europe/Oslo";
+    const { data: teacherProfile, error: teacherProfileError } = await supabase
+      .from("profiles")
+      .select("display_name, avatar_path")
+      .eq("user_id", session.user.id)
+      .maybeSingle();
+    if (teacherProfileError) throw teacherProfileError;
     let range = weekRange(timezone);
-    startWelcomeClock(timezone, session.user);
+    startWelcomeClock(timezone, session.user, teacherProfile);
 
     const { data: studentMemberships, error: studentMembershipError } = await supabase
       .from("studio_members")
