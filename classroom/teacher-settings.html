@@ -284,7 +284,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
      const {data:upload,error:uploadError}=await supabase.storage.from("teacher-avatars").upload(nextPath,blob,{contentType:"image/jpeg",cacheControl:"3600",upsert:false});
      if(uploadError)throw uploadError;
      uploadedPath=upload.path;
-     const {data:saved,error:saveError}=await supabase.from("profiles").update({avatar_path:uploadedPath,updated_at:new Date().toISOString()}).eq("user_id",user.id).select("user_id").maybeSingle();
+     const {data:saved,error:saveError}=await supabase.from("profiles").update({avatar_path:uploadedPath}).eq("user_id",user.id).select("user_id").maybeSingle();
      if(saveError||!saved)throw saveError||new Error("Profilbildet kunne ikke lagres på kontoen.");
      const previous=avatarPath;avatarPath=uploadedPath;
      renderTeacherAvatar(avatarPath,name);avatarRemove.hidden=false;
@@ -301,7 +301,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
    setAvatarBusy(true);announceAvatar("Fjerner profilbildet …");
    const previous=avatarPath;
    try{
-     const {data:saved,error}=await supabase.from("profiles").update({avatar_path:null,updated_at:new Date().toISOString()}).eq("user_id",user.id).select("user_id").maybeSingle();
+     const {data:saved,error}=await supabase.from("profiles").update({avatar_path:null}).eq("user_id",user.id).select("user_id").maybeSingle();
      if(error||!saved)throw error||new Error("Profilbildet kunne ikke fjernes fra kontoen.");
      avatarPath=null;renderTeacherAvatar(null,name);avatarRemove.hidden=true;
      if(previous.startsWith(user.id+"/"))await supabase.storage.from("teacher-avatars").remove([previous]);
