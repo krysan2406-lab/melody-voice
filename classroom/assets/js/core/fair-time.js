@@ -186,7 +186,7 @@ export function createFairTimeFinalizer({
   client,
   lessonId,
   onUpdate=()=>{},
-  interval=2000,
+  interval=5000,
   maxWait=300000,
   scheduleTimeout=setTimeout,
   cancelTimeout=clearTimeout,
