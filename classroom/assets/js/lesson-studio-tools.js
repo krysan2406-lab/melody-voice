@@ -2,7 +2,7 @@ import { createMidiInput } from "./core/midi-input.js?v=20261215-midi1";
 import { bindPianoKeyboard } from "./core/piano-keyboard.js?v=20261215-piano1";
 import { renderScoreLibrary, bindScoreLibrary } from "./core/score-library.js?v=20261215-score1";
 import { escapeHtml as escapeMaterialHtml } from "./core/security.js";
-import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js?v=20261215-midi1";
+import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js?v=20261219-pdf-sync1";
 import { createWorkspaceLayoutSync } from "./core/workspace-layout-sync.js?v=20261217-layout-sync2";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
@@ -586,6 +586,9 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "workspace-mode" }, incoming("workspace-mode", (message) => {
       const payload = channelPayload(message);
       layoutSync?.receive(WORKSPACE_MODE_LAYOUTS[payload.mode], payload.modeUpdatedAt);
+      if (payload.mode === "pdf") {
+        void broadcast("pdf-state-request", { userId: state.userId, role: state.role }, { quiet: true });
+      }
     }))
     .on("broadcast", { event: "workspace-layout" }, incoming("workspace-layout", (message) => {
       const payload = channelPayload(message);
@@ -629,6 +632,30 @@ async function connectWorkspaceChannel() {
       if (state.role !== "teacher" || payload.userId === state.userId || payload.role !== "student" ||
           payload.materialId !== state.activeMediaId) return;
       await broadcastMaterialMediaState();
+    }))
+    .on("broadcast", { event: "pdf-state-request" }, incoming("pdf-state-request", async () => {
+      if (!state.activePdfMaterial?.id || !state.pdf || state.pdfOpening) return;
+      await broadcast("pdf-state", {
+        materialId: state.activePdfMaterial.id,
+        pageNumber: state.pageNumber,
+        userId: state.userId,
+        role: state.role
+      }, { quiet: true });
+    }))
+    .on("broadcast", { event: "pdf-state" }, incoming("pdf-state", async (message) => {
+      const payload = channelPayload(message);
+      if (payload.userId === state.userId) return;
+      let material = state.materials.find(item => item.id === payload.materialId);
+      if (!material) {
+        await loadAvailableMaterials();
+        material = state.materials.find(item => item.id === payload.materialId);
+      }
+      if (!material || !isPdfMaterial(material)) return;
+      try {
+        await openMaterial(material, { announce: false, pageNumber: payload.pageNumber || 1 });
+      } catch (error) {
+        console.warn("Could not restore shared lesson PDF", error);
+      }
     }))
     .on("broadcast", { event: "pdf-open" }, incoming("pdf-open", async (message) => {
       const payload = channelPayload(message);
@@ -771,6 +798,7 @@ async function connectWorkspaceChannel() {
           reconcileWorkspacePresence();
           await requestPianoState();
           await sendPianoState();
+          await broadcast("pdf-state-request", { userId: state.userId, role: state.role }, { quiet: true });
           if (state.pdf && state.activePdfMaterial) await loadPageStrokes();
           await broadcast("youtube-state-request", { userId: state.userId, role: state.role });
         })
@@ -1153,7 +1181,7 @@ async function openMaterial(material, { announce = true, pageNumber = 1 } = {}) 
     await renderPage(state.pageNumber,{announce:false});
     if(!current())return false;
     renderRoomMaterialLibrary();
-    if(announce)await broadcast("pdf-open",{materialId:material.id,pageNumber:state.pageNumber,userId:state.userId});
+    if(announce)await broadcast("pdf-open",{materialId:material.id,pageNumber:state.pageNumber,userId:state.userId,role:state.role});
     if(current())setStatus("Notene er åpne for begge deltakerne.","success");
     return true;
   } catch(error){
