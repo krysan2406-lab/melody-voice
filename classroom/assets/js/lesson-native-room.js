@@ -1,7 +1,7 @@
 import { supabase } from "./core/supabase-client.js";
 import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261218-realtime1";
 
-import { createFairTimeSession, createFairTimeDisplayClock, formatFairTime } from "./core/fair-time.js?v=20261219-fair-sync1";
+import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
@@ -26,6 +26,7 @@ const state = {
   previewStream: null,
   studioTools: null,
   fairTime: null,
+  fairTimeFinalizer: null,
   connected: false,
   teacherPresent: false,
   joining: false,
@@ -767,6 +768,41 @@ async function joinMeeting() {
   }
 }
 
+function fairTimeFinalizationLabel(status) {
+  const labels={
+    no:{pending:"Avslutter tidsregistreringen …",done:"Tidsregistreringen er fullført.",timeout:"Venter fortsatt på den andre deltakeren. Den endelige tiden er ikke bekreftet ennå."},
+    en:{pending:"Finalizing lesson time …",done:"Lesson time finalized.",timeout:"Still waiting for the other participant. Final time is not confirmed yet."},
+    uk:{pending:"Завершуємо облік часу …",done:"Облік навчального часу завершено.",timeout:"Очікуємо другого учасника. Остаточний час ще не підтверджено."},
+    ru:{pending:"Завершаем учёт времени …",done:"Учебное время окончательно подтверждено.",timeout:"Ожидаем второго участника. Итоговое время пока не подтверждено."}
+  };
+  const language=document.documentElement.lang;
+  return (labels[language]||labels.no)[status];
+}
+
+function updateLessonEndedFairTime(result) {
+  if(!result)return;
+  if(Number.isFinite(Number(result.actual_ms)))$("lesson-ended-fair-elapsed").textContent=formatFairTime(result.actual_ms);
+  if(Number.isFinite(Number(result.planned_ms)))$("lesson-ended-fair-remaining").textContent=({en:"Scheduled time: ",uk:"Запланований час: ",ru:"Запланированное время: "}[document.documentElement.lang]||"Avtalt tid: ")+formatFairTime(result.planned_ms);
+  const status=$("lesson-ended-fair-status");
+  if(status){
+    status.hidden=false;
+    status.textContent=fairTimeFinalizationLabel(result.finalized?"done":result.timed_out?"timeout":"pending");
+  }
+}
+
+function startFairTimeFinalization() {
+  if(!state.fairTime||!lessonId)return;
+  state.fairTimeFinalizer=createFairTimeFinalizer({
+    client:supabase,
+    lessonId,
+    onUpdate:result=>{
+      if(result?.error){console.warn("Fair Time final snapshot unavailable",result.error);return;}
+      updateLessonEndedFairTime(result);
+    }
+  });
+  state.fairTimeFinalizer.start();
+}
+
 function showLessonEnded(elapsed) {
   $("room-session-timer").hidden=true;
   $("lesson-ended-elapsed").textContent=formatLessonElapsed(elapsed);
@@ -774,8 +810,7 @@ function showLessonEnded(elapsed) {
   const confirmed=state.fairTime?.latest;
   if(confirmed){
     $("lesson-ended-fair").hidden=false;
-    $("lesson-ended-fair-elapsed").textContent=formatFairTime(confirmed.actual_ms);
-    $("lesson-ended-fair-remaining").textContent=({en:"Scheduled time: ",uk:"Запланований час: ",ru:"Запланированное время: "}[document.documentElement.lang]||"Avtalt tid: ")+formatFairTime(confirmed.planned_ms);
+    updateLessonEndedFairTime(confirmed);
   }
   const destination=getRoleDashboardPath(state.roomData?.role);
   if(destination)$("lesson-ended-home").href=destination;
@@ -824,7 +859,7 @@ async function leaveMeeting() {
     syncWorkspaceModeControls();
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
-    if(!state.disposed&&elapsed!==null)showLessonEnded(elapsed);
+    if(!state.disposed&&elapsed!==null){showLessonEnded(elapsed);startFairTimeFinalization();}
     else if(!state.disposed)setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
     state.leaving=false;
   }
