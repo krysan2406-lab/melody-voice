@@ -2,7 +2,7 @@ import { escapeHtml as esc } from "./core/security.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
-import { calculatePackageTimeBalances, formatPackageTime } from "./core/package-time.js?v=20261219-package-time1";
+import { calculatePackageTimeBalances, formatPackageTime } from "./core/package-time.js?v=20261219-package-time2";
 
 const $ = (id) => document.getElementById(id);
 const state = { studioId: null, userId: null, students: [], packages: [], balances: new Map(), reservations: new Map(), busy: false, editingPackageId: null };
