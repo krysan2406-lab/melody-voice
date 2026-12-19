@@ -219,7 +219,7 @@ function renderIncomeChart() {
     const y = baseline - barHeight;
     const titleDate = mode === "month"
       ? new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(bucket.date)
-      : dateLabel(chartDateKey(bucket.date));
+      : new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(bucket.date);
     const title = `${titleDate}: ${money(bucket.value, selectedCurrency)} · ${bucket.count}`;
     const label = chartLabel(bucket, mode, index, buckets.length);
     return `<rect class="payment-chart-bar" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="4"><title>${esc(title)}</title></rect>${label ? `<text class="payment-chart-x-label" x="${x+barWidth/2}" y="${baseline+25}" text-anchor="middle">${esc(label)}</text>` : ""}`;
