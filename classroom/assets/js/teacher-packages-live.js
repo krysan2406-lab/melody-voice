@@ -101,16 +101,16 @@ function packageCard(pkg, index) {
       ${canUse
         ? `<a class="package-action-primary" href="./teacher-calendar.html?package=${encodeURIComponent(pkg.id)}">${esc(translatePackage("Planlegg undervisning"))} ↗</a>`
         : archived
-          ? '<span class="package-action-complete">${esc(translatePackage("Arkivert"))}</span>'
+          ? `<span class="package-action-complete">${esc(translatePackage("Arkivert"))}</span>`
           : pkg.status === "cancelled"
-          ? '<span class="package-action-complete">${esc(translatePackage("Pakken er avsluttet"))}</span>'
+          ? `<span class="package-action-complete">${esc(translatePackage("Pakken er avsluttet"))}</span>`
           : status.tone === "complete"
-            ? '<span class="package-action-complete">${esc(translatePackage("Pakken er fullført"))}</span>'
+            ? `<span class="package-action-complete">${esc(translatePackage("Pakken er fullført"))}</span>`
             : pkg.payment_status !== "paid"
-              ? '<span class="package-action-complete">${esc(translatePackage("Registrer betaling før planlegging"))}</span>'
+              ? `<span class="package-action-complete">${esc(translatePackage("Registrer betaling før planlegging"))}</span>`
               : available === 0 && left > 0
-                ? '<span class="package-action-complete">${esc(translatePackage("Alle gjenstående timer er planlagt"))}</span>'
-                : '<span class="package-action-complete">${esc(translatePackage("Ingen timer tilgjengelig"))}</span>'}
+                ? `<span class="package-action-complete">${esc(translatePackage("Alle gjenstående timer er planlagt"))}</span>`
+                : `<span class="package-action-complete">${esc(translatePackage("Ingen timer tilgjengelig"))}</span>`}
       ${pkg.payment_status !== "paid" && pkg.status === "active"
         ? `<button type="button" class="package-action-secondary" data-mark-paid="${esc(pkg.id)}">${esc(translatePackage("Registrer betaling"))}</button>`
         : ""}
@@ -151,11 +151,11 @@ function render() {
   $("packagesEmpty").hidden = filtered.length > 0;
   if (!filtered.length) {
     $("packagesEmpty").querySelector("h2").textContent = state.packages.length
-      ? "Ingen pakker funnet"
-      : "Ingen undervisningspakker ennå";
+      ? translatePackage("Ingen pakker funnet")
+      : translatePackage("Ingen undervisningspakker ennå");
     $("packagesEmpty").querySelector("p").textContent = state.packages.length
-      ? "Prøv å endre filtrene."
-      : "Opprett en pakke til en aktiv elev for å registrere timer og følge gjenstående saldo.";
+      ? translatePackage("Prøv å endre filtrene.")
+      : translatePackage("Opprett en pakke til en aktiv elev for å registrere timer og følge gjenstående saldo.");
   }
 
   const navCount = document.getElementById("teacherActiveNavCount");
