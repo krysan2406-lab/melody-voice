@@ -5,6 +5,7 @@ import { createQueuedRefresh, bindRefreshLifecycle } from '../classroom/assets/j
 import { createRealtimeStatusHandler } from '../classroom/assets/js/core/realtime-status.js';
 import { readMembershipWithRetry } from '../classroom/assets/js/core/membership-verification.js';
 import { createStudentMaterialsRealtimeChannels } from '../classroom/assets/js/student-materials-realtime.js';
+import { validateWorkspacePayload } from '../classroom/assets/js/core/workspace-realtime.js';
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer } from '../classroom/assets/js/core/fair-time.js';
 
 const deferred = () => {
@@ -444,4 +445,18 @@ test('Fair Time finalizer reports pending when the other participant does not le
   assert.equal(timers.size,0);
   assert.equal(finalizer.running,false);
   assert.equal(updates.at(-1).timed_out,true);
+});
+
+
+test('PDF document selection and state restoration accept only the expected room participant', () => {
+  const localId='11111111-1111-4111-8111-111111111111';
+  const remoteId='22222222-2222-4222-8222-222222222222';
+  const materialId='33333333-3333-4333-8333-333333333333';
+  const base={userId:remoteId,role:'student',materialId,pageNumber:2};
+  const context={localId,remoteId,remoteRole:'student',lessonId:'44444444-4444-4444-8444-444444444444'};
+  assert.equal(validateWorkspacePayload('pdf-open',base,context),true);
+  assert.equal(validateWorkspacePayload('pdf-state',base,context),true);
+  assert.equal(validateWorkspacePayload('pdf-state-request',{userId:remoteId,role:'student'},context),true);
+  assert.equal(validateWorkspacePayload('pdf-state',{...base,role:'teacher'},context),false);
+  assert.equal(validateWorkspacePayload('pdf-state',{...base,materialId:'bad-id'},context),false);
 });
