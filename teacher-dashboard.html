@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d">
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261217-teachertheme1">
-  <script src="./assets/js/language.js?v=20261217-fair-time1" defer></script>
+  <script src="./assets/js/language.js?v=20261219-dashboard-i18n117-fair-time1" defer></script>
   <script src="./assets/js/preferences.js?v=20261217-teachertheme1" defer></script>
   <script src="./assets/js/teacher-dashboard-layout.js?v=20261215-audit1" defer></script>
   <style>
@@ -295,7 +295,7 @@
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/teacher-dashboard-live.js?v=20261219-package-time-fix2"></script>
+  <script type="module" src="./assets/js/teacher-dashboard-live.js?v=20261219-dashboard-i18n1"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261217-archive1"></script>
   <script type="module" src="./assets/js/teacher-message-count.js?v=20261217-archive1"></script>
 <script type="module" src="./assets/js/fair-time-overview.js?v=20261219-package-owed1"></script>
