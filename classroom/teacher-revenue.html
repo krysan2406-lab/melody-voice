@@ -29,6 +29,32 @@
   <article class="payment-summary-card"><span>REGISTRERTE BELØP</span><strong>—</strong><small>Basert på dine aktive registreringer</small></article>
   <article class="payment-summary-card"><span>ANTALL REGISTRERINGER</span><strong>—</strong><small>Ekskluderer annullerte poster</small></article>
 </section>
+<section class="payment-chart-panel" aria-labelledby="paymentChartTitle">
+  <div class="payment-chart-heading">
+    <div>
+      <p class="eyebrow">DIN INNTEKTSUTVIKLING</p>
+      <h2 id="paymentChartTitle">Registrerte betalinger over tid</h2>
+      <p>Grafen bygger kun på betalinger du selv har registrert.</p>
+    </div>
+    <div class="payment-chart-controls" role="group" aria-label="Velg diagramperiode">
+      <button type="button" data-chart-period="week" aria-pressed="false">Denne uken</button>
+      <button type="button" data-chart-period="month" aria-pressed="true">Denne måneden</button>
+      <button type="button" data-chart-period="halfYear" aria-pressed="false">6 måneder</button>
+      <button type="button" data-chart-period="year" aria-pressed="false">1 år</button>
+    </div>
+  </div>
+  <div class="payment-chart-meta">
+    <div class="payment-chart-totals" id="paymentChartTotals" aria-live="polite"></div>
+    <div class="payment-chart-currency" id="paymentChartCurrencyWrap" hidden>
+      <label for="paymentChartCurrency">Valuta</label>
+      <select id="paymentChartCurrency" aria-label="Velg valuta for diagrammet"></select>
+    </div>
+    <span class="payment-chart-currency-static" id="paymentChartCurrencyStatic">NOK</span>
+  </div>
+  <div class="payment-chart-plot" id="paymentIncomeChart" role="img" aria-label="Diagram over registrerte betalinger"></div>
+  <p class="payment-chart-empty" id="paymentChartEmpty" hidden>Ingen registrerte betalinger i denne perioden.</p>
+  <p class="payment-chart-footnote">Dette er dine egne registreringer, ikke verifiserte transaksjoner eller et offisielt regnskap.</p>
+</section>
 
 <section class="revenue-panel payment-log-panel">
   <div class="revenue-table-toolbar payment-log-toolbar">
