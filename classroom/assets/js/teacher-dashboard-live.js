@@ -9,6 +9,11 @@ import { formatPackageTime } from "./core/package-time.js?v=20261219-package-tim
 
 const $ = (id) => document.getElementById(id);
 
+const activeCalendarLocale = () => {
+  const language = String(window.classroomCurrentLanguage?.() || document.documentElement.lang || "no").toLowerCase().split("-")[0];
+  return ({ no: "nb-NO", uk: "uk-UA", ru: "ru-RU", en: "en-GB" })[language] || "nb-NO";
+};
+
 const translateDashboard = source => window.classroomTranslateText?.(source) || source;
 
 
@@ -44,8 +49,8 @@ function startWelcomeClock(timezone, user, profile = null) {
     renderTeacherAvatar(profile?.avatar_path || null, fullName);
   }
   let clock;
-  try { clock = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone: timezone, hour:"2-digit", hourCycle:"h23"}); }
-  catch { clock = new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone:"Europe/Oslo", hour:"2-digit", hourCycle:"h23"}); }
+  try { clock = new Intl.DateTimeFormat(activeCalendarLocale(), {timeZone: timezone, hour:"2-digit", hourCycle:"h23"}); }
+  catch { clock = new Intl.DateTimeFormat(activeCalendarLocale(), {timeZone:"Europe/Oslo", hour:"2-digit", hourCycle:"h23"}); }
   const update = () => {
     const hour = Number(clock.formatToParts(new Date()).find(part => part.type === "hour")?.value);
     const greeting = hour < 5 || hour >= 22 ? "God natt" : hour < 11 ? "God morgen" : hour < 17 ? "God dag" : "God kveld";
@@ -109,12 +114,12 @@ function weekRange(timezone, now = new Date()) {
 
 function formatLocalDate(dateKey, timezone, options) {
   const [year, month, day] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { ...options, timeZone: "UTC" })
+  return new Intl.DateTimeFormat(activeCalendarLocale(), { ...options, timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month - 1, day, 12)));
 }
 
 function formatLocalDateTime(value, timezone, options = { hour: "2-digit", minute: "2-digit" }) {
-  return new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { ...options, timeZone: timezone }).format(new Date(value));
+  return new Intl.DateTimeFormat(activeCalendarLocale(), { ...options, timeZone: timezone }).format(new Date(value));
 }
 
 
@@ -138,7 +143,7 @@ function shiftMonth(dateKey, amount) {
 
 function monthTitle(dateKey) {
   const [year, month, day] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { month: "long", year: "numeric", timeZone: "UTC" })
+  return new Intl.DateTimeFormat(activeCalendarLocale(), { month: "long", year: "numeric", timeZone: "UTC" })
     .format(new Date(Date.UTC(year, month - 1, day, 12)));
 }
 
@@ -267,7 +272,7 @@ function renderStudentRows(students, packages = [], balances = new Map(), upcomi
       <span><strong>${escapeHtml(name)}</strong></span></span></td>
       <td>${["voice","piano"].filter(subject => student.subjects?.includes(subject)).map(subject => `<span class="student-subject-tag is-${subject}">${subject === "voice" ? "Vokal" : "Piano"}</span>`).join(" ") || '<span class="student-subject-tag">Ikke registrert</span>'}</td>
       <td>${active.length || "—"}</td><td><span class="lesson-balance"><b>${active.length ? formatPackageTime(active.reduce((sum,p)=>sum+(balances.get(p.id)||0),0)) : "—"}</b></span></td>
-      <td>${next ? escapeHtml(new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO",{timeZone:timezone,dateStyle:"short",timeStyle:"short"}).format(new Date(next.starts_at))) : upcoming === null ? "Kunne ikke hente" : "Ikke planlagt"}</td><td><span class="student-status status-active">AKTIV</span></td>
+      <td>${next ? escapeHtml(new Intl.DateTimeFormat(activeCalendarLocale(),{timeZone:timezone,dateStyle:"short",timeStyle:"short"}).format(new Date(next.starts_at))) : upcoming === null ? "Kunne ikke hente" : "Ikke planlagt"}</td><td><span class="student-status status-active">AKTIV</span></td>
     </tr>`;
   }).join("");
 }
@@ -595,6 +600,7 @@ async function loadTeacherDashboard() {
     };
     renderPackageSummaryMeta();
     const refreshDashboardLanguage = () => {
+      renderCalendar();
       renderWeekSummary();
       renderPackageSummaryMeta();
     };
