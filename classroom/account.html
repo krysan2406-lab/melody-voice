@@ -68,6 +68,11 @@
         </button>
         <p class="teacher-google-caption" id="teacherGoogleCaption">Google-innlogging er kun for lærere. Elever kommer inn via invitasjon fra læreren.</p>
 
+        <div class="account-switch" id="accountSwitch">
+          <button type="button" id="showSignup" class="account-mode-button is-active" aria-pressed="true">Opprett ny konto</button>
+          <button type="button" id="showLogin" class="account-mode-button" aria-pressed="false">Jeg har allerede konto</button>
+        </div>
+
         <div class="login-divider teacher-account-divider" id="teacherAccountDivider"><span></span><small>ELLER BRUK E-POST</small><span></span></div>
 
         <form id="accountForm" novalidate>
@@ -87,11 +92,6 @@
           </div>
           <button class="account-submit" id="accountSubmit" type="submit">Opprett konto</button>
         </form>
-
-        <div class="account-switch" id="accountSwitch">
-          <button type="button" id="showSignup" class="account-mode-button is-active" aria-pressed="true">Opprett ny konto</button>
-          <button type="button" id="showLogin" class="account-mode-button" aria-pressed="false">Jeg har allerede konto</button>
-        </div>
 
         <section class="account-setup teacher-onboarding" id="studioSetup" hidden>
           <div class="studio-setup-heading">
