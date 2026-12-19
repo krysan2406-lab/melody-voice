@@ -122,7 +122,7 @@
             </div>
             <input id="lessonId" type="hidden" value="">
             <div class="lesson-form-grid">
-              <div><label>Varighet</label><div class="duration-options" id="durationOptions" role="group" aria-label="Varighet"><button type="button" data-duration="30">30 <small>min</small></button><button type="button" class="is-selected" data-duration="45">45 <small>min</small></button><button type="button" data-duration="60">60 <small>min</small></button></div><input id="lessonDuration" name="duration" type="hidden" value="45" required></div>
+              <div><label>Varighet</label><div class="duration-options" id="durationOptions" role="group" aria-label="Hurtigvalg varighet"><button type="button" data-duration="30">30 <small>min</small></button><button type="button" class="is-selected" data-duration="45">45 <small>min</small></button><button type="button" data-duration="60">60 <small>min</small></button></div><div class="duration-custom"><label for="lessonDuration">Egendefinert (5–240 min)</label><input id="lessonDuration" name="duration" type="number" min="5" max="240" step="5" value="45" required></div></div>
               <div class="date-picker-field"><label for="datePickerTrigger">Dato</label>
                 <div class="date-picker-wrap" id="datePickerWrap">
                   <button class="date-picker-trigger" id="datePickerTrigger" type="button" aria-expanded="false" aria-haspopup="dialog">
@@ -154,7 +154,7 @@
   
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 
-  <script type="module" src="./assets/js/teacher-calendar-live.js?v=20261218-realtime1"></script>
+  <script type="module" src="./assets/js/teacher-calendar-live.js?v=20261219-package-time1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261217-archive1"></script>
   <script type="module" src="./assets/js/teacher-message-count.js?v=20261217-archive1"></script>
