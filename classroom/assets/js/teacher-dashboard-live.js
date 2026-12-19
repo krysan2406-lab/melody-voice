@@ -586,11 +586,20 @@ async function loadTeacherDashboard() {
     renderWeekSummary();
     renderDashboardStat($("teacherActivePackageCount"), activePackages.length);
     const activePackageBalanceMs = activePackages.reduce((total, pkg) => total + Math.max(0, Number(balances.get(pkg.id)) || 0), 0);
-    setText("teacherActivePackageMeta", `${formatPackageTime(activePackageBalanceMs)} ${translateDashboard("gjenstående")}`);
     renderDashboardStat($("teacherPackagesEndingCount"), endingPackages.length);
-    setText("teacherPackagesEndingMeta", endingPackages.length
-      ? translateDashboard("Elever bør følges opp før neste time.")
-      : translateDashboard("Ingen betalte pakker med én time igjen."));
+    const renderPackageSummaryMeta = () => {
+      setText("teacherActivePackageMeta", `${formatPackageTime(activePackageBalanceMs)} ${translateDashboard("gjenstående")}`);
+      setText("teacherPackagesEndingMeta", endingPackages.length
+        ? translateDashboard("Elever bør følges opp før neste time.")
+        : translateDashboard("Ingen betalte pakker med én time igjen."));
+    };
+    renderPackageSummaryMeta();
+    const refreshDashboardLanguage = () => {
+      renderWeekSummary();
+      renderPackageSummaryMeta();
+    };
+    window.addEventListener("classroom-language-change", refreshDashboardLanguage);
+    window.addEventListener("pagehide", () => window.removeEventListener("classroom-language-change", refreshDashboardLanguage), { once: true });
     renderPackageSummary(packages, balances);
     renderStudentRows(students, packages, balances, upcoming, timezone);
 
