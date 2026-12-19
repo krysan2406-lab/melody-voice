@@ -5,7 +5,7 @@ import { createQueuedRefresh, bindRefreshLifecycle } from '../classroom/assets/j
 import { createRealtimeStatusHandler } from '../classroom/assets/js/core/realtime-status.js';
 import { readMembershipWithRetry } from '../classroom/assets/js/core/membership-verification.js';
 import { createStudentMaterialsRealtimeChannels } from '../classroom/assets/js/student-materials-realtime.js';
-import { createFairTimeSession } from '../classroom/assets/js/core/fair-time.js';
+import { createFairTimeSession, createFairTimeDisplayClock } from '../classroom/assets/js/core/fair-time.js';
 
 const deferred = () => {
   let resolve, reject;
@@ -361,4 +361,41 @@ test('Fair Time does not send a leave request when an active session expires out
 
   await session.stop();
   assert.equal(calls, 2);
+});
+
+
+test('Fair Time display interpolates from the shared server timestamp once per second', () => {
+  let current=1000000, nextId=0;
+  const timers=new Map();
+  const schedule=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,ms});return id;};
+  const cancel=id=>timers.delete(id);
+  const updates=[];
+  const clock=createFairTimeDisplayClock({now:()=>current,schedule,cancel,onUpdate:value=>updates.push(value)});
+  clock.update({actual_ms:5000,planned_ms:1800000,both_active:true,server_now:new Date(current).toISOString(),_serverOffsetMs:0});
+  clock.start();
+  assert.equal(timers.size,1);
+  current+=3000;
+  [...timers.values()][0].fn();
+  assert.equal(updates.at(-1).actual_ms,8000);
+  clock.pause();
+  current+=5000;
+  assert.equal(clock.actualMs,8000);
+  clock.stop();
+  assert.equal(timers.size,0);
+});
+
+test('Fair Time display freezes without both active presence and caps interpolation at one heartbeat', () => {
+  let current=2000000, nextId=0;
+  const timers=new Map();
+  const schedule=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,ms});return id;};
+  const cancel=id=>timers.delete(id);
+  const clock=createFairTimeDisplayClock({now:()=>current,schedule,cancel,maxProjectionMs:10000});
+  clock.update({actual_ms:12000,planned_ms:1800000,both_active:false,server_now:new Date(current).toISOString()});
+  assert.equal(clock.actualMs,12000);
+  clock.update({actual_ms:12000,planned_ms:1800000,both_active:true,server_now:new Date(current).toISOString(),_serverOffsetMs:0});
+  current+=25000;
+  assert.equal(clock.actualMs,22000);
+  clock.update({actual_ms:22000,planned_ms:1800000,both_active:false,server_now:new Date(current).toISOString()});
+  current+=5000;
+  assert.equal(clock.actualMs,22000);
 });
