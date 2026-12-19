@@ -4371,6 +4371,24 @@
     "Dette er dine egne registreringer, ikke verifiserte transaksjoner eller et offisielt regnskap.": "These are your own entries, not verified transactions or official accounting records."
   });
 
+  Object.assign(dictionaries.uk, {
+    "Samle profil, undervisning, booking og kontovalg på ett sted.": "Керуйте профілем, заняттями, бронюваннями та налаштуваннями облікового запису в одному місці.",
+    "Google API Services User Data Policy": "Політика Google API щодо даних користувачів"
+  });
+  Object.assign(dictionaries.ru, {
+    "Samle profil, undervisning, booking og kontovalg på ett sted.": "Управляйте профилем, занятиями, бронированием и настройками учётной записи в одном месте.",
+    "Google API Services User Data Policy": "Политика Google API в отношении данных пользователей"
+  });
+  Object.assign(dictionaries.en, {
+    "Samle profil, undervisning, booking og kontovalg på ett sted.": "Manage your profile, lessons, bookings and account preferences in one place.",
+    "Profilbilde": "Profile photo",
+    "Last opp et bilde som vises i profilen og i lærerens meny.": "Upload a photo displayed on your profile and in the teacher menu.",
+    "Last opp bilde": "Upload photo",
+    "Fjern bilde": "Remove photo",
+    "JPG, PNG, WebP eller HEIC · maks. 5 MB etter optimalisering.": "JPG, PNG, WebP or HEIC · max 5 MB after optimization.",
+    "Google API Services User Data Policy": "Google API User Data Policy"
+  });
+
   let currentLanguage = 'no';
   const originalTitle = document.title;
   const textOriginals = new WeakMap();
