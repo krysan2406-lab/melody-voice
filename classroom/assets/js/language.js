@@ -4857,6 +4857,15 @@
     "Undervisningstime": "Lesson",
     "igjen": "remaining"
   });
+  Object.assign(dictionaries.uk, {
+    "Bruk 24-timers format, f.eks. 18:00.": "Використовуйте 24-годинний формат, наприклад 18:00."
+  });
+  Object.assign(dictionaries.ru, {
+    "Bruk 24-timers format, f.eks. 18:00.": "Используйте 24-часовой формат, например 18:00."
+  });
+  Object.assign(dictionaries.en, {
+    "Bruk 24-timers format, f.eks. 18:00.": "Use the 24-hour format, e.g. 18:00."
+  });
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
