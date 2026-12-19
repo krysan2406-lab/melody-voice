@@ -339,3 +339,8 @@ body.modal-open{overflow:hidden}
 @keyframes student-archive-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes student-archive-fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.student-archive-dialog[open],.student-archive-dialog::backdrop{animation:none}.student-archive-tabs button{transition:none}}
+
+.student-package-summary{display:grid;gap:5px;min-width:150px}
+.student-package-line{display:grid;gap:2px;padding:3px 0}
+.student-package-line strong{font-size:11px;font-weight:700;color:var(--ink)}
+.student-package-line small{font-size:10px;color:var(--muted);line-height:1.45}
