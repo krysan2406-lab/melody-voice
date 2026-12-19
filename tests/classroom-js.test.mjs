@@ -5,7 +5,7 @@ import { createQueuedRefresh, bindRefreshLifecycle } from '../classroom/assets/j
 import { createRealtimeStatusHandler } from '../classroom/assets/js/core/realtime-status.js';
 import { readMembershipWithRetry } from '../classroom/assets/js/core/membership-verification.js';
 import { createStudentMaterialsRealtimeChannels } from '../classroom/assets/js/student-materials-realtime.js';
-import { createFairTimeSession, createFairTimeDisplayClock } from '../classroom/assets/js/core/fair-time.js';
+import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer } from '../classroom/assets/js/core/fair-time.js';
 
 const deferred = () => {
   let resolve, reject;
@@ -398,4 +398,44 @@ test('Fair Time display freezes without both active presence and caps interpolat
   clock.update({actual_ms:22000,planned_ms:1800000,both_active:false,server_now:new Date(current).toISOString()});
   current+=5000;
   assert.equal(clock.actualMs,22000);
+});
+
+
+test('Fair Time finalizer keeps polling until the server confirms both participants have left', async () => {
+  let now=1000,nextId=0,calls=0;
+  const timers=new Map(),updates=[];
+  const scheduleTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,ms});return id;};
+  const cancelTimeout=id=>timers.delete(id);
+  const client={rpc:async()=>({data:{actual_ms:12000,planned_ms:1800000,finalized:++calls===3},error:null})};
+  const finalizer=createFairTimeFinalizer({client,lessonId:'lesson-1',interval:2000,maxWait:10000,now:()=>now,scheduleTimeout,cancelTimeout,onUpdate:value=>updates.push(value)});
+  finalizer.start();
+  for(let i=0;i<10;i++)await Promise.resolve();
+  assert.equal(calls,1);
+  assert.equal(updates[0].finalized,false);
+  const first=[...timers.values()][0];timers.clear();now+=2000;first.fn();
+  for(let i=0;i<10;i++)await Promise.resolve();
+  assert.equal(calls,2);
+  const second=[...timers.values()][0];timers.clear();now+=2000;second.fn();
+  for(let i=0;i<10;i++)await Promise.resolve();
+  assert.equal(calls,3);
+  assert.equal(updates.at(-1).finalized,true);
+  assert.equal(finalizer.running,false);
+  assert.equal(timers.size,0);
+});
+
+test('Fair Time finalizer reports pending when the other participant does not leave before timeout', async () => {
+  let now=1000,nextId=0;
+  const timers=new Map(),updates=[];
+  const scheduleTimeout=(fn,ms)=>{const id=++nextId;timers.set(id,{fn,ms});return id;};
+  const cancelTimeout=id=>timers.delete(id);
+  const finalizer=createFairTimeFinalizer({
+    client:{rpc:async()=>({data:{actual_ms:5000,planned_ms:1800000,finalized:false},error:null})},
+    lessonId:'lesson-2',interval:2000,maxWait:1000,now:()=>now,scheduleTimeout,cancelTimeout,onUpdate:value=>updates.push(value)
+  });
+  finalizer.start();
+  for(let i=0;i<10;i++)await Promise.resolve();
+  assert.equal(updates.at(-1).finalized,false);
+  assert.equal(timers.size,0);
+  assert.equal(finalizer.running,false);
+  assert.equal(updates.at(-1).timed_out,true);
 });
