@@ -44,12 +44,24 @@ export function fairTimeCompletedCounts(records, studentIds){
   }
   return counts;
 }
+export function fairTimeOutstandingMs(record){
+  if(record?.state==="settled"){
+    return Math.max(0,Number(record.credit_ms||0)-Number(record.compensated_ms||0));
+  }
+  // A finalized tracking row already has an authoritative two-party duration.
+  // Show its shortfall immediately, before the teacher later settles the lesson.
+  if(record?.state==="tracking"&&record.finalized_at){
+    return Math.max(0,Number(record.planned_ms||0)-Number(record.actual_ms||0));
+  }
+  return 0;
+}
 export function fairTimeBalances(records){
   const result=new Map();
   for(const r of records||[]){
-    if(r.state!=="settled")continue;
+    const outstanding=fairTimeOutstandingMs(r);
+    if(outstanding<=0)continue;
     const key=r.student_profile_id+"|"+r.subject;
-    result.set(key,(result.get(key)||0)+Number(r.credit_ms||0)-Number(r.compensated_ms||0));
+    result.set(key,(result.get(key)||0)+outstanding);
   }
   return result;
 }
