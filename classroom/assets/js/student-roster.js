@@ -314,10 +314,6 @@ function setupRosterRealtime() {
   });
   rosterRealtimeChannel = supabase.channel(`teacher-roster-time:${currentStudioId}`)
     .on("postgres_changes", {
-      event: "*", schema: "public", table: "lesson_time_records",
-      filter: `studio_id=eq.${currentStudioId}`
-    }, () => { void rosterSummaryRefresh().catch(error => console.warn("Could not refresh confirmed lesson time", error?.message || error)); })
-    .on("postgres_changes", {
       event: "*", schema: "public", table: "lessons",
       filter: `studio_id=eq.${currentStudioId}`
     }, () => { void rosterSummaryRefresh().catch(error => console.warn("Could not refresh roster lessons", error?.message || error)); })
