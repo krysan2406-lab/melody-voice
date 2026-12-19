@@ -32,7 +32,7 @@ function renderPackageOdometer(element, value) { renderSharedOdometer(element, v
 
 const isActiveStudent = pkg => state.students.some(student => student.id === pkg.student_profile_id);
 const isActivePaid = pkg => isActiveStudent(pkg) && pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0;
-const isCompleted = pkg => pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0);
+const isCompleted = pkg => pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) <= 0);
 let selectedPackageView = "all";
 const packageViewTitles = {all:"Alle pakker",active:"Aktive pakker",remaining:"Pakker med gjenstående tid",ending:"Pakker med lite tid igjen",completed:"Fullførte pakker"};
 function updateSummary() {
