@@ -8,18 +8,19 @@ const $ = (id) => document.getElementById(id);
 const state = { studioId: null, userId: null, students: [], packages: [], balances: new Map(), reservations: new Map(), busy: false, editingPackageId: null };
 
 
-const nameOf = (student) => student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
+const translatePackage = (source) => window.classroomTranslateText?.(source) || source;
+const nameOf = (student) => student?.preferred_name?.trim() || student?.email?.split("@")[0] || translatePackage("Elev");
 const remaining = (pkg) => state.balances.has(pkg.id) ? Number(state.balances.get(pkg.id)) : Number(pkg.total_ms || 0);
-const subjectName = (subject) => subject === "piano" ? "Piano" : "Vokal";
+const subjectName = (subject) => translatePackage(subject === "piano" ? "Piano" : "Vokal");
 
 function statusOf(pkg) {
   const left = remaining(pkg);
-  if (pkg.status === "cancelled") return { label: "AVSLUTTET", tone: "complete" };
-  if (left < 0) return { label: "OVERTRUKKET TID", tone: "warning" };
-  if (pkg.status === "completed" || left === 0) return { label: "FULLFØRT", tone: "complete" };
-  if (pkg.payment_status !== "paid") return { label: "AVVENTER BETALING", tone: "warning" };
-  if (left <= Number(pkg.duration_minutes) * 60000) return { label: "LITE TID IGJEN", tone: "warning" };
-  return { label: "AKTIV · BETALT", tone: pkg.subject === "piano" ? "piano" : "voice" };
+  if (pkg.status === "cancelled") return { label: translatePackage("AVSLUTTET"), tone: "complete" };
+  if (left < 0) return { label: translatePackage("OVERTRUKKET TID"), tone: "warning" };
+  if (pkg.status === "completed" || left === 0) return { label: translatePackage("FULLFØRT"), tone: "complete" };
+  if (pkg.payment_status !== "paid") return { label: translatePackage("AVVENTER BETALING"), tone: "warning" };
+  if (left <= Number(pkg.duration_minutes) * 60000) return { label: translatePackage("LITE TID IGJEN"), tone: "warning" };
+  return { label: translatePackage("AKTIV · BETALT"), tone: pkg.subject === "piano" ? "piano" : "voice" };
 }
 
 function showFeedback(message, isError = false) {
@@ -51,14 +52,14 @@ function updateSummary() {
 function renderFilters() {
   const studentFilter = $("packageStudentFilter");
   const currentStudent = studentFilter.value || "all";
-  studentFilter.innerHTML = '<option value="all">Alle elever</option>' + (state.historicalStudents || state.students).map((student) =>
+  studentFilter.innerHTML = `<option value="all">${esc(translatePackage("Alle elever"))}</option>` + (state.historicalStudents || state.students).map((student) =>
     `<option value="${esc(student.id)}">${esc(nameOf(student))}</option>`
   ).join("");
   studentFilter.value = (state.historicalStudents || state.students).some((student) => student.id === currentStudent) ? currentStudent : "all";
 
   const modalStudent = $("packageStudentInput");
   const currentModalStudent = modalStudent.value;
-  modalStudent.innerHTML = '<option value="">Velg elev…</option>' + state.students.map((student) =>
+  modalStudent.innerHTML = `<option value="">${esc(translatePackage("Velg elev…"))}</option>` + state.students.map((student) =>
     `<option value="${esc(student.id)}">${esc(nameOf(student))} · ${esc(student.email || "")}</option>`
   ).join("");
   if (state.students.some((student) => student.id === currentModalStudent)) {
@@ -76,11 +77,11 @@ function packageCard(pkg, index) {
   const percent = Math.min(100, Math.round((used / Math.max(1, Number(pkg.total_ms))) * 100));
   const status = statusOf(pkg);
   const price = pkg.price_amount === null || pkg.price_amount === undefined
-    ? "Pris ikke registrert"
+    ? translatePackage("Pris ikke registrert")
     : new Intl.NumberFormat(window.classroomLocale?.() || "nb-NO", { style: "currency", currency: pkg.currency || "NOK", maximumFractionDigits: 0 }).format(Number(pkg.price_amount));
   const purchasedDate = pkg.purchased_at
     ? new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Oslo" }).format(new Date(pkg.purchased_at))
-    : "Dato ikke registrert";
+    : translatePackage("Dato ikke registrert");
   const archived = !isActiveStudent(pkg);
   const canUse = !archived && status.tone !== "complete" && pkg.payment_status === "paid" && available >= 300000 && pkg.status === "active";
   return `<article class="package-card package-${esc(status.tone)}" style="--card-index:${index}">
@@ -90,31 +91,31 @@ function packageCard(pkg, index) {
     </div>
     <div class="package-card-student">
       <span class="package-avatar">${esc(name.slice(0, 1).toLocaleUpperCase("no"))}</span>
-      <div><h3>${esc(name)}</h3><p>${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(pkg.total_ms)} totalt</p><small>${archived ? "Arkivert" : esc(student?.email || "")}</small></div>
+      <div><h3>${esc(name)}</h3><p>${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(pkg.total_ms)} ${esc(translatePackage("totalt"))}</p><small>${archived ? esc(translatePackage("Arkivert")) : esc(student?.email || "")}</small></div>
     </div>
-    <div class="package-progress-copy"><span>PAKKEFREMGANG</span><strong>${formatPackageTime(used)} <i>/</i> ${formatPackageTime(pkg.total_ms)}</strong></div>
+    <div class="package-progress-copy"><span>${esc(translatePackage("PAKKEFREMGANG"))}</span><strong>${formatPackageTime(used)} <i>/</i> ${formatPackageTime(pkg.total_ms)}</strong></div>
     <div class="package-progress-track"><i style="width:${percent}%"></i></div>
-    <div class="package-balance"><span><strong>${left < 0 ? `Overtrukket ${formatPackageTime(-left)}` : `${formatPackageTime(left)} igjen`}</strong>${planned ? ` · ${formatPackageTime(planned)} reservert` : ""}<small>${formatPackageTime(available)} tilgjengelig for planlegging</small></span><span>${esc(price)}</span></div>
-    <div class="package-card-meta"><span>Kjøpt ${esc(purchasedDate)}</span><span>${pkg.payment_status === "paid" ? "Betalt" : "Ikke betalt"}</span></div>
+    <div class="package-balance"><span><strong>${esc(left < 0 ? `${translatePackage("Overtrukket")} ${formatPackageTime(-left)}` : `${formatPackageTime(left)} ${translatePackage("igjen")}`)}</strong>${planned ? ` · ${formatPackageTime(planned)} ${translatePackage("reservert")}` : ""}<small>${formatPackageTime(available)} ${esc(translatePackage("tilgjengelig for planlegging"))}</small></span><span>${esc(price)}</span></div>
+    <div class="package-card-meta"><span>${esc(translatePackage("Kjøpt"))} ${esc(purchasedDate)}</span><span>${esc(translatePackage(pkg.payment_status === "paid" ? "Betalt" : "Ikke betalt"))}</span></div>
     <div class="package-card-actions">
       ${canUse
-        ? `<a class="package-action-primary" href="./teacher-calendar.html?package=${encodeURIComponent(pkg.id)}">Planlegg undervisning ↗</a>`
+        ? `<a class="package-action-primary" href="./teacher-calendar.html?package=${encodeURIComponent(pkg.id)}">${esc(translatePackage("Planlegg undervisning"))} ↗</a>`
         : archived
-          ? '<span class="package-action-complete">Arkivert</span>'
+          ? '<span class="package-action-complete">${esc(translatePackage("Arkivert"))}</span>'
           : pkg.status === "cancelled"
-          ? '<span class="package-action-complete">Pakken er avsluttet</span>'
+          ? '<span class="package-action-complete">${esc(translatePackage("Pakken er avsluttet"))}</span>'
           : status.tone === "complete"
-            ? '<span class="package-action-complete">Pakken er fullført</span>'
+            ? '<span class="package-action-complete">${esc(translatePackage("Pakken er fullført"))}</span>'
             : pkg.payment_status !== "paid"
-              ? '<span class="package-action-complete">Registrer betaling før planlegging</span>'
+              ? '<span class="package-action-complete">${esc(translatePackage("Registrer betaling før planlegging"))}</span>'
               : available === 0 && left > 0
-                ? '<span class="package-action-complete">Alle gjenstående timer er planlagt</span>'
-                : '<span class="package-action-complete">Ingen timer tilgjengelig</span>'}
+                ? '<span class="package-action-complete">${esc(translatePackage("Alle gjenstående timer er planlagt"))}</span>'
+                : '<span class="package-action-complete">${esc(translatePackage("Ingen timer tilgjengelig"))}</span>'}
       ${pkg.payment_status !== "paid" && pkg.status === "active"
-        ? `<button type="button" class="package-action-secondary" data-mark-paid="${esc(pkg.id)}">Registrer betaling</button>`
+        ? `<button type="button" class="package-action-secondary" data-mark-paid="${esc(pkg.id)}">${esc(translatePackage("Registrer betaling"))}</button>`
         : ""}
       ${pkg.status === "active"
-        ? `<button type="button" class="package-action-secondary" data-edit-package="${esc(pkg.id)}">Rediger plan</button>`
+        ? `<button type="button" class="package-action-secondary" data-edit-package="${esc(pkg.id)}">${esc(translatePackage("Rediger plan"))}</button>`
         : ""}
     </div>
   </article>`;
@@ -125,7 +126,7 @@ function render() {
   updateSummary();
 
   const viewTitle = $("packageViewTitle") || document.querySelector(".packages-toolbar h2");
-  if (viewTitle) viewTitle.textContent = packageViewTitles[selectedPackageView];
+  if (viewTitle) viewTitle.textContent = translatePackage(packageViewTitles[selectedPackageView]);
   document.querySelectorAll("[data-package-view]").forEach(card => card.setAttribute("aria-pressed", String(card.dataset.packageView === selectedPackageView)));
   const studentId = $("packageStudentFilter").value;
   const subject = $("packageSubjectFilter").value;
@@ -165,11 +166,11 @@ function updateStudentPreview() {
   const student = state.students.find((item) => item.id === $("packageStudentInput").value);
   const host = $("packageSelectedStudent");
   if (!student) {
-    host.innerHTML = '<span class="package-student-avatar">?</span><span><strong>Velg elev</strong><small>Fag og varighet vises her</small></span>';
+    host.innerHTML = `<span class="package-student-avatar">?</span><span><strong>${esc(translatePackage("Velg elev"))}</strong><small>${esc(translatePackage("Fag og varighet vises her"))}</small></span>`;
     return;
   }
   const name = nameOf(student);
-  host.innerHTML = `<span class="package-student-avatar">${esc(name.slice(0,1).toLocaleUpperCase("no"))}</span><span><strong>${esc(name)}</strong><small>${esc(student.email || "Aktiv elev")}</small></span>`;
+  host.innerHTML = `<span class="package-student-avatar">${esc(name.slice(0,1).toLocaleUpperCase("no"))}</span><span><strong>${esc(name)}</strong><small>${esc(student.email || translatePackage("Aktiv elev"))}</small></span>`;
 }
 
 function openModal(studentId = "") {
