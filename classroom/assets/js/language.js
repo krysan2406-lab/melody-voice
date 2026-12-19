@@ -4338,6 +4338,47 @@
     }
   }
 
+  Object.assign(dictionaries.uk, {
+    "Profilbilde":"Фото профілю",
+    "Last opp et bilde som vises i profilen og i lærerens meny.":"Завантажте фото, яке відображатиметься у профілі та меню викладача.",
+    "Last opp bilde":"Завантажити фото",
+    "Fjern bilde":"Видалити фото",
+    "JPG, PNG eller WebP · maks. 5 MB etter optimalisering.":"JPG, PNG або WebP · до 5 МБ після оптимізації.",
+    "Velg et JPG-, PNG- eller WebP-bilde.":"Виберіть зображення JPG, PNG або WebP.",
+    "Bildet er for stort. Velg et bilde under 12 MB.":"Файл завеликий. Виберіть зображення розміром до 12 МБ.",
+    "Kunne ikke behandle bildet.":"Не вдалося обробити зображення.",
+    "Kunne ikke optimalisere bildet.":"Не вдалося оптимізувати зображення.",
+    "Bildet kunne ikke åpnes.":"Не вдалося відкрити зображення.",
+    "Optimaliserer og laster opp bildet …":"Оптимізація та завантаження фото…",
+    "Bildet er fortsatt for stort. Velg et mindre bilde.":"Зображення все ще завелике. Виберіть менший файл.",
+    "Profilbildet kunne ikke lagres på kontoen.":"Не вдалося зберегти фото профілю в обліковому записі.",
+    "Profilbildet er oppdatert.":"Фото профілю оновлено.",
+    "Kunne ikke laste opp bildet. Prøv igjen.":"Не вдалося завантажити фото. Спробуйте ще раз.",
+    "Fjerner profilbildet …":"Видалення фото профілю…",
+    "Profilbildet kunne ikke fjernes fra kontoen.":"Не вдалося видалити фото профілю з облікового запису.",
+    "Profilbildet er fjernet.":"Фото профілю видалено."
+  });
+  Object.assign(dictionaries.ru, {
+    "Profilbilde":"Фото профиля",
+    "Last opp et bilde som vises i profilen og i lærerens meny.":"Загрузите фото, которое будет отображаться в профиле и меню преподавателя.",
+    "Last opp bilde":"Загрузить фото",
+    "Fjern bilde":"Удалить фото",
+    "JPG, PNG eller WebP · maks. 5 MB etter optimalisering.":"JPG, PNG или WebP · до 5 МБ после оптимизации.",
+    "Velg et JPG-, PNG- eller WebP-bilde.":"Выберите изображение JPG, PNG или WebP.",
+    "Bildet er for stort. Velg et bilde under 12 MB.":"Файл слишком большой. Выберите изображение размером до 12 МБ.",
+    "Kunne ikke behandle bildet.":"Не удалось обработать изображение.",
+    "Kunne ikke optimalisere bildet.":"Не удалось оптимизировать изображение.",
+    "Bildet kunne ikke åpnes.":"Не удалось открыть изображение.",
+    "Optimaliserer og laster opp bildet …":"Оптимизация и загрузка фото…",
+    "Bildet er fortsatt for stort. Velg et mindre bilde.":"Изображение всё ещё слишком большое. Выберите файл поменьше.",
+    "Profilbildet kunne ikke lagres på kontoen.":"Не удалось сохранить фото профиля в аккаунте.",
+    "Profilbildet er oppdatert.":"Фото профиля обновлено.",
+    "Kunne ikke laste opp bildet. Prøv igjen.":"Не удалось загрузить фото. Попробуйте ещё раз.",
+    "Fjerner profilbildet …":"Удаление фото профиля…",
+    "Profilbildet kunne ikke fjernes fra kontoen.":"Не удалось удалить фото профиля из аккаунта.",
+    "Profilbildet er fjernet.":"Фото профиля удалено."
+  });
+
   const normalize = value => String(value).replace(/\s+/g, ' ').trim();
   const normalizedDictionaries = Object.fromEntries(['uk','ru','en'].map(language => [language, new Map(Object.entries(dictionaries[language]).map(([key,value])=>[normalize(key).toLowerCase(),value]))]));
   function translateText(source, language = currentLanguage) {
