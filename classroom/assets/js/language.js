@@ -4753,6 +4753,22 @@
     ", inkludert kravene om begrenset bruk (Limited Use).": ", including the Limited Use requirements.",
     "Googles personvernregler": "Google’s Privacy Policy"
   });
+  Object.assign(dictionaries.uk, {
+    "planlagt": "заплановано",
+    "gjennomført": "проведено",
+    "gjenstående": "залишилося",
+    "Timer i den aktive undervisningsuken.": "Заняття протягом поточного навчального тижня.",
+    "Elever bør følges opp før neste time.": "Варто зв’язатися з учнями до наступного заняття.",
+    "Ingen betalte pakker med én time igjen.": "Немає оплачених пакетів, у яких залишилося одне заняття."
+  });
+  Object.assign(dictionaries.ru, {
+    "planlagt": "запланировано",
+    "gjennomført": "проведено",
+    "gjenstående": "осталось",
+    "Timer i den aktive undervisningsuken.": "Занятия в течение текущей учебной недели.",
+    "Elever bør følges opp før neste time.": "Рекомендуется связаться с учениками до следующего занятия.",
+    "Ingen betalte pakker med én time igjen.": "Нет оплаченных пакетов, в которых осталось одно занятие."
+  });
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
