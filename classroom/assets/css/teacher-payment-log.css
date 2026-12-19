@@ -148,3 +148,60 @@ body.modal-open{overflow:hidden}
   }
   .teacher-app-shell .payment-log-table{width:760px;min-width:760px}
 }
+
+
+/* Teacher-entered income trend chart. Values are always shown one currency at a time. */
+.payment-chart-panel{
+  margin:0 0 18px;padding:22px 24px;border:1px solid var(--line);
+  border-radius:7px;background:var(--white);color:var(--ink);min-width:0
+}
+.payment-chart-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.payment-chart-heading h2{margin:4px 0 5px;color:var(--ink);font:500 clamp(25px,2.6vw,34px)/1 'Cormorant Garamond',Georgia,serif}
+.payment-chart-heading>div:first-child>p:last-child{margin:0;color:var(--muted);font-size:9px;line-height:1.5}
+.payment-chart-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.payment-chart-controls button{
+  min-height:33px;padding:0 12px;border:1px solid var(--line);border-radius:4px;
+  background:transparent;color:var(--muted);font:700 8px 'Manrope',Arial,sans-serif;cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s
+}
+.payment-chart-controls button:hover{border-color:#a9875d;color:var(--ink)}
+.payment-chart-controls button[aria-pressed="true"]{border-color:#a9875d;background:rgba(169,135,93,.17);color:var(--ink)}
+.payment-chart-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:19px 0 4px}
+.payment-chart-totals{display:flex;flex-wrap:wrap;gap:26px}
+.payment-chart-totals>div{display:grid;gap:4px}
+.payment-chart-totals small,.payment-chart-currency label{color:var(--muted);font-size:7px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.payment-chart-totals strong{color:var(--ink);font:500 25px/1 'Cormorant Garamond',Georgia,serif}
+.payment-chart-currency{display:flex;align-items:center;gap:8px}
+.payment-chart-currency[hidden],.payment-chart-currency-static[hidden]{display:none}
+.payment-chart-currency select{min-height:32px;min-width:82px;padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);font:600 9px 'Manrope',Arial,sans-serif}
+.payment-chart-currency-static{padding:5px 9px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:8px;font-weight:700;letter-spacing:.08em}
+.payment-chart-plot{width:100%;min-width:0;overflow:hidden}
+.payment-chart-plot[hidden]{display:none}
+.payment-chart-plot svg{display:block;width:100%;height:auto;min-height:180px;overflow:visible}
+.payment-chart-gridline{stroke:var(--line);stroke-width:1;stroke-dasharray:3 5;opacity:.9}
+.payment-chart-baseline{stroke:var(--line);stroke-width:1}
+.payment-chart-axis-label,.payment-chart-x-label{fill:var(--muted);font:10px 'Manrope',Arial,sans-serif}
+.payment-chart-bar{fill:#b9956d;opacity:.86;transition:opacity .18s}
+.payment-chart-bar:hover{opacity:1}
+.payment-chart-empty{margin:12px 0 0;padding:35px 12px;text-align:center;color:var(--muted);font-size:10px}
+.payment-chart-empty[hidden]{display:none}
+.payment-chart-footnote{margin:0;color:var(--muted);font-size:7px;line-height:1.55}
+:root[data-theme="dark"] .payment-chart-panel{border-color:var(--line);background:var(--white);color:var(--ink)}
+:root[data-theme="dark"] .payment-chart-controls button{border-color:var(--line);color:var(--muted)}
+:root[data-theme="dark"] .payment-chart-controls button[aria-pressed="true"]{border-color:#a9875d;background:rgba(169,135,93,.19);color:var(--ink)}
+:root[data-theme="dark"] .payment-chart-currency select{border-color:var(--line);background:var(--paper);color:var(--ink)}
+@media(max-width:850px){
+  .payment-chart-heading{flex-direction:column;align-items:stretch}
+  .payment-chart-controls{justify-content:flex-start}
+}
+@media(max-width:520px){
+  .payment-chart-panel{padding:17px 13px}
+  .payment-chart-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .payment-chart-controls button{width:100%}
+  .payment-chart-meta{align-items:flex-start;flex-direction:column}
+  .payment-chart-totals{gap:18px}
+  .payment-chart-totals strong{font-size:22px}
+  .payment-chart-plot svg{min-height:145px}
+  .payment-chart-axis-label,.payment-chart-x-label{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.payment-chart-controls button,.payment-chart-bar{transition:none}}
