@@ -4550,6 +4550,36 @@
     if(!select.querySelector('option[value="en"]'))select.add(new Option('English','en'));
   });
 
+  Object.assign(dictionaries.uk, {
+    "Egendefinert (5–240 min)":"Власна тривалість (5–240 хв)",
+    "Administrer aktive pakker, betalinger og elevenes gjenstående undervisningstid.":"Керуйте активними пакетами, оплатою та залишком навчального часу учнів.",
+    "GJENSTÅENDE UNDERVISNINGSTID · MINUTTER":"ЗАЛИШОК НАВЧАЛЬНОГО ЧАСУ · ХВИЛИНИ",
+    "Samlet disponibelt tidsforbruk i aktive pakker":"Загальний доступний час в активних пакетах",
+    "LITE TID IGJEN":"ЗАЛИШИЛОСЯ МАЛО ЧАСУ",
+    "Pakker med mindre enn én standardøkt igjen":"Пакети, у яких залишилося менше одного стандартного заняття",
+    "Endringen oppdaterer pakkens totale tidsramme. Allerede gjennomførte timer beholder sin registrerte faktiske tid.":"Зміна оновлює загальний обсяг часу пакета. Проведені заняття зберігають фактично зареєстровану тривалість.",
+    "PAKKE / TID IGJEN":"ПАКЕТ / ЗАЛИШОК ЧАСУ"
+  });
+  Object.assign(dictionaries.ru, {
+    "Egendefinert (5–240 min)":"Своя длительность (5–240 мин)",
+    "Administrer aktive pakker, betalinger og elevenes gjenstående undervisningstid.":"Управляйте активными пакетами, оплатой и остатком учебного времени учеников.",
+    "GJENSTÅENDE UNDERVISNINGSTID · MINUTTER":"ОСТАТОК УЧЕБНОГО ВРЕМЕНИ · МИНУТЫ",
+    "Samlet disponibelt tidsforbruk i aktive pakker":"Общее доступное время в активных пакетах",
+    "LITE TID IGJEN":"ОСТАЛОСЬ МАЛО ВРЕМЕНИ",
+    "Pakker med mindre enn én standardøkt igjen":"Пакеты, в которых осталось меньше одного стандартного занятия",
+    "Endringen oppdaterer pakkens totale tidsramme. Allerede gjennomførte timer beholder sin registrerte faktiske tid.":"Изменение обновляет общий объём времени пакета. Проведённые занятия сохраняют зарегистрированную фактическую продолжительность.",
+    "PAKKE / TID IGJEN":"ПАКЕТ / ОСТАТОК ВРЕМЕНИ"
+  });
+  Object.assign(dictionaries.en, {
+    "Egendefinert (5–240 min)":"Custom duration (5–240 min)",
+    "Administrer aktive pakker, betalinger og elevenes gjenstående undervisningstid.":"Manage active packages, payments and students' remaining teaching time.",
+    "GJENSTÅENDE UNDERVISNINGSTID · MINUTTER":"REMAINING TEACHING TIME · MINUTES",
+    "Samlet disponibelt tidsforbruk i aktive pakker":"Total available time in active packages",
+    "LITE TID IGJEN":"LOW TIME REMAINING",
+    "Pakker med mindre enn én standardøkt igjen":"Packages with less than one standard lesson remaining",
+    "Endringen oppdaterer pakkens totale tidsramme. Allerede gjennomførte timer beholder sin registrerte faktiske tid.":"This updates the package's total time allowance. Completed lessons retain their recorded actual duration.",
+    "PAKKE / TID IGJEN":"PACKAGE / TIME REMAINING"
+  });
   Object.assign(dictionaries.uk, { "Bekreftelsen knyttes til lærerkontoen og studioet ditt, og lagres med vilkårsversjon og tidspunkt. Dette er foreløpig kun en testbekreftelse – ikke en endelig publisert avtale.":"Підтвердження пов’язується з обліковим записом викладача та студією і зберігається разом із версією умов та часом. Наразі це лише тестове підтвердження, а не остаточна опублікована угода." });
   Object.assign(dictionaries.ru, { "Bekreftelsen knyttes til lærerkontoen og studioet ditt, og lagres med vilkårsversjon og tidspunkt. Dette er foreløpig kun en testbekreftelse – ikke en endelig publisert avtale.":"Подтверждение связывается с аккаунтом преподавателя и студией и сохраняется вместе с версией условий и временем. Сейчас это только тестовое подтверждение, а не окончательное опубликованное соглашение." });
   Object.assign(dictionaries.en, { "Bekreftelsen knyttes til lærerkontoen og studioet ditt, og lagres med vilkårsversjon og tidspunkt. Dette er foreløpig kun en testbekreftelse – ikke en endelig publisert avtale.":"The acknowledgement is linked to your teacher account and studio and stored with the terms version and timestamp. For now, this is only a test acknowledgement, not a final published agreement." });
