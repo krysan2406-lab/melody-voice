@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP on
--- Read-only structural snapshot of the fully replayed Classroom schema on 2026-12-18.
+-- Read-only structural snapshot of the fully replayed Classroom schema on 2026-12-19.
 -- No row data, credentials, or secrets. Refresh deliberately after schema changes.
 -- Compares object names, types, RLS flags and function privilege mode; not
 -- complete policy/function bodies, ACLs or data equivalence.
@@ -97,6 +97,7 @@ begin
     ('column|public.lesson_package_ledger.note|text|notnull=true'),
     ('column|public.lesson_package_ledger.package_id|uuid|notnull=true'),
     ('column|public.lesson_package_ledger.quantity|integer|notnull=true'),
+    ('column|public.lesson_package_ledger.quantity_ms|bigint|notnull=true'),
     ('column|public.lesson_package_ledger.studio_id|uuid|notnull=true'),
     ('column|public.lesson_packages.created_at|timestamp with time zone|notnull=true'),
     ('column|public.lesson_packages.created_by|uuid|notnull=true'),
@@ -112,6 +113,7 @@ begin
     ('column|public.lesson_packages.studio_id|uuid|notnull=true'),
     ('column|public.lesson_packages.subject|text|notnull=true'),
     ('column|public.lesson_packages.total_lessons|integer|notnull=true'),
+    ('column|public.lesson_packages.total_ms|bigint|notnull=true'),
     ('column|public.lesson_packages.updated_at|timestamp with time zone|notnull=true'),
     ('column|public.lesson_workspace_strokes.color|text|notnull=true'),
     ('column|public.lesson_workspace_strokes.created_at|timestamp with time zone|notnull=true'),
@@ -257,6 +259,7 @@ begin
     ('constraint|public.lesson_package_ledger.lesson_package_ledger_one_entry_per_type|u'),
     ('constraint|public.lesson_package_ledger.lesson_package_ledger_package_id_fkey|f'),
     ('constraint|public.lesson_package_ledger.lesson_package_ledger_pkey|p'),
+    ('constraint|public.lesson_package_ledger.lesson_package_ledger_quantity_ms_check|c'),
     ('constraint|public.lesson_package_ledger.lesson_package_ledger_quantity_check|c'),
     ('constraint|public.lesson_package_ledger.lesson_package_ledger_studio_id_fkey|f'),
     ('constraint|public.lesson_packages.lesson_packages_created_by_fkey|f'),
@@ -589,6 +592,7 @@ begin
     ('column|public.lesson_time_records.compensation_only|boolean|notnull=true'),
     ('column|public.lesson_time_records.created_at|timestamp with time zone|notnull=true'),
     ('column|public.lesson_time_records.credit_ms|bigint|notnull=true'),
+    ('column|public.lesson_time_records.finalized_at|timestamp with time zone|notnull=false'),
     ('column|public.lesson_time_records.lesson_id|uuid|notnull=true'),
     ('column|public.lesson_time_records.package_id|uuid|notnull=false'),
     ('column|public.lesson_time_records.planned_ms|bigint|notnull=true'),
@@ -651,6 +655,8 @@ begin
     ('function|private.fair_time_overlap_ms(uuid, text, timestamp with time zone, timestamp with time zone)|definer=true'),
     ('function|private.fair_time_record(lessons, text)|definer=true'),
     ('function|private.fair_time_settle_lesson()|definer=true'),
+    ('function|private.fair_time_snapshot_impl(uuid)|definer=true'),
+    ('function|public.fair_time_snapshot(uuid)|definer=false'),
     ('function|private.get_classroom_message_teacher_name(uuid, uuid)|definer=true'),
     ('function|private.lesson_reminder_candidates(timestamp with time zone)|definer=false'),
     ('function|public.claim_lesson_reminders(integer)|definer=true'),
@@ -909,4 +915,4 @@ begin
   if differences is not null then raise exception 'Replay schema drift:%', E'\n'||differences; end if;
 end
 $parity$;
-select '742 catalog signatures match the 2026-12-18 replay snapshot' as result;
+select '748 catalog signatures match the 2026-12-19 replay snapshot' as result;
