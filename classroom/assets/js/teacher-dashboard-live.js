@@ -580,10 +580,11 @@ async function loadTeacherDashboard() {
     });
 
     const activePackages = packages.filter((pkg) => pkg.status === "active" && pkg.payment_status === "paid" && (balances.get(pkg.id) || 0) > 0);
-    const endingPackages = activePackages.filter((pkg) => balances.get(pkg.id) === 1);
+    const endingPackages = activePackages.filter((pkg) => (balances.get(pkg.id) || 0) <= Number(pkg.duration_minutes || 0) * 60000);
     renderWeekSummary();
     renderDashboardStat($("teacherActivePackageCount"), activePackages.length);
-    setText("teacherActivePackageMeta", `${activePackages.reduce((total, pkg) => total + (balances.get(pkg.id) || 0), 0)} gjenstående timer`);
+    const activePackageBalanceMs = activePackages.reduce((total, pkg) => total + Math.max(0, Number(balances.get(pkg.id)) || 0), 0);
+    setText("teacherActivePackageMeta", `${formatPackageTime(activePackageBalanceMs)} gjenstående`);
     renderDashboardStat($("teacherPackagesEndingCount"), endingPackages.length);
     setText("teacherPackagesEndingMeta", endingPackages.length
       ? "Elever bør følges opp før neste time."
