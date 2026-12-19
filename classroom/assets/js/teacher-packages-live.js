@@ -2,13 +2,14 @@ import { escapeHtml as esc } from "./core/security.js";
 import { readPages, readInBatches } from "./core/query-pages.js";
 import { renderSharedOdometer } from "./shared-odometer.js?v=20261215-1";
 import { supabase } from "./core/supabase-client.js";
+import { calculatePackageTimeBalances, formatPackageTime } from "./core/package-time.js?v=20261219-package-time1";
 
 const $ = (id) => document.getElementById(id);
 const state = { studioId: null, userId: null, students: [], packages: [], balances: new Map(), reservations: new Map(), busy: false, editingPackageId: null };
 
 
 const nameOf = (student) => student?.preferred_name?.trim() || student?.email?.split("@")[0] || "Elev";
-const remaining = (pkg) => Math.max(0, state.balances.has(pkg.id) ? Number(state.balances.get(pkg.id)) : Number(pkg.total_lessons));
+const remaining = (pkg) => state.balances.has(pkg.id) ? Number(state.balances.get(pkg.id)) : Number(pkg.total_ms || 0);
 const subjectName = (subject) => subject === "piano" ? "Piano" : "Vokal";
 
 function statusOf(pkg) {
@@ -16,7 +17,7 @@ function statusOf(pkg) {
   if (pkg.status === "cancelled") return { label: "AVSLUTTET", tone: "complete" };
   if (pkg.status === "completed" || left === 0) return { label: "FULLFØRT", tone: "complete" };
   if (pkg.payment_status !== "paid") return { label: "AVVENTER BETALING", tone: "warning" };
-  if (left === 1) return { label: "ÉN TIME IGJEN", tone: "warning" };
+  if (left <= Number(pkg.duration_minutes) * 60000) return { label: "LITE TID IGJEN", tone: "warning" };
   return { label: "AKTIV · BETALT", tone: pkg.subject === "piano" ? "piano" : "voice" };
 }
 
@@ -33,14 +34,14 @@ const isActiveStudent = pkg => state.students.some(student => student.id === pkg
 const isActivePaid = pkg => isActiveStudent(pkg) && pkg.status === "active" && pkg.payment_status === "paid" && remaining(pkg) > 0;
 const isCompleted = pkg => pkg.status === "completed" || (pkg.status !== "cancelled" && remaining(pkg) === 0);
 let selectedPackageView = "all";
-const packageViewTitles = {all:"Alle pakker",active:"Aktive pakker",remaining:"Pakker med gjenstående timer",ending:"Pakker med én time igjen",completed:"Fullførte pakker"};
+const packageViewTitles = {all:"Alle pakker",active:"Aktive pakker",remaining:"Pakker med gjenstående tid",ending:"Pakker med lite tid igjen",completed:"Fullførte pakker"};
 function updateSummary() {
   const activePaid = state.packages.filter((pkg) =>
     isActivePaid(pkg)
   );
   renderPackageOdometer($("activePackageCount"), activePaid.length);
-  renderPackageOdometer($("remainingLessonCount"), activePaid.reduce((sum, pkg) => sum + remaining(pkg), 0));
-  renderPackageOdometer($("renewalPackageCount"), activePaid.filter((pkg) => remaining(pkg) === 1).length);
+  renderPackageOdometer($("remainingLessonCount"), Math.floor(activePaid.reduce((sum, pkg) => sum + remaining(pkg), 0) / 60000));
+  renderPackageOdometer($("renewalPackageCount"), activePaid.filter((pkg) => remaining(pkg) <= Number(pkg.duration_minutes) * 60000).length);
   renderPackageOdometer($("completedPackageCount"), state.packages.filter((pkg) =>
     isCompleted(pkg)
   ).length);
@@ -70,8 +71,8 @@ function packageCard(pkg, index) {
   const left = remaining(pkg);
   const planned = state.reservations.get(pkg.id) || 0;
   const available = Math.max(0, left - planned);
-  const used = Math.max(0, Number(pkg.total_lessons) - left);
-  const percent = Math.min(100, Math.round((used / Math.max(1, Number(pkg.total_lessons))) * 100));
+  const used = Math.max(0, Number(pkg.total_ms) - left);
+  const percent = Math.min(100, Math.round((used / Math.max(1, Number(pkg.total_ms))) * 100));
   const status = statusOf(pkg);
   const price = pkg.price_amount === null || pkg.price_amount === undefined
     ? "Pris ikke registrert"
@@ -88,11 +89,11 @@ function packageCard(pkg, index) {
     </div>
     <div class="package-card-student">
       <span class="package-avatar">${esc(name.slice(0, 1).toLocaleUpperCase("no"))}</span>
-      <div><h3>${esc(name)}</h3><p>${pkg.duration_minutes} min per time · ${pkg.total_lessons}-pakke</p><small>${archived ? "Arkivert" : esc(student?.email || "")}</small></div>
+      <div><h3>${esc(name)}</h3><p>${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(pkg.total_ms)} totalt</p><small>${archived ? "Arkivert" : esc(student?.email || "")}</small></div>
     </div>
-    <div class="package-progress-copy"><span>PAKKEFREMGANG</span><strong>${used} <i>/</i> ${pkg.total_lessons}</strong></div>
+    <div class="package-progress-copy"><span>PAKKEFREMGANG</span><strong>${formatPackageTime(used)} <i>/</i> ${formatPackageTime(pkg.total_ms)}</strong></div>
     <div class="package-progress-track"><i style="width:${percent}%"></i></div>
-    <div class="package-balance"><span><strong>${left}</strong> ${left === 1 ? "time igjen" : "timer igjen"}${planned ? ` · ${planned} planlagt` : ""}</span><span>${esc(price)}</span></div>
+    <div class="package-balance"><span><strong>${formatPackageTime(left)}</strong> igjen${planned ? ` · ${formatPackageTime(planned)} reservert` : ""}<small>${formatPackageTime(available)} tilgjengelig for planlegging</small></span><span>${esc(price)}</span></div>
     <div class="package-card-meta"><span>Kjøpt ${esc(purchasedDate)}</span><span>${pkg.payment_status === "paid" ? "Betalt" : "Ikke betalt"}</span></div>
     <div class="package-card-actions">
       ${canUse
@@ -272,39 +273,24 @@ async function loadData() {
   state.historicalStudents = await readPages(() => supabase.from("student_profiles").select("id,preferred_name,email").eq("studio_id",state.studioId).order("id"));
   const packages = await readPages(() => supabase
     .from("lesson_packages")
-    .select("id, student_profile_id, subject, duration_minutes, total_lessons, payment_status, status, price_amount, currency, purchased_at, created_at")
+    .select("id, student_profile_id, subject, duration_minutes, total_lessons, total_ms, payment_status, status, price_amount, currency, purchased_at, created_at")
     .eq("studio_id", state.studioId)
     .order("created_at", { ascending: false }).order("id"));
   state.packages = packages;
 
-  state.reservations = new Map();
-  const plannedLessons = await readPages(() => supabase
-    .from("lessons")
-    .select("package_id")
-    .eq("studio_id", state.studioId)
-    .eq("status", "scheduled")
-    .not("package_id", "is", null).order("id"));
-  for (const lesson of plannedLessons) {
-    state.reservations.set(lesson.package_id, (state.reservations.get(lesson.package_id) || 0) + 1);
-  }
-
-  state.balances = new Map();
   const packageIds = state.packages.map((pkg) => pkg.id);
-  if (packageIds.length) {
-    const ledger = await readInBatches(packageIds, batch => supabase
+  const [ledger, plannedLessons] = await Promise.all([
+    packageIds.length ? readInBatches(packageIds, batch => supabase
       .from("lesson_package_ledger")
-      .select("package_id, entry_type, quantity")
-      .eq("studio_id", state.studioId)
-      .in("package_id", batch).order("id"));
-    for (const entry of ledger) {
-      const current = state.balances.get(entry.package_id) || 0;
-      state.balances.set(entry.package_id,
-        current + (entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity)));
-    }
-  }
-  for (const pkg of state.packages) {
-    state.balances.set(pkg.id, Number(pkg.total_lessons) + (state.balances.get(pkg.id) || 0));
-  }
+      .select("package_id, entry_type, quantity_ms")
+      .eq("studio_id", state.studioId).in("package_id", batch).order("id")) : [],
+    packageIds.length ? readPages(() => supabase.from("lessons")
+      .select("package_id, duration_minutes, status").eq("studio_id", state.studioId)
+      .eq("status", "scheduled").in("package_id", packageIds).order("id")) : []
+  ]);
+  const packageTime = calculatePackageTimeBalances(packages, ledger, plannedLessons);
+  state.balances = packageTime.balances;
+  state.reservations = packageTime.reservations;
 
   const badge = document.querySelector(".preview-pill");
   if (badge) badge.innerHTML = "<i></i> LIVE-STUDIO";
