@@ -40,3 +40,14 @@ test("native room listens for Jitsi track mute changes and updates the participa
   assert.match(native,/syncVideoTrackState\(track, state\.tiles\);/);
   assert.match(native,/cameraOff\.textContent = "Kameraet er av"/);
 });
+
+test("lesson piano initialization uses the mapped pitch label and has no stale octave reference",()=>{
+  const tools=readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js",import.meta.url),"utf8");
+  const start=tools.indexOf("function buildPiano()");
+  assert.notEqual(start,-1);
+  const next=tools.indexOf("\nfunction ",start+20);
+  const build=tools.slice(start,next<0?tools.length:next);
+  assert.match(build,/const pitch = midiNoteName\\(midi\\);/);
+  assert.match(build,/label\\.textContent = pitch;/);
+  assert.doesNotMatch(build,/\\boctave\\b/);
+});
