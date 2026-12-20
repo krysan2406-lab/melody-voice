@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261220-camera-mute1">
   <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-piano2">
   <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261220-room-volume1">
-  <script src="./assets/js/language.js?v=20261220-room-volume1" defer></script>
+  <script src="./assets/js/language.js?v=20261220-role-local-volume2" defer></script>
   <script src="./assets/js/preferences.js" defer></script>
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
   <link rel="stylesheet" href="./assets/css/onboarding-tour.css?v=20261217-tour1">
@@ -328,9 +328,9 @@
                         <small>Hvor høyt den andre deltakeren hører stemmen din.</small>
                       </label>
                       <label class="room-volume-control" for="room-piano-volume">
-                        <span>Piano <output id="room-piano-volume-value">62%</output></span>
+                        <span>Mitt piano <output id="room-piano-volume-value">62%</output></span>
                         <input id="room-piano-volume" type="range" min="0" max="100" step="1" value="62" aria-label="Volum for piano">
-                        <small>Juster pianolyden som sendes til den andre deltakeren.</small>
+                        <small>Juster hvor høyt du hører ditt eget piano.</small>
                       </label>
                       <label class="room-volume-control" for="room-remote-volume">
                         <span>Lyd fra den andre deltakeren <output id="room-remote-volume-value">100%</output></span>
@@ -358,7 +358,7 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261220-room-volume1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261220-role-local-volume2"></script>
   <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour2"></script>
 </body>
 </html>
