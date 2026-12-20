@@ -38,3 +38,44 @@ export function clampRoomVolume(value, fallback = 1) {
   }
   return Math.min(1, Math.max(0, numeric));
 }
+
+const ROOM_AUDIO_PREFERENCES_PREFIX = "melody-voice:lesson-audio:v1:";
+
+export function readLessonAudioPreferences(storage, userId, defaults = {
+  microphone: LESSON_AUDIO_MIX.microphone,
+  piano: LESSON_AUDIO_MIX.piano,
+  remote: 1
+}) {
+  const safeDefaults = {
+    microphone: clampRoomVolume(defaults.microphone, LESSON_AUDIO_MIX.microphone),
+    piano: clampRoomVolume(defaults.piano, LESSON_AUDIO_MIX.piano),
+    remote: clampRoomVolume(defaults.remote, 1)
+  };
+  if (!storage || typeof userId !== "string" || !userId.trim()) return safeDefaults;
+  try {
+    const raw = storage.getItem(ROOM_AUDIO_PREFERENCES_PREFIX + userId.trim());
+    if (!raw) return safeDefaults;
+    const saved = JSON.parse(raw);
+    return {
+      microphone: clampRoomVolume(saved?.microphone, safeDefaults.microphone),
+      piano: clampRoomVolume(saved?.piano, safeDefaults.piano),
+      remote: clampRoomVolume(saved?.remote, safeDefaults.remote)
+    };
+  } catch {
+    return safeDefaults;
+  }
+}
+
+export function writeLessonAudioPreferences(storage, userId, preferences) {
+  if (!storage || typeof userId !== "string" || !userId.trim()) return false;
+  try {
+    storage.setItem(ROOM_AUDIO_PREFERENCES_PREFIX + userId.trim(), JSON.stringify({
+      microphone: clampRoomVolume(preferences?.microphone, LESSON_AUDIO_MIX.microphone),
+      piano: clampRoomVolume(preferences?.piano, LESSON_AUDIO_MIX.piano),
+      remote: clampRoomVolume(preferences?.remote, 1)
+    }));
+    return true;
+  } catch {
+    return false;
+  }
+}
