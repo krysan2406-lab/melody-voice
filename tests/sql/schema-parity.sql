@@ -804,6 +804,8 @@ begin
     ('index|public.lesson_payment_orders.lesson_payment_orders_payment_intent_uidx'),
     ('index|public.lesson_payment_orders.lesson_payment_orders_pkey'),
     ('index|public.lesson_payment_orders.lesson_payment_orders_student_created_idx'),
+    ('index|public.lesson_payment_orders.lesson_payment_orders_package_scope_idx'),
+    ('index|public.lesson_payment_orders.lesson_payment_orders_teacher_account_scope_idx'),
     ('index|public.lesson_payment_orders.lesson_payment_orders_studio_created_idx'),
     ('index|public.payment_webhook_events.payment_webhook_events_pkey'),
     ('index|public.payment_webhook_events.payment_webhook_events_status_received_idx'),
@@ -889,9 +891,14 @@ begin
     ('index|public.teacher_payment_log_acceptances.teacher_payment_log_acceptances_user_idx'),
     ('index|public.teacher_payment_log_acceptances.teacher_payment_log_acceptances_version_key'),
     ('index|public.teacher_payment_record_events.teacher_payment_record_events_pkey'),
+    ('index|public.teacher_payment_record_events.teacher_payment_record_events_actor_user_id_idx'),
     ('index|public.teacher_payment_record_events.teacher_payment_record_events_record_created_idx'),
     ('index|public.teacher_payment_record_events.teacher_payment_record_events_studio_created_idx'),
     ('index|public.teacher_payment_records.teacher_payment_records_active_currency_idx'),
+    ('index|public.teacher_payment_records.teacher_payment_records_recorded_by_idx'),
+    ('index|public.teacher_payment_records.teacher_payment_records_student_scope_idx'),
+    ('index|public.teacher_payment_records.teacher_payment_records_updated_by_idx'),
+    ('index|public.teacher_payment_records.teacher_payment_records_voided_by_idx'),
     ('index|public.teacher_payment_records.teacher_payment_records_pkey'),
     ('index|public.teacher_payment_records.teacher_payment_records_student_received_idx'),
     ('index|public.teacher_payment_records.teacher_payment_records_studio_received_idx'),
@@ -915,4 +922,4 @@ begin
   if differences is not null then raise exception 'Replay schema drift:%', E'\n'||differences; end if;
 end
 $parity$;
-select '748 catalog signatures match the 2026-12-19 replay snapshot' as result;
+select '755 catalog signatures match the 2026-12-20 replay snapshot' as result;
