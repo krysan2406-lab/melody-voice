@@ -1,6 +1,6 @@
 import {supabase} from "./core/supabase-client.js";
 import {readPages} from "./core/query-pages.js";
-import {fairTimeBalances,fairTimeMinutes,fairTimeOutstandingMs} from "./core/fair-time.js?v=20261219-package-time2";
+import {fairTimeBalances,fairTimeMinutes,fairTimeOutstandingMs} from "./core/fair-time.js?v=20261220-minute-only1";
 const root=document.querySelector("[data-fair-overview]");
 const teacher=root?.dataset.fairOverview==="teacher";
 const words={
