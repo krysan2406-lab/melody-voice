@@ -363,8 +363,42 @@ async function loadContext() {
     location.replace("./account.html");
     return false;
   }
-  state.studioId = memberships[0].studio_id;
+  // A teacher may belong to more than one active studio. Do not rely on
+  // PostgREST's unspecified row order: that can select an empty workspace
+  // instead of the studio whose payment log was already configured.
+  const studioIds = memberships.map(item => item.studio_id);
+  const { data: acceptedStudios, error: acceptanceError } = await supabase
+    .from("teacher_payment_log_acceptances")
+    .select("studio_id, accepted_at")
+    .in("studio_id", studioIds)
+    .eq("user_id", state.userId)
+    .eq("feature_key", "teacher_payment_log")
+    .eq("terms_version", TERMS_VERSION)
+    .order("accepted_at", { ascending: false });
+  if (acceptanceError) throw acceptanceError;
 
+  const acceptedStudioIds = new Set((acceptedStudios || []).map(item => item.studio_id));
+  let selected = memberships.find(item => acceptedStudioIds.has(item.studio_id));
+
+  // On first use, prefer the active studio that actually has students.
+  // This avoids opening a newly-created, empty secondary workspace.
+  if (!selected) {
+    const { data: profiles, error: profilesError } = await supabase
+      .from("student_profiles")
+      .select("studio_id")
+      .in("studio_id", studioIds);
+    if (profilesError) throw profilesError;
+    const counts = new Map();
+    for (const profile of profiles || []) {
+      counts.set(profile.studio_id, (counts.get(profile.studio_id) || 0) + 1);
+    }
+    selected = [...memberships].sort((a, b) =>
+      (counts.get(b.studio_id) || 0) - (counts.get(a.studio_id) || 0) ||
+      String(a.studio_id).localeCompare(String(b.studio_id))
+    )[0];
+  }
+
+  state.studioId = selected.studio_id;
   return true;
 }
 
