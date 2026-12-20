@@ -555,7 +555,7 @@ test('student message preview uses the warm bronze palette in dark mode', () => 
   const page = readFileSync(new URL('../classroom/dashboard.html', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../classroom/assets/css/student-dashboard-refinement.css', import.meta.url), 'utf8');
 
-  assert.ok(page.includes('student-dashboard-refinement.css?v=20261220-message-preview-dark1'));
+  assert.ok(page.includes('student-dashboard-refinement.css?v=20261220-student-stat-links1'));
   assert.ok(css.includes(':root[data-theme="dark"] .student-dashboard .student-message-preview-row'));
   assert.ok(css.includes('background:linear-gradient(110deg,#393126,#302b24)'));
   assert.ok(css.includes(':root[data-theme="dark"] .student-dashboard .student-message-preview-row:hover'));
