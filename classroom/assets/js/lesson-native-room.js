@@ -4,12 +4,14 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261220
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, setMusicContentHint } from "./core/lesson-audio.js?v=20261220-room-volume1";
+import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20261220-role-local-volume2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
 
 import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu, bindRoomDeviceMenu } from "./core/workspace-layout.js?v=20261217-room-beta1";
+
+let unbindRoomAudioControls = () => {};
 
 const state = {
   roomData: null,
@@ -17,9 +19,12 @@ const state = {
   localTracks: [],
   videoTracks: [],
   mixedAudioTrack: null,
+  userId: null,
   audioContext: null,
   mixDestination: null,
   pianoOutput: null,
+  pianoSendGain: null,
+  pianoMonitorGain: null,
   microphoneStream: null,
   microphoneSource: null,
   microphoneGain: null,
@@ -301,7 +306,7 @@ const unbindWorkspaceLayoutMenu = bindWorkspaceLayoutMenu({
   onChange: layout => setWorkspaceLayout(layout, true)
 });
 syncWorkspaceModeControls();
-const unbindRoomAudioControls = bindRoomAudioControls();
+// Controls are bound after CONFERENCE_JOINED for this participant.
 
 window.addEventListener("lesson-workspace-layout", (event) => {
   const layout = event.detail?.layout;
@@ -426,6 +431,29 @@ async function loadJitsiLibrary() {
   });
 }
 
+function restoreRoomAudioPreferences(userId) {
+  let storage = null;
+  try { storage = window.localStorage; } catch { /* Storage may be blocked by browser policy. */ }
+  const preferences = readLessonAudioPreferences(storage, userId, {
+    microphone: LESSON_AUDIO_MIX.microphone,
+    piano: LESSON_AUDIO_MIX.piano,
+    remote: 1
+  });
+  state.microphoneVolume = preferences.microphone;
+  state.pianoVolume = preferences.piano;
+  state.remoteAudioVolume = preferences.remote;
+}
+
+function persistRoomAudioPreferences() {
+  let storage = null;
+  try { storage = window.localStorage; } catch { /* Storage may be blocked by browser policy. */ }
+  writeLessonAudioPreferences(storage, state.userId, {
+    microphone: state.microphoneVolume,
+    piano: state.pianoVolume,
+    remote: state.remoteAudioVolume
+  });
+}
+
 function setRoomGain(gainNode, value) {
   if (!gainNode?.gain) return;
   const volume = clampRoomVolume(value, 0);
@@ -460,7 +488,7 @@ function bindRoomAudioControls() {
       read: () => state.pianoVolume,
       write: value => {
         state.pianoVolume = value;
-        setRoomGain(state.pianoOutput, value);
+        setRoomGain(state.pianoMonitorGain, value);
       }
     },
     {
@@ -489,6 +517,7 @@ function bindRoomAudioControls() {
       output.value = `${percent}%`;
       output.textContent = `${percent}%`;
       binding.write(value);
+      persistRoomAudioPreferences();
     };
     input.addEventListener("input", handleInput);
     cleanups.push(() => input.removeEventListener("input", handleInput));
@@ -505,10 +534,20 @@ function prepareAudioGraph() {
   const context = new AudioContextClass();
   const resumePromise = context.resume();
   const mixDestination = context.createMediaStreamDestination();
+  // Split piano audio into independent outgoing and local-monitor paths.
+  // A local piano volume change therefore cannot alter the other participant's stream.
   const pianoOutput = context.createGain();
-  pianoOutput.gain.value = LESSON_AUDIO_MIX.piano;
-  pianoOutput.connect(mixDestination);
-  pianoOutput.connect(context.destination);
+  pianoOutput.gain.value = 1;
+
+  const pianoSendGain = context.createGain();
+  pianoSendGain.gain.value = LESSON_AUDIO_MIX.piano;
+  pianoOutput.connect(pianoSendGain);
+  pianoSendGain.connect(mixDestination);
+
+  const pianoMonitorGain = context.createGain();
+  pianoMonitorGain.gain.value = state.pianoVolume;
+  pianoOutput.connect(pianoMonitorGain);
+  pianoMonitorGain.connect(context.destination);
 
   const microphoneGain = context.createGain();
   microphoneGain.gain.value = 0;
@@ -517,6 +556,8 @@ function prepareAudioGraph() {
   state.audioContext = context;
   state.mixDestination = mixDestination;
   state.pianoOutput = pianoOutput;
+  state.pianoSendGain = pianoSendGain;
+  state.pianoMonitorGain = pianoMonitorGain;
   state.microphoneGain = microphoneGain;
 
   return resumePromise.then(async () => {
@@ -683,6 +724,7 @@ function handleTrackAdded(track) {
     audio.volume = clampRoomVolume(state.remoteAudioVolume, 1);
     $("native-audio-host").append(audio);
     track.attach(audio);
+    applyRemoteAudioVolume();
     audio.play?.().catch(() => {
       setStatus("Trykk på siden for å aktivere lyd fra den andre deltakeren.");
     });
@@ -742,6 +784,11 @@ function registerConferenceEvents(conference) {
     if (videoStage) videoStage.hidden = false;
     $("meeting-grid").hidden = false;
     $("native-call-controls").hidden = false;
+    unbindRoomAudioControls();
+    unbindRoomAudioControls = bindRoomAudioControls();
+    setRoomGain(state.microphoneGain, state.microphoneEnabled ? state.microphoneVolume : 0);
+    setRoomGain(state.pianoMonitorGain, state.pianoVolume);
+    applyRemoteAudioVolume();
     setWorkspaceLayout("video", false);
     state.joining = false;
     syncCallControls();
@@ -971,6 +1018,8 @@ function cleanupAudioGraph() {
   state.microphoneGain = null;
   state.mixDestination = null;
   state.pianoOutput = null;
+  state.pianoSendGain = null;
+  state.pianoMonitorGain = null;
   state.audioContext = null;
 }
 
@@ -981,6 +1030,8 @@ async function startLessonRoom() {
     window.location.replace("./index.html");
     return;
   }
+  state.userId = sessionData.session.user.id;
+  restoreRoomAudioPreferences(state.userId);
 
   if (!lessonId) {
     const { data: membership, error: membershipError } = await supabase
