@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   LESSON_AUDIO_MIX,
   createLessonMicrophoneConstraints,
-  setMusicContentHint
+  setMusicContentHint,
+  clampRoomVolume
 } from "../classroom/assets/js/core/lesson-audio.js";
 
 test("lesson microphone capture uses music-friendly processing and preserves selected device", () => {
@@ -51,4 +52,25 @@ test("lesson room uses music-friendly capture for initial and replacement microp
   assert.doesNotMatch(room, /echoCancellation:\s*true/);
   assert.doesNotMatch(room, /noiseSuppression:\s*true/);
   assert.doesNotMatch(room, /autoGainControl:\s*true/);
+});
+
+test("room volume values are safely clamped to the supported 0–1 range", () => {
+  assert.equal(clampRoomVolume(0), 0);
+  assert.equal(clampRoomVolume(0.62), 0.62);
+  assert.equal(clampRoomVolume(1), 1);
+  assert.equal(clampRoomVolume(-2), 0);
+  assert.equal(clampRoomVolume(3), 1);
+  assert.equal(clampRoomVolume("not-a-number", 0.62), 0.62);
+});
+
+test("lesson room exposes independent controls for microphone, piano, and remote playback", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../classroom/lesson.html", import.meta.url), "utf8");
+  assert.match(html, /id="room-microphone-volume"/);
+  assert.match(html, /id="room-piano-volume"/);
+  assert.match(html, /id="room-remote-volume"/);
+  assert.match(room, /setRoomGain\(state\.microphoneGain, state\.microphoneEnabled \? value : 0\)/);
+  assert.match(room, /setRoomGain\(state\.pianoOutput, value\)/);
+  assert.match(room, /applyRemoteAudioVolume\(\)/);
+  assert.match(room, /audio\.volume = clampRoomVolume\(state\.remoteAudioVolume, 1\)/);
 });
