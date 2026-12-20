@@ -315,6 +315,30 @@
                   <label class="native-device-picker"><span>MIKROFON</span><select id="native-microphone-device" aria-label="Velg mikrofon"></select></label>
                     </div>
                   </details>
+                  <details class="room-audio-settings" id="room-audio-settings">
+                    <summary aria-label="Lyd og volum" title="Lyd og volum">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>
+                      <span>LYD</span>
+                    </summary>
+                    <div class="room-audio-popover">
+                      <strong>Volum i undervisningsrommet</strong>
+                      <label class="room-volume-control" for="room-microphone-volume">
+                        <span>Din mikrofon <output id="room-microphone-volume-value">100%</output></span>
+                        <input id="room-microphone-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Sendestyrke for din mikrofon">
+                        <small>Hvor høyt den andre deltakeren hører stemmen din.</small>
+                      </label>
+                      <label class="room-volume-control" for="room-piano-volume">
+                        <span>Piano <output id="room-piano-volume-value">62%</output></span>
+                        <input id="room-piano-volume" type="range" min="0" max="100" step="1" value="62" aria-label="Volum for piano">
+                        <small>Juster pianolyden som sendes til den andre deltakeren.</small>
+                      </label>
+                      <label class="room-volume-control" for="room-remote-volume">
+                        <span>Lyd fra den andre deltakeren <output id="room-remote-volume-value">100%</output></span>
+                        <input id="room-remote-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Volum på mottatt lyd">
+                        <small>Juster hvor høyt du hører den andre deltakeren.</small>
+                      </label>
+                    </div>
+                  </details>
                   <button type="button" id="native-leave" class="is-danger" aria-label="Forlat møtet" title="Forlat møtet"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 14c0-4 4-7 9-7s9 3 9 7v3l-5 1-1-4H9l-1 4-5-1z"/></svg><span>Forlat</span></button>
                 </div>
               </div>
@@ -334,7 +358,7 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261220-music-mix1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261220-room-volume1"></script>
   <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour2"></script>
 </body>
 </html>
