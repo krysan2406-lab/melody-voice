@@ -516,3 +516,37 @@ test('student realtime fixes use fresh page and helper module cache keys', () =>
   assert.match(calendarPage, /student-calendar-live\.js\?v=20261220-realtime-split1/);
   assert.match(calendarModule, /student-calendar-realtime\.js\?v=20261220-realtime-split1/);
 });
+
+test('student and teacher workspace logos reload the current page instead of navigating to the public landing page', () => {
+  const profilePages = [
+    'classroom/dashboard.html',
+    'classroom/student-calendar.html',
+    'classroom/student-lesson-room.html',
+    'classroom/student-materials.html',
+    'classroom/student-messages.html',
+    'classroom/settings.html',
+    'classroom/help-support.html',
+    'classroom/teacher-dashboard.html',
+    'classroom/teacher-calendar.html',
+    'classroom/teacher-materials.html',
+    'classroom/teacher-messages.html',
+    'classroom/teacher-packages.html',
+    'classroom/teacher-revenue.html',
+    'classroom/teacher-settings.html',
+    'classroom/teacher-students.html',
+    'classroom/teacher-subscription.html'
+  ];
+
+  for (const page of profilePages) {
+    const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8');
+    const brand = html.match(/<a\\b[^>]*class=["'][^"']*\\bbrand-mark\\b[^"']*["'][^>]*>/);
+    assert.ok(brand, page + ' must contain a workspace logo link');
+    assert.match(brand[0], /\\bhref=(["'])\\1/, page + ' logo must point to the current page');
+    assert.doesNotMatch(brand[0], /data-classroom-logout|signout-link|teacher-profile-logout/);
+  }
+
+  const publicLanding = readFileSync(new URL('../classroom/index.html', import.meta.url), 'utf8');
+  const publicBrand = publicLanding.match(/<a\\b[^>]*class=["'][^"']*\\bbrand-mark\\b[^"']*["'][^>]*>/);
+  assert.ok(publicBrand);
+  assert.match(publicBrand[0], /href=["']\\.\\/index\\.html["']/);
+});
