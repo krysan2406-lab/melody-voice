@@ -1,10 +1,12 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { readPages, readInBatches } from '../classroom/assets/js/core/query-pages.js';
 import { createQueuedRefresh, bindRefreshLifecycle } from '../classroom/assets/js/core/refresh-lifecycle.js';
 import { createRealtimeStatusHandler } from '../classroom/assets/js/core/realtime-status.js';
 import { readMembershipWithRetry } from '../classroom/assets/js/core/membership-verification.js';
 import { createStudentMaterialsRealtimeChannels } from '../classroom/assets/js/student-materials-realtime.js';
+import { createStudentCalendarRealtimeChannels } from '../classroom/assets/js/student-calendar-realtime.js';
 import { validateWorkspacePayload } from '../classroom/assets/js/core/workspace-realtime.js';
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer } from '../classroom/assets/js/core/fair-time.js';
 
@@ -459,4 +461,58 @@ test('PDF document selection and state restoration accept only the expected room
   assert.equal(validateWorkspacePayload('pdf-state-request',{userId:remoteId,role:'student'},context),true);
   assert.equal(validateWorkspacePayload('pdf-state',{...base,role:'teacher'},context),false);
   assert.equal(validateWorkspacePayload('pdf-state',{...base,materialId:'bad-id'},context),false);
+});
+
+test('student calendar realtime channels isolate student filters from the studio-only ledger filter', () => {
+  const channels = [];
+  const client = {
+    channel(name) {
+      const channel = { name, handlers: [], statusHandler: null };
+      channel.on = (type, filter, callback) => {
+        channel.handlers.push({ type, filter, callback });
+        return channel;
+      };
+      channel.subscribe = handler => {
+        channel.statusHandler = handler;
+        return channel;
+      };
+      channels.push(channel);
+      return channel;
+    }
+  };
+  const refresh = () => {};
+  const [student, ledger] = createStudentCalendarRealtimeChannels(client, {
+    studentId: 'student-456',
+    studioId: 'studio-123',
+    onRefresh: refresh
+  });
+
+  assert.equal(channels.length, 2);
+  assert.equal(student, channels[0]);
+  assert.equal(ledger, channels[1]);
+  assert.deepEqual(student.handlers.map(item => ({
+    table: item.filter.table,
+    filter: item.filter.filter
+  })), [
+    { table: 'lessons', filter: 'student_profile_id=eq.student-456' },
+    { table: 'lesson_packages', filter: 'student_profile_id=eq.student-456' },
+    { table: 'student_notifications', filter: 'student_profile_id=eq.student-456' }
+  ]);
+  assert.deepEqual(ledger.handlers.map(item => ({
+    table: item.filter.table,
+    filter: item.filter.filter
+  })), [
+    { table: 'lesson_package_ledger', filter: 'studio_id=eq.studio-123' }
+  ]);
+});
+
+test('student realtime fixes use fresh page and helper module cache keys', () => {
+  const materialsPage = readFileSync(new URL('../classroom/student-materials.html', import.meta.url), 'utf8');
+  const materialsModule = readFileSync(new URL('../classroom/assets/js/student-materials-live.js', import.meta.url), 'utf8');
+  const calendarPage = readFileSync(new URL('../classroom/student-calendar.html', import.meta.url), 'utf8');
+  const calendarModule = readFileSync(new URL('../classroom/assets/js/student-calendar-live.js', import.meta.url), 'utf8');
+  assert.match(materialsPage, /student-materials-live\.js\?v=20261220-realtime-filter-fix1/);
+  assert.match(materialsModule, /student-materials-realtime\.js\?v=20261220-realtime-filter-fix1/);
+  assert.match(calendarPage, /student-calendar-live\.js\?v=20261220-realtime-split1/);
+  assert.match(calendarModule, /student-calendar-realtime\.js\?v=20261220-realtime-split1/);
 });
