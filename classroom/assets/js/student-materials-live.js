@@ -1,6 +1,6 @@
 import { escapeHtml as esc, safeExternalUrl } from "./core/security.js";
 import { bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime2";
-import { createStudentMaterialsRealtimeChannels } from "./student-materials-realtime.js?v=20261218-realtime2";
+import { createStudentMaterialsRealtimeChannels } from "./student-materials-realtime.js?v=20261220-realtime-filter-fix1";
 import { readPages } from "./core/query-pages.js";
 import { getMaterialReadIds, markMaterialRead, isTeacherMaterial } from "./student-material-reads.js?v=20261216-1";
 import { supabase } from "./core/supabase-client.js";
