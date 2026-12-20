@@ -5050,6 +5050,60 @@
   Object.assign(dictionaries.uk, {"Siste MIDI-signal: —":"Останній MIDI-сигнал: —"});
   Object.assign(dictionaries.ru, {"Siste MIDI-signal: —":"Последний MIDI-сигнал: —"});
   Object.assign(dictionaries.en, {"Siste MIDI-signal: —":"Latest MIDI input: —"});
+
+  Object.assign(dictionaries.no, {
+    "LYD": "LYD",
+    "Volum i undervisningsrommet": "Volum i undervisningsrommet",
+    "Din mikrofon": "Din mikrofon",
+    "Hvor høyt den andre deltakeren hører stemmen din.": "Hvor høyt den andre deltakeren hører stemmen din.",
+    "Piano": "Piano",
+    "Juster pianolyden som sendes til den andre deltakeren.": "Juster pianolyden som sendes til den andre deltakeren.",
+    "Lyd fra den andre deltakeren": "Lyd fra den andre deltakeren",
+    "Juster hvor høyt du hører den andre deltakeren.": "Juster hvor høyt du hører den andre deltakeren.",
+    "Sendestyrke for din mikrofon": "Sendestyrke for din mikrofon",
+    "Volum for piano": "Volum for piano",
+    "Volum på mottatt lyd": "Volum på mottatt lyd"
+  });
+  Object.assign(dictionaries.uk, {
+    "LYD": "ЗВУК",
+    "Volum i undervisningsrommet": "Гучність у навчальній кімнаті",
+    "Din mikrofon": "Мій мікрофон",
+    "Hvor høyt den andre deltakeren hører stemmen din.": "Наскільки гучно інший учасник чує твій голос.",
+    "Piano": "Піаніно",
+    "Juster pianolyden som sendes til den andre deltakeren.": "Налаштуй гучність піаніно, яке чує інший учасник.",
+    "Lyd fra den andre deltakeren": "Гучність співрозмовника",
+    "Juster hvor høyt du hører den andre deltakeren.": "Налаштуй гучність звуку, який ти отримуєш від іншого учасника.",
+    "Sendestyrke for din mikrofon": "Рівень передачі мікрофона",
+    "Volum for piano": "Гучність піаніно",
+    "Volum på mottatt lyd": "Гучність отриманого звуку"
+  });
+  Object.assign(dictionaries.ru, {
+    "LYD": "ЗВУК",
+    "Volum i undervisningsrommet": "Громкость в учебной комнате",
+    "Din mikrofon": "Мой микрофон",
+    "Hvor høyt den andre deltakeren hører stemmen din.": "Насколько громко другой участник слышит твой голос.",
+    "Piano": "Пианино",
+    "Juster pianolyden som sendes til den andre deltakeren.": "Настрой громкость пианино, которое слышит другой участник.",
+    "Lyd fra den andre deltakeren": "Громкость собеседника",
+    "Juster hvor høyt du hører den andre deltakeren.": "Настрой громкость звука, который ты получаешь от другого участника.",
+    "Sendestyrke for din mikrofon": "Уровень передачи микрофона",
+    "Volum for piano": "Громкость пианино",
+    "Volum på mottatt lyd": "Громкость получаемого звука"
+  });
+  Object.assign(dictionaries.en, {
+    "LYD": "AUDIO",
+    "Volum i undervisningsrommet": "Lesson room volume",
+    "Din mikrofon": "Your microphone",
+    "Hvor høyt den andre deltakeren hører stemmen din.": "How loudly the other participant hears your voice.",
+    "Piano": "Piano",
+    "Juster pianolyden som sendes til den andre deltakeren.": "Adjust the piano level sent to the other participant.",
+    "Lyd fra den andre deltakeren": "Other participant's audio",
+    "Juster hvor høyt du hører den andre deltakeren.": "Adjust how loudly you hear the other participant.",
+    "Sendestyrke for din mikrofon": "Microphone send level",
+    "Volum for piano": "Piano volume",
+    "Volum på mottatt lyd": "Received audio volume"
+  });
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
