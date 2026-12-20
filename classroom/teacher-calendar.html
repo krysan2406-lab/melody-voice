@@ -122,7 +122,7 @@
             </div>
             <input id="lessonId" type="hidden" value="">
             <div class="lesson-form-grid">
-              <div><label>Varighet</label><div class="duration-options" id="durationOptions" role="group" aria-label="Hurtigvalg varighet"><button type="button" data-duration="30">30 <small>min</small></button><button type="button" class="is-selected" data-duration="45">45 <small>min</small></button><button type="button" data-duration="60">60 <small>min</small></button></div><div class="duration-custom"><label for="lessonDuration">Egendefinert (5–240 min)</label><input id="lessonDuration" name="duration" type="number" min="5" max="240" step="5" value="45" required></div></div>
+              <div><label>Varighet</label><div class="duration-options" id="durationOptions" role="group" aria-label="Hurtigvalg varighet"><button type="button" data-duration="30">30 <small>min</small></button><button type="button" class="is-selected" data-duration="45">45 <small>min</small></button><button type="button" data-duration="60">60 <small>min</small></button></div><input id="lessonDuration" name="duration" type="hidden" value="45"></div>
               <div class="date-picker-field"><label for="datePickerTrigger">Dato</label>
                 <div class="date-picker-wrap" id="datePickerWrap">
                   <button class="date-picker-trigger" id="datePickerTrigger" type="button" aria-expanded="false" aria-haspopup="dialog">
