@@ -19,10 +19,15 @@ test("package balances subtract actual milliseconds and reserve scheduled lesson
   assert.equal(result.available.get("p1"), 4_588_871);
 });
 
-test("package time formatting retains hour, minute and second precision", () => {
-  assert.equal(formatPackageTime(6_388_871), "1 t 46 min 28 sek");
+test("package time formatting displays whole minutes without seconds", () => {
+  assert.equal(formatPackageTime(6_388_871), "106 min");
   assert.equal(formatPackageTime(2_100_000), "35 min");
-  assert.equal(formatPackageTime(0), "0 sek");
+  assert.equal(formatPackageTime(59_999), "0 min");
+  assert.equal(formatPackageTime(119_999), "1 min");
+  assert.equal(formatPackageTime(0), "0 min");
+  assert.equal(formatPackageTime(6_388_871, "uk-UA"), "106 хв");
+  assert.equal(formatPackageTime(6_388_871, "ru-RU"), "106 мин");
+  assert.equal(formatPackageTime(6_388_871, "en-GB"), "106 min");
 });
 
 test("packages without matching ledger or reservations retain their full time balance", () => {
