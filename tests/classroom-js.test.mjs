@@ -626,6 +626,10 @@ test('teacher dashboard hides decorative navigation arrows on mobile only', () =
   const css = readFileSync(new URL('../classroom/assets/css/teacher-dashboard.css', import.meta.url), 'utf8');
 
   assert.ok(page.includes('Administrer elever <span class="teacher-link-arrow" aria-hidden="true">↗</span>'));
+  const language = readFileSync(new URL('../classroom/assets/js/language.js', import.meta.url), 'utf8');
+  assert.ok(language.includes('"Administrer elever": "Керувати учнями"'));
+  assert.ok(language.includes('"Administrer elever": "Управлять учениками"'));
+  assert.ok(language.includes('"Administrer elever":"Manage students"'));
   assert.ok(page.includes('class="teacher-link-arrow" aria-hidden="true">↗</span></a>'));
   assert.ok(script.includes('<span class="teacher-link-arrow" aria-hidden="true">↗</span>'));
   assert.match(css, /@media\s*\(max-width:\s*720px\)[\s\S]*?\.teacher-link-arrow\s*\{\s*display:\s*none/);
