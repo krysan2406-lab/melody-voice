@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261220
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, createLessonMicrophoneConstraints, setMusicContentHint } from "./core/lesson-audio.js?v=20261220-music-mix1";
+import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, setMusicContentHint } from "./core/lesson-audio.js?v=20261220-room-volume1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
@@ -23,6 +23,9 @@ const state = {
   microphoneStream: null,
   microphoneSource: null,
   microphoneGain: null,
+  microphoneVolume: LESSON_AUDIO_MIX.microphone,
+  pianoVolume: LESSON_AUDIO_MIX.piano,
+  remoteAudioVolume: 1,
   cameraEnabled: false,
   microphoneEnabled: false,
   previewStream: null,
@@ -298,6 +301,7 @@ const unbindWorkspaceLayoutMenu = bindWorkspaceLayoutMenu({
   onChange: layout => setWorkspaceLayout(layout, true)
 });
 syncWorkspaceModeControls();
+const unbindRoomAudioControls = bindRoomAudioControls();
 
 window.addEventListener("lesson-workspace-layout", (event) => {
   const layout = event.detail?.layout;
@@ -422,6 +426,77 @@ async function loadJitsiLibrary() {
   });
 }
 
+function setRoomGain(gainNode, value) {
+  if (!gainNode?.gain) return;
+  const volume = clampRoomVolume(value, 0);
+  if (state.audioContext?.state === "running" && gainNode.gain.setTargetAtTime) {
+    gainNode.gain.setTargetAtTime(volume, state.audioContext.currentTime, 0.035);
+  } else {
+    gainNode.gain.value = volume;
+  }
+}
+
+function applyRemoteAudioVolume() {
+  const volume = clampRoomVolume(state.remoteAudioVolume, 1);
+  document.querySelectorAll("#native-audio-host audio[data-room-remote-audio]").forEach((audio) => {
+    audio.volume = volume;
+  });
+}
+
+function bindRoomAudioControls() {
+  const bindings = [
+    {
+      input: "room-microphone-volume",
+      output: "room-microphone-volume-value",
+      read: () => state.microphoneVolume,
+      write: value => {
+        state.microphoneVolume = value;
+        setRoomGain(state.microphoneGain, state.microphoneEnabled ? value : 0);
+      }
+    },
+    {
+      input: "room-piano-volume",
+      output: "room-piano-volume-value",
+      read: () => state.pianoVolume,
+      write: value => {
+        state.pianoVolume = value;
+        setRoomGain(state.pianoOutput, value);
+      }
+    },
+    {
+      input: "room-remote-volume",
+      output: "room-remote-volume-value",
+      read: () => state.remoteAudioVolume,
+      write: value => {
+        state.remoteAudioVolume = value;
+        applyRemoteAudioVolume();
+      }
+    }
+  ];
+
+  const cleanups = [];
+  for (const binding of bindings) {
+    const input = $(binding.input);
+    const output = $(binding.output);
+    if (!input || !output) continue;
+    const initial = Math.round(clampRoomVolume(binding.read(), 1) * 100);
+    input.value = String(initial);
+    output.value = `${initial}%`;
+    output.textContent = `${initial}%`;
+    const handleInput = () => {
+      const percent = Math.min(100, Math.max(0, Number(input.value) || 0));
+      const value = clampRoomVolume(percent / 100, 0);
+      output.value = `${percent}%`;
+      output.textContent = `${percent}%`;
+      binding.write(value);
+    };
+    input.addEventListener("input", handleInput);
+    cleanups.push(() => input.removeEventListener("input", handleInput));
+  }
+  applyRemoteAudioVolume();
+  return () => cleanups.forEach(cleanup => cleanup());
+}
+
 function prepareAudioGraph() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) throw new Error("Nettleseren støtter ikke Web Audio API.");
@@ -466,7 +541,7 @@ function createMixedAudioTrack() {
 
 async function connectMicrophone() {
   if (state.microphoneSource) {
-    state.microphoneGain.gain.setTargetAtTime(LESSON_AUDIO_MIX.microphone, state.audioContext.currentTime, 0.025);
+    setRoomGain(state.microphoneGain, state.microphoneVolume);
     return;
   }
   const deviceId = $("native-microphone-device")?.value || $("prejoin-microphone").value;
@@ -475,7 +550,7 @@ async function connectMicrophone() {
   state.microphoneStream.getAudioTracks().forEach(setMusicContentHint);
   state.microphoneSource = state.audioContext.createMediaStreamSource(state.microphoneStream);
   state.microphoneSource.connect(state.microphoneGain);
-  state.microphoneGain.gain.setTargetAtTime(LESSON_AUDIO_MIX.microphone, state.audioContext.currentTime, 0.04);
+  setRoomGain(state.microphoneGain, state.microphoneVolume);
 }
 
 async function switchMicrophoneDevice(deviceId) {
@@ -490,7 +565,7 @@ async function switchMicrophoneDevice(deviceId) {
   state.microphoneStream = stream;
   try { previousSource?.disconnect(); } catch {}
   previousStream?.getTracks().forEach((track) => track.stop());
-  state.microphoneGain.gain.setTargetAtTime(state.microphoneEnabled ? 1 : 0, state.audioContext.currentTime, 0.025);
+  setRoomGain(state.microphoneGain, state.microphoneEnabled ? state.microphoneVolume : 0);
   setStatus("Mikrofonen er byttet.");
 }
 
@@ -537,9 +612,9 @@ async function enableMicrophone(enabled) {
     state.microphoneStream?.getAudioTracks().forEach((track) => {
       track.enabled = true;
     });
-    state.microphoneGain.gain.setTargetAtTime(LESSON_AUDIO_MIX.microphone, state.audioContext.currentTime, 0.04);
+    setRoomGain(state.microphoneGain, state.microphoneVolume);
   } else {
-    state.microphoneGain.gain.setTargetAtTime(0, state.audioContext.currentTime, 0.025);
+    setRoomGain(state.microphoneGain, 0);
   }
 
   state.microphoneEnabled = enabled;
@@ -604,6 +679,8 @@ function handleTrackAdded(track) {
     audio.autoplay = true;
     audio.playsInline = true;
     audio.dataset.participantId = track.getParticipantId();
+    audio.dataset.roomRemoteAudio = "true";
+    audio.volume = clampRoomVolume(state.remoteAudioVolume, 1);
     $("native-audio-host").append(audio);
     track.attach(audio);
     audio.play?.().catch(() => {
@@ -1056,6 +1133,7 @@ window.addEventListener("pagehide", () => {
   void state.fairTime?.stop();
   unbindWorkspaceLayoutMenu();
   unbindRoomDeviceMenu();
+  unbindRoomAudioControls();
   state.studioTools?.destroy?.();
   if (state.conference) state.conference.dispose?.();
   else disposeLocalTracks();
