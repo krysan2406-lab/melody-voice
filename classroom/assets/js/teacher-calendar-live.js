@@ -268,7 +268,7 @@ async function loadCalendarData() {
       .select("lesson_id,student_profile_id,package_id,subject,state,credit_ms,compensated_ms,actual_ms,finalized_at,source")
       .eq("studio_id",state.studioId).order("lesson_id"))
   ]);
-  state.fairBalances = fairTimeBalances(fairRecords.filter(record => !record.package_id));
+  state.fairBalances = fairTimeBalances(fairRecords);
   state.timeRecords = fairRecords;
   if (historyResult.error) throw historyResult.error;
   state.packages = packages;
