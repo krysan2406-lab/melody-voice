@@ -1648,8 +1648,12 @@ function buildPiano() {
   keyboard.style.setProperty("--piano-white-count", String(whiteNotes.length));
 
   const layoutBlackKeys = () => {
-    const whiteWidth = parseFloat(getComputedStyle(viewport).getPropertyValue("--piano-white-key-width")) || 76;
-    const blackWidth = parseFloat(getComputedStyle(viewport).getPropertyValue("--piano-black-key-width")) || 26;
+    // Read the actual rendered key widths. CSS custom properties may contain
+    // clamp()/vw expressions, so parseFloat() on the variable itself can
+    // silently fall back to a guessed width and shift black keys across octaves.
+    const whiteWidth = whiteNotes[0]?.button.getBoundingClientRect().width || 0;
+    const blackWidth = blackNotes[0]?.getBoundingClientRect().width || 0;
+    if (!whiteWidth || !blackWidth) return;
     for (const button of blackNotes) {
       const index = Number(button.dataset.whiteBoundary || 0);
       button.style.left = `${index * whiteWidth - blackWidth / 2}px`;
