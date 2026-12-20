@@ -26,10 +26,9 @@ export function createFairTimeDisplayClock({now=Date.now,schedule=setInterval,ca
   };
 }
 
-export const fairTimeMinutes=ms=>{
-  const total=Math.max(0,Math.floor((Number(ms)||0)/1000));
-  return total%60 ? `${Math.floor(total/60)}:${String(total%60).padStart(2,"0")}` : String(total/60);
-};
+// Fair Time is accounted precisely in the database, but the UI displays whole minutes.
+// Floor rather than round so the displayed debt never overstates the time owed.
+export const fairTimeMinutes=ms=>String(Math.floor(Math.max(0,Number(ms)||0)/60000));
 // Count only sessions whose real duration has been confirmed by both participants.
  // Online sessions are final when both participants have left; in-person sessions
  // become measurable only after matching confirmations; settled legacy rows count too.
