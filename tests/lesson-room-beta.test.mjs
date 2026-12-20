@@ -47,7 +47,7 @@ test("lesson piano initialization uses the mapped pitch label and has no stale o
   assert.notEqual(start,-1);
   const next=tools.indexOf("\nfunction ",start+20);
   const build=tools.slice(start,next<0?tools.length:next);
-  assert.match(build,/const pitch = midiNoteName\\(midi\\);/);
-  assert.match(build,/label\\.textContent = pitch;/);
-  assert.doesNotMatch(build,/\\boctave\\b/);
+  assert.ok(build.includes("const pitch = midiNoteName(midi);"));
+  assert.ok(build.includes("label.textContent = pitch;"));
+  assert.equal(build.includes("octave"),false);
 });
