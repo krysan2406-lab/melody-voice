@@ -550,3 +550,18 @@ test('student and teacher workspace logos reload the current page instead of nav
   assert.ok(publicBrand);
   assert.ok(publicBrand[0].includes('href="./index.html"') || publicBrand[0].includes("href='./index.html'"));
 });
+
+test('student message preview uses the warm bronze palette in dark mode', () => {
+  const page = readFileSync(new URL('../classroom/dashboard.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../classroom/assets/css/student-dashboard-refinement.css', import.meta.url), 'utf8');
+
+  assert.ok(page.includes('student-dashboard-refinement.css?v=20261220-message-preview-dark1'));
+  assert.ok(css.includes(':root[data-theme="dark"] .student-dashboard .student-message-preview-row'));
+  assert.ok(css.includes('background:linear-gradient(110deg,#393126,#302b24)'));
+  assert.ok(css.includes(':root[data-theme="dark"] .student-dashboard .student-message-preview-row:hover'));
+  assert.ok(css.includes('background:linear-gradient(110deg,#443a2d,#393126)'));
+  assert.ok(css.includes(':root[data-theme="dark"] .student-dashboard .student-message-preview-avatar'));
+  assert.ok(css.includes('background:#403729'));
+  assert.ok(css.includes('color:#e0c79f'));
+  assert.ok(css.includes(':root[data-theme="dark"] .student-dashboard .student-message-preview-meta'));
+});

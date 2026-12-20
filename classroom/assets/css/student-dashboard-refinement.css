@@ -312,3 +312,23 @@
 .student-new-materials-all{display:inline-block;margin-top:12px;color:var(--bronze-dark);font:600 10px Manrope,sans-serif;text-decoration:none}
 .student-new-materials-all:hover{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.student-new-material-row{transition:none}.student-new-material-row:hover{transform:none}}
+
+/* Message preview: preserve the warm bronze palette when the student uses dark mode. */
+:root[data-theme="dark"] .student-dashboard .student-message-preview-row{
+  border-color:var(--line);
+  color:var(--ink);
+  background:linear-gradient(110deg,#393126,#302b24);
+}
+:root[data-theme="dark"] .student-dashboard .student-message-preview-row:hover{
+  border-color:#806746;
+  background:linear-gradient(110deg,#443a2d,#393126);
+  box-shadow:0 9px 22px rgba(0,0,0,.2);
+}
+:root[data-theme="dark"] .student-dashboard .student-message-preview-avatar{
+  border-color:#765f40;
+  color:#e0c79f;
+  background:#403729;
+}
+:root[data-theme="dark"] .student-dashboard .student-message-preview-meta{
+  color:#b9a88f;
+}
