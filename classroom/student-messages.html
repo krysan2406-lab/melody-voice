@@ -17,7 +17,7 @@
   <script src="./assets/js/language.js?v=20261217-archive1" defer></script>
   <script src="./assets/js/preferences.js?v=20261216-studenttheme1" defer></script>
 <link rel="stylesheet" href="./assets/css/student-materials.css?v=372d4e23a2ff">
-  <link rel="stylesheet" href="./assets/css/student-messages.css?v=f398bf5b8b58">
+  <link rel="stylesheet" href="./assets/css/student-messages.css?v=20261220-teacher-avatar1">
   <script src="./assets/js/student-sidebar.js?v=20261216-roomroute2"></script>
   <link rel="stylesheet" href="./assets/css/student-sidebar.css?v=20261216-studenttheme1">
   <link rel="stylesheet" href="./assets/css/student-auth-context.css?v=f883bac63e94">
@@ -123,12 +123,12 @@
 <section class="messages-workspace student-messages-workspace">
 <aside class="messages-inbox student-teacher-inbox">
   <div class="messages-inbox-head"><div><p class="eyebrow">DIN LÆRER</p><h2>Kontakt</h2></div><button class="messages-inbox-toggle" type="button" data-inbox-toggle aria-expanded="true" aria-controls="studentTeacherContact" aria-label="Skjul innboks" title="Skjul innboks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button></div>
-  <div class="messages-thread-list student-single-teacher" id="studentTeacherContact"><div class="messages-thread is-selected student-teacher-contact"><span class="teacher-avatar"></span><span class="messages-thread-copy"><strong>Læreren din</strong><small>Lærer</small></span><span class="student-contact-status">LÆRER</span></div></div>
-  <div class="student-inbox-note"><span>◎</span><p>Her kan du skrive direkte til læreren din. Samtalen er bare mellom dere to.</p></div>
+  <div class="messages-thread-list student-single-teacher" id="studentTeacherContact"><div class="messages-thread is-selected student-teacher-contact"><span class="teacher-avatar" data-avatar-state="loading" aria-hidden="true">L</span><span class="messages-thread-copy"><strong>Læreren din</strong><small>Lærer</small></span><span class="student-contact-status">LÆRER</span></div></div>
+  
 </aside>
 <section class="messages-chat student-message-chat" aria-label="Samtale med læreren">
   <div class="student-message-tabs"><button class="is-active" type="button" disabled>Samtale</button><span class="messages-online-label" id="studentMessageSyncStatus">Kobler til Supabase…</span></div>
-  <div class="student-message-conversation" id="studentConversation"><header class="messages-chat-header student-message-teacher"><div class="teacher-avatar"></div><div><strong>Læreren din</strong><small>Lærer</small></div><span class="messages-online-label">Din lærer</span></header><div class="messages-chat-feed student-message-feed" id="studentMessageFeed" aria-live="polite"></div><form class="messages-compose student-compose" id="studentMessageForm"><textarea id="studentMessageInput" rows="1" maxlength="2000" placeholder="Skriv en melding til læreren din..." required></textarea><button type="submit"><span>Send</span></button><small id="studentMessageFeedback" role="status" aria-live="polite">Kun du og læreren din kan se denne samtalen.</small></form></div>
+  <div class="student-message-conversation" id="studentConversation"><header class="messages-chat-header student-message-teacher"><div class="teacher-avatar" data-avatar-state="loading" aria-hidden="true">L</div><div><strong>Læreren din</strong><small>Lærer</small></div><span class="messages-online-label">Din lærer</span></header><div class="messages-chat-feed student-message-feed" id="studentMessageFeed" aria-live="polite"></div><form class="messages-compose student-compose" id="studentMessageForm"><textarea id="studentMessageInput" rows="1" maxlength="2000" placeholder="Skriv en melding til læreren din..." required></textarea><button type="submit"><span>Send</span></button><small id="studentMessageFeedback" role="status" aria-live="polite">Kun du og læreren din kan se denne samtalen.</small></form></div>
   </section></section>
 <p class="messages-demo-footnote">Samtalen synkroniseres automatisk mellom elev- og lærerkontoen din.</p></div>
   </div>
@@ -137,7 +137,7 @@
 
 
   <script src="./assets/js/messages-inbox-collapse.js?v=20261213-1" defer></script>
-  <script type="module" src="./assets/js/student-messages-live.js?v=20261218-realtime1"></script>
+  <script type="module" src="./assets/js/student-messages-live.js?v=20261220-teacher-avatar1"></script>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/student-page-auth.js?v=20261218-bodyemailfix1"></script>
   <script type="module" src="./assets/js/student-message-count.js?v=20261218-bodyemailfix1"></script>

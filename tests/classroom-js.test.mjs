@@ -589,3 +589,33 @@ test('student overview metric cards navigate to the relevant classroom sections'
   assert.ok(css.includes('.student-dashboard .student-stat-card-link:focus-visible'));
   assert.ok(css.includes('text-decoration:none'));
 });
+
+test('student messages show the active teacher profile avatar and remove the redundant inbox note', () => {
+  const page = readFileSync(new URL('../classroom/student-messages.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../classroom/assets/css/student-messages.css', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../classroom/assets/js/student-messages-live.js', import.meta.url), 'utf8');
+  const migration = readFileSync(new URL('../supabase/migrations/20261220174643_get_student_teacher_avatar_path.sql', import.meta.url), 'utf8');
+
+  assert.doesNotMatch(page, /student-inbox-note/);
+  assert.equal((page.match(/data-avatar-state="loading"/g) || []).length, 2);
+  assert.ok(page.includes('student-messages.css?v=20261220-teacher-avatar1'));
+  assert.ok(page.includes('student-messages-live.js?v=20261220-teacher-avatar1'));
+
+  assert.ok(script.includes('"get_student_teacher_avatar_path"'));
+  assert.ok(script.includes('p_studio_id: state.studioId'));
+  assert.ok(script.includes('supabase.storage.from("teacher-avatars").getPublicUrl(path)'));
+  assert.ok(script.includes('await loadTeacherAvatar();'));
+  assert.ok(script.includes('node.dataset.avatarState = "fallback"'));
+
+  assert.ok(css.includes('.student-messages-workspace .teacher-avatar img'));
+  assert.ok(css.includes(':root[data-theme="dark"] .student-messages-workspace .teacher-avatar'));
+
+  assert.ok(migration.includes('security definer'));
+  assert.ok(migration.includes("set search_path = ''"));
+  assert.ok(migration.includes('student_member.user_id = (select auth.uid())'));
+  assert.ok(migration.includes("student_member.role = 'student'"));
+  assert.ok(migration.includes("student_member.status = 'active'"));
+  assert.ok(migration.includes("staff_member.role in ('owner', 'teacher')"));
+  assert.ok(migration.includes('revoke all on function public.get_student_teacher_avatar_path(uuid) from public'));
+  assert.ok(migration.includes('grant execute on function public.get_student_teacher_avatar_path(uuid) to authenticated'));
+});

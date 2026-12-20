@@ -51,6 +51,65 @@ function updateBadges() {
 }
 
 
+
+function setTeacherAvatarFallback(node) {
+  if (!node) return;
+  node.replaceChildren(document.createTextNode("L"));
+  node.dataset.avatarState = "fallback";
+}
+
+async function loadTeacherAvatar() {
+  const nodes = [...document.querySelectorAll(".student-messages-workspace .teacher-avatar")];
+  if (!nodes.length || !state.studioId) return;
+
+  try {
+    // This RPC verifies the active student membership and exposes only the
+    // teacher avatar path for this exact studio. Students cannot read profiles directly.
+    const { data: avatarPath, error } = await supabase.rpc(
+      "get_student_teacher_avatar_path",
+      { p_studio_id: state.studioId }
+    );
+    if (error) throw error;
+
+    const path = typeof avatarPath === "string" ? avatarPath.trim() : "";
+    if (!path) {
+      nodes.forEach(setTeacherAvatarFallback);
+      return;
+    }
+
+    const publicUrl = supabase.storage.from("teacher-avatars").getPublicUrl(path).data?.publicUrl;
+    if (!publicUrl) {
+      nodes.forEach(setTeacherAvatarFallback);
+      return;
+    }
+
+    nodes.forEach(node => {
+      node.replaceChildren();
+      node.dataset.avatarState = "loading";
+      const image = document.createElement("img");
+      image.src = publicUrl;
+      image.alt = "";
+      image.decoding = "async";
+      image.loading = "eager";
+      image.referrerPolicy = "no-referrer";
+      image.addEventListener("load", () => {
+        node.dataset.avatarState = "loaded";
+      }, { once: true });
+      image.addEventListener("error", () => {
+        setTeacherAvatarFallback(node);
+      }, { once: true });
+      node.append(image);
+    });
+  } catch (error) {
+    nodes.forEach(setTeacherAvatarFallback);
+    console.warn("Could not load the teacher profile photo for student messages", {
+      message: error?.message || "Unknown error",
+      code: error?.code || null
+    });
+  }
+}
+
+
 function renderConversation() {
   const feed = $("studentMessageFeed");
   feed.replaceChildren();
@@ -198,6 +257,7 @@ async function init() {
     const ready = await loadContext();
     if (!ready) return;
     $("studentMessageForm").addEventListener("submit", sendMessage);
+    await loadTeacherAvatar();
     await loadMessages();
     subscribeToMessages();
 
