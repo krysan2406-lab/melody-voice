@@ -29,3 +29,12 @@ export function setMusicContentHint(track) {
     return false;
   }
 }
+
+export function clampRoomVolume(value, fallback = 1) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) {
+    const safeFallback = Number(fallback);
+    return Number.isFinite(safeFallback) ? Math.min(1, Math.max(0, safeFallback)) : 1;
+  }
+  return Math.min(1, Math.max(0, numeric));
+}
