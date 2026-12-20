@@ -14,6 +14,12 @@
 .native-video-tile video{
   display:block;min-height:0;object-fit:cover;background:#080807
 }
+.native-video-off{
+  position:absolute;inset:0;z-index:1;display:grid;place-items:center;
+  padding:16px;background:radial-gradient(ellipse at 50% 42%,#514536,#171614 72%);
+  color:#ead9bf;font:600 11px Manrope,sans-serif;letter-spacing:.06em;text-align:center
+}
+.native-video-off[hidden]{display:none!important}
 .native-video-tile.is-audio-only{display:none}
 .native-video-label{
   position:absolute;left:10px;bottom:10px;z-index:2;max-width:75%;

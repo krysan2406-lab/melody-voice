@@ -3,6 +3,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261218
 
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
+import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
@@ -569,9 +570,13 @@ function createVideoTile(participantId, isLocal, displayName) {
   const label = document.createElement("span");
   label.className = "native-video-label";
   label.textContent = displayName || (isLocal ? state.roomData.display_name : "Deltaker");
-  tile.append(video, label);
+  const cameraOff = document.createElement("span");
+  cameraOff.className = "native-video-off";
+  cameraOff.textContent = "Kameraet er av";
+  cameraOff.hidden = true;
+  tile.append(video, label, cameraOff);
   $("meeting-grid").append(tile);
-  state.tiles.set(key, { tile, video, label });
+  state.tiles.set(key, { tile, video, label, cameraOff });
   $("meeting-grid").hidden = false;
   return state.tiles.get(key);
 }
@@ -596,6 +601,7 @@ function handleTrackAdded(track) {
     tile.video.dataset.trackId = track.getId();
     track.attach(tile.video);
     tile.tile.classList.remove("is-audio-only");
+    syncVideoTrackState(track, state.tiles);
   } else if (track.getType() === "audio" && !track.isLocal()) {
     const audio = document.createElement("audio");
     audio.id = `native-track-${track.getId()}`;
@@ -631,6 +637,9 @@ function registerConferenceEvents(conference) {
   const events = window.JitsiMeetJS.events.conference;
   conference.on(events.TRACK_ADDED, handleTrackAdded);
   conference.on(events.TRACK_REMOVED, handleTrackRemoved);
+  conference.on(events.TRACK_MUTE_CHANGED, (track) => {
+    syncVideoTrackState(track, state.tiles);
+  });
   conference.on(events.CONFERENCE_JOINED, async () => {
     if(state.disposed||state.leaving||state.conference!==conference)return;
     state.connected = true;

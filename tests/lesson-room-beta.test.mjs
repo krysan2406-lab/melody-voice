@@ -33,3 +33,10 @@ test("lesson video accepts only valid YouTube videos",()=>{
     assert.throws(()=>resolveLessonVideoEmbed(url));
   }
 });
+
+test("native room listens for Jitsi track mute changes and updates the participant tile",()=>{
+  const native=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
+  assert.match(native,/conference\.on\(events\.TRACK_MUTE_CHANGED,\s*\(track\)\s*=>\s*\{\s*syncVideoTrackState\(track, state\.tiles\);\s*\}\)/);
+  assert.match(native,/syncVideoTrackState\(track, state\.tiles\);/);
+  assert.match(native,/cameraOff\.textContent = "Kameraet er av"/);
+});
