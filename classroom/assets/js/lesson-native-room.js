@@ -4,6 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20261220
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
+import { LESSON_AUDIO_MIX, createLessonMicrophoneConstraints, setMusicContentHint } from "./core/lesson-audio.js?v=20261220-music-mix1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 const $ = (id) => document.getElementById(id);
@@ -430,7 +431,7 @@ function prepareAudioGraph() {
   const resumePromise = context.resume();
   const mixDestination = context.createMediaStreamDestination();
   const pianoOutput = context.createGain();
-  pianoOutput.gain.value = 0.88;
+  pianoOutput.gain.value = LESSON_AUDIO_MIX.piano;
   pianoOutput.connect(mixDestination);
   pianoOutput.connect(context.destination);
 
@@ -449,13 +450,17 @@ function prepareAudioGraph() {
 }
 
 function createMixedAudioTrack() {
+  const mixedStream = state.mixDestination.stream;
+  mixedStream.getAudioTracks().forEach(setMusicContentHint);
   const tracks = window.JitsiMeetJS.createLocalTracksFromMediaStreams([{
     mediaType: "audio",
     sourceType: "piano-mix",
-    stream: state.mixDestination.stream
+    stream: mixedStream
   }]);
   if (!tracks?.length) throw new Error("Kunne ikke opprette lydsporet for piano og mikrofon.");
   state.mixedAudioTrack = tracks[0];
+  const outgoingTrack = state.mixedAudioTrack.getTrack?.();
+  if (outgoingTrack) setMusicContentHint(outgoingTrack);
   return state.mixedAudioTrack;
 }
 
@@ -465,16 +470,9 @@ async function connectMicrophone() {
     return;
   }
   const deviceId = $("native-microphone-device")?.value || $("prejoin-microphone").value;
-  const constraints = {
-    audio: {
-      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-      echoCancellation: true,
-      noiseSuppression: true,
-      autoGainControl: true
-    },
-    video: false
-  };
+  const constraints = createLessonMicrophoneConstraints(deviceId);
   state.microphoneStream = await navigator.mediaDevices.getUserMedia(constraints);
+  state.microphoneStream.getAudioTracks().forEach(setMusicContentHint);
   state.microphoneSource = state.audioContext.createMediaStreamSource(state.microphoneStream);
   state.microphoneSource.connect(state.microphoneGain);
   state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.04);
@@ -482,10 +480,8 @@ async function connectMicrophone() {
 
 async function switchMicrophoneDevice(deviceId) {
   if (!state.connected || !state.audioContext || !state.microphoneGain || !deviceId) return;
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { deviceId: { exact: deviceId }, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-    video: false
-  });
+  const stream = await navigator.mediaDevices.getUserMedia(createLessonMicrophoneConstraints(deviceId));
+  stream.getAudioTracks().forEach(setMusicContentHint);
   const nextSource = state.audioContext.createMediaStreamSource(stream);
   nextSource.connect(state.microphoneGain);
   const previousSource = state.microphoneSource;
