@@ -83,7 +83,7 @@ test("lesson audio controls are translated in all supported UI languages", () =>
     "Volum i undervisningsrommet",
     "Din mikrofon",
     "Lyd fra den andre deltakeren",
-    "Juster pianolyden som sendes til den andre deltakeren."
+    "Juster hvor høyt du hører ditt eget piano."
   ]) {
     assert.ok(language.includes(phrase), `Missing source phrase: ${phrase}`);
   }
