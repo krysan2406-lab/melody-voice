@@ -539,14 +539,14 @@ test('student and teacher workspace logos reload the current page instead of nav
 
   for (const page of profilePages) {
     const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8');
-    const brand = html.match(/<a\\b[^>]*class=["'][^"']*\\bbrand-mark\\b[^"']*["'][^>]*>/);
+    const brand = html.match(/<a\b[^>]*class=["'][^"']*\bbrand-mark\b[^"']*["'][^>]*>/);
     assert.ok(brand, page + ' must contain a workspace logo link');
-    assert.match(brand[0], /\\bhref=(["'])\\1/, page + ' logo must point to the current page');
+    assert.match(brand[0], /\bhref=(["'])\\1/, page + ' logo must point to the current page');
     assert.doesNotMatch(brand[0], /data-classroom-logout|signout-link|teacher-profile-logout/);
   }
 
   const publicLanding = readFileSync(new URL('../classroom/index.html', import.meta.url), 'utf8');
-  const publicBrand = publicLanding.match(/<a\\b[^>]*class=["'][^"']*\\bbrand-mark\\b[^"']*["'][^>]*>/);
+  const publicBrand = publicLanding.match(/<a\b[^>]*class=["'][^"']*\bbrand-mark\b[^"']*["'][^>]*>/);
   assert.ok(publicBrand);
   assert.match(publicBrand[0], /href=["']\\.\\/index\\.html["']/);
 });
