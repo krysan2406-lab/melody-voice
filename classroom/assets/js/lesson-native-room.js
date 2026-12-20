@@ -466,7 +466,7 @@ function createMixedAudioTrack() {
 
 async function connectMicrophone() {
   if (state.microphoneSource) {
-    state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.025);
+    state.microphoneGain.gain.setTargetAtTime(LESSON_AUDIO_MIX.microphone, state.audioContext.currentTime, 0.025);
     return;
   }
   const deviceId = $("native-microphone-device")?.value || $("prejoin-microphone").value;
@@ -475,7 +475,7 @@ async function connectMicrophone() {
   state.microphoneStream.getAudioTracks().forEach(setMusicContentHint);
   state.microphoneSource = state.audioContext.createMediaStreamSource(state.microphoneStream);
   state.microphoneSource.connect(state.microphoneGain);
-  state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.04);
+  state.microphoneGain.gain.setTargetAtTime(LESSON_AUDIO_MIX.microphone, state.audioContext.currentTime, 0.04);
 }
 
 async function switchMicrophoneDevice(deviceId) {
@@ -537,7 +537,7 @@ async function enableMicrophone(enabled) {
     state.microphoneStream?.getAudioTracks().forEach((track) => {
       track.enabled = true;
     });
-    state.microphoneGain.gain.setTargetAtTime(1, state.audioContext.currentTime, 0.04);
+    state.microphoneGain.gain.setTargetAtTime(LESSON_AUDIO_MIX.microphone, state.audioContext.currentTime, 0.04);
   } else {
     state.microphoneGain.gain.setTargetAtTime(0, state.audioContext.currentTime, 0.025);
   }
