@@ -1584,7 +1584,7 @@ function buildPiano() {
       button.style.flex = "0 0 var(--piano-white-key-width)";
       if (semitone === 0) {
         const label = document.createElement("span");
-        label.textContent = `C${octave}`;
+        label.textContent = pitch;
         button.append(label);
       }
       whiteNotes.push({ midi, button });
