@@ -1,7 +1,7 @@
 import { escapeHtml } from "./core/security.js";
 import { setStudentMetric, markStudentMetricError } from "./student-dashboard-metrics.js?v=20261216-roll1";
 import { createQueuedRefresh, bindRefreshLifecycle } from "./core/refresh-lifecycle.js?v=20261218-realtime1";
-import { createRealtimeStatusHandler } from "./core/realtime-status.js";
+import { createStudentCalendarRealtimeChannels } from "./student-calendar-realtime.js?v=20261220-realtime-split1";
 import { readPages, readInBatches } from "./core/query-pages.js";
 function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_person" ? "Fysisk" : "Ukjent format"; }
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
@@ -32,7 +32,7 @@ const state = {
   notificationActionError: false,
   notificationUpdating: false,
   notificationLimit: 10,
-  realtimeChannel: null,
+  realtimeChannels: [],
   realtimeStatus: "connecting",
   refreshing: false,
   cursor: new Date(),
@@ -538,26 +538,23 @@ const refreshStudentData = createQueuedRefresh(async () => {
 });
 
 function subscribeStudentUpdates() {
-  if (!state.student || state.realtimeChannel) return;
+  if (!state.student || state.realtimeChannelss.length) return;
   const refresh = () => refreshStudentData().catch((error) => console.error("Student sync failed", { message: error?.message || "Unknown error" }));
-  state.realtimeChannel = supabase
-    .channel("student-classroom:" + state.student.id)
-    .on("postgres_changes", { event: "*", schema: "public", table: "lessons", filter: "student_profile_id=eq." + state.student.id }, refresh)
-    .on("postgres_changes", { event: "*", schema: "public", table: "lesson_packages", filter: "student_profile_id=eq." + state.student.id }, refresh)
-    .on("postgres_changes", { event: "*", schema: "public", table: "lesson_package_ledger", filter: "studio_id=eq." + state.studioId }, refresh)
-    .on("postgres_changes", { event: "*", schema: "public", table: "student_notifications", filter: "student_profile_id=eq." + state.student.id }, refresh)
-    .subscribe(createRealtimeStatusHandler({
-      onConnected: () => {
-        setCalendarRealtimeStatus("connected");
-        refresh();
-      },
-      onDisconnected: ({ status }) => {
-        setCalendarRealtimeStatus(typeof navigator !== "undefined" && navigator.onLine === false
-          ? "offline" : "reconnecting");
-        console.warn("Student calendar realtime channel interrupted", { status });
-      },
-      onOther: () => setCalendarRealtimeStatus("connecting")
-    }));
+  state.realtimeChannelss = createStudentCalendarRealtimeChannels(supabase, {
+    studentId: state.student.id,
+    studioId: state.studioId,
+    onRefresh: refresh,
+    onConnected: () => {
+      setCalendarRealtimeStatus("connected");
+      refresh();
+    },
+    onDisconnected: ({ status }) => {
+      setCalendarRealtimeStatus(typeof navigator !== "undefined" && navigator.onLine === false
+        ? "offline" : "reconnecting");
+      console.warn("Student calendar realtime channel interrupted", { status });
+    },
+    onOther: () => setCalendarRealtimeStatus("connecting")
+  });
 }
 
 function lessonClasses(lesson) {
@@ -865,7 +862,7 @@ async function init() {
     document.body.dataset.studentCalendarReady = "true";
     subscribeStudentUpdates();
 
-    bindRefreshLifecycle(supabase, state.realtimeChannel, refreshStudentData, {
+    bindRefreshLifecycle(supabase, state.realtimeChannels, refreshStudentData, {
       onOffline: () => setCalendarRealtimeStatus("offline"),
       onOnline: () => setCalendarRealtimeStatus("reconnecting")
     });
