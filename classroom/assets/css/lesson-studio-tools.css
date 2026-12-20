@@ -387,3 +387,9 @@
 .studio-link-manual .studio-link-form{margin-top:10px}
 @media(max-width:620px){.studio-material-library-list{max-height:32vh}.studio-material-item{grid-template-columns:31px minmax(0,1fr) auto;gap:7px;padding:7px}.studio-material-item-icon{width:30px;height:30px}.studio-material-item-icon svg{width:19px;height:19px}.studio-material-item-copy strong{font-size:15px}.studio-material-item-copy small{font-size:7px}.studio-material-item-side em{display:none}}
 @media(prefers-reduced-motion:reduce){.studio-material-item{transition:none}}
+
+.studio-midi-last-note{
+  display:block;min-height:14px;color:#9a7954;font:600 9px/1.45 Manrope,sans-serif;
+  letter-spacing:.035em;font-variant-numeric:tabular-nums
+}
+.studio-midi-last-note[data-note]{color:#56764e}

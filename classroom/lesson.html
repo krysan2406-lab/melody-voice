@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d">
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
   <link rel="stylesheet" href="./assets/css/lesson-video.css?v=d277162202a5">
-  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=b51dc866fb54">
+  <link rel="stylesheet" href="./assets/css/lesson-studio-tools.css?v=20261220-midi-pitch1">
   <link rel="stylesheet" href="./assets/css/lesson-native-room.css?v=20261220-camera-mute1">
   <link rel="stylesheet" href="./assets/css/workspace-layout.css?v=20261215-piano2">
   <link rel="stylesheet" href="./assets/css/room-shell.css?v=20261217-fair-time1">
@@ -234,6 +234,7 @@
                 <button type="button" id="studio-midi-connect" data-connected="false">Koble til MIDI</button>
                 <select id="studio-midi-device" aria-label="Velg MIDI-enhet" hidden disabled></select>
                 <small id="studio-midi-status" role="status" aria-live="polite">MIDI er ikke tilkoblet.</small>
+                <small id="studio-midi-last-note" class="studio-midi-last-note" role="status" aria-live="polite">Siste MIDI-signal: —</small>
               </div>
             </details>
             <div class="studio-piano-keyboard" id="studio-piano-keyboard" role="group" aria-label="88-klavers piano. Rull horisontalt for å utforske alle oktavene.">
@@ -333,7 +334,7 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20261220-camera-mute1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20261220-midi-pitch1"></script>
   <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour2"></script>
 </body>
 </html>

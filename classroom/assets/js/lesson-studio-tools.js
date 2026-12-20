@@ -1,4 +1,5 @@
 import { createMidiInput } from "./core/midi-input.js?v=20261215-midi1";
+import { midiNoteName, describeMidiNote } from "./core/midi-note.js?v=20261220-midi-pitch1";
 import { bindPianoKeyboard } from "./core/piano-keyboard.js?v=20261215-piano1";
 import { renderScoreLibrary, bindScoreLibrary } from "./core/score-library.js?v=20261215-score1";
 import { escapeHtml as escapeMaterialHtml } from "./core/security.js";
@@ -1500,10 +1501,12 @@ function setRemoteNoteVisual(midi, sourceUserId, pressed) {
 function playTone(midi, sourceUserId = state.userId, velocity = 92) {
   if (!state.audioEnabled || !state.pianoInstrument || !Number.isInteger(Number(midi))) return;
   const note = Number(midi);
+  const pitch = midiNoteName(note);
+  if (!pitch) return;
   const stopId = `${sourceUserId}:${note}`;
   try {
     if (state.activeNotes.has(stopId)) return;
-    state.pianoInstrument.start({ note, stopId, velocity: Math.max(1,Math.min(127,Number(velocity)||92)) });
+    state.pianoInstrument.start({ note: pitch, stopId, velocity: Math.max(1,Math.min(127,Number(velocity)||92)) });
     state.activeNotes.set(stopId, true);
     syncPressedKey(note);
   } catch (error) {
@@ -1560,7 +1563,6 @@ function buildPiano() {
 
   keyboard.replaceChildren();
   const whiteSemitones = new Set([0, 2, 4, 5, 7, 9, 11]);
-  const noteNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
   const whiteNotes = [];
   const blackNotes = [];
   let whiteIndex = 0;
@@ -1568,15 +1570,15 @@ function buildPiano() {
   for (let midi = 21; midi <= 108; midi += 1) {
     const semitone = midi % 12;
     const isWhite = whiteSemitones.has(semitone);
-    const octave = Math.floor(midi / 12) - 1;
+    const pitch = midiNoteName(midi);
     const button = document.createElement("button");
     button.type = "button";
     button.className = isWhite
       ? "studio-piano-key studio-piano-key-white"
       : "studio-piano-key studio-piano-key-black";
     button.dataset.midi = String(midi);
-    button.setAttribute("aria-label", `${noteNames[semitone]} ${octave}`);
-    button.title = `${noteNames[semitone]} ${octave}`;
+    button.setAttribute("aria-label", pitch);
+    button.title = pitch;
 
     if (isWhite) {
       button.style.flex = "0 0 var(--piano-white-key-width)";
@@ -1665,10 +1667,7 @@ function buildPiano() {
     const firstWhite = whiteNotes[0]?.button;
     return firstWhite?.getBoundingClientRect().width || 1;
   };
-  const getNoteLabel = (midi) => {
-    const note = Number(midi);
-    return `${noteNames[note % 12]}${Math.floor(note / 12) - 1}`;
-  };
+  const getNoteLabel = (midi) => midiNoteName(midi) || "—";
   const updateRangeControls = () => {
     const width = getWhiteWidth();
     const firstIndex = Math.max(0, Math.min(whiteNotes.length - 1, Math.floor((viewport.scrollLeft + 0.5) / width)));
@@ -1737,7 +1736,7 @@ function revealMidiKey(midi){
   }
 }
 function attachMidiInput(){
-  const button=$("studio-midi-connect"),select=$("studio-midi-device"),status=$("studio-midi-status"),panel=$("studio-piano-panel");
+  const button=$("studio-midi-connect"),select=$("studio-midi-device"),status=$("studio-midi-status"),lastNote=$("studio-midi-last-note"),panel=$("studio-piano-panel");
   if(!button||!select||!status||!panel)return;
   const labels={
     idle:"MIDI er ikke tilkoblet.",
@@ -1750,7 +1749,16 @@ function attachMidiInput(){
   };
   const controller=createMidiInput({
     enabled:()=>!state.destroyed&&!panel.hidden&&!panel.inert&&!document.hidden,
-    onNote:(note,velocity,source)=>{revealMidiKey(note);pianoNoteOn(note,true,source,velocity);},
+    onNote:(note,velocity,source)=>{
+      revealMidiKey(note);
+      const detail=describeMidiNote(note);
+      if(lastNote&&detail){
+        lastNote.textContent=`${detail.note} · MIDI ${detail.midi} · ${detail.frequencyHz} Hz`;
+        lastNote.dataset.midi=String(detail.midi);
+        lastNote.dataset.note=detail.note;
+      }
+      pianoNoteOn(note,true,source,velocity);
+    },
     onRelease:(note,source)=>pianoNoteOff(note,true,source),
     onChange:info=>{
       status.textContent=labels[info.status]||labels.idle;

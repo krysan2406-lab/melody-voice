@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {decodeMidiMessage,createMidiNoteTracker,createMidiInput} from "../classroom/assets/js/core/midi-input.js";
 import {validateWorkspacePayload} from "../classroom/assets/js/core/workspace-realtime.js";
+import {midiNoteName,midiNoteFrequency,describeMidiNote} from "../classroom/assets/js/core/midi-note.js";
 import {readFileSync} from "node:fs";
 
 test("MIDI decoder accepts piano range, channels and velocity-zero releases only",()=>{
@@ -90,4 +91,22 @@ test("MIDI velocity and input tag are bounded by the existing Realtime validatio
 test("MIDI permission is first-party and does not enable WebUSB",()=>{
   const headers=readFileSync(new URL("../_headers",import.meta.url),"utf8");
   assert.match(headers,/Permissions-Policy:.*usb=\(\), midi=\(self\)/);
+});
+
+test("MIDI pitch mapping follows standard note numbers and frequencies",()=>{
+  assert.equal(midiNoteName(21),"A0");
+  assert.equal(midiNoteName(24),"C1");
+  assert.equal(midiNoteName(36),"C2");
+  assert.equal(midiNoteName(48),"C3");
+  assert.equal(midiNoteName(60),"C4");
+  assert.equal(midiNoteName(67),"G4");
+  assert.equal(midiNoteName(69),"A4");
+  assert.equal(midiNoteName(108),"C8");
+  assert.equal(midiNoteName(127),"G9");
+  assert.equal(midiNoteName(-1),null);
+  assert.equal(midiNoteName(128),null);
+  assert.equal(midiNoteName(60.5),null);
+  assert.equal(midiNoteFrequency(69),440);
+  assert.ok(Math.abs(midiNoteFrequency(60)-261.625565)<0.001);
+  assert.deepEqual(describeMidiNote(48),{midi:48,note:"C3",frequencyHz:130.81});
 });

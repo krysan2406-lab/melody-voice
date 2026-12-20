@@ -5046,6 +5046,10 @@
   Object.assign(dictionaries.en, {
     "Bruk 24-timers format, f.eks. 18:00.": "Use the 24-hour format, e.g. 18:00."
   });
+  Object.assign(dictionaries.no, {"Siste MIDI-signal: —":"Siste MIDI-signal: —"});
+  Object.assign(dictionaries.uk, {"Siste MIDI-signal: —":"Останній MIDI-сигнал: —"});
+  Object.assign(dictionaries.ru, {"Siste MIDI-signal: —":"Последний MIDI-сигнал: —"});
+  Object.assign(dictionaries.en, {"Siste MIDI-signal: —":"Latest MIDI input: —"});
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
