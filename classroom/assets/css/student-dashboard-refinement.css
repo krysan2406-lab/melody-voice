@@ -332,3 +332,24 @@
 :root[data-theme="dark"] .student-dashboard .student-message-preview-meta{
   color:#b9a88f;
 }
+
+/* Student dashboard metrics are navigation links, matching the teacher dashboard behaviour. */
+.student-dashboard .student-stat-card-link{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  color:inherit;
+  text-decoration:none;
+  cursor:pointer;
+}
+.student-dashboard .student-stat-card-link:hover{
+  border-color:color-mix(in srgb,var(--bronze) 58%,var(--line));
+  box-shadow:0 9px 24px rgba(44,39,32,.11);
+}
+.student-dashboard .student-stat-card-link:focus-visible{
+  outline:2px solid var(--bronze);
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  .student-dashboard .student-stat-card-link{transition:none}
+}

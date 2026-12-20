@@ -565,3 +565,26 @@ test('student message preview uses the warm bronze palette in dark mode', () => 
   assert.ok(css.includes('color:#e0c79f'));
   assert.ok(css.includes(':root[data-theme="dark"] .student-dashboard .student-message-preview-meta'));
 });
+
+test('student overview metric cards navigate to the relevant classroom sections', () => {
+  const page = readFileSync(new URL('../classroom/dashboard.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../classroom/assets/css/student-dashboard-refinement.css', import.meta.url), 'utf8');
+  const cardLinks = [...page.matchAll(/<a\\b(?=[^>]*\\bclass="[^"]*\\bstudent-stat-card-link\\b")[^>]*>/g)].map(match => match[0]);
+
+  assert.equal(cardLinks.length, 4, 'all four student overview metrics must be links');
+  assert.ok(cardLinks[0].includes('href="./student-calendar.html#studentCalendarGrid"'));
+  assert.ok(cardLinks[0].includes('aria-label="Åpne undervisningskalenderen"'));
+  assert.ok(cardLinks[1].includes('href="./student-calendar.html#studentCalendarGrid"'));
+  assert.ok(cardLinks[1].includes('aria-label="Se gjennomførte undervisningstimer i kalenderen"'));
+  assert.ok(cardLinks[2].includes('href="./student-materials.html"'));
+  assert.ok(cardLinks[2].includes('aria-label="Åpne læringsmateriell"'));
+  assert.ok(cardLinks[3].includes('href="./student-messages.html"'));
+  assert.ok(cardLinks[3].includes('aria-label="Åpne meldingene dine"'));
+
+  const calendar = readFileSync(new URL('../classroom/student-calendar.html', import.meta.url), 'utf8');
+  assert.ok(calendar.includes('id="studentCalendarGrid"'));
+  assert.ok(calendar.includes('Se alle planlagte og tidligere undervisningstimer'));
+  assert.ok(page.includes('student-dashboard-refinement.css?v=20261220-student-stat-links1'));
+  assert.ok(css.includes('.student-dashboard .student-stat-card-link:focus-visible'));
+  assert.ok(css.includes('text-decoration:none'));
+});
