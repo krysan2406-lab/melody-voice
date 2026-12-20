@@ -611,23 +611,33 @@ function bind() {
 }
 
 async function init() {
+  let stage = "session";
   try {
+    stage = "studio selection";
     const ready = await loadContext();
     if (!ready) return;
     bind();
+    stage = "terms acceptance";
     await checkTermsAcceptance();
     if (state.accepted) {
+      stage = "student list";
       await loadStudents();
+      stage = "payment records";
       await loadRecords();
     } else {
       document.body.dataset.paymentLogReady = "true";
     }
   } catch (error) {
     console.error("Teacher payment log could not load", {
-      message: error?.message || "Unknown error"
+      stage,
+      code: error?.code || null,
+      message: error?.message || "Unknown error",
+      details: error?.details || null,
+      hint: error?.hint || null
     });
     document.body.dataset.paymentLogReady = "true";
-    showError("Kunne ikke laste betalingsoversikten. Kontroller tilgangen din og prøv igjen.");
+    const safeCode = /^[A-Z0-9_]{2,32}$/.test(error?.code || "") ? ` (${error.code})` : "";
+    showError(`Kunne ikke laste betalingsoversikten – feil i trinnet: ${stage}${safeCode}. Kontroller tilgangen og prøv igjen.`);
   }
 }
 
