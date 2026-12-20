@@ -1783,3 +1783,12 @@ html[data-theme="dark"] .teacher-app-shell .topbar .teacher-theme-sun{opacity:1;
     overflow:visible!important;
   }
 }
+
+/* Directional link marks are redundant on touch layouts; the whole card/button remains clickable. */
+@media(max-width:720px){
+  .teacher-dashboard-overview-layout .teacher-link-arrow,
+  .teacher-students-panel .teacher-link-arrow,
+  .teacher-plan-manage-link .teacher-link-arrow{
+    display:none;
+  }
+}

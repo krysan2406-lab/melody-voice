@@ -227,7 +227,7 @@ function renderTeacherCalendar(host, lessons, students, timezone, state) {
       return `<a class="teacher-calendar-lesson" href="${href}">
         <time>${escapeHtml(start)}</time><span class="teacher-calendar-lesson-dot ${lesson.subject==="piano"?"is-piano":""}"></span>
         <span class="teacher-calendar-lesson-copy"><strong>${escapeHtml(nameOf(student))}</strong><small>${subject} · ${escapeHtml(lesson.topic||"Undervisningstime")}</small></span>
-        <span class="teacher-calendar-lesson-duration">${escapeHtml(start)}–${escapeHtml(end)} ↗</span>
+        <span class="teacher-calendar-lesson-duration">${escapeHtml(start)}–${escapeHtml(end)} <span class="teacher-link-arrow" aria-hidden="true">↗</span></span>
       </a>`;
     }).join("");
   }

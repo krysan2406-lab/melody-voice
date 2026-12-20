@@ -619,3 +619,15 @@ test('student messages show the active teacher profile avatar and remove the red
   assert.ok(migration.includes('revoke all on function public.get_student_teacher_avatar_path(uuid) from public'));
   assert.ok(migration.includes('grant execute on function public.get_student_teacher_avatar_path(uuid) to authenticated'));
 });
+
+test('teacher dashboard hides decorative navigation arrows on mobile only', () => {
+  const page = readFileSync(new URL('../classroom/teacher-dashboard.html', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../classroom/assets/js/teacher-dashboard-live.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../classroom/assets/css/teacher-dashboard.css', import.meta.url), 'utf8');
+
+  assert.ok(page.includes('Administrer elever <span class="teacher-link-arrow" aria-hidden="true">↗</span>'));
+  assert.ok(page.includes('class="teacher-link-arrow" aria-hidden="true">↗</span></a>'));
+  assert.ok(script.includes('<span class="teacher-link-arrow" aria-hidden="true">↗</span>'));
+  assert.match(css, /@media\s*\(max-width:\s*720px\)[\s\S]*?\.teacher-link-arrow\s*\{\s*display:\s*none/);
+  assert.ok(css.includes('.teacher-students-panel .teacher-link-arrow'));
+});
