@@ -42,11 +42,11 @@ test("finalized but unsettled sessions immediately contribute their verified sho
  assert.equal(fairTimeBalances([pending]).get("a|voice"),990000);
 });
 
-test("package-backed unused time is not duplicated in the separate Fair Time credit bank",()=>{
- const balances=fairTimeBalances([
-  {student_profile_id:"a",subject:"voice",package_id:"package-1",state:"settled",credit_ms:990000,compensated_ms:0},
-  {student_profile_id:"a",subject:"voice",package_id:null,state:"settled",credit_ms:300000,compensated_ms:0}
- ]);
- assert.equal(balances.get("a|voice"),300000);
- assert.equal(fairTimeOutstandingMs({package_id:"package-1",state:"settled",credit_ms:990000}),0);
+test("package-backed make-up debt is included in Fair Time owed balances",()=>{
+ const packageDebt={student_profile_id:"a",subject:"voice",package_id:"package-1",state:"settled",credit_ms:990000,compensated_ms:0};
+ const legacyDebt={student_profile_id:"a",subject:"voice",package_id:null,state:"settled",credit_ms:300000,compensated_ms:0};
+ const balances=fairTimeBalances([packageDebt,legacyDebt]);
+ assert.equal(balances.get("a|voice"),1290000);
+ assert.equal(fairTimeOutstandingMs(packageDebt),990000);
+ assert.equal(fairTimeOutstandingMs({...packageDebt,compensated_ms:240000}),750000);
 });
