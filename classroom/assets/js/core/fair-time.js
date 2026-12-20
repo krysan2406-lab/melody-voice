@@ -45,9 +45,6 @@ export function fairTimeCompletedCounts(records, studentIds){
   return counts;
 }
 export function fairTimeOutstandingMs(record){
-  // Package-backed lesson time is accounted for only in the package balance,
-  // never in the separate Fair Time credit bank, even after settlement.
-  if(record?.package_id)return 0;
   // Settled non-package lessons can carry make-up debt in credit_ms.
   if(record?.state==="settled"){
     return Math.max(0,Number(record.credit_ms||0)-Number(record.compensated_ms||0));
@@ -62,8 +59,6 @@ export function fairTimeOutstandingMs(record){
 export function fairTimeBalances(records){
   const result=new Map();
   for(const r of records||[]){
-    // Package sessions now carry unused time in their package balance, not a second Fair Time credit.
-    if(r.package_id)continue;
     // Settled compensation rows may be negative and must offset prior credit.
     const delta=r.state==="settled"
       ? Number(r.credit_ms||0)-Number(r.compensated_ms||0)
