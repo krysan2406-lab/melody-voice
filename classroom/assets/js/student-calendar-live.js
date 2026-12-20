@@ -538,9 +538,9 @@ const refreshStudentData = createQueuedRefresh(async () => {
 });
 
 function subscribeStudentUpdates() {
-  if (!state.student || state.realtimeChannelss.length) return;
+  if (!state.student || state.realtimeChannels.length) return;
   const refresh = () => refreshStudentData().catch((error) => console.error("Student sync failed", { message: error?.message || "Unknown error" }));
-  state.realtimeChannelss = createStudentCalendarRealtimeChannels(supabase, {
+  state.realtimeChannels = createStudentCalendarRealtimeChannels(supabase, {
     studentId: state.student.id,
     studioId: state.studioId,
     onRefresh: refresh,
