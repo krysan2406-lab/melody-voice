@@ -7,7 +7,10 @@ test("only settled balances count, and compensation stays with student and subje
  assert.equal(balances.get("a|voice"),900000);
  assert.equal(balances.get("b|voice"),600000);
  assert.equal(balances.get("a|piano"),300000);
- assert.equal(fairTimeMinutes(905000),"15:05");
+ assert.equal(fairTimeMinutes(905000),"15");
+ assert.equal(fairTimeMinutes(59000),"0");
+ assert.equal(fairTimeMinutes(119000),"1");
+ assert.equal(fairTimeMinutes(989000),"16");
 });
 test("heartbeat never sends client duration, rejoins after pause, and leaves",async()=>{
  const calls=[];let tick;const client={rpc:async(name,args)=>{calls.push([name,args]);return {data:{both_active:true,actual_ms:1000,planned_ms:2700000}};}};
