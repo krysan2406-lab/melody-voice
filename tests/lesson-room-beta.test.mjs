@@ -51,3 +51,14 @@ test("lesson piano initialization uses the mapped pitch label and has no stale o
   assert.ok(build.includes("label.textContent = pitch;"));
   assert.equal(build.includes('label.textContent = `C${octave}`;'),false);
 });
+
+test("piano black keys use actual rendered white and black key widths, not unresolved clamp variables",()=>{
+  const tools=readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js",import.meta.url),"utf8");
+  const start=tools.indexOf("const layoutBlackKeys = () =>");
+  assert.notEqual(start,-1);
+  const end=tools.indexOf("\n  };",start)+5;
+  const layout=tools.slice(start,end);
+  assert.match(layout,/whiteNotes\[0\]\?\.button\.getBoundingClientRect\(\)\.width/);
+  assert.match(layout,/blackNotes\[0\]\?\.getBoundingClientRect\(\)\.width/);
+  assert.doesNotMatch(layout,/getComputedStyle\(viewport\)\.getPropertyValue/);
+});
