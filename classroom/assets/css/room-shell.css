@@ -153,6 +153,42 @@
 #lesson-workspace-frame[data-room-shell="compact"] #lesson-tools-toolbar .room-device-popover .native-device-picker select{
   width:100%!important;max-width:none!important;min-width:0!important;height:34px!important;font-size:12px!important;
 }
+
+#lesson-workspace-frame[data-room-shell="compact"] .room-audio-settings{position:relative;flex:0 0 auto}
+#lesson-workspace-frame[data-room-shell="compact"] .room-audio-settings summary{
+  list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;
+  height:36px;padding:0 9px;border:1px solid var(--room-line);border-radius:5px;
+  color:#dbcebc;cursor:pointer;font:600 10px Manrope,sans-serif;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-audio-settings summary::-webkit-details-marker{display:none}
+#lesson-workspace-frame[data-room-shell="compact"] .room-audio-settings summary svg{
+  width:17px;height:17px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-audio-settings[open] summary{background:rgba(197,170,132,.15)}
+#lesson-workspace-frame[data-room-shell="compact"] .room-audio-popover{
+  position:absolute;right:0;bottom:calc(100% + 8px);z-index:31;
+  width:min(290px,82vw);padding:13px;display:grid;gap:13px;
+  background:#2d2924;border:1px solid #63543f;border-radius:8px;
+  box-shadow:0 8px 28px #0005;white-space:normal;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-audio-settings:not([open]) .room-audio-popover{display:none!important}
+#lesson-workspace-frame[data-room-shell="compact"] .room-audio-popover>strong{
+  color:#eadcc8;font:600 12px Manrope,sans-serif;letter-spacing:.02em;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-volume-control{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 10px;
+  min-width:0;color:#e1d4c2;font:600 11px Manrope,sans-serif;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-volume-control output{
+  color:#c6a77e;font-variant-numeric:tabular-nums;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-volume-control input{
+  grid-column:1/-1;width:100%;height:20px;margin:0;accent-color:#b99a70;cursor:pointer;
+}
+#lesson-workspace-frame[data-room-shell="compact"] .room-volume-control small{
+  grid-column:1/-1;color:#b7aa98;font:400 9px/1.4 Manrope,sans-serif;
+}
+
 #lesson-workspace-frame[data-room-shell="compact"] #workspace-layout-menu{padding:7px;gap:5px;margin:0 5px 4px}
 #lesson-workspace-frame[data-room-shell="compact"] #workspace-layout-menu .workspace-layout-option{min-height:45px}
 @media(max-width:760px){
