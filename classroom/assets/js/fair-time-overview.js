@@ -21,17 +21,7 @@ function render(){
  const name=id=>profiles.get(id)||"";
  const subject=s=>s==="piano"?t(17):t(16);
  const h=el("div",null,"fair-heading");h.append(el("h2",t(0)));const refresh=el("button",t(18),"fair-button");refresh.type="button";refresh.onclick=()=>load();h.append(refresh);
- const balances=fairTimeBalances(records);
- // Keep package make-up debt visible without mixing it into the separate
- // legacy Fair Time bank or the purchased package balance.
- const displayedBalances=new Map(balances);
- for(const r of records){
-  if(!r.package_id)continue;
-  const owed=fairTimeOutstandingMs(r);
-  if(owed<=0)continue;
-  const key=r.student_profile_id+"|"+r.subject;
-  displayedBalances.set(key,(displayedBalances.get(key)||0)+owed);
- }
+ const displayedBalances=fairTimeBalances(records);
  const sum=[...displayedBalances.values()].reduce((a,b)=>a+Math.max(0,b),0);
  const hero=el("div",null,"fair-balance");hero.append(el("span",t(1)),el("strong",fmt(sum)));
  const list=el("div",null,"fair-balances");
