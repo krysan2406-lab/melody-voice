@@ -569,7 +569,8 @@ test('student message preview uses the warm bronze palette in dark mode', () => 
 test('student overview metric cards navigate to the relevant classroom sections', () => {
   const page = readFileSync(new URL('../classroom/dashboard.html', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../classroom/assets/css/student-dashboard-refinement.css', import.meta.url), 'utf8');
-  const cardLinks = [...page.matchAll(/<a\\b(?=[^>]*\\bclass="[^"]*\\bstudent-stat-card-link\\b")[^>]*>/g)].map(match => match[0]);
+  const cardMarker = '<a class="stat-card student-empty-metric student-stat-card-link"';
+  const cardLinks = page.split(cardMarker).slice(1).map(fragment => cardMarker + fragment.split('>')[0] + '>');
 
   assert.equal(cardLinks.length, 4, 'all four student overview metrics must be links');
   assert.ok(cardLinks[0].includes('href="./student-calendar.html#studentCalendarGrid"'));
