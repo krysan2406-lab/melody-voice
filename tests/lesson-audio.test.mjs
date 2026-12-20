@@ -5,7 +5,9 @@ import {
   LESSON_AUDIO_MIX,
   createLessonMicrophoneConstraints,
   setMusicContentHint,
-  clampRoomVolume
+  clampRoomVolume,
+  readLessonAudioPreferences,
+  writeLessonAudioPreferences
 } from "../classroom/assets/js/core/lesson-audio.js";
 
 test("lesson microphone capture uses music-friendly processing and preserves selected device", () => {
@@ -88,4 +90,39 @@ test("lesson audio controls are translated in all supported UI languages", () =>
   for (const languageKey of ["no", "uk", "ru", "en"]) {
     assert.match(language, new RegExp(`Object\\.assign\\(dictionaries\\.${languageKey}`));
   }
+});
+
+test("audio preferences are isolated by authenticated account and safely persisted locally", () => {
+  const values = new Map();
+  const storage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, value)
+  };
+  const teacher = { microphone: 0.8, piano: 0.35, remote: 0.7 };
+  const student = { microphone: 0.55, piano: 0.9, remote: 0.4 };
+  assert.equal(writeLessonAudioPreferences(storage, "teacher-user", teacher), true);
+  assert.equal(writeLessonAudioPreferences(storage, "student-user", student), true);
+  assert.deepEqual(readLessonAudioPreferences(storage, "teacher-user"), teacher);
+  assert.deepEqual(readLessonAudioPreferences(storage, "student-user"), student);
+  assert.notDeepEqual(readLessonAudioPreferences(storage, "teacher-user"), readLessonAudioPreferences(storage, "student-user"));
+});
+
+test("piano monitor volume is separate from outgoing piano send gain", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  assert.match(room, /pianoOutput\.connect\(pianoSendGain\)/);
+  assert.match(room, /pianoSendGain\.connect\(mixDestination\)/);
+  assert.match(room, /pianoOutput\.connect\(pianoMonitorGain\)/);
+  assert.match(room, /pianoMonitorGain\.connect\(context\.destination\)/);
+  assert.match(room, /setRoomGain\(state\.pianoMonitorGain, value\)/);
+  assert.doesNotMatch(room, /setRoomGain\(state\.pianoOutput, value\)/);
+});
+
+test("room volume controls bind after this participant joins and loads account-local settings", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  const joinIndex = room.indexOf('conference.on(events.CONFERENCE_JOINED');
+  const bindIndex = room.indexOf('unbindRoomAudioControls = bindRoomAudioControls()', joinIndex);
+  assert.ok(joinIndex >= 0 && bindIndex > joinIndex);
+  assert.doesNotMatch(room, /const unbindRoomAudioControls = bindRoomAudioControls\(\)/);
+  assert.match(room, /state\.userId = sessionData\.session\.user\.id/);
+  assert.match(room, /restoreRoomAudioPreferences\(state\.userId\)/);
 });
