@@ -513,6 +513,7 @@ begin
     ('realtime|public.lesson_package_ledger'),
     ('realtime|public.lesson_packages'),
     ('realtime|public.lessons'),
+    ('realtime|public.lesson_time_records'),
     ('realtime|public.student_material_reads'),
     ('realtime|public.student_notifications'),
     ('table|private.classroom_message_email_outbox|rls=true'),
