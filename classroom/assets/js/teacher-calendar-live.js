@@ -1,5 +1,5 @@
 import { escapeHtml } from "./core/security.js";
-import { fairTimeBalances, fairTimeMinutes } from "./core/fair-time.js?v=20261219-package-time2";
+import { fairTimeBalances, fairTimeMinutes } from "./core/fair-time.js?v=20261220-minute-only1";
 import { readPages, readInBatches } from "./core/query-pages.js";
 import { calculatePackageTimeBalances, formatPackageTime } from "./core/package-time.js?v=20261219-package-time2";
 const translateCalendar = (source) => window.classroomTranslateText?.(source) || source;
