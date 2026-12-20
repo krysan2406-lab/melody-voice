@@ -74,3 +74,18 @@ test("lesson room exposes independent controls for microphone, piano, and remote
   assert.match(room, /applyRemoteAudioVolume\(\)/);
   assert.match(room, /audio\.volume = clampRoomVolume\(state\.remoteAudioVolume, 1\)/);
 });
+
+test("lesson audio controls are translated in all supported UI languages", () => {
+  const language = readFileSync(new URL("../classroom/assets/js/language.js", import.meta.url), "utf8");
+  for (const phrase of [
+    "Volum i undervisningsrommet",
+    "Din mikrofon",
+    "Lyd fra den andre deltakeren",
+    "Juster pianolyden som sendes til den andre deltakeren."
+  ]) {
+    assert.ok(language.includes(phrase), `Missing source phrase: ${phrase}`);
+  }
+  for (const languageKey of ["no", "uk", "ru", "en"]) {
+    assert.match(language, new RegExp(`Object\\.assign\\(dictionaries\\.${languageKey}`));
+  }
+});
