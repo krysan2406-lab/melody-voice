@@ -35,3 +35,39 @@ The earlier divergence in `20261208120248` also remains traceable to its archive
 Do not replay the two repaired migrations against this database. Do not use `db reset`, `db push`, or `migration repair` to rewrite this history again without a new comparison. Future schema changes should be added as new timestamped migrations on `classroom-dev`; preserve the immutable historical snapshots.
 
 No production database or GitHub `main` branch was changed.
+
+
+## Reconciliation — 2026-12-20
+
+Scope remains limited to GitHub `classroom-dev` and Supabase project `ljnxozzpbbrtwhthjsdi` (`melody-voice-classroom-dev`).
+
+### Migration history alignment
+
+The repository and hosted database both had 72 migration rows/files, but nine version prefixes differed. The active migration filenames have now been aligned to the hosted migration versions:
+
+| Previous repository version | Hosted / canonical version |
+| --- | --- |
+| `20261219140000_fair_time_server_timestamp` | `20261219132844_fair_time_server_timestamp` |
+| `20261219153000_fair_time_finalization` | `20261219133316_fair_time_finalization` |
+| `20261219170000_minute_based_package_balances` | `20261219140157_minute_based_package_balances` |
+| `20261219180000_handle_package_time_overrun` | `20261219140854_handle_package_time_overrun` |
+| `20261219181000_fix_generated_package_validation` | `20261219140954_fix_generated_package_validation` |
+| `20261219142000_enforce_package_total_ms_not_null` | `20261219141641_enforce_package_total_ms_not_null` |
+| `20261219190000_package_makeup_and_teacher_bonus_rules` | `20261219170929_package_makeup_and_teacher_bonus_rules` |
+| `20261220102000_add_missing_payment_scope_fk_indexes` | `20261220101938_add_missing_payment_scope_fk_indexes` |
+
+The already-applied `20261219171038_publish_lesson_time_records_realtime` file was moved from the repository-root `migrations/` directory into `supabase/migrations/`, where Supabase CLI discovers active migrations.
+
+The untracked local follow-up `20261219182000_enforce_package_total_ms_not_null_after_column_creation` was archived under `supabase/migration-archive/superseded/`. After restoring the original migration order, the canonical `20261219141641` migration runs after `minute_based_package_balances` introduces `total_ms`; a second enforcement migration is unnecessary. The hosted column was checked and is `bigint NOT NULL`.
+
+The hosted SQL for `20261219133316` is preserved verbatim at `supabase/migration-audit/applied/20261219133316_fair_time_finalization.sql`. The current branch version is functionally equivalent; the differences are comments and formatting. The hosted function was checked directly and includes the guard `seen_count = 2 AND active_count = 0` before setting `finalized_at`.
+
+An idempotent forward reconciliation migration, `20261220171356_fair_time_finalization_presence_guard`, was applied. It reasserts the current function definitions and grants, performs no data rewrite, and is recorded in the hosted ledger. The original logic was already present; this entry is retained as an explicit history marker rather than presented as a behavior change.
+
+After this forward entry, the hosted ledger contains 73 migrations. The repository's active migration directory is being brought to the same 73 versions. No reset, blind `db push`, or destructive DDL was used.
+
+### Realtime publication
+
+The database publication `supabase_realtime` includes `lesson_time_records`, `lessons`, `lesson_packages`, and `lesson_package_ledger`. This verifies publication configuration only; an authenticated teacher/student live-session test is still required after the frontend deployment.
+
+No production Supabase project or GitHub `main` branch was changed.
