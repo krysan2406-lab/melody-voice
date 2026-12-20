@@ -5057,7 +5057,7 @@
     "Din mikrofon": "Din mikrofon",
     "Hvor høyt den andre deltakeren hører stemmen din.": "Hvor høyt den andre deltakeren hører stemmen din.",
     "Piano": "Piano",
-    "Juster pianolyden som sendes til den andre deltakeren.": "Juster pianolyden som sendes til den andre deltakeren.",
+    "Juster hvor høyt du hører ditt eget piano.": "Juster hvor høyt du hører ditt eget piano.",
     "Lyd fra den andre deltakeren": "Lyd fra den andre deltakeren",
     "Juster hvor høyt du hører den andre deltakeren.": "Juster hvor høyt du hører den andre deltakeren.",
     "Sendestyrke for din mikrofon": "Sendestyrke for din mikrofon",
@@ -5070,7 +5070,7 @@
     "Din mikrofon": "Мій мікрофон",
     "Hvor høyt den andre deltakeren hører stemmen din.": "Наскільки гучно інший учасник чує твій голос.",
     "Piano": "Піаніно",
-    "Juster pianolyden som sendes til den andre deltakeren.": "Налаштуй гучність піаніно, яке чує інший учасник.",
+    "Juster hvor høyt du hører ditt eget piano.": "Налаштуй гучність піаніно, яке чує інший учасник.",
     "Lyd fra den andre deltakeren": "Гучність співрозмовника",
     "Juster hvor høyt du hører den andre deltakeren.": "Налаштуй гучність звуку, який ти отримуєш від іншого учасника.",
     "Sendestyrke for din mikrofon": "Рівень передачі мікрофона",
@@ -5083,7 +5083,7 @@
     "Din mikrofon": "Мой микрофон",
     "Hvor høyt den andre deltakeren hører stemmen din.": "Насколько громко другой участник слышит твой голос.",
     "Piano": "Пианино",
-    "Juster pianolyden som sendes til den andre deltakeren.": "Настрой громкость пианино, которое слышит другой участник.",
+    "Juster hvor høyt du hører ditt eget piano.": "Настрой громкость пианино, которое слышит другой участник.",
     "Lyd fra den andre deltakeren": "Громкость собеседника",
     "Juster hvor høyt du hører den andre deltakeren.": "Настрой громкость звука, который ты получаешь от другого участника.",
     "Sendestyrke for din mikrofon": "Уровень передачи микрофона",
@@ -5096,12 +5096,30 @@
     "Din mikrofon": "Your microphone",
     "Hvor høyt den andre deltakeren hører stemmen din.": "How loudly the other participant hears your voice.",
     "Piano": "Piano",
-    "Juster pianolyden som sendes til den andre deltakeren.": "Adjust the piano level sent to the other participant.",
+    "Juster hvor høyt du hører ditt eget piano.": "Adjust the piano level sent to the other participant.",
     "Lyd fra den andre deltakeren": "Other participant's audio",
     "Juster hvor høyt du hører den andre deltakeren.": "Adjust how loudly you hear the other participant.",
     "Sendestyrke for din mikrofon": "Microphone send level",
     "Volum for piano": "Piano volume",
     "Volum på mottatt lyd": "Received audio volume"
+  });
+
+
+  Object.assign(dictionaries.no, {
+    "Mitt piano": "Mitt piano",
+    "Juster hvor høyt du hører ditt eget piano.": "Juster hvor høyt du hører ditt eget piano."
+  });
+  Object.assign(dictionaries.uk, {
+    "Mitt piano": "Моє піаніно",
+    "Juster hvor høyt du hører ditt eget piano.": "Налаштуй гучність власного піаніно, яке чуєш у себе."
+  });
+  Object.assign(dictionaries.ru, {
+    "Mitt piano": "Моё пианино",
+    "Juster hvor høyt du hører ditt eget piano.": "Настрой громкость собственного пианино, которое слышишь у себя."
+  });
+  Object.assign(dictionaries.en, {
+    "Mitt piano": "My piano",
+    "Juster hvor høyt du hører ditt eget piano.": "Adjust how loudly you hear your own piano."
   });
 
   applyLanguage(readLanguage(), false);
