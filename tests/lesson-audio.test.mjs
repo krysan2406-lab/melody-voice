@@ -47,7 +47,7 @@ test("lesson room uses music-friendly capture for initial and replacement microp
   assert.match(room, /createLessonMicrophoneConstraints\(deviceId\)/);
   assert.match(room, /getAudioTracks\(\)\.forEach\(setMusicContentHint\)/);
   assert.match(room, /pianoOutput\.gain\.value = LESSON_AUDIO_MIX\.piano/);
-  assert.match(room, /microphoneGain\.gain\.setTargetAtTime\(LESSON_AUDIO_MIX\.microphone/);
+  assert.match(room, /setRoomGain\(state\.microphoneGain, state\.microphoneVolume\)/);
   assert.match(room, /mixedStream\.getAudioTracks\(\)\.forEach\(setMusicContentHint\)/);
   assert.doesNotMatch(room, /echoCancellation:\s*true/);
   assert.doesNotMatch(room, /noiseSuppression:\s*true/);
