@@ -44,8 +44,18 @@ Deno.serve(async (req: Request) => {
     livemode: Boolean(event.livemode),
     processing_status: "processing",
   });
-  if (inboxError?.code === "23505") return Response.json({ received: true, duplicate: true });
-  if (inboxError) {
+  if (inboxError?.code === "23505") {
+    const { data: existing, error: readError } = await admin.from("payment_webhook_events")
+      .select("processing_status").eq("event_id", event.id).maybeSingle();
+    if (readError) return new Response("Webhook persistence failed", { status: 500 });
+    if (existing?.processing_status === "processed" || existing?.processing_status === "ignored") {
+      return Response.json({ received: true, duplicate: true });
+    }
+    const { error: retryError } = await admin.from("payment_webhook_events")
+      .update({ processing_status: "processing", attempt_count: 1, last_error: null })
+      .eq("event_id", event.id);
+    if (retryError) return new Response("Webhook retry could not be recorded", { status: 500 });
+  } else if (inboxError) {
     console.error("Could not record Stripe webhook event", { code: inboxError.code });
     return new Response("Webhook persistence failed", { status: 500 });
   }
