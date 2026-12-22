@@ -5738,6 +5738,40 @@
   "Oppgrader / bytt plan ↗": "Upgrade / change plan ↗"
 });
 
+  // Subscription pricing is presented in NOK across all supported languages.
+
+  Object.assign(dictionaries.no, {
+  "119 kr": "119 kr",
+  "179 kr": "179 kr",
+  "349 kr": "349 kr",
+  "Er prisene oppgitt per måned?": "Er prisene oppgitt per måned?",
+  "Ja, alle priser er oppgitt i norske kroner (NOK) per måned.": "Ja, alle priser er oppgitt i norske kroner (NOK) per måned."
+});
+
+  Object.assign(dictionaries.uk, {
+  "119 kr": "119 kr",
+  "179 kr": "179 kr",
+  "349 kr": "349 kr",
+  "Er prisene oppgitt per måned?": "Чи вказані ціни за місяць?",
+  "Ja, alle priser er oppgitt i norske kroner (NOK) per måned.": "Так, усі ціни вказані в норвезьких кронах (NOK) за місяць."
+});
+
+  Object.assign(dictionaries.ru, {
+  "119 kr": "119 NOK",
+  "179 kr": "179 NOK",
+  "349 kr": "349 NOK",
+  "Er prisene oppgitt per måned?": "Указаны ли цены за месяц?",
+  "Ja, alle priser er oppgitt i norske kroner (NOK) per måned.": "Да, все цены указаны в норвежских кронах (NOK) за месяц."
+});
+
+  Object.assign(dictionaries.en, {
+  "119 kr": "119 NOK",
+  "179 kr": "179 NOK",
+  "349 kr": "349 NOK",
+  "Er prisene oppgitt per måned?": "Are the prices shown per month?",
+  "Ja, alle priser er oppgitt i norske kroner (NOK) per måned.": "Yes, all prices are listed in Norwegian kroner (NOK) per month."
+});
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
