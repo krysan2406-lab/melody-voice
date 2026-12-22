@@ -5136,99 +5136,77 @@
     "Juster hvor høyt du hører ditt eget piano.": "Adjust how loudly you hear your own piano."
   });
 
-  const subscriptionCopy = {
-    "Velg en plan når prøveperioden er avsluttet.": {
-      no: "Velg en plan når prøveperioden er avsluttet.",
-      uk: "Оберіть тариф після завершення пробного періоду.",
-      ru: "Выберите тариф после окончания пробного периода.",
-      en: "Choose a plan after your trial ends."
-    },
-    "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.": {
-      no: "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.",
-      uk: "Пробний період триває 7 днів. Банківська картка не потрібна.",
-      ru: "Пробный период длится 7 дней. Банковская карта не требуется.",
-      en: "The trial lasts 7 days. No payment card is required."
-    },
-    "Opptil 3 aktive elever": {
-      no: "Opptil 3 aktive elever", uk: "До 3 активних учнів", ru: "До 3 активных учеников", en: "Up to 3 active students"
-    },
-    "Opptil 6 aktive elever": {
-      no: "Opptil 6 aktive elever", uk: "До 6 активних учнів", ru: "До 6 активных учеников", en: "Up to 6 active students"
-    },
-    "Opptil 15 aktive elever": {
-      no: "Opptil 15 aktive elever", uk: "До 15 активних учнів", ru: "До 15 активных учеников", en: "Up to 15 active students"
-    },
-    "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.": {
-      no: "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.",
-      uk: "Після пробного періоду тариф не активується автоматично. Ви самі обираєте платний план і підтверджуєте оплату.",
-      ru: "После пробного периода тариф не активируется автоматически. Вы сами выбираете платный план и подтверждаете оплату.",
-      en: "Your trial will not convert automatically. You choose a paid plan and confirm the payment yourself."
-    },
-    "DIN ABONNEMENTSSTATUS": {
-      no: "DIN ABONNEMENTSSTATUS", uk: "СТАН ПІДПИСКИ", ru: "СТАТУС ПОДПИСКИ", en: "YOUR SUBSCRIPTION STATUS"
-    },
-    "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.": {
-      no: "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.",
-      uk: "Зараз не потрібно додавати картку. Через 7 днів ви самі вирішите, чи оформлювати підписку. Автоматичного списання не буде.",
-      ru: "Сейчас не нужно добавлять карту. Через 7 дней вы сами решите, оформлять ли подписку. Автоматического списания не будет.",
-      en: "You do not need to add a card now. After 7 days, you decide whether to subscribe. Nothing is charged automatically."
-    },
-    "Fortsett til sikker betaling": {
-      no: "Fortsett til sikker betaling", uk: "Перейти до безпечної оплати", ru: "Перейти к безопасной оплате", en: "Continue to secure payment"
-    }
-  };
-  for (const [key, values] of Object.entries(subscriptionCopy)) {
-    for (const language of ["no", "uk", "ru", "en"]) dictionaries[language][key] = values[language];
-  }
+  Object.assign(dictionaries.no, {
+    "Velg en plan når prøveperioden er avsluttet.": "Velg en plan når prøveperioden er avsluttet.",
+    "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.": "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.",
+    "Opptil 3 aktive elever": "Opptil 3 aktive elever",
+    "Opptil 6 aktive elever": "Opptil 6 aktive elever",
+    "Opptil 15 aktive elever": "Opptil 15 aktive elever",
+    "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.": "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.",
+    "DIN ABONNEMENTSSTATUS": "DIN ABONNEMENTSSTATUS",
+    "Funksjonene som følger med planen du har valgt.": "Funksjonene som følger med planen du har valgt.",
+    "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.": "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.",
+    "Fortsett til sikker betaling": "Fortsett til sikker betaling",
+    "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.": "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.",
+    "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.": "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.",
+    "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.": "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.",
+    "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.": "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.",
+    "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere.": "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere."
+  });
 
-  const subscriptionExtraCopy = {
-    "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.": {
-      no: "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.",
-      uk: "Під час пробного періоду банківська картка не потрібна. Дані картки вводяться лише тоді, коли ви самі обираєте платний тариф у Stripe.",
-      ru: "Во время пробного периода банковская карта не нужна. Данные карты вводятся только тогда, когда вы сами выбираете платный тариф в Stripe.",
-      en: "You do not need a payment card during the trial. Card details are entered only when you choose a paid plan in Stripe."
-    },
-    "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.": {
-      no: "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.",
-      uk: "Платіжні квитанції та рахунки безпечно обробляються через Stripe після активації платного тарифу.",
-      ru: "Платёжные квитанции и счета безопасно обрабатываются через Stripe после активации платного тарифа.",
-      en: "Payment receipts and invoices are handled securely through Stripe after you activate a paid plan."
-    },
-    "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.": {
-      no: "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.",
-      uk: "Після пробного періоду ви самі вирішуєте, чи починати платну підписку. Автоматична оплата не запускається.",
-      ru: "После пробного периода вы сами решаете, начинать ли платную подписку. Автоматическая оплата не запускается.",
-      en: "After the trial, you decide whether to start a paid subscription. No payment starts automatically."
-    },
-    "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.": {
-      no: "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.",
-      uk: "Дані Classroom синхронізуються через Supabase. Статус підписки оновлюється зі Stripe через захищені серверні події.",
-      ru: "Данные Classroom синхронизируются через Supabase. Статус подписки обновляется из Stripe через защищённые серверные события.",
-      en: "Your Classroom data is synchronized through Supabase. Subscription status is updated from Stripe through secure server events."
-    }
-  };
-  for (const [key, values] of Object.entries(subscriptionExtraCopy)) {
-    for (const language of ["no", "uk", "ru", "en"]) dictionaries[language][key] = values[language];
-  }
+  Object.assign(dictionaries.uk, {
+    "Velg en plan når prøveperioden er avsluttet.": "Choose a plan after your trial ends.",
+    "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.": "The trial lasts 7 days. No payment card is required.",
+    "Opptil 3 aktive elever": "Up to 3 active students",
+    "Opptil 6 aktive elever": "Up to 6 active students",
+    "Opptil 15 aktive elever": "Up to 15 active students",
+    "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.": "Your trial will not convert automatically. You choose a paid plan and confirm the payment yourself.",
+    "DIN ABONNEMENTSSTATUS": "YOUR SUBSCRIPTION STATUS",
+    "Funksjonene som følger med planen du har valgt.": "Features included in the plan you selected.",
+    "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.": "You do not need to add a card now. After 7 days, you decide whether to subscribe. Nothing is charged automatically.",
+    "Fortsett til sikker betaling": "Continue to secure payment",
+    "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.": "You do not need a payment card during the trial. Card details are entered only when you choose a paid plan in Stripe.",
+    "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.": "Payment receipts and invoices are handled securely through Stripe after you activate a paid plan.",
+    "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.": "After the trial, you decide whether to start a paid subscription. No payment starts automatically.",
+    "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.": "Your Classroom data is synchronized through Supabase. Subscription status is updated from Stripe through secure server events.",
+    "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere.": "You start with a 7-day free trial without a card. When it ends, you decide whether to subscribe."
+  });
 
-  const subscriptionFinalCopy = {
-    "Funksjonene som følger med planen du har valgt.": {
-      no: "Funksjonene som følger med planen du har valgt.",
-      uk: "Функції, які входять до обраного тарифу.",
-      ru: "Функции, которые входят в выбранный тариф.",
-      en: "Features included in the plan you selected."
-    },
-    "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere.": {
-      no: "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere.",
-      uk: "Ви починаєте з 7-денного безкоштовного пробного періоду без картки. Після його завершення самі вирішуєте, чи оформлювати підписку.",
-      ru: "Вы начинаете с 7-дневного бесплатного пробного периода без карты. После его окончания сами решаете, оформлять ли подписку.",
-      en: "You start with a 7-day free trial without a card. When it ends, you decide whether to subscribe."
-    }
-  };
-  for (const [key, values] of Object.entries(subscriptionFinalCopy)) {
-    for (const language of ["no", "uk", "ru", "en"]) dictionaries[language][key] = values[language];
-  }
+  Object.assign(dictionaries.ru, {
+    "Velg en plan når prøveperioden er avsluttet.": "Оберіть тариф після завершення пробного періоду.",
+    "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.": "Пробний період триває 7 днів. Банківська картка не потрібна.",
+    "Opptil 3 aktive elever": "До 3 активних учнів",
+    "Opptil 6 aktive elever": "До 6 активних учнів",
+    "Opptil 15 aktive elever": "До 15 активних учнів",
+    "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.": "Після пробного періоду тариф не активується автоматично. Ви самі обираєте платний план і підтверджуєте оплату.",
+    "DIN ABONNEMENTSSTATUS": "СТАН ПІДПИСКИ",
+    "Funksjonene som følger med planen du har valgt.": "Функції, які входять до обраного тарифу.",
+    "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.": "Зараз не потрібно додавати картку. Через 7 днів ви самі вирішите, чи оформлювати підписку. Автоматичного списання не буде.",
+    "Fortsett til sikker betaling": "Перейти до безпечної оплати",
+    "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.": "Під час пробного періоду банківська картка не потрібна. Дані картки вводяться лише тоді, коли ви самі обираєте платний тариф у Stripe.",
+    "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.": "Платіжні квитанції та рахунки безпечно обробляються через Stripe після активації платного тарифу.",
+    "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.": "Після пробного періоду ви самі вирішуєте, чи починати платну підписку. Автоматична оплата не запускається.",
+    "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.": "Дані Classroom синхронізуються через Supabase. Статус підписки оновлюється зі Stripe через захищені серверні події.",
+    "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere.": "Ви починаєте з 7-денного безкоштовного пробного періоду без картки. Після його завершення самі вирішуєте, чи оформлювати підписку."
+  });
 
+  Object.assign(dictionaries.en, {
+    "Velg en plan når prøveperioden er avsluttet.": "Выберите тариф после окончания пробного периода.",
+    "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.": "Пробный период длится 7 дней. Банковская карта не требуется.",
+    "Opptil 3 aktive elever": "До 3 активных учеников",
+    "Opptil 6 aktive elever": "До 6 активных учеников",
+    "Opptil 15 aktive elever": "До 15 активных учеников",
+    "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.": "После пробного периода тариф не активируется автоматически. Вы сами выбираете платный план и подтверждаете оплату.",
+    "DIN ABONNEMENTSSTATUS": "СТАТУС ПОДПИСКИ",
+    "Funksjonene som følger med planen du har valgt.": "Функции, которые входят в выбранный тариф.",
+    "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.": "Сейчас не нужно добавлять карту. Через 7 дней вы сами решите, оформлять ли подписку. Автоматического списания не будет.",
+    "Fortsett til sikker betaling": "Перейти к безопасной оплате",
+    "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.": "Во время пробного периода банковская карта не нужна. Данные карты вводятся только тогда, когда вы сами выбираете платный тариф в Stripe.",
+    "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.": "Платёжные квитанции и счета безопасно обрабатываются через Stripe после активации платного тарифа.",
+    "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.": "После пробного периода вы сами решаете, начинать ли платную подписку. Автоматическая оплата не запускается.",
+    "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.": "Данные Classroom синхронизируются через Supabase. Статус подписки обновляется из Stripe через защищённые серверные события.",
+    "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere.": "Вы начинаете с 7-дневного бесплатного пробного периода без карты. После его окончания сами решаете, оформлять ли подписку."
+  });
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
