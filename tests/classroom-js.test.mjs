@@ -654,3 +654,20 @@ test('teacher student package balances translate dynamic labels and use the sele
   assert.ok(page.includes('language.js?v=20261222-package-balance-i18n1'));
   assert.ok(page.includes('student-roster.js?v=20261222-package-balance-i18n1'));
 });
+
+
+test('teacher student roster count is translated for singular, plural and filtered states', () => {
+  const roster = readFileSync(new URL('../classroom/assets/js/student-roster.js', import.meta.url), 'utf8');
+  const language = readFileSync(new URL('../classroom/assets/js/language.js', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../classroom/teacher-students.html', import.meta.url), 'utf8');
+  assert.ok(roster.includes('window.classroomTranslateText?.(countTemplate)'));
+  assert.ok(roster.includes('Viser {count} av {total} elever'));
+  assert.ok(language.includes('"Viser {count} elev": "Показано {count} учня"'));
+  assert.ok(language.includes('"Viser {count} elever": "Показано {count} учнів"'));
+  assert.ok(language.includes('"Viser {count} elev": "Показан {count} ученик"'));
+  assert.ok(language.includes('"Viser {count} elever": "Показано {count} учеников"'));
+  assert.ok(language.includes('"Viser {count} elev": "Showing {count} student"'));
+  assert.ok(language.includes('"Viser {count} elever": "Showing {count} students"'));
+  assert.ok(page.includes('student-roster.js?v=20261222-roster-count-i18n1'));
+  assert.ok(page.includes('language.js?v=20261222-roster-count-i18n1'));
+});

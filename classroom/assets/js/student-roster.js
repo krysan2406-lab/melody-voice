@@ -199,9 +199,10 @@ function render() {
   setMetric("oneLessonLeftCount", activePackageCount === null ? "—" : String(activePackageCount));
   setMetric("teacherActiveNavCount", String(activeStudents().length));
   if (countLabel) {
-    countLabel.textContent = query
-      ? `Viser ${filtered.length} av ${visible.length} elever`
-      : `Viser ${visible.length} ${visible.length === 1 ? "elev" : "elever"}`;
+    const countTemplate = query ? "Viser {count} av {total} elever" : (visible.length === 1 ? "Viser {count} elev" : "Viser {count} elever");
+    countLabel.textContent = (window.classroomTranslateText?.(countTemplate) || countTemplate)
+      .replace("{count}", String(filtered.length))
+      .replace("{total}", String(visible.length));
   }
   if (pageDescription) {
     pageDescription.textContent = rosterView === "archive" ? "Arkiverte elevkontoer. Historikk og betalinger er bevart." : "Aktive elevkontoer i studioet. Fag, pakker og timehistorikk vises når disse opplysningene er registrert.";

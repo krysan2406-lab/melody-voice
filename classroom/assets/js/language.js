@@ -4997,6 +4997,9 @@
     "Pianoundervisning": "Piano lessons"
   });
   Object.assign(dictionaries.uk, {
+    "Viser {count} elev": "Показано {count} учня",
+    "Viser {count} elever": "Показано {count} учнів",
+    "Viser {count} av {total} elever": "Показано {count} із {total} учнів",
     "Ukjent format": "Невідомий формат",
     "Overtrukket": "Перевитрачено",
     "Avlys": "Скасувати",
@@ -5010,6 +5013,9 @@
     "Vokalteknikk": "Вокальна техніка"
   });
   Object.assign(dictionaries.ru, {
+    "Viser {count} elev": "Показан {count} ученик",
+    "Viser {count} elever": "Показано {count} учеников",
+    "Viser {count} av {total} elever": "Показано {count} из {total} учеников",
     "Ukjent format": "Неизвестный формат",
     "Overtrukket": "Перерасходовано",
     "Avlys": "Отменить",
@@ -5023,6 +5029,9 @@
     "Vokalteknikk": "Вокальная техника"
   });
   Object.assign(dictionaries.en, {
+    "Viser {count} elev": "Showing {count} student",
+    "Viser {count} elever": "Showing {count} students",
+    "Viser {count} av {total} elever": "Showing {count} of {total} students",
     "Ukjent format": "Unknown format",
     "Overtrukket": "Overdrawn",
     "Avlys": "Cancel",
