@@ -13,6 +13,9 @@ import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinali
 const subscriptionPageSource = readFileSync(new URL('../classroom/teacher-subscription.html', import.meta.url), 'utf8');
 const subscriptionCheckoutSource = readFileSync(new URL('../supabase/functions/create-teacher-subscription-checkout/index.ts', import.meta.url), 'utf8');
 
+const subscriptionWebhookSource = readFileSync(new URL('../supabase/functions/stripe-teacher-subscription-webhook/index.ts', import.meta.url), 'utf8');
+const subscriptionCurrencyMigration = readFileSync(new URL('../supabase/migrations/20261222121500_add_teacher_subscription_currency.sql', import.meta.url), 'utf8');
+
 test('teacher subscription prices switch by interface language and Checkout currency', () => {
   for (const [nok, eurCents] of [[11900, 1117], [17900, 1680], [34900, 3276]]) {
     assert.ok(subscriptionCheckoutSource.includes(`nokAmount: ${nok}`), `missing NOK amount ${nok}`);
@@ -26,6 +29,11 @@ test('teacher subscription prices switch by interface language and Checkout curr
   assert.ok(subscriptionCheckoutSource.includes('"line_items[0][price_data][currency]": currency'));
   assert.ok(subscriptionCheckoutSource.includes('teacher-subscription-v2-${currency}-'));
   assert.ok(!subscriptionCheckoutSource.includes('"line_items[0][price_data][currency]": "usd"'));
+  assert.ok(subscriptionWebhookSource.includes('price?.currency'));
+  assert.ok(subscriptionWebhookSource.includes('update.currency = checkoutCurrency'));
+  assert.ok(subscriptionPageSource.includes('data.currency === "eur" ? "EUR" : data.currency === "nok" ? "NOK" : selectedCurrency()'));
+  assert.ok(subscriptionCurrencyMigration.includes("add column if not exists currency text"));
+  assert.ok(subscriptionCurrencyMigration.includes("currency in ('nok', 'eur')"));
   assert.ok(!subscriptionPageSource.includes('$7'));
   assert.ok(!subscriptionPageSource.includes('$15'));
   assert.ok(!subscriptionPageSource.includes('$29'));
