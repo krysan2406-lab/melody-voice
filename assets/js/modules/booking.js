@@ -62,6 +62,7 @@ const audienceItems = [...document.querySelectorAll('.audience-item')];
         nativeSelect.value = option.dataset.value;
         nativeSelect.dispatchEvent(new Event('change',{bubbles:true}));
         syncSelection();
+        trigger.removeAttribute('aria-invalid');
         closeMenu(true);
       });
       option.addEventListener('keydown', event => {
@@ -86,7 +87,10 @@ const audienceItems = [...document.querySelectorAll('.audience-item')];
     document.addEventListener('click', event => {
       if (!experienceSelect.contains(event.target) && !menu.hidden) closeMenu();
     });
-    nativeSelect.addEventListener('change',syncSelection);
+    nativeSelect.addEventListener('change', () => {
+      syncSelection();
+      trigger.removeAttribute('aria-invalid');
+    });
     syncSelection();
   }
   // Track hover only while the pointer is physically over the checkbox itself,
@@ -131,9 +135,26 @@ const audienceItems = [...document.querySelectorAll('.audience-item')];
         });
         if (!response.ok) throw new Error('Submission failed');
         bookingForm.reset();
+        if (experience) {
+          experience.selectedIndex = 0;
+          experience.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        $('#experienceSelect .elegant-select-trigger')?.removeAttribute('aria-invalid');
         status.textContent = t.formSuccess;
       } catch (error) {
-        status.textContent = t.formError;
+        status.replaceChildren(document.createTextNode(t.formError + ' '));
+        const values = [...new FormData(bookingForm).entries()]
+          .filter(([key, value]) => key !== '_gotcha' && key !== 'form-name' && String(value).trim())
+          .map(([key, value]) => `${key}: ${value}`);
+        const subject = 'Ny forespørsel om prøvetime – Melody Voice';
+        const body = values.join('\\n');
+        const mailto = new URL('mailto:melodyvoice.no@mail.com');
+        mailto.searchParams.set('subject', subject);
+        mailto.searchParams.set('body', body);
+        const fallback = document.createElement('a');
+        fallback.href = mailto.toString();
+        fallback.textContent = ({no:'Send forespørselen på e-post',uk:'Надіслати запит електронною поштою',ru:'Отправить запрос по электронной почте'})[lang] || 'Send forespørselen på e-post';
+        status.append(fallback);
       } finally {
         submit.disabled = false;
       }
