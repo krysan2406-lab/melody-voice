@@ -635,3 +635,22 @@ test('teacher dashboard hides decorative navigation arrows on mobile only', () =
   assert.match(css, /@media\s*\(max-width:\s*720px\)[\s\S]*?\.teacher-link-arrow\s*\{\s*display:\s*none/);
   assert.ok(css.includes('.teacher-students-panel .teacher-link-arrow'));
 });
+
+
+test('teacher student package balances translate dynamic labels and use the selected locale for minutes', () => {
+  const roster = readFileSync(new URL('../classroom/assets/js/student-roster.js', import.meta.url), 'utf8');
+  const language = readFileSync(new URL('../classroom/assets/js/language.js', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../classroom/teacher-students.html', import.meta.url), 'utf8');
+  const packageTime = readFileSync(new URL('../classroom/assets/js/core/package-time.js', import.meta.url), 'utf8');
+  assert.ok(roster.includes('window.classroomTranslateText?.(value)'));
+  assert.ok(roster.includes('translateRosterText("igjen")'));
+  assert.ok(roster.includes('translateRosterText("planlagt")'));
+  assert.ok(roster.includes('translateRosterText("Overtrukket")'));
+  assert.ok(roster.includes('formatPackageTime(milliseconds, window.classroomLocale?.())'));
+  assert.ok(language.includes('"planlagt": "planned"'));
+  assert.ok(language.includes('"planlagt": "заплановано"'));
+  assert.ok(language.includes('"planlagt": "запланировано"'));
+  assert.ok(packageTime.includes('language.startsWith("uk") ? "хв"'));
+  assert.ok(page.includes('language.js?v=20261222-package-balance-i18n1'));
+  assert.ok(page.includes('student-roster.js?v=20261222-package-balance-i18n1'));
+});

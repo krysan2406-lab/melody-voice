@@ -166,6 +166,8 @@ function render() {
     const completed = lessonSummary ? lessonSummary.counts.get(student.id) || 0 : "—";
     const next = lessonSummary?.next.get(student.id);
     const nextLabel = student.archived_at ? "—" : next ? new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", {timeZone: studioTimezone, dateStyle: "short", timeStyle: "short"}).format(new Date(next)) : lessonSummary ? "Ikke planlagt" : "—";
+    const translateRosterText = (value) => window.classroomTranslateText?.(value) || value;
+    const packageTime = (milliseconds) => formatPackageTime(milliseconds, window.classroomLocale?.());
     return `<tr>
       <td>
         <div class="student-identity">
@@ -174,7 +176,7 @@ function render() {
         </div>
       </td>
       <td><div class="student-subject-tags">${studentSubjectTags(student)}</div></td>
-      <td><div class="student-package-summary">${(packageSummary.get(student.id) || []).length ? (packageSummary.get(student.id) || []).map(pkg => `<span class="student-package-line"><strong>${pkg.subject === "piano" ? "Piano" : "Vokal"}</strong><small>${pkg.balance < 0 ? `Overtrukket ${escapeHtml(formatPackageTime(-pkg.balance))}` : `${escapeHtml(formatPackageTime(pkg.balance))} igjen`}${pkg.reserved ? ` · ${escapeHtml(formatPackageTime(pkg.reserved))} planlagt` : ""}</small></span>`).join("") : `<span class="student-duration">Ingen aktiv pakke</span>`}</div></td>
+      <td><div class="student-package-summary">${(packageSummary.get(student.id) || []).length ? (packageSummary.get(student.id) || []).map(pkg => `<span class="student-package-line"><strong>${pkg.subject === "piano" ? "Piano" : "Vokal"}</strong><small>${pkg.balance < 0 ? `${escapeHtml(translateRosterText("Overtrukket"))} ${escapeHtml(packageTime(-pkg.balance))}` : `${escapeHtml(packageTime(pkg.balance))} ${escapeHtml(translateRosterText("igjen"))}`}${pkg.reserved ? ` · ${escapeHtml(packageTime(pkg.reserved))} ${escapeHtml(translateRosterText("planlagt"))}` : ""}</small></span>`).join("") : `<span class="student-duration">Ingen aktiv pakke</span>`}</div></td>
       <td><span class="student-progress"><strong>${completed}</strong><small>Gjennomførte timer</small></span></td>
       <td class="student-next-lesson">${escapeHtml(nextLabel)}</td>
       <td>${student.archived_at ? `<span class="student-state archived">Arkivert</span><small class="student-roster-joined">${escapeHtml(new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO",{timeZone:studioTimezone,dateStyle:"medium"}).format(new Date(student.archived_at)))}</small>` : `<span class="student-state active">Aktiv elev</span><small class="student-roster-joined">Ble med ${escapeHtml(joined)}</small>`}</td>

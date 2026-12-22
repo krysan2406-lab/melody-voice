@@ -4983,6 +4983,7 @@
     "Pianoundervisning": "Уроки фортепиано"
   });
   Object.assign(dictionaries.en, {
+    "planlagt": "planned",
     "AKTIVE ELEVKONTOER": "ACTIVE STUDENT ACCOUNTS",
     "Aktive elevkontoer i": "Active student accounts in",
     "Fag, pakker og undervisning vises når disse opplysningene er registrert.": "Subjects, packages and lessons will appear here as the information is added.",
