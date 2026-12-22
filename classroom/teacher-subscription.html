@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261217-teachertheme1">
   <link rel="stylesheet" href="./assets/css/teacher-settings.css?v=57b55f87429c">
   <link rel="stylesheet" href="./assets/css/teacher-subscription.css?v=c61d71ddf9ba">
-  <script src="./assets/js/language.js?v=20261222-nok-pricing1" defer></script>
+  <script src="./assets/js/language.js?v=20261222-multi-currency1" defer></script>
   <script src="./assets/js/preferences.js?v=20261217-teachertheme1" defer></script>
 <link rel="stylesheet" href="./assets/css/account-menu.css?v=20261217-menu1">
 <script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
@@ -342,6 +342,8 @@ import { supabase } from "./assets/js/core/supabase-client.js";
   const checkoutState = new URLSearchParams(window.location.search).get("checkout");
   if (checkoutState === "success") setStatus("Betalingen er sendt til bekreftelse. Abonnementsstatus oppdateres automatisk når Stripe bekrefter betalingen.");
   if (checkoutState === "cancelled") setStatus("Betalingen ble avbrutt. Ingen betalt plan er aktivert.");
+  refreshPlanPrices();
+
   loadSubscription().catch((error) => {
     console.error("Could not initialize teacher subscription page", error);
     setStatus("Kunne ikke laste abonnementet. Oppdater siden og prøv igjen.");
