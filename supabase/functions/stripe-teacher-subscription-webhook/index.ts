@@ -68,6 +68,8 @@ Deno.serve(async (req: Request) => {
         const update: Record<string, unknown> = {};
         if (typeof object.customer === "string") update.stripe_customer_id = object.customer;
         if (typeof object.subscription === "string") update.stripe_subscription_id = object.subscription;
+        const checkoutCurrency = String(object.currency ?? object.metadata?.currency ?? "").toLowerCase();
+        if (checkoutCurrency === "nok" || checkoutCurrency === "eur") update.currency = checkoutCurrency;
         if (Object.keys(update).length) {
           const { error } = await admin.from("teacher_subscriptions").update(update).eq("studio_id", studioId);
           if (error) throw error;
@@ -82,9 +84,12 @@ Deno.serve(async (req: Request) => {
         throw new Error("Subscription metadata is incomplete");
       }
       const stripeStatus = allowedStatuses.has(object.status) ? object.status : "incomplete";
-      const priceId = object.items?.data?.[0]?.price?.id ?? null;
+      const price = object.items?.data?.[0]?.price ?? null;
+      const priceId = price?.id ?? null;
+      const billingCurrency = String(price?.currency ?? object.metadata?.currency ?? "").toLowerCase();
       const patch = {
         stripe_customer_id: typeof object.customer === "string" ? object.customer : null,
+        ...(billingCurrency === "nok" || billingCurrency === "eur" ? { currency: billingCurrency } : {}),
         stripe_subscription_id: object.id,
         stripe_price_id: priceId,
         plan_key: planKey,
