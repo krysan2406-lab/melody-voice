@@ -14,9 +14,9 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const plans = {
-  starter: { amount: 700, name: "Melody Voice Classroom — Starter" },
-  studio: { amount: 1500, name: "Melody Voice Classroom — Teacher Studio" },
-  pro: { amount: 2900, name: "Melody Voice Classroom — Studio Pro" },
+  starter: { amount: 11900, name: "Melody Voice Classroom — Starter" },
+  studio: { amount: 17900, name: "Melody Voice Classroom — Teacher Studio" },
+  pro: { amount: 34900, name: "Melody Voice Classroom — Studio Pro" },
 } as const;
 
 Deno.serve(async (req: Request) => {
@@ -115,7 +115,7 @@ Deno.serve(async (req: Request) => {
     success_url: `${allowedOrigin}/classroom/teacher-subscription.html?checkout=success`,
     cancel_url: `${allowedOrigin}/classroom/teacher-subscription.html?checkout=cancelled`,
     "line_items[0][quantity]": "1",
-    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][currency]": "nok",
     "line_items[0][price_data][unit_amount]": String(plan.amount),
     "line_items[0][price_data][recurring][interval]": "month",
     "line_items[0][price_data][product_data][name]": plan.name,
@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
     headers: {
       Authorization: `Bearer ${stripeSecret}`,
       "Content-Type": "application/x-www-form-urlencoded",
-      "Idempotency-Key": `teacher-subscription-${membership.studio_id}-${planKey}-${Math.floor(Date.now() / 60000)}`,
+      "Idempotency-Key": `teacher-subscription-nok-v1-${membership.studio_id}-${planKey}-${Math.floor(Date.now() / 60000)}`,
     },
     body: sessionBody,
   });
