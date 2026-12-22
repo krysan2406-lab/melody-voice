@@ -10,6 +10,22 @@ import { createStudentCalendarRealtimeChannels } from '../classroom/assets/js/st
 import { validateWorkspacePayload } from '../classroom/assets/js/core/workspace-realtime.js';
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer } from '../classroom/assets/js/core/fair-time.js';
 
+const subscriptionPageSource = readFileSync(new URL('../classroom/teacher-subscription.html', import.meta.url), 'utf8');
+const subscriptionCheckoutSource = readFileSync(new URL('../supabase/functions/create-teacher-subscription-checkout/index.ts', import.meta.url), 'utf8');
+
+test('teacher subscription plans display and charge the configured NOK monthly prices', () => {
+  for (const [price, amount] of [['119 kr', 11900], ['179 kr', 17900], ['349 kr', 34900]]) {
+    assert.ok(subscriptionPageSource.includes(`<strong>${price}</strong>`), `missing displayed plan price ${price}`);
+    assert.ok(subscriptionPageSource.includes(`price: "${price}"`), `missing dynamic plan price ${price}`);
+    assert.ok(subscriptionCheckoutSource.includes(`amount: ${amount}`), `missing Stripe amount ${amount}`);
+  }
+  assert.ok(subscriptionCheckoutSource.includes('"line_items[0][price_data][currency]": "nok"'));
+  assert.ok(subscriptionCheckoutSource.includes('teacher-subscription-nok-v1-'));
+  assert.ok(!subscriptionPageSource.includes('$7'));
+  assert.ok(!subscriptionPageSource.includes('$15'));
+  assert.ok(!subscriptionPageSource.includes('$29'));
+});
+
 const deferred = () => {
   let resolve, reject;
   const promise = new Promise((a,b) => { resolve=a; reject=b; });
