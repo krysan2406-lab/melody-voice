@@ -651,8 +651,8 @@ test('teacher student package balances translate dynamic labels and use the sele
   assert.ok(language.includes('"planlagt": "заплановано"'));
   assert.ok(language.includes('"planlagt": "запланировано"'));
   assert.ok(packageTime.includes('language.startsWith("uk") ? "хв"'));
-  assert.ok(page.includes('language.js?v=20261222-package-balance-i18n1'));
-  assert.ok(page.includes('student-roster.js?v=20261222-package-balance-i18n1'));
+  assert.ok(page.includes('language.js?v=20261222-roster-joined-i18n1'));
+  assert.ok(page.includes('student-roster.js?v=20261222-roster-joined-i18n1'));
 });
 
 
