@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261217-teachertheme1">
   <link rel="stylesheet" href="./assets/css/teacher-settings.css?v=57b55f87429c">
   <link rel="stylesheet" href="./assets/css/teacher-subscription.css?v=c61d71ddf9ba">
-  <script src="./assets/js/language.js?v=20261217-archive1" defer></script>
+  <script src="./assets/js/language.js?v=20261222-subscription-i18n1" defer></script>
   <script src="./assets/js/preferences.js?v=20261217-teachertheme1" defer></script>
 <link rel="stylesheet" href="./assets/css/account-menu.css?v=20261217-menu1">
 <script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
@@ -49,7 +49,7 @@
     <header class="topbar">
       <button class="mobile-menu" id="teacherMobileMenu" type="button" aria-label="Åpne meny" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
       <div class="topbar-context"><span class="context-overline">MELODY VOICE</span><span class="context-divider">/</span><span>ABONNEMENT</span></div>
-      <div class="topbar-actions"><button type="button" class="teacher-theme-toggle" data-classroom-theme-toggle aria-label="Mørkt tema" aria-pressed="false" title="Mørkt tema"><svg class="teacher-theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><svg class="teacher-theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button><div class="language-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button><button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button><button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button></div></div><div class="teacher-profile-menu account-menu" data-account-menu>
+      <div class="topbar-actions"><button type="button" class="teacher-theme-toggle" data-classroom-theme-toggle aria-label="Mørkt tema" aria-pressed="false" title="Mørkt tema"><svg class="teacher-theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9 13.35A9 9 0 0 1 10.65 3.1 9 9 0 1 0 20.9 13.35Z"/></svg><svg class="teacher-theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button><div class="languages"><button type="button" class="language-trigger" aria-label="Velg språk" aria-haspopup="true" aria-expanded="false">NO <span class="language-chevron" aria-hidden="true"></span></button><div class="language-menu" role="menu" hidden><button type="button" role="menuitem" data-lang="no" aria-current="true">Norsk</button><button type="button" role="menuitem" data-lang="uk" aria-current="false">Українська</button><button type="button" role="menuitem" data-lang="ru" aria-current="false">Русский</button><button type="button" role="menuitem" data-lang="en" aria-current="false">English</button></div></div><div class="teacher-profile-menu account-menu" data-account-menu>
   <button class="teacher-top-profile account-menu-trigger" type="button" aria-label="Profil og innstillinger" aria-haspopup="menu" aria-expanded="false" aria-controls="teacherProfileDropdown">
     <span class="teacher-top-avatar" data-teacher-avatar aria-hidden="true"></span><span class="teacher-top-copy account-menu-copy"><strong data-teacher-name>—</strong><span>Lærerkonto</span></span><span class="teacher-profile-chevron account-menu-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg></span>
   </button>
@@ -120,7 +120,18 @@ import { supabase } from "./assets/js/core/supabase-client.js";
   let canCheckout = false;
 
   const setStatus = (message) => { interestStatus.textContent = message; };
-  const formatDate = (value) => value ? new Intl.DateTimeFormat("nb-NO", { dateStyle: "long", timeZone: "Europe/Oslo" }).format(new Date(value)) : "—";
+  const setTrialStatus = (value) => {
+    interestStatus.replaceChildren();
+    const prefix = document.createElement("span");
+    prefix.textContent = "Du har full tilgang til prøveperioden frem til";
+    const date = document.createTextNode(" " + formatDate(value));
+    const suffix = document.createElement("span");
+    suffix.textContent = ". Du kan ikke bli belastet automatisk.";
+    interestStatus.append(prefix, date, suffix);
+  };
+  const formatDate = (value) => value
+    ? new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { dateStyle: "long", timeZone: "Europe/Oslo" }).format(new Date(value))
+    : "—";
 
   function renderPlan(key) {
     selectedPlan = key;
@@ -173,8 +184,15 @@ import { supabase } from "./assets/js/core/supabase-client.js";
         ? "<span>Abonnementsperiode til</span><strong>" + formatDate(data.current_period_end) + "</strong><span>Aktive elever</span><strong>" + activeStudentCount + " / " + (plans[data.plan_key]?.limit ?? "—") + "</strong>"
         : "<span>Prøveperiode</span><strong>" + (trialExpired ? "Avsluttet" : "Ikke aktiv") + "</strong><span>Aktive elever</span><strong>" + activeStudentCount + "</strong>";
 
-    document.querySelector(".subscription-current-plan-meta > span:first-child").textContent =
-      trialActive ? "Gratis · 7 dager" : (plans[data.plan_key]?.price ?? "—") + " / måned";
+    const priceLabel = document.querySelector(".subscription-current-plan-meta > span:first-child");
+    if (trialActive) {
+      priceLabel.textContent = "Gratis · 7 dager";
+    } else {
+      priceLabel.replaceChildren(
+        document.createTextNode((plans[data.plan_key]?.price ?? "—") + " "),
+        document.createTextNode("/ måned")
+      );
+    }
     const status = document.querySelector(".subscription-current-plan-meta .subscription-status");
     status.textContent = trialActive ? "GRATIS PRØVEPERIODE" : data.status === "active" ? "AKTIVT ABONNEMENT" : trialExpired ? "PRØVEPERIODE AVSLUTTET" : "BETALING IKKE AKTIV";
     const manageLink = document.querySelector(".subscription-upgrade-link");
@@ -195,7 +213,7 @@ import { supabase } from "./assets/js/core/supabase-client.js";
     if (data.status === "active") {
       setStatus("Abonnementet ditt er aktivt. Planendringer og fakturering administreres via Stripe når kundeportalen er aktivert.");
     } else if (trialActive) {
-      setStatus("Du har full tilgang til prøveperioden frem til " + formatDate(data.trial_end) + ". Du kan ikke bli belastet automatisk.");
+      setTrialStatus(data.trial_end);
     } else if (trialExpired) {
       setStatus("Prøveperioden er avsluttet. Velg en plan og fortsett til Stripe for å aktivere abonnementet.");
     }
