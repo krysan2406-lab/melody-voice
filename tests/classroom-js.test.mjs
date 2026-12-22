@@ -14,7 +14,7 @@ const subscriptionPageSource = readFileSync(new URL('../classroom/teacher-subscr
 const subscriptionCheckoutSource = readFileSync(new URL('../supabase/functions/create-teacher-subscription-checkout/index.ts', import.meta.url), 'utf8');
 
 const subscriptionWebhookSource = readFileSync(new URL('../supabase/functions/stripe-teacher-subscription-webhook/index.ts', import.meta.url), 'utf8');
-const subscriptionCurrencyMigration = readFileSync(new URL('../supabase/migrations/20261222121500_add_teacher_subscription_currency.sql', import.meta.url), 'utf8');
+const subscriptionCurrencyMigration = readFileSync(new URL('../supabase/migrations/20261222121937_add_teacher_subscription_currency.sql', import.meta.url), 'utf8');
 const subscriptionAccessMigration = readFileSync(new URL('../supabase/migrations/20261222124333_grant_teacher_subscription_read_access.sql', import.meta.url), 'utf8');
 
 test('teacher subscription prices switch by interface language and Checkout currency', () => {
