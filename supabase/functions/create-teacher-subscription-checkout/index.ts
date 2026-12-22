@@ -14,9 +14,9 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const plans = {
-  starter: { amount: 11900, name: "Melody Voice Classroom — Starter" },
-  studio: { amount: 17900, name: "Melody Voice Classroom — Teacher Studio" },
-  pro: { amount: 34900, name: "Melody Voice Classroom — Studio Pro" },
+  starter: { nokAmount: 11900, eurAmount: 1117, name: "Melody Voice Classroom — Starter" },
+  studio: { nokAmount: 17900, eurAmount: 1680, name: "Melody Voice Classroom — Teacher Studio" },
+  pro: { nokAmount: 34900, eurAmount: 3276, name: "Melody Voice Classroom — Studio Pro" },
 } as const;
 
 Deno.serve(async (req: Request) => {
@@ -44,11 +44,14 @@ Deno.serve(async (req: Request) => {
   const { data: { user }, error: userError } = await caller.auth.getUser();
   if (userError || !user) return json({ error: "Unauthorized" }, 401);
 
-  let body: { plan_key?: string };
+  let body: { plan_key?: string; currency?: string };
   try { body = await req.json(); } catch { return json({ error: "Invalid request body" }, 400); }
   const planKey = body.plan_key as keyof typeof plans;
   const plan = plans[planKey];
   if (!plan) return json({ error: "Choose a valid subscription plan" }, 400);
+  const currency = body.currency === undefined ? "nok" : body.currency;
+  if (currency !== "nok" && currency !== "eur") return json({ error: "Choose a supported billing currency" }, 400);
+  const unitAmount = currency === "eur" ? plan.eurAmount : plan.nokAmount;
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -115,21 +118,23 @@ Deno.serve(async (req: Request) => {
     success_url: `${allowedOrigin}/classroom/teacher-subscription.html?checkout=success`,
     cancel_url: `${allowedOrigin}/classroom/teacher-subscription.html?checkout=cancelled`,
     "line_items[0][quantity]": "1",
-    "line_items[0][price_data][currency]": "nok",
-    "line_items[0][price_data][unit_amount]": String(plan.amount),
+    "line_items[0][price_data][currency]": currency,
+    "line_items[0][price_data][unit_amount]": String(unitAmount),
     "line_items[0][price_data][recurring][interval]": "month",
     "line_items[0][price_data][product_data][name]": plan.name,
     "metadata[studio_id]": membership.studio_id,
     "metadata[plan_key]": planKey,
+    "metadata[currency]": currency,
     "subscription_data[metadata][studio_id]": membership.studio_id,
     "subscription_data[metadata][plan_key]": planKey,
+    "subscription_data[metadata][currency]": currency,
   });
   const sessionResponse = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${stripeSecret}`,
       "Content-Type": "application/x-www-form-urlencoded",
-      "Idempotency-Key": `teacher-subscription-nok-v1-${membership.studio_id}-${planKey}-${Math.floor(Date.now() / 60000)}`,
+      "Idempotency-Key": `teacher-subscription-v2-${currency}-${membership.studio_id}-${planKey}-${Math.floor(Date.now() / 60000)}`,
     },
     body: sessionBody,
   });
