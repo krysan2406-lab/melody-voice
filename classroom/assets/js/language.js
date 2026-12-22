@@ -4424,7 +4424,8 @@
     "Velg elev…": "Оберіть учня…",
     "Velg elev": "Оберіть учня",
     "Fag og varighet vises her": "Тут відображатимуться предмет і тривалість",
-    "Aktiv elev": "Активний учень"
+    "Aktiv elev": "Активний учень",
+    "Ble med": "Приєднався"
   });
   Object.assign(dictionaries.ru, {
     "Vokal": "Вокал",
@@ -4460,7 +4461,8 @@
     "Velg elev…": "Выберите ученика…",
     "Velg elev": "Выберите ученика",
     "Fag og varighet vises her": "Здесь будут отображаться предмет и продолжительность",
-    "Aktiv elev": "Активный ученик"
+    "Aktiv elev": "Активный ученик",
+    "Ble med": "Присоединился"
   });
   Object.assign(dictionaries.en, {
     "Vokal": "Voice",
@@ -4496,7 +4498,8 @@
     "Velg elev…": "Choose a student…",
     "Velg elev": "Choose student",
     "Fag og varighet vises her": "Subject and duration will appear here",
-    "Aktiv elev": "Active student"
+    "Aktiv elev": "Active student",
+    "Ble med": "Joined"
   });
 
   Object.assign(dictionaries.uk, { "min": "хв" });

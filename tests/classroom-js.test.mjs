@@ -671,3 +671,16 @@ test('teacher student roster count is translated for singular, plural and filter
   assert.ok(page.includes('student-roster.js?v=20261222-roster-count-i18n1'));
   assert.ok(page.includes('language.js?v=20261222-roster-count-i18n1'));
 });
+
+
+test('teacher student joined date prefix is translated in every supported language', () => {
+  const roster = readFileSync(new URL('../classroom/assets/js/student-roster.js', import.meta.url), 'utf8');
+  const language = readFileSync(new URL('../classroom/assets/js/language.js', import.meta.url), 'utf8');
+  const page = readFileSync(new URL('../classroom/teacher-students.html', import.meta.url), 'utf8');
+  assert.ok(roster.includes('classroomTranslateText?.("Ble med")'));
+  assert.ok(language.includes('"Ble med": "Приєднався"' ));
+  assert.ok(language.includes('"Ble med": "Присоединился"' ));
+  assert.ok(language.includes('"Ble med": "Joined"' ));
+  assert.ok(page.includes('student-roster.js?v=20261222-roster-joined-i18n1'));
+  assert.ok(page.includes('language.js?v=20261222-roster-joined-i18n1'));
+});
