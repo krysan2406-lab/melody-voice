@@ -5181,6 +5181,36 @@
     for (const language of ["no", "uk", "ru", "en"]) dictionaries[language][key] = values[language];
   }
 
+  const subscriptionExtraCopy = {
+    "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.": {
+      no: "Du trenger ikke betalingskort i prøveperioden. Kortopplysninger legges bare inn når du selv velger en betalt plan i Stripe.",
+      uk: "Під час пробного періоду банківська картка не потрібна. Дані картки вводяться лише тоді, коли ви самі обираєте платний тариф у Stripe.",
+      ru: "Во время пробного периода банковская карта не нужна. Данные карты вводятся только тогда, когда вы сами выбираете платный тариф в Stripe.",
+      en: "You do not need a payment card during the trial. Card details are entered only when you choose a paid plan in Stripe."
+    },
+    "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.": {
+      no: "Betalingskvitteringer og fakturaer håndteres sikkert gjennom Stripe etter at du har aktivert en betalt plan.",
+      uk: "Платіжні квитанції та рахунки безпечно обробляються через Stripe після активації платного тарифу.",
+      ru: "Платёжные квитанции и счета безопасно обрабатываются через Stripe после активации платного тарифа.",
+      en: "Payment receipts and invoices are handled securely through Stripe after you activate a paid plan."
+    },
+    "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.": {
+      no: "Du kan når som helst velge om du vil starte et betalt abonnement etter prøveperioden. Ingen betaling starter automatisk.",
+      uk: "Після пробного періоду ви самі вирішуєте, чи починати платну підписку. Автоматична оплата не запускається.",
+      ru: "После пробного периода вы сами решаете, начинать ли платную подписку. Автоматическая оплата не запускается.",
+      en: "After the trial, you decide whether to start a paid subscription. No payment starts automatically."
+    },
+    "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.": {
+      no: "Classroom-dataene dine synkroniseres gjennom Supabase. Abonnementsstatus oppdateres fra Stripe via sikre serverhendelser.",
+      uk: "Дані Classroom синхронізуються через Supabase. Статус підписки оновлюється зі Stripe через захищені серверні події.",
+      ru: "Данные Classroom синхронизируются через Supabase. Статус подписки обновляется из Stripe через защищённые серверные события.",
+      en: "Your Classroom data is synchronized through Supabase. Subscription status is updated from Stripe through secure server events."
+    }
+  };
+  for (const [key, values] of Object.entries(subscriptionExtraCopy)) {
+    for (const language of ["no", "uk", "ru", "en"]) dictionaries[language][key] = values[language];
+  }
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
