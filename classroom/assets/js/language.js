@@ -5777,6 +5777,11 @@
   Object.assign(dictionaries.ru, { "179 kr / måned": "179 NOK / месяц" });
   Object.assign(dictionaries.en, { "179 kr / måned": "NOK 179 / month" });
 
+  Object.assign(dictionaries.no, { "/ måned": "/ måned" });
+  Object.assign(dictionaries.uk, { "/ måned": "/ місяць" });
+  Object.assign(dictionaries.ru, { "/ måned": "/ месяц" });
+  Object.assign(dictionaries.en, { "/ måned": "/ month" });
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
