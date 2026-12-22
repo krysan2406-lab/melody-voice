@@ -177,6 +177,16 @@ import { supabase } from "./assets/js/core/supabase-client.js";
       trialActive ? "Gratis · 7 dager" : (plans[data.plan_key]?.price ?? "—") + " / måned";
     const status = document.querySelector(".subscription-current-plan-meta .subscription-status");
     status.textContent = trialActive ? "GRATIS PRØVEPERIODE" : data.status === "active" ? "AKTIVT ABONNEMENT" : trialExpired ? "PRØVEPERIODE AVSLUTTET" : "BETALING IKKE AKTIV";
+    const manageLink = document.querySelector(".subscription-upgrade-link");
+    if (data.status === "active") {
+      manageLink.textContent = "Administrer abonnement ↗";
+      manageLink.href = "#";
+      manageLink.dataset.billingPortal = "true";
+    } else {
+      manageLink.textContent = "Oppgrader / bytt plan ↗";
+      manageLink.href = "#availablePlans";
+      delete manageLink.dataset.billingPortal;
+    }
     document.querySelector(".subscription-hero-bottom p").textContent = trialActive
       ? "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk."
       : "Betalingen behandles sikkert av Stripe. Abonnementet aktiveres først når betalingen er bekreftet.";
@@ -234,6 +244,21 @@ import { supabase } from "./assets/js/core/supabase-client.js";
       if (!canCheckout) setStatus("Du kan velge en plan nå, men betalingen starter først etter prøveperioden.");
     })
   );
+
+  document.querySelector(".subscription-upgrade-link").addEventListener("click", async (event) => {
+    const link = event.currentTarget;
+    if (link.dataset.billingPortal !== "true") return;
+    event.preventDefault();
+    link.setAttribute("aria-busy", "true");
+    setStatus("Åpner abonnementsadministrasjon …");
+    const { data, error } = await supabase.functions.invoke("create-teacher-billing-portal", { body: {} });
+    link.removeAttribute("aria-busy");
+    if (error || !data?.portal_url) {
+      setStatus(data?.error || error?.message || "Kunne ikke åpne abonnementsadministrasjon.");
+      return;
+    }
+    window.location.assign(data.portal_url);
+  });
 
   interestButton.addEventListener("click", async () => {
     if (!canCheckout || subscription?.status === "active") return;
