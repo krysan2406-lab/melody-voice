@@ -15,6 +15,7 @@ const subscriptionCheckoutSource = readFileSync(new URL('../supabase/functions/c
 
 const subscriptionWebhookSource = readFileSync(new URL('../supabase/functions/stripe-teacher-subscription-webhook/index.ts', import.meta.url), 'utf8');
 const subscriptionCurrencyMigration = readFileSync(new URL('../supabase/migrations/20261222121500_add_teacher_subscription_currency.sql', import.meta.url), 'utf8');
+const subscriptionAccessMigration = readFileSync(new URL('../supabase/migrations/20261222124333_grant_teacher_subscription_read_access.sql', import.meta.url), 'utf8');
 
 test('teacher subscription prices switch by interface language and Checkout currency', () => {
   for (const [nok, eurCents] of [[11900, 1117], [17900, 1680], [34900, 3276]]) {
@@ -34,6 +35,13 @@ test('teacher subscription prices switch by interface language and Checkout curr
   assert.ok(subscriptionPageSource.includes('data.currency === "eur" ? "EUR" : data.currency === "nok" ? "NOK" : selectedCurrency()'));
   assert.ok(subscriptionCurrencyMigration.includes("add column if not exists currency text"));
   assert.ok(subscriptionCurrencyMigration.includes("currency in ('nok', 'eur')"));
+  assert.ok(subscriptionAccessMigration.includes('grant select ('));
+  for (const column of ['studio_id','plan_key','status','currency','trial_end','current_period_end','cancel_at_period_end']) {
+    assert.ok(subscriptionAccessMigration.includes(column), `subscription read grant is missing ${column}`);
+  }
+  assert.ok(subscriptionAccessMigration.includes('to authenticated'));
+  assert.ok(!subscriptionAccessMigration.includes('stripe_customer_id'));
+  assert.ok(!subscriptionAccessMigration.includes('stripe_subscription_id'));
   assert.ok(!subscriptionPageSource.includes('$7'));
   assert.ok(!subscriptionPageSource.includes('$15'));
   assert.ok(!subscriptionPageSource.includes('$29'));
