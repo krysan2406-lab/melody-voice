@@ -132,10 +132,8 @@ import { supabase } from "./assets/js/core/supabase-client.js";
       button.textContent = active ? "Valgt plan ✓" : "Velg " + planLabel(card.dataset.planCard);
       button.setAttribute("aria-pressed", String(active));
     });
-    document.getElementById("selectedPlanName").textContent = plan.name;
+    // Keep the current subscription summary separate from the plan being previewed.
     document.getElementById("selectedPlanHeading").textContent = plan.name;
-    document.getElementById("selectedPlanDescription").textContent = plan.description;
-    document.getElementById("selectedPlanPrice").textContent = plan.price + " / måned";
     document.getElementById("selectedPlanFeatures").innerHTML = plan.features.map((feature) =>
       "<div><span>" + feature[0] + "</span><strong>" + feature[1] + "</strong><small>" + feature[2] + "</small></div>"
     ).join("");
