@@ -5772,6 +5772,11 @@
   "Ja, alle priser er oppgitt i norske kroner (NOK) per måned.": "Yes, all prices are listed in Norwegian kroner (NOK) per month."
 });
 
+  Object.assign(dictionaries.no, { "179 kr / måned": "179 kr / måned" });
+  Object.assign(dictionaries.uk, { "179 kr / måned": "179 NOK / місяць" });
+  Object.assign(dictionaries.ru, { "179 kr / måned": "179 NOK / месяц" });
+  Object.assign(dictionaries.en, { "179 kr / måned": "NOK 179 / month" });
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
