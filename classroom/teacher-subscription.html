@@ -155,6 +155,7 @@ import { supabase } from "./assets/js/core/supabase-client.js";
 
   function renderSubscription(data) {
     subscription = data;
+    if (plans[data.plan_key]) selectedPlan = data.plan_key;
     const now = Date.now();
     const trialActive = data.status === "trialing" && data.trial_end && new Date(data.trial_end).getTime() > now;
     const trialExpired = data.status === "trialing" && !trialActive;
