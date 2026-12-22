@@ -110,9 +110,9 @@ import { supabase } from "./assets/js/core/supabase-client.js";
   const interestButton = document.getElementById("subscriptionInterest");
   const interestStatus = document.getElementById("subscriptionInterestStatus");
   const plans = {
-    starter: { name: "Starter", price: "119 kr", limit: 3, description: "En enkel start for privatundervisning.", features: [["01","Elevadministrasjon","Opptil 3 aktive elever"],["02","Kalender og timer","Grunnleggende timeplanlegging"],["03","Materiellbibliotek","Grunnleggende materiell"],["04","Elevoversikt","Pakkestatus og progresjon"]] },
-    studio: { name: "Teacher Studio", price: "179 kr", limit: 6, description: "Alt du trenger for å drive undervisningen din.", features: [["01","Elevadministrasjon","Opptil 6 aktive elever"],["02","Kalender og timer","Planlegging, endringer og oppfølging"],["03","Materiellbibliotek","Del noter, lyd, video og øvelser"],["04","Elevkommunikasjon","Meldinger og undervisningsinformasjon"]] },
-    pro: { name: "Studio Pro", price: "349 kr", limit: 15, description: "Mer kapasitet og bedre oversikt når studioet vokser.", features: [["01","Elevadministrasjon","Opptil 15 aktive elever"],["02","Alt i Teacher Studio","Kalender, timer, pakker og deling"],["03","Statistikk og rapporter","Utvidet oversikt over undervisningen"],["04","Prioritert support","Planlagt ved kommersiell lansering"]] }
+    starter: { name: "Starter", amountNok: 119, amountEurCents: 1117, limit: 3, description: "En enkel start for privatundervisning.", features: [["01","Elevadministrasjon","Opptil 3 aktive elever"],["02","Kalender og timer","Grunnleggende timeplanlegging"],["03","Materiellbibliotek","Grunnleggende materiell"],["04","Elevoversikt","Pakkestatus og progresjon"]] },
+    studio: { name: "Teacher Studio", amountNok: 179, amountEurCents: 1680, limit: 6, description: "Alt du trenger for å drive undervisningen din.", features: [["01","Elevadministrasjon","Opptil 6 aktive elever"],["02","Kalender og timer","Planlegging, endringer og oppfølging"],["03","Materiellbibliotek","Del noter, lyd, video og øvelser"],["04","Elevkommunikasjon","Meldinger og undervisningsinformasjon"]] },
+    pro: { name: "Studio Pro", amountNok: 349, amountEurCents: 3276, limit: 15, description: "Mer kapasitet og bedre oversikt når studioet vokser.", features: [["01","Elevadministrasjon","Opptil 15 aktive elever"],["02","Alt i Teacher Studio","Kalender, timer, pakker og deling"],["03","Statistikk og rapporter","Utvidet oversikt over undervisningen"],["04","Prioritert support","Planlagt ved kommersiell lansering"]] }
   };
   let selectedPlan = "starter";
   let subscription = null;
@@ -133,9 +133,34 @@ import { supabase } from "./assets/js/core/supabase-client.js";
     ? new Intl.DateTimeFormat(window.classroomLocale?.() || "nb-NO", { dateStyle: "long", timeZone: "Europe/Oslo" }).format(new Date(value))
     : "—";
 
+  const currentLanguage = () => window.classroomCurrentLanguage?.() || document.documentElement.lang || "no";
+  const selectedCurrency = () => currentLanguage() === "no" ? "NOK" : "EUR";
+  const currencyLocale = () => window.classroomLocale?.() || ({ no: "nb-NO", uk: "uk-UA", ru: "ru-RU", en: "en-GB" })[currentLanguage()] || "nb-NO";
+  const translate = (value) => window.classroomTranslateText?.(value) || value;
+  function formatPlanPrice(key, currency = selectedCurrency()) {
+    const plan = plans[key];
+    if (!plan) return "—";
+    const amount = currency === "EUR" ? plan.amountEurCents / 100 : plan.amountNok;
+    return new Intl.NumberFormat(currencyLocale(), {
+      style: "currency",
+      currency,
+      minimumFractionDigits: currency === "NOK" ? 0 : 2,
+      maximumFractionDigits: 2
+    }).format(amount);
+  }
+  function refreshPlanPrices() {
+    document.querySelectorAll("[data-plan-card]").forEach((card) => {
+      const amount = card.querySelector(".subscription-plan-price strong");
+      if (amount) amount.textContent = formatPlanPrice(card.dataset.planCard);
+      const suffix = card.querySelector(".subscription-plan-price span");
+      if (suffix) suffix.textContent = translate("/ måned");
+    });
+  }
+
   function renderPlan(key) {
     selectedPlan = key;
     const plan = plans[key];
+    refreshPlanPrices();
     document.querySelectorAll("[data-plan-card]").forEach((card) => {
       const active = card.dataset.planCard === key;
       card.classList.toggle("is-selected", active);
@@ -188,10 +213,8 @@ import { supabase } from "./assets/js/core/supabase-client.js";
     if (trialActive) {
       priceLabel.textContent = "Gratis · 7 dager";
     } else {
-      priceLabel.replaceChildren(
-        document.createTextNode((plans[data.plan_key]?.price ?? "—") + " "),
-        document.createTextNode("/ måned")
-      );
+      const billingCurrency = data.currency === "eur" ? "EUR" : data.currency === "nok" ? "NOK" : selectedCurrency();
+      priceLabel.textContent = formatPlanPrice(data.plan_key, billingCurrency) + " " + translate("/ måned");
     }
     const status = document.querySelector(".subscription-current-plan-meta .subscription-status");
     status.textContent = trialActive ? "GRATIS PRØVEPERIODE" : data.status === "active" ? "AKTIVT ABONNEMENT" : trialExpired ? "PRØVEPERIODE AVSLUTTET" : "BETALING IKKE AKTIV";
@@ -242,7 +265,7 @@ import { supabase } from "./assets/js/core/supabase-client.js";
     const studioId = memberships[0].studio_id;
     const [subscriptionResult, studentResult] = await Promise.all([
       supabase.from("teacher_subscriptions")
-        .select("plan_key,status,trial_end,current_period_end,cancel_at_period_end")
+        .select("plan_key,status,currency,trial_end,current_period_end,cancel_at_period_end")
         .eq("studio_id", studioId).maybeSingle(),
       supabase.from("studio_members").select("id", { count: "exact", head: true })
         .eq("studio_id", studioId).eq("role", "student").eq("status", "active")
@@ -284,7 +307,7 @@ import { supabase } from "./assets/js/core/supabase-client.js";
     interestButton.textContent = "Åpner sikker betaling …";
     setStatus("Oppretter sikker betalingsøkt hos Stripe …");
     const { data, error } = await supabase.functions.invoke("create-teacher-subscription-checkout", {
-      body: { plan_key: selectedPlan }
+      body: { plan_key: selectedPlan, currency: selectedCurrency().toLowerCase() }
     });
     if (error || !data?.checkout_url) {
       const message = data?.error || error?.message || "Kunne ikke starte betalingen. Prøv igjen.";
@@ -309,6 +332,11 @@ import { supabase } from "./assets/js/core/supabase-client.js";
       sidebar?.classList.remove("is-open");
       menu?.setAttribute("aria-expanded", "false");
     }
+  });
+
+  document.addEventListener("classroom-language-change", () => {
+    refreshPlanPrices();
+    if (subscription) renderSubscription(subscription);
   });
 
   const checkoutState = new URLSearchParams(window.location.search).get("checkout");
