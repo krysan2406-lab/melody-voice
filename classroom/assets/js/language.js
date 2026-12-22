@@ -5211,6 +5211,24 @@
     for (const language of ["no", "uk", "ru", "en"]) dictionaries[language][key] = values[language];
   }
 
+  const subscriptionFinalCopy = {
+    "Funksjonene som følger med planen du har valgt.": {
+      no: "Funksjonene som følger med planen du har valgt.",
+      uk: "Функції, які входять до обраного тарифу.",
+      ru: "Функции, которые входят в выбранный тариф.",
+      en: "Features included in the plan you selected."
+    },
+    "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere.": {
+      no: "Du starter med en 7-dagers gratis prøveperiode uten kort. Når den er over, velger du selv om du vil abonnere.",
+      uk: "Ви починаєте з 7-денного безкоштовного пробного періоду без картки. Після його завершення самі вирішуєте, чи оформлювати підписку.",
+      ru: "Вы начинаете с 7-дневного бесплатного пробного периода без карты. После его окончания сами решаете, оформлять ли подписку.",
+      en: "You start with a 7-day free trial without a card. When it ends, you decide whether to subscribe."
+    }
+  };
+  for (const [key, values] of Object.entries(subscriptionFinalCopy)) {
+    for (const language of ["no", "uk", "ru", "en"]) dictionaries[language][key] = values[language];
+  }
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
