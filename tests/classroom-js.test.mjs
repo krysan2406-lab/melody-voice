@@ -13,14 +13,19 @@ import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinali
 const subscriptionPageSource = readFileSync(new URL('../classroom/teacher-subscription.html', import.meta.url), 'utf8');
 const subscriptionCheckoutSource = readFileSync(new URL('../supabase/functions/create-teacher-subscription-checkout/index.ts', import.meta.url), 'utf8');
 
-test('teacher subscription plans display and charge the configured NOK monthly prices', () => {
-  for (const [price, amount] of [['119 kr', 11900], ['179 kr', 17900], ['349 kr', 34900]]) {
-    assert.ok(subscriptionPageSource.includes(`<strong>${price}</strong>`), `missing displayed plan price ${price}`);
-    assert.ok(subscriptionPageSource.includes(`price: "${price}"`), `missing dynamic plan price ${price}`);
-    assert.ok(subscriptionCheckoutSource.includes(`amount: ${amount}`), `missing Stripe amount ${amount}`);
+test('teacher subscription prices switch by interface language and Checkout currency', () => {
+  for (const [nok, eurCents] of [[11900, 1117], [17900, 1680], [34900, 3276]]) {
+    assert.ok(subscriptionCheckoutSource.includes(`nokAmount: ${nok}`), `missing NOK amount ${nok}`);
+    assert.ok(subscriptionCheckoutSource.includes(`eurAmount: ${eurCents}`), `missing EUR amount ${eurCents}`);
   }
-  assert.ok(subscriptionCheckoutSource.includes('"line_items[0][price_data][currency]": "nok"'));
-  assert.ok(subscriptionCheckoutSource.includes('teacher-subscription-nok-v1-'));
+  assert.ok(subscriptionPageSource.includes('const selectedCurrency = () => currentLanguage() === "no" ? "NOK" : "EUR"'));
+  assert.ok(subscriptionPageSource.includes('formatPlanPrice'));
+  assert.ok(subscriptionPageSource.includes('currency: selectedCurrency().toLowerCase()'));
+  assert.ok(subscriptionPageSource.includes('.select("plan_key,status,currency,trial_end,current_period_end,cancel_at_period_end")'));
+  assert.ok(subscriptionCheckoutSource.includes('const currency = body.currency === undefined ? "nok" : body.currency'));
+  assert.ok(subscriptionCheckoutSource.includes('"line_items[0][price_data][currency]": currency'));
+  assert.ok(subscriptionCheckoutSource.includes('teacher-subscription-v2-${currency}-'));
+  assert.ok(!subscriptionCheckoutSource.includes('"line_items[0][price_data][currency]": "usd"'));
   assert.ok(!subscriptionPageSource.includes('$7'));
   assert.ok(!subscriptionPageSource.includes('$15'));
   assert.ok(!subscriptionPageSource.includes('$29'));
