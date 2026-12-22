@@ -701,8 +701,8 @@ test('teacher student roster count is translated for singular, plural and filter
   assert.ok(language.includes('"Viser {count} elever": "Показано {count} учеников"'));
   assert.ok(language.includes('"Viser {count} elev": "Showing {count} student"'));
   assert.ok(language.includes('"Viser {count} elever": "Showing {count} students"'));
-  assert.ok(page.includes('student-roster.js?v=20261222-roster-count-i18n1'));
-  assert.ok(page.includes('language.js?v=20261222-roster-count-i18n1'));
+  assert.ok(page.includes('student-roster.js?v=20261222-roster-joined-i18n1'));
+  assert.ok(page.includes('language.js?v=20261222-roster-joined-i18n1'));
 });
 
 
