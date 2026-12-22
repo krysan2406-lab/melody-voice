@@ -5136,6 +5136,51 @@
     "Juster hvor høyt du hører ditt eget piano.": "Adjust how loudly you hear your own piano."
   });
 
+  const subscriptionCopy = {
+    "Velg en plan når prøveperioden er avsluttet.": {
+      no: "Velg en plan når prøveperioden er avsluttet.",
+      uk: "Оберіть тариф після завершення пробного періоду.",
+      ru: "Выберите тариф после окончания пробного периода.",
+      en: "Choose a plan after your trial ends."
+    },
+    "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.": {
+      no: "Prøveperioden varer i 7 dager. Betalingskort er ikke nødvendig.",
+      uk: "Пробний період триває 7 днів. Банківська картка не потрібна.",
+      ru: "Пробный период длится 7 дней. Банковская карта не требуется.",
+      en: "The trial lasts 7 days. No payment card is required."
+    },
+    "Opptil 3 aktive elever": {
+      no: "Opptil 3 aktive elever", uk: "До 3 активних учнів", ru: "До 3 активных учеников", en: "Up to 3 active students"
+    },
+    "Opptil 6 aktive elever": {
+      no: "Opptil 6 aktive elever", uk: "До 6 активних учнів", ru: "До 6 активных учеников", en: "Up to 6 active students"
+    },
+    "Opptil 15 aktive elever": {
+      no: "Opptil 15 aktive elever", uk: "До 15 активних учнів", ru: "До 15 активных учеников", en: "Up to 15 active students"
+    },
+    "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.": {
+      no: "Ingen automatisk overgang fra prøveperioden. Du velger selv en betalt plan og bekrefter betalingen.",
+      uk: "Після пробного періоду тариф не активується автоматично. Ви самі обираєте платний план і підтверджуєте оплату.",
+      ru: "После пробного периода тариф не активируется автоматически. Вы сами выбираете платный план и подтверждаете оплату.",
+      en: "Your trial will not convert automatically. You choose a paid plan and confirm the payment yourself."
+    },
+    "DIN ABONNEMENTSSTATUS": {
+      no: "DIN ABONNEMENTSSTATUS", uk: "СТАН ПІДПИСКИ", ru: "СТАТУС ПОДПИСКИ", en: "YOUR SUBSCRIPTION STATUS"
+    },
+    "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.": {
+      no: "Du trenger ikke legge inn kort nå. Etter 7 dager velger du selv om du vil abonnere. Ingenting belastes automatisk.",
+      uk: "Зараз не потрібно додавати картку. Через 7 днів ви самі вирішите, чи оформлювати підписку. Автоматичного списання не буде.",
+      ru: "Сейчас не нужно добавлять карту. Через 7 дней вы сами решите, оформлять ли подписку. Автоматического списания не будет.",
+      en: "You do not need to add a card now. After 7 days, you decide whether to subscribe. Nothing is charged automatically."
+    },
+    "Fortsett til sikker betaling": {
+      no: "Fortsett til sikker betaling", uk: "Перейти до безпечної оплати", ru: "Перейти к безопасной оплате", en: "Continue to secure payment"
+    }
+  };
+  for (const [key, values] of Object.entries(subscriptionCopy)) {
+    for (const language of ["no", "uk", "ru", "en"]) dictionaries[language][key] = values[language];
+  }
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
