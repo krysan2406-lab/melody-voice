@@ -32,7 +32,7 @@ function assignedDictionaryKeys(language) {
   }
   return keys;
 }
-const norwegianKeys = dictionaryKeys(languageSource.slice(noStart, ukStart));
+const norwegianKeys = new Set([...dictionaryKeys(languageSource.slice(noStart, ukStart)), ...assignedDictionaryKeys('no')]);
 const localeKeys = {
   uk: dictionaryKeys(languageSource.slice(ukStart, ruStart)),
   ru: dictionaryKeys(languageSource.slice(ruStart, firstAssignment)),
