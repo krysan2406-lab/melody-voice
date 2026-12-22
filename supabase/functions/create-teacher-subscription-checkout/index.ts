@@ -86,7 +86,11 @@ Deno.serve(async (req: Request) => {
     });
     const customerResponse = await fetch("https://api.stripe.com/v1/customers", {
       method: "POST",
-      headers: { Authorization: `Bearer ${stripeSecret}`, "Content-Type": "application/x-www-form-urlencoded" },
+      headers: {
+        Authorization: `Bearer ${stripeSecret}`,
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Idempotency-Key": `teacher-customer-${membership.studio_id}`,
+      },
       body: customerBody,
     });
     const customer = await customerResponse.json();
@@ -125,7 +129,7 @@ Deno.serve(async (req: Request) => {
     headers: {
       Authorization: `Bearer ${stripeSecret}`,
       "Content-Type": "application/x-www-form-urlencoded",
-      "Idempotency-Key": `teacher-subscription-${membership.studio_id}-${planKey}-${crypto.randomUUID()}`,
+      "Idempotency-Key": `teacher-subscription-${membership.studio_id}-${planKey}-${Math.floor(Date.now() / 60000)}`,
     },
     body: sessionBody,
   });
