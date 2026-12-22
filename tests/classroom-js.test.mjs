@@ -625,12 +625,16 @@ test('teacher dashboard hides decorative navigation arrows on mobile only', () =
   const script = readFileSync(new URL('../classroom/assets/js/teacher-dashboard-live.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../classroom/assets/css/teacher-dashboard.css', import.meta.url), 'utf8');
 
-  assert.ok(page.includes('Administrer elever <span class="teacher-link-arrow" aria-hidden="true">↗</span>'));
+  assert.ok(page.includes('>Administrer elever</a>'));
+  assert.ok(!page.includes('Administrer elever <span class="teacher-link-arrow"'));
+  assert.ok(page.includes('>Administrer / oppgrader plan</a>'));
+  assert.ok(!page.includes('Administrer / oppgrader plan <span class="teacher-link-arrow"'));
   const language = readFileSync(new URL('../classroom/assets/js/language.js', import.meta.url), 'utf8');
   assert.ok(language.includes('"Administrer elever": "Керувати учнями"'));
   assert.ok(language.includes('"Administrer elever": "Управлять учениками"'));
   assert.ok(language.includes('"Administrer elever":"Manage students"'));
-  assert.ok(page.includes('class="teacher-link-arrow" aria-hidden="true">↗</span></a>'));
+  assert.ok(!page.includes('class="teacher-primary-button" href="./teacher-students.html">Administrer elever <span'));
+  assert.ok(!page.includes('class="teacher-plan-manage-link" href="./teacher-subscription.html">Administrer / oppgrader plan <span'));
   assert.ok(script.includes('<span class="teacher-link-arrow" aria-hidden="true">↗</span>'));
   assert.match(css, /@media\s*\(max-width:\s*720px\)[\s\S]*?\.teacher-link-arrow\s*\{\s*display:\s*none/);
   assert.ok(css.includes('.teacher-students-panel .teacher-link-arrow'));
