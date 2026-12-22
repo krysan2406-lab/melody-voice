@@ -54,7 +54,7 @@ test("payment log chart labels and lesson quantities switch reversibly",async({p
   for(const lang of ["uk","ru","no"]){
     await page.evaluate(lang=>document.querySelector('.language-menu [data-lang="'+lang+'"]').click(),lang);
     await expect(page.locator('html')).toHaveAttribute('lang',lang);
-    await expect(page.locator('.revenue-welcome h1')).toContainText({uk:"Облік оплат",ru:"Журнал оплат",no:"Betalingsoversikt"}[lang]);
+    await expect(page.locator('.revenue-welcome h1')).toContainText({uk:"Огляд платежів",ru:"Обзор платежей",no:"Betalingsoversikt"}[lang]);
     await expect(page.locator("#paymentChartTitle")).toHaveText({uk:"Динаміка записаних оплат",ru:"Динамика записанных оплат",no:"Registrerte betalinger over tid"}[lang]);
     await expect(page.locator('[data-chart-period="week"]')).toHaveText({uk:"Цього тижня",ru:"На этой неделе",no:"Denne uken"}[lang]);
     await expect(page.locator('[data-chart-period="halfYear"]')).toHaveText({uk:"6 місяців",ru:"6 месяцев",no:"6 måneder"}[lang]);
