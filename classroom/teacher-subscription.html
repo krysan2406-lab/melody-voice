@@ -334,7 +334,7 @@ import { supabase } from "./assets/js/core/supabase-client.js";
     }
   });
 
-  document.addEventListener("classroom-language-change", () => {
+  window.addEventListener("classroom-language-change", () => {
     refreshPlanPrices();
     if (subscription) renderSubscription(subscription);
   });
