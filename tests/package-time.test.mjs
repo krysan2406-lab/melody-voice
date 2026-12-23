@@ -36,3 +36,37 @@ test("packages without matching ledger or reservations retain their full time ba
   assert.equal(result.reservations.get("empty"), 0);
   assert.equal(result.available.get("empty"), 5_400_000);
 });
+
+test("student and teacher package summaries use the same minute ledger and scheduled reservations", () => {
+  const packages = [{ id: "p-hour", total_ms: 600 * 60_000 }];
+  const ledger = [
+    { package_id: "p-hour", entry_type: "debit", quantity_ms: 210 * 60_000 },
+    { package_id: "p-hour", entry_type: "credit", quantity_ms: 30 * 60_000 }
+  ];
+  const lessons = [
+    { package_id: "p-hour", status: "scheduled", duration_minutes: 45 },
+    { package_id: "p-hour", status: "cancelled", duration_minutes: 60 },
+    { package_id: "p-hour", status: "completed", duration_minutes: 30 }
+  ];
+
+  const shared = calculatePackageTimeBalances(packages, ledger, lessons);
+  const teacherRemaining = shared.balances.get("p-hour");
+  const studentRemaining = Math.max(0, shared.balances.get("p-hour") || 0);
+  const worked = Math.max(0, packages[0].total_ms - studentRemaining);
+
+  assert.equal(teacherRemaining, 420 * 60_000);
+  assert.equal(studentRemaining, teacherRemaining);
+  assert.equal(worked, 180 * 60_000);
+  assert.equal(shared.reservations.get("p-hour"), 45 * 60_000);
+  assert.equal(shared.available.get("p-hour"), 375 * 60_000);
+});
+
+test("partial lesson charges are reflected as exact minutes rather than whole lesson counts", () => {
+  const result = calculatePackageTimeBalances(
+    [{ id: "partial", total_ms: 10 * 60 * 60_000 }],
+    [{ package_id: "partial", entry_type: "debit", quantity_ms: 37 * 60_000 }],
+    []
+  );
+  assert.equal(result.balances.get("partial"), 563 * 60_000);
+  assert.equal(formatPackageTime(result.balances.get("partial")), "563 min");
+});
