@@ -550,7 +550,7 @@ test('student realtime fixes use fresh page and helper module cache keys', () =>
   const calendarModule = readFileSync(new URL('../classroom/assets/js/student-calendar-live.js', import.meta.url), 'utf8');
   assert.match(materialsPage, /student-materials-live\.js\?v=20261220-realtime-filter-fix1/);
   assert.match(materialsModule, /student-materials-realtime\.js\?v=20261220-realtime-filter-fix1/);
-  assert.match(calendarPage, /student-calendar-live\\.js\\?v=20261223-package-ms1/);
+  assert.match(calendarPage, /student-calendar-live\.js\?v=20261223-package-ms1/);
   assert.match(calendarModule, /student-calendar-realtime\.js\?v=20261220-realtime-split1/);
 });
 
