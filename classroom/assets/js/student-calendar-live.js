@@ -7,6 +7,7 @@ function modeLabel(mode) { return mode === "online" ? "Online" : mode === "in_pe
 function modeIcon(mode) { const online = mode === "online"; if (!online && mode !== "in_person") return ""; return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+modeLabel(mode)+'"><title>'+modeLabel(mode)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>'; }
 import { supabase } from "./core/supabase-client.js";
 import { getStudentContext } from "./student-auth-context.js?v=20261218-membership1";
+import { calculatePackageTimeBalances, formatPackageTime } from "./core/package-time.js?v=20261220-minute-only2";
 
 const $ = (selector) => document.querySelector(selector);
 const grid = $("#studentCalendarGrid");
@@ -223,46 +224,76 @@ function lessonsFor(key) {
 async function loadStudentPackages() {
   const host = document.getElementById("studentPackageContent");
   if (!host || !state.student) return;
-  const packages = await readPages(() => supabase
-    .from("lesson_packages")
-    .select("id, subject, duration_minutes, total_lessons, status, payment_status, purchased_at, created_at")
-    .eq("studio_id", state.studioId)
-    .eq("student_profile_id", state.student.id)
-    .order("created_at", { ascending: false }).order("id"));
-  const rows = packages;
-  const ids = rows.map((pkg) => pkg.id);
-  let ledger = [];
-  if (ids.length) {
-    ledger = await readInBatches(ids, batch => supabase.from("lesson_package_ledger")
-      .select("package_id, entry_type, quantity")
+
+  const [packages, ledger, lessons] = await Promise.all([
+    readPages(() => supabase
+      .from("lesson_packages")
+      .select("id, subject, duration_minutes, total_lessons, total_ms, status, payment_status, purchased_at, created_at")
       .eq("studio_id", state.studioId)
-      .in("package_id", batch).order("id"));
-  }
-  const balances = new Map();
-  for (const entry of ledger) {
-    const delta = entry.entry_type === "debit" ? -Number(entry.quantity) : Number(entry.quantity);
-    balances.set(entry.package_id, (balances.get(entry.package_id) || 0) + delta);
-  }
-  state.packages = rows.map((pkg) => {
-    const remaining = Math.max(0, Number(pkg.total_lessons) + (balances.get(pkg.id) || 0));
-    return { ...pkg, remaining, used: Math.max(0, Number(pkg.total_lessons) - remaining) };
+      .eq("student_profile_id", state.student.id)
+      .order("created_at", { ascending: false }).order("id")),
+    Promise.resolve().then(async () => {
+      const rows = await readPages(() => supabase
+        .from("lesson_packages")
+        .select("id")
+        .eq("studio_id", state.studioId)
+        .eq("student_profile_id", state.student.id));
+      const ids = rows.map((pkg) => pkg.id);
+      return ids.length ? readInBatches(ids, batch => supabase.from("lesson_package_ledger")
+        .select("package_id, entry_type, quantity_ms")
+        .eq("studio_id", state.studioId)
+        .in("package_id", batch).order("id")) : [];
+    }),
+    readPages(() => supabase.from("lessons")
+      .select("package_id, status, duration_minutes")
+      .eq("studio_id", state.studioId)
+      .eq("student_profile_id", state.student.id)
+      .eq("status", "scheduled"))
+  ]);
+
+  const packageTime = calculatePackageTimeBalances(packages, ledger, lessons);
+  state.packages = packages.map((pkg) => {
+    const totalMs = Math.max(0, Number(pkg.total_ms) || 0);
+    const remainingMs = Math.max(0, packageTime.balances.get(pkg.id) || 0);
+    const workedMs = Math.max(0, totalMs - remainingMs);
+    const reservedMs = Math.max(0, packageTime.reservations.get(pkg.id) || 0);
+    const availableMs = Math.max(0, packageTime.available.get(pkg.id) || 0);
+    return { ...pkg, totalMs, remainingMs, workedMs, reservedMs, availableMs };
   });
-  const active = state.packages.filter((pkg) => pkg.status === "active" && pkg.payment_status === "paid" && pkg.remaining > 0);
+
+  const active = state.packages.filter((pkg) =>
+    pkg.status === "active" && pkg.payment_status === "paid" && pkg.remainingMs > 0
+  );
   if (!active.length) {
     host.innerHTML = '<div class="student-empty-state"><span class="student-empty-icon" aria-hidden="true">✳</span><strong>Ingen aktiv pakke ennå</strong><p>Når læreren din registrerer en undervisningspakke, vises timer og fremgang her.</p></div>';
     return;
   }
+
+  const language = (document.documentElement.lang || "no").slice(0, 2);
   host.innerHTML = active.map((pkg) => {
-    const progress = Math.min(100, Math.round((pkg.used / Math.max(1, Number(pkg.total_lessons))) * 100));
+    const progress = pkg.totalMs > 0
+      ? Math.min(100, Math.round((pkg.workedMs / pkg.totalMs) * 100)) : 0;
     const subject = pkg.subject === "piano" ? "Piano" : "Vokal";
-    const english = document.documentElement.lang === "en";
-    const subjectLabel = english && pkg.subject !== "piano" ? "Voice" : subject;
-    const remainingLabel = english ? (pkg.remaining === 1 ? " lesson remaining" : " lessons remaining") : (pkg.remaining === 1 ? " time igjen" : " timer igjen");
-    const summary = english ? pkg.used + " of " + pkg.total_lessons + " lessons completed · " + pkg.total_lessons + " lessons in the package" : pkg.used + " av " + pkg.total_lessons + " timer gjennomført · " + pkg.total_lessons + " timer i pakken";
+    const subjectLabel = language === "en" && pkg.subject !== "piano" ? "Voice" : subject;
+    const totalLabel = formatPackageTime(pkg.totalMs);
+    const workedLabel = formatPackageTime(pkg.workedMs);
+    const remainingLabel = formatPackageTime(pkg.remainingMs);
+    const reservedLabel = formatPackageTime(pkg.reservedMs);
+    const availableLabel = formatPackageTime(pkg.availableMs);
+    const copy = language === "uk"
+      ? { total: "Усього в пакеті", worked: "Відпрацьовано", remaining: "Залишилося", reserved: "Зарезервовано", available: "Доступно для бронювання" }
+      : language === "ru"
+        ? { total: "Всего в пакете", worked: "Отработано", remaining: "Осталось", reserved: "Зарезервировано", available: "Доступно для бронирования" }
+        : language === "en"
+          ? { total: "Total package time", worked: "Completed", remaining: "Remaining", reserved: "Reserved", available: "Available to book" }
+          : { total: "Totalt i pakken", worked: "Gjennomført", remaining: "Gjenstår", reserved: "Reservert", available: "Tilgjengelig for booking" };
     return '<article class="student-live-package">' +
-      '<div class="student-live-package-top"><span>' + subjectLabel + ' · ' + Number(pkg.duration_minutes) + (english ? ' min per lesson' : ' min per time') + '</span><strong>' + pkg.remaining + remainingLabel + '</strong></div>' +
+      '<div class="student-live-package-top"><span>' + subjectLabel + ' · ' + Number(pkg.duration_minutes) + (language === "en" ? ' min per lesson' : ' min per time') + '</span><strong>' + remainingLabel + '</strong></div>' +
       '<div class="student-live-package-progress"><i style="width:' + progress + '%"></i></div>' +
-      '<small>' + summary + '</small></article>';
+      '<small>' + copy.total + ': ' + totalLabel + ' · ' + copy.worked + ': ' + workedLabel + '</small>' +
+      '<small>' + copy.remaining + ': ' + remainingLabel + '</small>' +
+      '<small>' + copy.reserved + ': ' + reservedLabel + ' · ' + copy.available + ': ' + availableLabel + '</small>' +
+      '</article>';
   }).join("");
 }
 
