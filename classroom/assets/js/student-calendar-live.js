@@ -225,25 +225,18 @@ async function loadStudentPackages() {
   const host = document.getElementById("studentPackageContent");
   if (!host || !state.student) return;
 
-  const [packages, ledger, lessons] = await Promise.all([
-    readPages(() => supabase
-      .from("lesson_packages")
-      .select("id, subject, duration_minutes, total_lessons, total_ms, status, payment_status, purchased_at, created_at")
+  const packages = await readPages(() => supabase
+    .from("lesson_packages")
+    .select("id, subject, duration_minutes, total_lessons, total_ms, status, payment_status, purchased_at, created_at")
+    .eq("studio_id", state.studioId)
+    .eq("student_profile_id", state.student.id)
+    .order("created_at", { ascending: false }).order("id"));
+  const ids = packages.map((pkg) => pkg.id);
+  const [ledger, lessons] = await Promise.all([
+    ids.length ? readInBatches(ids, batch => supabase.from("lesson_package_ledger")
+      .select("package_id, entry_type, quantity_ms")
       .eq("studio_id", state.studioId)
-      .eq("student_profile_id", state.student.id)
-      .order("created_at", { ascending: false }).order("id")),
-    Promise.resolve().then(async () => {
-      const rows = await readPages(() => supabase
-        .from("lesson_packages")
-        .select("id")
-        .eq("studio_id", state.studioId)
-        .eq("student_profile_id", state.student.id));
-      const ids = rows.map((pkg) => pkg.id);
-      return ids.length ? readInBatches(ids, batch => supabase.from("lesson_package_ledger")
-        .select("package_id, entry_type, quantity_ms")
-        .eq("studio_id", state.studioId)
-        .in("package_id", batch).order("id")) : [];
-    }),
+      .in("package_id", batch).order("id")) : [],
     readPages(() => supabase.from("lessons")
       .select("package_id, status, duration_minutes")
       .eq("studio_id", state.studioId)
