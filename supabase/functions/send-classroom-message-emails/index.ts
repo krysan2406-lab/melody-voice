@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 type QueueItem = {
   outbox_id: string;
+  lease_id: string;
   message_id: string;
   recipient_user_id: string;
   recipient_email: string | null;
@@ -177,6 +178,7 @@ async function markFailed(
 ) {
   const { error } = await admin.rpc("mark_classroom_message_email_failed", {
     p_outbox_id: row.outbox_id,
+    p_lease_id: row.lease_id,
     p_error: message.slice(0, 900),
     p_retryable: retryable,
   });
@@ -278,6 +280,7 @@ Deno.serve(async (req: Request) => {
           html: email.html,
           text: email.text,
         }),
+        signal: AbortSignal.timeout(8000),
       });
 
       if (!response.ok) {
@@ -295,6 +298,7 @@ Deno.serve(async (req: Request) => {
           "mark_classroom_message_email_sent",
           {
             p_outbox_id: row.outbox_id,
+            p_lease_id: row.lease_id,
             p_provider_message_id: providerMessageId,
           },
         );
