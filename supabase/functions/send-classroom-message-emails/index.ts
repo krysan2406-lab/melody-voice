@@ -176,16 +176,16 @@ async function markFailed(
   message: string,
   retryable: boolean,
 ) {
-  const { error } = await admin.rpc("mark_classroom_message_email_failed", {
+  const { data: marked, error } = await admin.rpc("mark_classroom_message_email_failed", {
     p_outbox_id: row.outbox_id,
     p_lease_id: row.lease_id,
     p_error: message.slice(0, 900),
     p_retryable: retryable,
   });
-  if (error) {
-    console.error("Could not update classroom email failure state", {
+  if (error || marked !== true) {
+    console.error("Could not update classroom email failure state; claim may be stale.", {
       outbox_id: row.outbox_id,
-      code: error.code ?? null,
+      code: error?.code ?? null,
     });
   }
 }
