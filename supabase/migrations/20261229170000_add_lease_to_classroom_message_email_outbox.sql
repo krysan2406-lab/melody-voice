@@ -47,7 +47,7 @@ begin
       or (
         outbox.status = 'processing'
         and (
-          (outbox.lease_id is not null and outbox.lease_until <= now())
+          (outbox.lease_id is not null and coalesce(outbox.lease_until, outbox.locked_at + interval '5 minutes') <= now())
           or (outbox.lease_id is null and outbox.locked_at < now() - interval '5 minutes')
         )
       )
@@ -62,7 +62,7 @@ begin
     set status = 'processing',
         locked_at = now(),
         lease_id = gen_random_uuid(),
-        lease_until = now() + interval '2 minutes',
+        lease_until = now() + interval '3 minutes',
         attempt_count = outbox.attempt_count + 1
     from candidates
     where outbox.id = candidates.id
@@ -155,8 +155,7 @@ begin
       last_error = null,
       locked_at = null,
       lease_id = null,
-      lease_until = null,
-      next_attempt_at = null
+      lease_until = null
   where id = p_outbox_id
     and lease_id = p_lease_id
     and status = 'processing'
@@ -203,7 +202,7 @@ begin
             when 3 then interval '15 minutes'
             else interval '1 hour'
           end
-        else null
+        else now()
       end,
       last_error = left(coalesce(p_error, 'Email delivery failed.'), 1000),
       locked_at = null,
