@@ -5,6 +5,10 @@ alter table private.classroom_message_email_outbox
   add column if not exists lease_id uuid,
   add column if not exists lease_until timestamptz;
 
+create index if not exists classroom_message_email_outbox_lease_idx
+  on private.classroom_message_email_outbox (lease_until)
+  where status = 'processing';
+
 -- The return shape changes to include lease_id, so recreate this RPC.
 drop function if exists public.claim_classroom_message_email_outbox(integer);
 
@@ -219,3 +223,27 @@ revoke all on function public.mark_classroom_message_email_failed(uuid, uuid, te
   from public, anon, authenticated;
 grant execute on function public.mark_classroom_message_email_failed(uuid, uuid, text, boolean)
   to service_role;
+
+
+-- Clear lease metadata when a recipient opts out while an email is processing.
+create or replace function private.cancel_disabled_message_email_notifications()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if new.email_messages_enabled = false
+    and (tg_op = 'INSERT' or old.email_messages_enabled is distinct from new.email_messages_enabled) then
+    update private.classroom_message_email_outbox
+       set status = 'failed',
+           locked_at = null,
+           lease_id = null,
+           lease_until = null,
+           last_error = 'Recipient disabled message email notifications.'
+     where recipient_user_id = new.user_id
+       and status in ('pending', 'processing');
+  end if;
+  return new;
+end;
+$function$;
