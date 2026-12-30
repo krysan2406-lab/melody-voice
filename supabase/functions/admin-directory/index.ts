@@ -160,7 +160,7 @@ Deno.serve(async (req: Request) => {
           has_owner_membership: hasOwnerMembership,
           has_active_student_membership: hasActiveStudentMembership,
           has_offboarded_teacher_membership: hasOffboardedTeacherMembership,
-          can_offboard_teacher: hasTeacherMembership && !isPlatformAdmin && !hasOwnerMembership && !isStudioCreator,
+          can_offboard_teacher: hasTeacherMembership && !isPlatformAdmin && !hasOwnerMembership,
           can_remove_access: hasRemovableMembership && !isPlatformAdmin && !hasOwnerMembership && !isStudioCreator,
         };
       });
