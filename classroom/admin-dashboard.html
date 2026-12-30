@@ -48,6 +48,48 @@
         </article>
       </div>
       <p id="updated-at" class="updated-at"></p>
+
+      <section class="directory-section" aria-labelledby="directory-title">
+        <div class="directory-heading">
+          <div>
+            <p class="eyebrow">PLATFORM DIRECTORY</p>
+            <h2 id="directory-title">Users</h2>
+            <p id="directory-description" class="muted">Platform accounts and sign-in status.</p>
+          </div>
+        </div>
+
+        <nav class="directory-tabs" aria-label="Platform directory">
+          <button class="directory-tab active" type="button" data-section="users" aria-selected="true">Users</button>
+          <button class="directory-tab" type="button" data-section="studios" aria-selected="false">Studios</button>
+        </nav>
+
+        <div class="directory-toolbar">
+          <label class="search-field" for="directory-search">
+            <span class="visually-hidden">Search directory</span>
+            <input id="directory-search" type="search" maxlength="120" placeholder="Search users…">
+          </label>
+          <button id="directory-search-button" class="button button-quiet" type="button">Search</button>
+        </div>
+
+        <p id="directory-status" class="directory-status" role="status" aria-live="polite">Loading users…</p>
+
+        <div class="table-wrap">
+          <table class="directory-table">
+            <thead id="directory-head"></thead>
+            <tbody id="directory-body">
+              <tr><td class="table-empty">Loading directory…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="directory-footer">
+          <span id="directory-page-info" class="muted"></span>
+          <div class="pagination-actions">
+            <button id="directory-prev" class="button button-quiet" type="button" disabled>Previous</button>
+            <button id="directory-next" class="button button-quiet" type="button" disabled>Next</button>
+          </div>
+        </footer>
+      </section>
     </section>
   </main>
   <script type="module" src="./assets/js/admin-dashboard.js"></script>
