@@ -87,26 +87,142 @@ function makePill(value) {
   return pill;
 }
 function renderUserRows(rows) {
-  directoryHead.innerHTML = "<tr><th>Account</th><th>Status</th><th>Language</th><th>Joined</th><th>Last active</th></tr>";
+  directoryHead.innerHTML = "<tr><th>Account</th><th>Classroom access</th><th>Account status</th><th>Language</th><th>Joined</th><th>Last active</th><th>Action</th></tr>";
   directoryBody.replaceChildren();
   if (!rows.length) {
     const row = document.createElement("tr");
     const cell = makeCell("No users match this search.", "table-empty");
-    cell.colSpan = 5;
+    cell.colSpan = 7;
     row.append(cell);
     directoryBody.append(row);
     return;
   }
   for (const user of rows) {
+    const memberships = Array.isArray(user.memberships) ? user.memberships : [];
+    const membershipSummary = memberships.length
+      ? memberships.map((member) => {
+          const role = String(member.role ?? "member");
+          const studio = String(member.studio_name ?? "Studio");
+          const status = String(member.status ?? "unknown");
+          return `${role} · ${studio} (${status})`;
+        }).join(" / ")
+      : "No studio membership";
+    const activeMemberships = memberships.filter((member) =>
+      ["active", "invited"].includes(String(member.status))
+      && ["student", "teacher"].includes(String(member.role))
+    ).length;
+    const suspendedMemberships = memberships.filter((member) =>
+      String(member.status) === "suspended"
+    ).length;
+    const classroomStatus = user.is_platform_admin
+      ? "Platform admin"
+      : user.has_owner_membership || user.is_studio_creator
+        ? "Owner protected"
+        : activeMemberships
+          ? `${activeMemberships} active / invited`
+          : suspendedMemberships
+            ? "Access suspended"
+            : "No active access";
+
     const row = document.createElement("tr");
+    const accessCell = makeCell(makeStack(classroomStatus, membershipSummary));
+    const actionCell = document.createElement("td");
+
+    if (user.can_remove_access) {
+      const actionButton = document.createElement("button");
+      actionButton.type = "button";
+      actionButton.className = "button button-danger-small";
+      actionButton.textContent = "Remove access";
+      actionButton.addEventListener("click", () => removeClassroomAccess(user, actionButton));
+      actionCell.append(actionButton);
+    } else {
+      const note = document.createElement("span");
+      note.className = "table-secondary action-note";
+      note.textContent = user.is_platform_admin
+        ? "Protected admin"
+        : user.has_owner_membership || user.is_studio_creator
+          ? "Transfer ownership first"
+          : suspendedMemberships
+            ? "Already removed"
+            : "—";
+      actionCell.append(note);
+    }
+
     row.append(
       makeCell(makeStack(user.display_name || user.email || "Unnamed account", user.email || user.id)),
+      accessCell,
       makeCell(makePill(user.status)),
       makeCell(user.locale),
       makeCell(formatDate(user.created_at)),
       makeCell(formatDate(user.last_sign_in_at)),
+      actionCell,
     );
     directoryBody.append(row);
+  }
+}
+
+async function getFunctionErrorMessage(error, fallback) {
+  try {
+    const response = error?.context;
+    if (response && typeof response.json === "function") {
+      const payload = await response.clone().json();
+      if (typeof payload?.error === "string" && payload.error.trim()) return payload.error;
+    }
+  } catch {
+    // Use the safe fallback below.
+  }
+  return fallback;
+}
+
+async function removeClassroomAccess(user, button) {
+  const email = String(user.email ?? "").trim();
+  if (!user.can_remove_access || !email) return;
+
+  const membershipLines = (user.memberships ?? [])
+    .filter((member) => ["active", "invited"].includes(String(member.status))
+      && ["student", "teacher"].includes(String(member.role)))
+    .map((member) => `• ${member.role} — ${member.studio_name}`);
+  const summary = membershipLines.join("\\n") || "Student/teacher memberships";
+  const accepted = window.confirm(
+    `Remove this account's Classroom access?\\n\\n${email}\\n${summary}\\n\\nAll active/invited student and teacher memberships across studios will be suspended. Lessons, messages, packages and payment history will be preserved. The sign-in account itself will not be permanently deleted.`
+  );
+  if (!accepted) return;
+
+  const typedEmail = window.prompt(
+    `Type this account's email to confirm: ${email}`,
+    ""
+  );
+  if (typedEmail === null || typedEmail.trim().toLocaleLowerCase() !== email.toLocaleLowerCase()) {
+    setDirectoryStatus("Removal cancelled: the email confirmation did not match.", true);
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Removing…";
+  setDirectoryStatus("Removing Classroom access…");
+  try {
+    const { data, error } = await supabase.functions.invoke("admin-remove-classroom-access", {
+      body: { user_id: user.id, confirm_email: typedEmail.trim() },
+    });
+    if (error) {
+      const status = error.context?.status;
+      const fallback = status === 403
+        ? "This account is protected and cannot be removed."
+        : status === 409
+          ? "Access could not be removed. Check ownership or current membership status."
+          : "Could not remove Classroom access. Please try again.";
+      throw new Error(await getFunctionErrorMessage(error, fallback));
+    }
+    if (!data?.success) throw new Error("The removal service returned an unexpected response.");
+    setDirectoryStatus(
+      `Access removed. ${Number(data.removed_memberships ?? 0)} membership(s) suspended; learning and payment history preserved.`
+    );
+    await loadOverview();
+    await loadDirectory(directorySection, directoryPage);
+  } catch (error) {
+    setDirectoryStatus(error instanceof Error ? error.message : "Could not remove Classroom access.", true);
+    button.disabled = false;
+    button.textContent = "Remove access";
   }
 }
 function renderStudioRows(rows) {
@@ -198,7 +314,7 @@ async function loadDirectory(section = directorySection, page = directoryPage) {
     directoryBody.replaceChildren();
     const row = document.createElement("tr");
     const cell = makeCell("Directory data is unavailable.", "table-empty");
-    cell.colSpan = section === "users" ? 5 : 7;
+    cell.colSpan = section === "users" ? 7 : 7;
     row.append(cell);
     directoryBody.append(row);
     directoryPageInfo.textContent = "";
