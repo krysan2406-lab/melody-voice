@@ -182,9 +182,9 @@ async function removeClassroomAccess(user, button) {
     .filter((member) => ["active", "invited"].includes(String(member.status))
       && ["student", "teacher"].includes(String(member.role)))
     .map((member) => `• ${member.role} — ${member.studio_name}`);
-  const summary = membershipLines.join("\\n") || "Student/teacher memberships";
+  const summary = membershipLines.join("\n") || "Student/teacher memberships";
   const accepted = window.confirm(
-    `Remove this account's Classroom access?\\n\\n${email}\\n${summary}\\n\\nAll active/invited student and teacher memberships across studios will be suspended. Lessons, messages, packages and payment history will be preserved. The sign-in account itself will not be permanently deleted.`
+    `Remove this account's Classroom access?\n\n${email}\n${summary}\n\nAll active/invited student and teacher memberships across studios will be suspended. Lessons, messages, packages and payment history will be preserved. The sign-in account itself will not be permanently deleted.`
   );
   if (!accepted) return;
 
