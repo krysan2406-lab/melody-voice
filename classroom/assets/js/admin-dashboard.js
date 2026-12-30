@@ -163,6 +163,8 @@ async function loadDirectory(section = directorySection, page = directoryPage) {
   directoryPage = page;
   directoryBusy = true;
   directorySearchButton.disabled = true;
+  directorySearch.disabled = true;
+  document.querySelectorAll(".directory-tab").forEach((tab) => { tab.disabled = true; });
   directoryPrev.disabled = true;
   directoryNext.disabled = true;
   setDirectoryStatus("Loading " + section + "…");
@@ -204,6 +206,8 @@ async function loadDirectory(section = directorySection, page = directoryPage) {
   } finally {
     directoryBusy = false;
     directorySearchButton.disabled = false;
+    directorySearch.disabled = false;
+    document.querySelectorAll(".directory-tab").forEach((tab) => { tab.disabled = false; });
     directoryPrev.disabled = directoryPage <= 1;
     // The API response is the source of truth for whether a next page exists.
     if (!directoryStatus.classList.contains("error")) {
