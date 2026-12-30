@@ -193,7 +193,7 @@ async function removeClassroomAccess(user, button) {
     ""
   );
   if (typedEmail === null || typedEmail.trim().toLocaleLowerCase() !== email.toLocaleLowerCase()) {
-    setDirectoryStatus("Removal cancelled: the email confirmation did not match.", true);
+    setDirectoryStatus("Removal cancelled. Nothing was changed.");
     return;
   }
 
