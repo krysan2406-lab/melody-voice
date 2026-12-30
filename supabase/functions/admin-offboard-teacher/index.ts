@@ -227,6 +227,7 @@ Deno.serve(async (req: Request) => {
           if (removed.error) {
             draftCleanupError = "Some unused material files could not be removed; their records were kept.";
           } else {
+            draftBytesFreed = unused.reduce((sum, row) => sum + Number(row.file_size_bytes ?? 0), 0);
             const removableIds = unused.map((row) => row.id);
             const { error: deleteError, count } = await admin
               .from("classroom_materials")
@@ -237,7 +238,6 @@ Deno.serve(async (req: Request) => {
               console.error("Could not delete unused material metadata", { code: deleteError.code });
             } else {
               draftMetadataDeleted = count ?? removableIds.length;
-              draftBytesFreed = unused.reduce((sum, row) => sum + Number(row.file_size_bytes ?? 0), 0);
             }
           }
         }
