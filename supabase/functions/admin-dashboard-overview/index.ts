@@ -81,12 +81,12 @@ Deno.serve(async (req: Request) => {
       return summary;
     }, {} as Record<string, number>);
 
-    const { error: auditError } = await admin.from("admin_audit_log").insert({
-      actor_user_id: user.id,
-      action: "admin.dashboard.overview_viewed",
-      target_type: "platform",
-      target_id: "overview",
-      details: {},
+    const { error: auditError } = await admin.rpc("log_platform_admin_audit", {
+      p_actor_user_id: user.id,
+      p_action: "admin.dashboard.overview_viewed",
+      p_target_type: "platform",
+      p_target_id: "overview",
+      p_details: {},
     });
     if (auditError) console.error("Admin dashboard audit insert failed", { code: auditError.code });
 
