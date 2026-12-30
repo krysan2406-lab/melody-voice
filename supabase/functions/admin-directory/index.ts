@@ -90,8 +90,51 @@ Deno.serve(async (req: Request) => {
       if (profilesError) throw new Error("Could not read profile directory");
       const profileById = new Map((profiles ?? []).map((profile) => [profile.user_id, profile]));
 
+      const { data: membershipRows, error: membershipError } = ids.length
+        ? await admin.from("studio_members")
+            .select("user_id,studio_id,role,status,archived_at")
+            .in("user_id", ids)
+        : { data: [], error: null };
+      if (membershipError) throw new Error("Could not read account classroom memberships");
+
+      const studioIds = [...new Set((membershipRows ?? []).map((row) => row.studio_id))];
+      const { data: studioRows, error: studiosError } = studioIds.length
+        ? await admin.from("studios").select("id,name,created_by").in("id", studioIds)
+        : { data: [], error: null };
+      if (studiosError) throw new Error("Could not read studio names for account memberships");
+
+      const studioById = new Map((studioRows ?? []).map((studio) => [studio.id, studio]));
+      const membershipsByUser = new Map<string, Array<Record<string, unknown>>>();
+      for (const member of membershipRows ?? []) {
+        const studio = studioById.get(member.studio_id);
+        const current = membershipsByUser.get(member.user_id) ?? [];
+        current.push({
+          studio_id: member.studio_id,
+          studio_name: studio?.name ?? "Studio",
+          role: member.role,
+          status: member.status,
+          archived_at: member.archived_at ?? null,
+        });
+        membershipsByUser.set(member.user_id, current);
+      }
+
+      const { data: platformAdminIds, error: platformAdminsError } = ids.length
+        ? await admin.rpc("admin_get_platform_admin_ids", { p_user_ids: ids })
+        : { data: [], error: null };
+      if (platformAdminsError) throw new Error("Could not verify protected platform accounts");
+      const platformAdminSet = new Set(platformAdminIds ?? []);
+      const studioCreatorSet = new Set((studioRows ?? []).map((studio) => studio.created_by));
+
       items = authUsers.map((account) => {
         const profile = profileById.get(account.id);
+        const memberships = membershipsByUser.get(account.id) ?? [];
+        const hasOwnerMembership = memberships.some((member) => member.role === "owner");
+        const hasRemovableMembership = memberships.some((member) =>
+          (member.role === "student" || member.role === "teacher")
+          && (member.status === "active" || member.status === "invited")
+        );
+        const isPlatformAdmin = platformAdminSet.has(account.id);
+        const isStudioCreator = studioCreatorSet.has(account.id);
         const banned = Boolean(account.banned_until && new Date(account.banned_until).getTime() > Date.now());
         const confirmed = Boolean(account.email_confirmed_at || account.phone_confirmed_at);
         return {
@@ -103,6 +146,11 @@ Deno.serve(async (req: Request) => {
           created_at: account.created_at,
           last_sign_in_at: account.last_sign_in_at ?? null,
           email_confirmed_at: account.email_confirmed_at ?? null,
+          memberships,
+          is_platform_admin: isPlatformAdmin,
+          is_studio_creator: isStudioCreator,
+          has_owner_membership: hasOwnerMembership,
+          can_remove_access: hasRemovableMembership && !isPlatformAdmin && !hasOwnerMembership && !isStudioCreator,
         };
       });
       items.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
