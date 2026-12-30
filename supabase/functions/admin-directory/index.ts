@@ -98,9 +98,9 @@ Deno.serve(async (req: Request) => {
       if (membershipError) throw new Error("Could not read account classroom memberships");
 
       const studioIds = [...new Set((membershipRows ?? []).map((row) => row.studio_id))];
-      const { data: studioRows, error: studiosError } = studioIds.length
-        ? await admin.from("studios").select("id,name,created_by").in("id", studioIds)
-        : { data: [], error: null };
+      const { data: studioRows, error: studiosError } = await admin
+        .from("studios")
+        .select("id,name,created_by");
       if (studiosError) throw new Error("Could not read studio names for account memberships");
 
       const studioById = new Map((studioRows ?? []).map((studio) => [studio.id, studio]));
