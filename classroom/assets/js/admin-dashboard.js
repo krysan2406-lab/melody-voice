@@ -130,11 +130,11 @@ function renderUserRows(rows) {
     const accessCell = makeCell(makeStack(classroomStatus, membershipSummary));
     const actionCell = document.createElement("td");
 
-    if (user.can_offboard_teacher) {
+    if (user.can_offboard_teacher || user.can_retry_teacher_cleanup) {
       const actionButton = document.createElement("button");
       actionButton.type = "button";
       actionButton.className = "button button-danger-small";
-      actionButton.textContent = "Offboard teacher";
+      actionButton.textContent = user.can_retry_teacher_cleanup ? "Retry file cleanup" : "Offboard teacher";
       actionButton.addEventListener("click", () => offboardTeacher(user, actionButton));
       actionCell.append(actionButton);
     } else if (user.can_remove_access && !memberships.some((member) =>
@@ -199,13 +199,14 @@ function formatBytes(value) {
 
 async function offboardTeacher(user, button) {
   const email = String(user.email ?? "").trim();
-  if (!user.can_offboard_teacher || !email) return;
+  const retryOnly = Boolean(user.can_retry_teacher_cleanup && !user.can_offboard_teacher);
+  if ((!user.can_offboard_teacher && !retryOnly) || !email) return;
 
   const teacherMemberships = (user.memberships ?? [])
     .filter((member) => member.role === "teacher" && ["active", "invited"].includes(String(member.status)));
-  const summary = teacherMemberships
-    .map((member) => `• ${member.studio_name}`)
-    .join("\n");
+  const summary = retryOnly
+    ? "Teacher access is already suspended. This retry only completes any remaining Storage cleanup."
+    : teacherMemberships.map((member) => `• ${member.studio_name}`).join("\n");
   const accepted = window.confirm(
     `Offboard this teacher and clean up unused files?\n\n${email}\n${summary}\n\nThis will suspend the teacher's memberships. Their personal avatar and unpublished, unassigned teaching files will be removed from Storage. Published or assigned student materials, lessons, messages, packages and payment history will be preserved.\n\nIf this account has no active student access elsewhere, sign-in will also be disabled. The Auth record itself is retained to preserve historical references.`
   );
@@ -218,7 +219,7 @@ async function offboardTeacher(user, button) {
   }
 
   button.disabled = true;
-  button.textContent = "Offboarding…";
+  button.textContent = retryOnly ? "Cleaning…" : "Offboarding…";
   setDirectoryStatus("Offboarding teacher and cleaning unused files…");
   try {
     const { data, error } = await supabase.functions.invoke("admin-offboard-teacher", {
@@ -254,7 +255,7 @@ async function offboardTeacher(user, button) {
   } catch (error) {
     setDirectoryStatus(error instanceof Error ? error.message : "Could not offboard this teacher.", true);
     button.disabled = false;
-    button.textContent = "Offboard teacher";
+    button.textContent = retryOnly ? "Retry file cleanup" : "Offboard teacher";
   }
 }
 
