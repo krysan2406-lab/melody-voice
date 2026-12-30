@@ -132,6 +132,15 @@ Deno.serve(async (req: Request) => {
           (member.role === "student" || member.role === "teacher")
           && (member.status === "active" || member.status === "invited")
         );
+        const hasTeacherMembership = memberships.some((member) =>
+          member.role === "teacher" && (member.status === "active" || member.status === "invited")
+        );
+        const hasOffboardedTeacherMembership = memberships.some((member) =>
+          member.role === "teacher" && member.status === "suspended" && Boolean(member.archived_at)
+        );
+        const hasActiveStudentMembership = memberships.some((member) =>
+          member.role === "student" && member.status === "active"
+        );
         const isPlatformAdmin = platformAdminSet.has(account.id);
         const isStudioCreator = studioCreatorSet.has(account.id);
         const banned = Boolean(account.banned_until && new Date(account.banned_until).getTime() > Date.now());
@@ -149,6 +158,9 @@ Deno.serve(async (req: Request) => {
           is_platform_admin: isPlatformAdmin,
           is_studio_creator: isStudioCreator,
           has_owner_membership: hasOwnerMembership,
+          has_active_student_membership: hasActiveStudentMembership,
+          has_offboarded_teacher_membership: hasOffboardedTeacherMembership,
+          can_offboard_teacher: hasTeacherMembership && !isPlatformAdmin && !hasOwnerMembership && !isStudioCreator,
           can_remove_access: hasRemovableMembership && !isPlatformAdmin && !hasOwnerMembership && !isStudioCreator,
         };
       });
