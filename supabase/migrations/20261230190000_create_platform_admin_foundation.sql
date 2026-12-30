@@ -3,7 +3,7 @@
 -- Initial admin assignment is intentionally omitted; add trusted user IDs through a controlled
 -- server-side operation after the account identity has been verified.
 
-create table private.platform_admins (
+create table if not exists private.platform_admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   granted_by uuid null references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
@@ -13,7 +13,7 @@ create table private.platform_admins (
 comment on table private.platform_admins is
   'Trusted allowlist of Melody Voice platform administrators. Not accessible to browser clients.';
 
-create table private.admin_audit_log (
+create table if not exists private.admin_audit_log (
   id bigint generated always as identity primary key,
   actor_user_id uuid null references auth.users(id) on delete set null,
   action text not null check (char_length(trim(action)) between 1 and 120),
@@ -24,11 +24,11 @@ create table private.admin_audit_log (
   created_at timestamptz not null default now()
 );
 
-create index admin_audit_log_created_at_idx
+create index if not exists admin_audit_log_created_at_idx
   on private.admin_audit_log (created_at desc);
-create index admin_audit_log_actor_created_idx
+create index if not exists admin_audit_log_actor_created_idx
   on private.admin_audit_log (actor_user_id, created_at desc);
-create index admin_audit_log_target_idx
+create index if not exists admin_audit_log_target_idx
   on private.admin_audit_log (target_type, target_id, created_at desc)
   where target_type is not null;
 
