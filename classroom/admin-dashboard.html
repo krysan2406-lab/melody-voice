@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Melody Voice · Platform Admin</title>
+  <link rel="stylesheet" href="./assets/css/admin-dashboard.css">
+</head>
+<body>
+  <main class="admin-shell">
+    <header class="admin-header">
+      <a class="brand" href="./dashboard.html" aria-label="Melody Voice Classroom">MELODY VOICE <span>PLATFORM</span></a>
+      <div class="header-actions">
+        <span id="admin-email" class="admin-email"></span>
+        <button id="sign-out" class="button button-quiet" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">PLATFORM CONTROL</p>
+        <h1>Admin overview</h1>
+        <p class="muted">A private overview of the Melody Voice Classroom platform.</p>
+      </div>
+      <button id="refresh" class="button button-primary" type="button">Refresh data</button>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">Checking administrator access…</p>
+
+    <section id="overview" class="overview" hidden>
+      <div class="metric-grid">
+        <article class="metric"><span>Accounts</span><strong id="total-users">—</strong><small>Registered profiles</small></article>
+        <article class="metric"><span>Studios</span><strong id="total-studios">—</strong><small>Teacher workspaces</small></article>
+        <article class="metric"><span>Memberships</span><strong id="total-members">—</strong><small>Studio connections</small></article>
+        <article class="metric"><span>Subscriptions</span><strong id="total-subscriptions">—</strong><small>Teacher billing records</small></article>
+        <article class="metric"><span>Webhook events</span><strong id="total-webhooks">—</strong><small>Stripe event records</small></article>
+      </div>
+
+      <div class="detail-grid">
+        <article class="panel">
+          <div class="panel-heading"><h2>Subscriptions</h2><span>Plan · status · currency</span></div>
+          <div id="subscription-summary" class="summary-list"><p class="muted">No subscription data.</p></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><h2>Webhook processing</h2><span>Stripe event status</span></div>
+          <div id="webhook-summary" class="summary-list"><p class="muted">No webhook data.</p></div>
+        </article>
+      </div>
+      <p id="updated-at" class="updated-at"></p>
+    </section>
+  </main>
+  <script type="module" src="./assets/js/admin-dashboard.js"></script>
+</body>
+</html>
