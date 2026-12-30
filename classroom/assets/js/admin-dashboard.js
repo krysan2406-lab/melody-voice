@@ -118,21 +118,32 @@ function renderUserRows(rows) {
       ? "Platform admin"
       : user.has_owner_membership || user.is_studio_creator
         ? "Owner protected"
-        : activeMemberships
-          ? `${activeMemberships} active / invited`
-          : suspendedMemberships
-            ? "Access suspended"
-            : "No active access";
+        : user.has_offboarded_teacher_membership && !activeMemberships
+          ? "Teacher offboarded"
+          : activeMemberships
+            ? `${activeMemberships} active / invited`
+            : suspendedMemberships
+              ? "Access suspended"
+              : "No active access";
 
     const row = document.createElement("tr");
     const accessCell = makeCell(makeStack(classroomStatus, membershipSummary));
     const actionCell = document.createElement("td");
 
-    if (user.can_remove_access) {
+    if (user.can_offboard_teacher) {
       const actionButton = document.createElement("button");
       actionButton.type = "button";
       actionButton.className = "button button-danger-small";
-      actionButton.textContent = "Remove access";
+      actionButton.textContent = "Offboard teacher";
+      actionButton.addEventListener("click", () => offboardTeacher(user, actionButton));
+      actionCell.append(actionButton);
+    } else if (user.can_remove_access && !memberships.some((member) =>
+      member.role === "teacher" && ["active", "invited"].includes(String(member.status))
+    )) {
+      const actionButton = document.createElement("button");
+      actionButton.type = "button";
+      actionButton.className = "button button-danger-small";
+      actionButton.textContent = "Remove student access";
       actionButton.addEventListener("click", () => removeClassroomAccess(user, actionButton));
       actionCell.append(actionButton);
     } else {
@@ -142,9 +153,11 @@ function renderUserRows(rows) {
         ? "Protected admin"
         : user.has_owner_membership || user.is_studio_creator
           ? "Transfer ownership first"
-          : suspendedMemberships
-            ? "Already removed"
-            : "—";
+          : user.has_offboarded_teacher_membership
+            ? "Already offboarded"
+            : suspendedMemberships
+              ? "Already removed"
+              : "—";
       actionCell.append(note);
     }
 
@@ -172,6 +185,75 @@ async function getFunctionErrorMessage(error, fallback) {
     // Use the safe fallback below.
   }
   return fallback;
+}
+
+function formatBytes(value) {
+  const bytes = Math.max(0, Number(value ?? 0));
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+async function offboardTeacher(user, button) {
+  const email = String(user.email ?? "").trim();
+  if (!user.can_offboard_teacher || !email) return;
+
+  const teacherMemberships = (user.memberships ?? [])
+    .filter((member) => member.role === "teacher" && ["active", "invited"].includes(String(member.status)));
+  const summary = teacherMemberships
+    .map((member) => `• ${member.studio_name}`)
+    .join("\n");
+  const accepted = window.confirm(
+    `Offboard this teacher and clean up unused files?\n\n${email}\n${summary}\n\nThis will suspend the teacher's memberships. Their personal avatar and unpublished, unassigned teaching files will be removed from Storage. Published or assigned student materials, lessons, messages, packages and payment history will be preserved.\n\nIf this account has no active student access elsewhere, sign-in will also be disabled. The Auth record itself is retained to preserve historical references.`
+  );
+  if (!accepted) return;
+
+  const typedEmail = window.prompt(`Type this account's email to confirm: ${email}`, "");
+  if (typedEmail === null || typedEmail.trim().toLocaleLowerCase() !== email.toLocaleLowerCase()) {
+    setDirectoryStatus("Offboarding cancelled. Nothing was changed.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Offboarding…";
+  setDirectoryStatus("Offboarding teacher and cleaning unused files…");
+  try {
+    const { data, error } = await supabase.functions.invoke("admin-offboard-teacher", {
+      body: { user_id: user.id, confirm_email: typedEmail.trim() },
+    });
+    if (error) {
+      const status = error.context?.status;
+      const fallback = status === 403
+        ? "This account is protected and cannot be offboarded."
+        : status === 409
+          ? "Offboarding is blocked. Transfer studio ownership or cancel an active subscription first."
+          : "Could not offboard this teacher. Please try again.";
+      throw new Error(await getFunctionErrorMessage(error, fallback));
+    }
+    if (!data?.success) throw new Error("The offboarding service returned an unexpected response.");
+
+    await loadOverview();
+    await loadDirectory(directorySection, directoryPage);
+
+    const storage = data.storage ?? {};
+    const freed = Number(storage.avatar_bytes_freed ?? 0) + Number(storage.unused_draft_bytes_freed ?? 0);
+    const warningText = Array.isArray(data.warnings) && data.warnings.length
+      ? ` Warnings: ${data.warnings.join(" ")}`
+      : "";
+    const studentText = data.student_access_retained
+      ? " Student access in other studios remains enabled."
+      : data.login_disabled
+        ? " Sign-in has been disabled."
+        : " Teacher access was removed; sign-in disablement needs review.";
+    setDirectoryStatus(
+      `Teacher offboarded. ${Number(data.teacher_memberships_suspended ?? 0)} teacher membership(s) suspended; ${Number(storage.avatar_files_removed ?? 0) + Number(storage.unused_draft_files_removed ?? 0)} file(s) removed; ${formatBytes(freed)} freed.${studentText}${warningText}`
+    );
+  } catch (error) {
+    setDirectoryStatus(error instanceof Error ? error.message : "Could not offboard this teacher.", true);
+    button.disabled = false;
+    button.textContent = "Offboard teacher";
+  }
 }
 
 async function removeClassroomAccess(user, button) {
