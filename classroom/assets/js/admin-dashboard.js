@@ -116,7 +116,7 @@ function renderUserRows(rows) {
     ).length;
     const classroomStatus = user.is_platform_admin
       ? "Platform admin"
-      : user.has_owner_membership || user.is_studio_creator
+      : user.has_owner_membership
         ? "Owner protected"
         : user.has_offboarded_teacher_membership && !activeMemberships
           ? "Teacher offboarded"
@@ -151,8 +151,10 @@ function renderUserRows(rows) {
       note.className = "table-secondary action-note";
       note.textContent = user.is_platform_admin
         ? "Protected admin"
-        : user.has_owner_membership || user.is_studio_creator
+        : user.has_owner_membership
           ? "Transfer ownership first"
+          : user.is_studio_creator
+            ? "Creator history retained"
           : user.has_offboarded_teacher_membership
             ? "Already offboarded"
             : suspendedMemberships
