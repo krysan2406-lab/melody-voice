@@ -202,7 +202,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
  const user = data.session.user;
  const STORE='melodyVoiceTeacherSettingsV2:' + user.id;
  const profile = await supabase.from("profiles").select("display_name, avatar_path").eq("user_id",user.id).maybeSingle();
- const name = profile.data?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "";
+ let name = profile.data?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "";
  renderTeacherAvatar(profile.data?.avatar_path || null, name);
  document.querySelectorAll("[data-teacher-name]").forEach(node => { node.textContent = name || "—"; });
  document.querySelector('[name="displayName"]').value = name;
@@ -310,10 +310,35 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
      if(!timeFieldSet.has(field))field.addEventListener('input',()=>{status.textContent=translate('Ulagrede endringer');});
    }
  });
- document.getElementById('saveTeacherSettings').addEventListener('click',()=>{
+ document.getElementById('saveTeacherSettings').addEventListener('click',async()=>{
    const invalidTimeField=timeFields.find(field=>!validateTimeField(field));
    if(invalidTimeField){invalidTimeField.reportValidity();return;}
-   save();
+   const button=document.getElementById('saveTeacherSettings');
+   const displayName=document.querySelector('[name="displayName"]').value.trim();
+   if(!displayName){status.textContent=translate('Skriv inn visningsnavnet ditt.');document.querySelector('[name="displayName"]').focus();return;}
+   if(displayName.length>120){status.textContent=translate('Visningsnavnet kan ikke være lengre enn 120 tegn.');return;}
+   button.disabled=true;
+   const previousLabel=button.textContent;
+   button.textContent=translate('Lagrer …');
+   try{
+     const {data:saved,error:profileError}=await supabase.from('profiles')
+       .update({display_name:displayName})
+       .eq('user_id',user.id)
+       .select('user_id')
+       .maybeSingle();
+     if(profileError)throw profileError;
+     if(!saved)throw new Error(translate('Profilen ble ikke funnet. Logg ut og inn igjen før du prøver på nytt.'));
+     name=displayName;
+     document.querySelectorAll('[data-teacher-name]').forEach(node=>{node.textContent=name;});
+     renderTeacherAvatar(avatarPath,name);
+     save(false);
+     status.textContent=translate('Profilnavnet er lagret på kontoen din. Andre lokale innstillinger lagres i denne nettleseren.');
+   }catch(error){
+     status.textContent=error?.message||translate('Kunne ikke lagre profilnavnet. Prøv igjen.');
+   }finally{
+     button.disabled=false;
+     button.textContent=previousLabel;
+   }
  });
  themeSelect.addEventListener('change',()=>{localStorage.setItem('melodyVoiceClassroomTheme',themeSelect.value);document.documentElement.dataset.theme=themeSelect.value;});
  languageSelect.addEventListener('change',()=>{localStorage.setItem('melodyVoiceLanguage',languageSelect.value);window.location.reload();});
