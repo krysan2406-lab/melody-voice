@@ -6,6 +6,7 @@ const INVITATION_TOKEN_KEY = "melody_voice_pending_invitation_token";
 let token = "";
 let invitationDetails = null;
 let invitationValid = false;
+let invitationUsesEmailFallback = false;
 let mode = "signup";
 let busy = false;
 
@@ -45,6 +46,11 @@ const INVITE_TEXT = {
     uk: "Для цієї адреси вже створено акаунт, але пошту ще не підтверджено. Надішліть нове посилання та відкрийте його з листа.",
     ru: "Для этого адреса уже создан аккаунт, но почта ещё не подтверждена. Отправьте новую ссылку и откройте её из письма."
   },
+  linkMissing: {
+    no: "Invitasjonslenken mangler eller er ugyldig. Åpne den opprinnelige invitasjonen i samme nettleser, eller be læreren sende den på nytt.",
+    uk: "Посилання-запрошення відсутнє або недійсне. Відкрийте початковий лист-запрошення в цьому ж браузері або попросіть викладача надіслати його знову.",
+    ru: "Ссылка-приглашение отсутствует или недействительна. Откройте исходное письмо-приглашение в этом же браузере или попросите преподавателя отправить его снова."
+  },
   accepted: {
     no: "Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.",
     uk: "Запрошення прийнято. Профіль учня створено, а акаунт підключено до студії.",
@@ -63,28 +69,81 @@ function inviteText(key, values = {}) {
   return value;
 }
 
+function rememberInvitationToken(value) {
+  if (!/^[a-f0-9]{64}$/.test(value)) return;
+  try {
+    localStorage.setItem(INVITATION_TOKEN_KEY, JSON.stringify({
+      token: value,
+      savedAt: Date.now()
+    }));
+  } catch {
+    /* localStorage may be unavailable in private browsing */
+  }
+  try {
+    sessionStorage.setItem(INVITATION_TOKEN_KEY, value);
+  } catch {
+    /* URL or localStorage remains the fallback */
+  }
+}
+
+function readStoredInvitationToken() {
+  try {
+    const stored = localStorage.getItem(INVITATION_TOKEN_KEY);
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (
+          parsed &&
+          /^[a-f0-9]{64}$/.test(parsed.token || "") &&
+          Number.isFinite(parsed.savedAt) &&
+          Date.now() - parsed.savedAt <= 8 * 24 * 60 * 60 * 1000
+        ) {
+          return parsed.token;
+        }
+      } catch {
+        // Support the plain token format used by an earlier preview build.
+        if (/^[a-f0-9]{64}$/.test(stored)) return stored;
+      }
+      localStorage.removeItem(INVITATION_TOKEN_KEY);
+    }
+  } catch {
+    /* localStorage may be unavailable */
+  }
+
+  try {
+    const legacy = sessionStorage.getItem(INVITATION_TOKEN_KEY) || "";
+    return /^[a-f0-9]{64}$/.test(legacy) ? legacy : "";
+  } catch {
+    return "";
+  }
+}
+
 function readInvitationToken() {
   const params = new URLSearchParams(location.search);
-  const fromUrl = params.get("invite_token") || params.get("token") || "";
-  let stored = "";
-  try {
-    stored = sessionStorage.getItem(INVITATION_TOKEN_KEY) || "";
-  } catch {
-    /* storage may be unavailable */
-  }
-
-  const candidate = /^[a-f0-9]{64}$/.test(fromUrl) ? fromUrl : stored;
+  const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const candidates = [
+    params.get("invite_token"),
+    params.get("token"),
+    hashParams.get("invite_token"),
+    hashParams.get("token")
+  ];
+  const fromUrl = candidates.find((value) => /^[a-f0-9]{64}$/.test(value || "")) || "";
+  const candidate = fromUrl || readStoredInvitationToken();
   if (!/^[a-f0-9]{64}$/.test(candidate)) return "";
 
-  try {
-    sessionStorage.setItem(INVITATION_TOKEN_KEY, candidate);
-  } catch {
-    /* The query parameter remains available as a fallback. */
-  }
+  // URL tokens take precedence over persisted values, so a newly issued
+  // invitation replaces an older revoked token.
+  rememberInvitationToken(candidate);
   return candidate;
 }
 
+function clearInvitationToken() {
+  try { localStorage.removeItem(INVITATION_TOKEN_KEY); } catch { /* ignore */ }
+  try { sessionStorage.removeItem(INVITATION_TOKEN_KEY); } catch { /* ignore */ }
+}
+
 function buildEmailConfirmationRedirect() {
+  if (token) rememberInvitationToken(token);
   const redirect = new URL(location.href);
   redirect.searchParams.set("invite_token", token);
   redirect.searchParams.delete("token");
@@ -140,30 +199,53 @@ function showInvitationDetails(details) {
   $("inviteCourseDetails").hidden = false;
 }
 
-async function loadInvitationDetails() {
-  if (!token) throw new Error("Invitasjonslenken mangler eller er ugyldig.");
+async function loadInvitationDetails(session) {
+  let tokenLookupError = null;
+  let details = null;
 
-  const { data, error } = await supabase.functions.invoke("get-student-invitation-details", {
-    body: { token }
-  });
-  if (error) throw error;
-  if (!data?.details) {
-    throw new Error(data?.error || "Invitasjonen er utløpt, allerede brukt eller tilbakekalt. Be læreren sende en ny invitasjon.");
+  if (token) {
+    const { data, error } = await supabase.functions.invoke("get-student-invitation-details", {
+      body: { token }
+    });
+    if (error) {
+      tokenLookupError = error;
+    } else if (data?.details) {
+      details = data.details;
+    }
   }
 
-  const details = data.details;
+  // A verified account can recover its one pending invitation by its own
+  // confirmed email if an email app or browser tab dropped the URL token.
+  if (!details && session?.user?.email_confirmed_at) {
+    const { data, error } = await supabase.rpc("get_my_pending_student_invitation_details");
+    if (error) throw error;
+    if (data?.multiple_pending_invitations) {
+      throw new Error("There is more than one active invitation for this email. Open the exact invitation email from your teacher.");
+    }
+    if (data) {
+      details = data;
+      invitationUsesEmailFallback = true;
+    }
+  }
+
+  if (!details) {
+    if (tokenLookupError) throw tokenLookupError;
+    throw new Error(inviteText("linkMissing"));
+  }
+
   const invitedEmail = String(details.invited_email || "").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invitedEmail)) {
-    throw new Error("Invitasjonen mangler en gyldig mottakeradresse. Be læreren sende invitasjonen på nytt.");
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(invitedEmail)) {
+    throw new Error("The invitation does not contain a valid recipient email. Ask the teacher to send a new invitation.");
   }
   if (!["new", "unconfirmed", "confirmed"].includes(details.account_status)) {
-    throw new Error("Kunne ikke fastslå kontostatus for invitasjonen. Prøv igjen senere.");
+    throw new Error("Could not verify the account status for this invitation. Please try again.");
   }
 
   invitationDetails = { ...details, invited_email: invitedEmail };
   $("inviteEmail").value = invitedEmail;
   showInvitationDetails(details);
   invitationValid = true;
+  $("inviteAuthForm").hidden = false;
 }
 
 function fillStudentDetails(user) {
@@ -186,9 +268,11 @@ async function acceptInvitation(session) {
     throw new Error("E-postadressen er ennå ikke bekreftet. Bruk lenken i bekreftelsesmeldingen.");
   }
 
-  const { error } = await supabase.rpc("accept_student_invitation", { p_token: token });
+  const { error } = invitationUsesEmailFallback
+    ? await supabase.rpc("accept_my_student_invitation")
+    : await supabase.rpc("accept_student_invitation", { p_token: token });
   if (error) throw error;
-  try { sessionStorage.removeItem(INVITATION_TOKEN_KEY); } catch { /* ignore unavailable storage */ }
+  clearInvitationToken();
 
   $("inviteAuthForm").hidden = true;
   $("inviteResendConfirmation").hidden = true;
@@ -327,18 +411,18 @@ async function initialize() {
   token = readInvitationToken();
 
   try {
-    // This page uses Supabase's implicit browser callback so email links also
-    // create a session when opened from a separate email-app browser context.
-    // getSession waits for Supabase to process the callback hash first.
+    // Process the email callback before looking up the invitation. The
+    // confirmed-email fallback can recover even when tab-scoped storage
+    // or redirect parameters were dropped by the email app.
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     if (sessionError) throw sessionError;
 
-    await loadInvitationDetails();
-
     let session = sessionData.session;
+    await loadInvitationDetails(session);
+
     if (session && !sessionMatchesInvitation(session.user)) {
-      // The browser may still contain the teacher's session. Do not attempt
-      // to accept a student invitation with a different account.
+      // The browser may still contain the teacher's session. Never accept a
+      // student invitation while another account is signed in.
       const { error } = await supabase.auth.signOut({ scope: "local" });
       if (error) throw error;
       session = null;
@@ -360,9 +444,10 @@ async function initialize() {
       setMode("signup");
     }
   } catch (error) {
-    status(error?.message || "Kunne ikke laste invitasjonen.");
+    $("inviteAuthForm").hidden = true;
+    $("inviteResendConfirmation").hidden = true;
+    status(error?.message || "Could not load the invitation.");
     $("inviteSubmit").disabled = true;
-    $("inviteResendConfirmation").disabled = true;
   }
 }
 
