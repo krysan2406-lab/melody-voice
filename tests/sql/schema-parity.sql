@@ -963,7 +963,10 @@ begin
     ('index|private.platform_admins.platform_admins_pkey'),
     ('policy|private.platform_admins.platform_admins_self_check|SELECT'),
     ('table|private.admin_audit_log|rls=true'),
-    ('table|private.platform_admins|rls=true')
+    ('table|private.platform_admins|rls=true'),
+    ('function|private.accept_pending_student_invitation_for_user(uuid)|definer=true'),
+    ('function|private.auto_accept_student_invitation_after_email_confirmation()|definer=true'),
+    ('trigger|auth.users.auth_user_confirmation_auto_accept_student_invitation')
   ), drift as (
     select 'missing: '||signature as detail from (select signature from expected except select signature from signatures) missing
     union all
@@ -973,4 +976,4 @@ begin
   if differences is not null then raise exception 'Replay schema drift:%', E'\n'||differences; end if;
 end
 $parity$;
-select '793 catalog signatures match the 2026-12-31 replay snapshot' as result;
+select '796 catalog signatures match the 2026-12-31 replay snapshot' as result;
