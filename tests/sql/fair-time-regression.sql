@@ -9,7 +9,9 @@ declare
 begin
   insert into auth.users(id,email,raw_user_meta_data) values(t,t||'@example.invalid','{}'),(s,s||'@example.invalid','{}'),(outsider,outsider||'@example.invalid','{}');
   insert into public.studios(id,name,created_by) values(studio,'Fair Time rollback test',t);
-  insert into public.studio_members(id,studio_id,user_id,role,status) values(gen_random_uuid(),studio,t,'owner','active'),(sm,studio,s,'student','active');
+  insert into public.studio_members(id,studio_id,user_id,role,status) values(gen_random_uuid(),studio,t,'owner','active');
+  -- The owner's AFTER trigger creates a trial subscription before the student joins.
+  insert into public.studio_members(id,studio_id,user_id,role,status) values(sm,studio,s,'student','active');
   insert into public.student_profiles(id,studio_id,studio_member_id,preferred_name,subjects) values(sp,studio,sm,'Fair Time test',array['voice']);
   perform set_config('request.jwt.claim.sub',t::text,true);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
