@@ -1338,3 +1338,12 @@ body{font-size:15px;line-height:1.75}
   .teacher-account-main.is-login-mode{grid-template-columns:minmax(0,1fr)}
   .teacher-account-main.is-login-mode .teacher-account-card{width:min(100%,620px)}
 }
+
+
+/* Password recovery actions — quiet secondary control in the Melody Voice palette. */
+.teacher-account-card .account-forgot-link,
+.student-login-card .student-forgot-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:13px 0 0;padding:9px 17px;border:1px solid #e3d8c8;border-radius:7px;color:#786348;background:#f8f5ef;font:600 9px/1.35 Manrope,sans-serif;letter-spacing:.055em;text-decoration:none;cursor:pointer;transition:background .24s ease,border-color .24s ease,color .24s ease,transform .24s ease,box-shadow .24s ease}
+.teacher-account-card .account-forgot-link:hover,.student-login-card .student-forgot-link:hover{border-color:#c9b596;color:#4b4031;background:#f1ebe1;box-shadow:0 4px 12px rgba(57,44,29,.06);transform:translateY(-1px)}
+.teacher-account-card .account-forgot-link:focus-visible,.student-login-card .student-forgot-link:focus-visible{outline:2px solid #b99a72;outline-offset:3px}
+.teacher-account-card .account-forgot-link:disabled,.student-login-card .student-forgot-link:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.teacher-account-card .account-forgot-link,.student-login-card .student-forgot-link{transition:none}}
