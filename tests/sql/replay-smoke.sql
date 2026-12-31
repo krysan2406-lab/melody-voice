@@ -83,10 +83,14 @@ begin
 end
 $invitation_confirmation$;
 
+-- Keep the generated profile ID in a transaction-local setting for later fixtures.
+select set_config(
+  'test.replay.student_profile',
+  (select id::text from public.student_profiles where email='student@example.invalid'),
+  true
+);
 insert into public.student_private_notes(student_profile_id,studio_id,note,created_by) values
- ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000011','Synthetic private note','00000000-0000-4000-8000-000000000001');
-insert into public.student_private_notes(student_profile_id,studio_id,note,created_by) values
- ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000011','Synthetic private note','00000000-0000-4000-8000-000000000001');
+ (current_setting('test.replay.student_profile')::uuid,'00000000-0000-4000-8000-000000000011','Synthetic private note','00000000-0000-4000-8000-000000000001');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
 set local role authenticated;
@@ -94,7 +98,7 @@ do $teacher$
 declare
   a constant uuid := '00000000-0000-4000-8000-000000000001';
   studio constant uuid := '00000000-0000-4000-8000-000000000011';
-  student constant uuid := '00000000-0000-4000-8000-000000000031';
+  student constant uuid := current_setting('test.replay.student_profile')::uuid;
   pkg uuid; lesson uuid; result jsonb;
 begin
   if not exists(select 1 from public.student_profiles where id=student) then raise exception 'Teacher cannot see own student'; end if;
