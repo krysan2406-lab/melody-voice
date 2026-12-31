@@ -37,6 +37,17 @@ import { supabase } from "./core/supabase-client.js";
     closeTimer = window.setTimeout(finishClose, 300);
   };
 
+  async function invitationErrorMessage(error) {
+    const context = error?.context;
+    if (context && typeof context.clone === "function") {
+      try {
+        const payload = await context.clone().json();
+        if (payload?.error) return payload.error;
+      } catch { /* fall back to the SDK error */ }
+    }
+    return error?.message || "Kunne ikke sende invitasjonen. Prøv igjen.";
+  }
+
   async function loadInvitationContext() {
     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
     if (sessionError) throw sessionError;
@@ -138,8 +149,8 @@ import { supabase } from "./core/supabase-client.js";
       const { data, error } = await supabase.functions.invoke("create-student-invitation", {
         body: { studio_id: studioId, email: address, subjects, lesson_duration_minutes: lessonDurationMinutes }
       });
-      if (error) throw error;
       if (data?.error) throw new Error(data.error);
+      if (error) throw new Error(await invitationErrorMessage(error));
 
       feedback.textContent = "Invitasjonen er sendt. Undervisningsfag og varighet lagres på elevprofilen når eleven aktiverer kontoen.";
       form.reset();
