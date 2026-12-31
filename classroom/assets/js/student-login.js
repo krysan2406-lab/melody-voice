@@ -5,6 +5,7 @@ const emailInput = document.getElementById("studentEmail");
 const passwordInput = document.getElementById("studentPassword");
 const submitButton = document.getElementById("studentLoginSubmit");
 const statusBox = document.getElementById("studentLoginStatus");
+const forgotButton = document.getElementById("studentForgotPassword");
 
 function showStatus(message) {
   statusBox.textContent = message;
@@ -32,6 +33,25 @@ async function routeByStudentMembership(user) {
   await supabase.auth.signOut();
   throw new Error("Kontoen har ikke et aktivt elevmedlemskap. Åpne invitasjonslenken fra læreren din eller kontakt læreren.");
 }
+
+forgotButton.addEventListener("click", async () => {
+  const email = emailInput.value.trim().toLowerCase();
+  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    showStatus("Skriv inn e-postadressen til elevkontoen din først.");
+    emailInput.focus();
+    return;
+  }
+  forgotButton.disabled = true;
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: new URL("./reset-password.html", window.location.href).toString()
+    });
+    if (error) throw error;
+    showStatus("Hvis det finnes en konto med denne e-postadressen, sender vi en lenke for å tilbakestille passordet. Sjekk også søppelpost.");
+  } catch (error) {
+    showStatus(error.message || "Kunne ikke sende lenken. Prøv igjen.");
+  } finally { forgotButton.disabled = false; }
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
