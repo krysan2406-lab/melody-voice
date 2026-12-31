@@ -1,4 +1,5 @@
 import { studentInvitationSupabase as supabase } from "./core/student-invitation-client.js?v=20261231-student-auth1";
+import { extractEmailConfirmationTokenHash } from "./core/email-confirmation-token.mjs?v=20261231-confirm-hash1";
 
 const $ = (id) => document.getElementById(id);
 const INVITATION_TOKEN_KEY = "melody_voice_pending_invitation_token";
@@ -9,6 +10,7 @@ let invitationDetails = null;
 let invitationValid = false;
 let invitationUsesEmailFallback = false;
 let invitationAlreadyAccepted = false;
+const confirmationTokenHash = extractEmailConfirmationTokenHash(location.search);
 let mode = "signup";
 let busy = false;
 
@@ -61,6 +63,30 @@ const INVITE_TEXT = {
     uk: "Увійти як учень",
     ru: "Войти как ученик",
     en: "Student sign in"
+  },
+  confirmEmail: {
+    no: "Bekreft e-postadressen",
+    uk: "Підтвердити електронну пошту",
+    ru: "Подтвердить электронную почту",
+    en: "Confirm email address"
+  },
+  confirmEmailPrompt: {
+    no: "Trykk på knappen for å bekrefte e-postadressen og fullføre elevregistreringen.",
+    uk: "Натисніть кнопку, щоб підтвердити пошту та завершити реєстрацію учня.",
+    ru: "Нажмите кнопку, чтобы подтвердить почту и завершить регистрацию ученика.",
+    en: "Press the button to confirm your email and finish student registration."
+  },
+  confirmingEmail: {
+    no: "Bekrefter e-postadressen …",
+    uk: "Підтверджуємо електронну пошту …",
+    ru: "Подтверждаем электронную почту …",
+    en: "Confirming your email …"
+  },
+  confirmationFailed: {
+    no: "E-postbekreftelsen kunne ikke fullføres. Lenken kan være brukt eller utløpt. Be læreren sende en ny invitasjon.",
+    uk: "Не вдалося підтвердити пошту. Посилання могло бути використане або прострочене. Попросіть викладача надіслати нове запрошення.",
+    ru: "Не удалось подтвердить почту. Ссылка могла быть использована или просрочена. Попросите преподавателя отправить новое приглашение.",
+    en: "Email confirmation failed. The link may be used or expired. Ask your teacher to send a new invitation."
   },
   accepted: {
     no: "Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.",
@@ -448,6 +474,101 @@ $("inviteResendConfirmation").addEventListener("click", async () => {
   }
 });
 
+function showAcceptedAndRedirect() {
+  clearInvitationToken();
+  $("inviteAuthForm").hidden = true;
+  $("inviteResendConfirmation").hidden = true;
+  $("inviteConfirmEmail").hidden = true;
+  status(inviteText("accepted"));
+  setTimeout(() => location.replace("./dashboard.html"), 700);
+}
+
+async function confirmEmailFromInvitation() {
+  if (!confirmationTokenHash) return;
+
+  const confirmButton = $("inviteConfirmEmail");
+  confirmButton.disabled = true;
+  confirmButton.textContent = inviteText("confirmingEmail");
+  status(inviteText("confirmingEmail"));
+
+  try {
+    const { data, error } = await supabase.auth.verifyOtp({
+      token_hash: confirmationTokenHash,
+      type: "email"
+    });
+    if (error) throw error;
+
+    let session = data?.session || null;
+    if (!session?.user) {
+      const current = await supabase.auth.getSession();
+      if (current.error) throw current.error;
+      session = current.data.session;
+    }
+
+    if (!session?.user?.email_confirmed_at) {
+      throw new Error("Supabase did not return a confirmed student session.");
+    }
+
+    // The actual Supabase confirmation link contains token_hash, but the
+    // existing Auth email template appends it after an already-query-bearing
+    // redirect URL. We verify it explicitly here, then continue by confirmed
+    // email; the database trigger has already accepted the invitation.
+    if (window.history?.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    await loadInvitationDetails(session);
+    if (invitationAlreadyAccepted) {
+      showAcceptedAndRedirect();
+      return;
+    }
+
+    if (!invitationDetails || !sessionMatchesInvitation(session.user)) {
+      throw new Error("The confirmed account does not match an active student invitation.");
+    }
+
+    fillStudentDetails(session.user);
+    await acceptInvitation(session);
+  } catch (error) {
+    // A link may already have been consumed in this browser. Recover through
+    // the signed-in, confirmed account rather than asking the user to retry it.
+    try {
+      const current = await supabase.auth.getSession();
+      const session = current.data?.session;
+      if (!current.error && session?.user?.email_confirmed_at) {
+        invitationAlreadyAccepted = false;
+        invitationDetails = null;
+        invitationUsesEmailFallback = false;
+        await loadInvitationDetails(session);
+        if (invitationAlreadyAccepted) {
+          showAcceptedAndRedirect();
+          return;
+        }
+        if (invitationDetails && sessionMatchesInvitation(session.user)) {
+          fillStudentDetails(session.user);
+          await acceptInvitation(session);
+          return;
+        }
+      }
+    } catch (recoveryError) {
+      console.error("Student confirmation recovery failed", {
+        code: recoveryError?.code || null,
+        message: recoveryError?.message || "Unknown error"
+      });
+    }
+
+    console.error("Student email confirmation failed", {
+      code: error?.code || null,
+      message: error?.message || "Unknown error"
+    });
+    confirmButton.disabled = false;
+    confirmButton.textContent = inviteText("confirmEmail");
+    status(inviteText("confirmationFailed"));
+  }
+}
+
+$("inviteConfirmEmail").addEventListener("click", confirmEmailFromInvitation);
+
 async function initialize() {
   token = readInvitationToken();
   let session = null;
@@ -459,6 +580,20 @@ async function initialize() {
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     if (sessionError) throw sessionError;
     session = sessionData.session;
+
+    // Our current hosted Auth email template can append token_hash after an
+    // invitation URL that already contains ?invite_token=.... Detect that raw
+    // token even when URLSearchParams cannot see a separate token_hash field,
+    // then verify it only after an explicit user click (email scanners must
+    // not consume the one-time confirmation token).
+    if (confirmationTokenHash) {
+      $("inviteAuthForm").hidden = true;
+      $("inviteResendConfirmation").hidden = true;
+      $("inviteConfirmEmail").hidden = false;
+      $("inviteConfirmEmail").textContent = inviteText("confirmEmail");
+      status(inviteText("confirmEmailPrompt"));
+      return;
+    }
 
     if (!token && session?.user && !session.user.email_confirmed_at) {
       // A pending account can still request its confirmation email even if
@@ -477,10 +612,7 @@ async function initialize() {
     await loadInvitationDetails(session);
 
     if (invitationAlreadyAccepted) {
-      $("inviteAuthForm").hidden = true;
-      $("inviteResendConfirmation").hidden = true;
-      status(inviteText("accepted"));
-      setTimeout(() => location.replace("./dashboard.html"), 700);
+      showAcceptedAndRedirect();
       return;
     }
 
