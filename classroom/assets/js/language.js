@@ -5837,6 +5837,36 @@
   });
 
 
+  Object.assign(dictionaries.uk, {
+    "Glemt passord?": "Забули пароль?",
+    "Tilbakestill passord | Melody Voice Classroom": "Скидання пароля | Melody Voice Classroom",
+    "Opprett nytt passord.": "Створіть новий пароль.",
+    "Velg et nytt passord for kontoen din. Bruk minst 8 tegn.": "Виберіть новий пароль для свого облікового запису. Використовуйте щонайменше 8 символів.",
+    "Nytt passord": "Новий пароль",
+    "Gjenta passord": "Повторіть пароль",
+    "Lagre nytt passord": "Зберегти новий пароль",
+    "Tilbake til innlogging": "Повернутися до входу"
+  });
+  Object.assign(dictionaries.ru, {
+    "Glemt passord?": "Забыли пароль?",
+    "Tilbakestill passord | Melody Voice Classroom": "Сброс пароля | Melody Voice Classroom",
+    "Opprett nytt passord.": "Создайте новый пароль.",
+    "Velg et nytt passord for kontoen din. Bruk minst 8 tegn.": "Выберите новый пароль для своей учётной записи. Используйте не менее 8 символов.",
+    "Nytt passord": "Новый пароль",
+    "Gjenta passord": "Повторите пароль",
+    "Lagre nytt passord": "Сохранить новый пароль",
+    "Tilbake til innlogging": "Вернуться ко входу"
+  });
+  Object.assign(dictionaries.en, {
+    "Tilbakestill passord | Melody Voice Classroom": "Reset password | Melody Voice Classroom",
+    "Opprett nytt passord.": "Create a new password.",
+    "Velg et nytt passord for kontoen din. Bruk minst 8 tegn.": "Choose a new password for your account. Use at least 8 characters.",
+    "Nytt passord": "New password",
+    "Gjenta passord": "Confirm password",
+    "Lagre nytt passord": "Save new password",
+    "Tilbake til innlogging": "Back to sign in"
+  });
+
   const passwordRecoveryTranslations = {
     "Glemt passord?": {uk:"Забули пароль?",ru:"Забыли пароль?",en:"Forgot password?"},
     "Skriv inn e-postadressen til kontoen din først.": {uk:"Спочатку введіть електронну адресу свого облікового запису.",ru:"Сначала введите адрес электронной почты своей учётной записи.",en:"Enter your account email address first."},
