@@ -43,10 +43,18 @@ function setMode(next) {
   const complete = mode === "complete";
   const passwordField = $("invitePasswordField");
   const password = $("invitePassword");
+  const profileFields = ["inviteName", "invitePhone", "inviteParentContact"];
+  const showProfileFields = mode === "signup" || complete;
 
   passwordField.hidden = complete;
   password.required = !complete;
   password.autocomplete = mode === "signup" ? "new-password" : "current-password";
+  for (const fieldId of profileFields) {
+    const field = $(fieldId);
+    const wrapper = field.closest(".account-field");
+    if (wrapper) wrapper.hidden = !showProfileFields;
+    field.required = fieldId === "inviteName" && mode === "signup";
+  }
 
   $("inviteSubmit").textContent = complete
     ? "Fullfør registreringen"
@@ -175,7 +183,11 @@ async function submitInvitation(event) {
       throw new Error("Bruk den samme e-postadressen som mottok invitasjonen.");
     }
 
-    await saveStudentDetailsToAccount();
+    // Existing students only authenticate and accept the invitation.
+    // Their saved profile must not be requested or overwritten during login.
+    if (mode === "signup" || mode === "complete") {
+      await saveStudentDetailsToAccount();
+    }
     await acceptInvitation();
   } catch (error) {
     status(error?.message || "Kunne ikke fullføre invitasjonen. Kontroller opplysningene og prøv igjen.");
