@@ -9,6 +9,60 @@ let invitationValid = false;
 let mode = "signup";
 let busy = false;
 
+const INVITE_TEXT = {
+  createPassword: { no: "Opprett passord", uk: "Створіть пароль", ru: "Создайте пароль" },
+  password: { no: "Passord", uk: "Пароль", ru: "Пароль" },
+  createAccount: { no: "Opprett konto og godta invitasjon", uk: "Створити акаунт і прийняти запрошення", ru: "Создать аккаунт и принять приглашение" },
+  loginAccept: { no: "Logg inn og godta invitasjon", uk: "Увійти й прийняти запрошення", ru: "Войти и принять приглашение" },
+  resend: { no: "Send ny bekreftelseslenke", uk: "Надіслати нове посилання для підтвердження", ru: "Отправить новую ссылку для подтверждения" },
+  alreadyConfirmed: {
+    no: "Denne e-postadressen er allerede bekreftet. Logg inn med passordet for å godta invitasjonen.",
+    uk: "Цю електронну адресу вже підтверджено. Увійдіть із паролем, щоб прийняти запрошення.",
+    ru: "Этот адрес электронной почты уже подтверждён. Войдите с паролем, чтобы принять приглашение."
+  },
+  pendingResent: {
+    no: "En konto er allerede opprettet for denne adressen, men e-posten er ikke bekreftet. Vi har sendt en ny bekreftelseslenke. Åpne e-posten for å godta invitasjonen automatisk.",
+    uk: "Для цієї адреси вже створено акаунт, але пошту не підтверджено. Ми надіслали нове посилання. Відкрийте лист — запрошення буде прийнято автоматично.",
+    ru: "Для этого адреса уже создан аккаунт, но почта не подтверждена. Мы отправили новую ссылку. Откройте письмо — приглашение будет принято автоматически."
+  },
+  confirmationSent: {
+    no: "Vi har sendt en bekreftelseslenke til {email}. Åpne lenken i e-posten, så godtas invitasjonen automatisk. Du trenger ikke å skrive inn passordet på nytt.",
+    uk: "Ми надіслали посилання для підтвердження на {email}. Відкрийте його — запрошення буде прийнято автоматично. Повторно вводити пароль не потрібно.",
+    ru: "Мы отправили ссылку для подтверждения на {email}. Откройте её — приглашение будет принято автоматически. Повторно вводить пароль не нужно."
+  },
+  emailNotConfirmed: {
+    no: "E-postadressen er ikke bekreftet ennå. Vi har sendt en ny lenke. Når du åpner den, godtas invitasjonen automatisk.",
+    uk: "Електронну пошту ще не підтверджено. Ми надіслали нове посилання. Після його відкриття запрошення буде прийнято автоматично.",
+    ru: "Электронная почта ещё не подтверждена. Мы отправили новую ссылку. После её открытия приглашение будет принято автоматически."
+  },
+  loginPrompt: {
+    no: "Skriv inn passordet for {email} for å godta invitasjonen.",
+    uk: "Введіть пароль від акаунта {email}, щоб прийняти запрошення.",
+    ru: "Введите пароль от аккаунта {email}, чтобы принять приглашение."
+  },
+  pendingExisting: {
+    no: "En konto er allerede opprettet for denne adressen, men e-posten er ikke bekreftet. Send en ny lenke og åpne den fra e-posten.",
+    uk: "Для цієї адреси вже створено акаунт, але пошту ще не підтверджено. Надішліть нове посилання та відкрийте його з листа.",
+    ru: "Для этого адреса уже создан аккаунт, но почта ещё не подтверждена. Отправьте новую ссылку и откройте её из письма."
+  },
+  accepted: {
+    no: "Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.",
+    uk: "Запрошення прийнято. Профіль учня створено, а акаунт підключено до студії.",
+    ru: "Приглашение принято. Профиль ученика создан, а аккаунт подключён к студии."
+  }
+};
+
+function inviteText(key, values = {}) {
+  const language = window.classroomCurrentLanguage?.()
+    || localStorage.getItem("melodyVoiceLanguage")
+    || "no";
+  let value = INVITE_TEXT[key]?.[language] || INVITE_TEXT[key]?.no || key;
+  for (const [name, replacement] of Object.entries(values)) {
+    value = value.replaceAll("{" + name + "}", replacement);
+  }
+  return value;
+}
+
 function readInvitationToken() {
   const params = new URLSearchParams(location.search);
   const fromUrl = params.get("invite_token") || params.get("token") || "";
@@ -54,7 +108,7 @@ function setMode(next) {
   $("invitePasswordField").hidden = !isSignup && !isLogin;
   $("invitePassword").required = isSignup || isLogin;
   $("invitePassword").autocomplete = isSignup ? "new-password" : "current-password";
-  $("invitePasswordLabel").textContent = isSignup ? "Opprett passord" : "Passord";
+  $("invitePasswordLabel").textContent = isSignup ? inviteText("createPassword") : inviteText("password");
 
   for (const fieldId of ["inviteName", "invitePhone", "inviteParentContact"]) {
     const field = $(fieldId);
@@ -64,9 +118,8 @@ function setMode(next) {
   }
 
   $("inviteSubmit").hidden = isPending;
-  $("inviteSubmit").textContent = isSignup
-    ? "Opprett konto og godta invitasjon"
-    : "Logg inn og godta invitasjon";
+  $("inviteSubmit").textContent = isSignup ? inviteText("createAccount") : inviteText("loginAccept");
+  $("inviteResendConfirmation").textContent = inviteText("resend");
   $("inviteResendConfirmation").hidden = !isPending;
   $("inviteStatus").hidden = true;
 }
@@ -100,7 +153,7 @@ async function loadInvitationDetails() {
 
   const details = data.details;
   const invitedEmail = String(details.invited_email || "").trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(invitedEmail)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invitedEmail)) {
     throw new Error("Invitasjonen mangler en gyldig mottakeradresse. Be læreren sende invitasjonen på nytt.");
   }
   if (!["new", "unconfirmed", "confirmed"].includes(details.account_status)) {
@@ -135,10 +188,11 @@ async function acceptInvitation(session) {
 
   const { error } = await supabase.rpc("accept_student_invitation", { p_token: token });
   if (error) throw error;
+  try { sessionStorage.removeItem(INVITATION_TOKEN_KEY); } catch { /* ignore unavailable storage */ }
 
   $("inviteAuthForm").hidden = true;
   $("inviteResendConfirmation").hidden = true;
-  status("Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.");
+  status(inviteText("accepted"));
   setTimeout(() => location.replace("./dashboard.html"), 900);
 }
 
@@ -157,15 +211,14 @@ async function resendConfirmation({ quiet = false } = {}) {
       const message = String(error.message || "").toLowerCase();
       if (message.includes("already confirmed") || message.includes("confirmed")) {
         setMode("login");
-        status("Denne e-postadressen er allerede bekreftet. Logg inn med passordet for å godta invitasjonen.");
-        return;
+        if (!quiet) status(inviteText("alreadyConfirmed"));
+        return { alreadyConfirmed: true };
       }
       throw error;
     }
 
-    if (!quiet) {
-      status("Ми надіслали нове посилання для підтвердження на " + email + ". Відкрийте його — запрошення буде прийнято автоматично.");
-    }
+    if (!quiet) status(inviteText("confirmationSent", { email }));
+    return { sent: true };
   } finally {
     $("inviteResendConfirmation").disabled = false;
   }
@@ -222,8 +275,10 @@ async function submitInvitation(event) {
       if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
         setMode("pending");
         try {
-          await resendConfirmation({ quiet: true });
-          status("En konto er allerede opprettet for denne adressen, men e-posten er ikke bekreftet. Vi har sendt en ny bekreftelseslenke. Åpne e-posten for å godta invitasjonen automatisk.");
+          const resendResult = await resendConfirmation({ quiet: true });
+          status(resendResult?.alreadyConfirmed
+            ? inviteText("alreadyConfirmed")
+            : inviteText("pendingResent"));
         } catch (resendError) {
           status(resendError?.message || "Не вдалося повторно надіслати підтвердження. Спробуйте ще раз.");
         }
@@ -231,7 +286,7 @@ async function submitInvitation(event) {
       }
 
       setMode("pending");
-      status("Vi har sendt en bekreftelseslenke til " + email + ". Åpne lenken i e-posten, så godtas invitasjonen automatisk. Du trenger ikke å skrive inn passordet på nytt.");
+      status(inviteText("confirmationSent", { email }));
       return;
     }
 
@@ -241,8 +296,10 @@ async function submitInvitation(event) {
         const message = String(error.message || "").toLowerCase();
         if (message.includes("email not confirmed") || message.includes("not confirmed")) {
           setMode("pending");
-          await resendConfirmation({ quiet: true });
-          status("E-postadressen er ikke bekreftet ennå. Vi har sendt en ny lenke. Når du åpner den, godtas invitasjonen automatisk.");
+          const resendResult = await resendConfirmation({ quiet: true });
+          status(resendResult?.alreadyConfirmed
+            ? inviteText("alreadyConfirmed")
+            : inviteText("emailNotConfirmed"));
           return;
         }
         throw error;
@@ -295,10 +352,10 @@ async function initialize() {
 
     if (invitationDetails.account_status === "confirmed") {
       setMode("login");
-      status("Skriv inn passordet for " + invitationDetails.invited_email + " for å godta invitasjonen.");
+      status(inviteText("loginPrompt", { email: invitationDetails.invited_email }));
     } else if (invitationDetails.account_status === "unconfirmed") {
       setMode("pending");
-      status("En konto er allerede opprettet for denne adressen, men e-posten er ikke bekreftet. Send en ny lenke og åpne den fra e-posten.");
+      status(inviteText("pendingExisting"));
     } else {
       setMode("signup");
     }
