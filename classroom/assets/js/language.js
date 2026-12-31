@@ -5944,6 +5944,15 @@
     "Logg inn og godta invitasjon": "Sign in and accept invitation",
     "Passord": "Password"
   });
+  Object.assign(dictionaries.uk, {
+    "Bekreft e-postadressen": "Підтвердити електронну пошту"
+  });
+  Object.assign(dictionaries.ru, {
+    "Bekreft e-postadressen": "Подтвердить электронную почту"
+  });
+  Object.assign(dictionaries.en, {
+    "Bekreft e-postadressen": "Confirm email address"
+  });
 
   applyLanguage(readLanguage(), false);
 
