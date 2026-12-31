@@ -290,6 +290,8 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
  function apply(values){fields.forEach(field=>{if(Object.prototype.hasOwnProperty.call(values,field.name)){if(field.type==='checkbox')field.checked=Boolean(values[field.name]);else field.value=values[field.name]}})}
  function save(show=true){try{localStorage.setItem(STORE,JSON.stringify(collect()));if(show)status.textContent=translate('Innstillingene er lagret i denne nettleseren.')}catch{status.textContent=translate('Kunne ikke lagre. Kontroller nettleserens lagringsinnstillinger.')}}
  apply(read());
+ // The authenticated profile is authoritative; do not let stale browser settings overwrite it.
+ document.querySelector('[name="displayName"]').value=name;
  const timeFields=fields.filter(field=>field.dataset.timeFormat==='24h');
  const valid24HourTime=value=>/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(String(value||''));
  const validateTimeField=field=>{
