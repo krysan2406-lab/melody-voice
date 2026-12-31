@@ -36,12 +36,14 @@ const INVITE_TEXT = {
   emailNotConfirmed: {
     no: "E-postadressen er ikke bekreftet ennå. Vi har sendt en ny lenke. Når du åpner den, godtas invitasjonen automatisk.",
     uk: "Електронну пошту ще не підтверджено. Ми надіслали нове посилання. Після його відкриття запрошення буде прийнято автоматично.",
-    ru: "Электронная почта ещё не подтверждена. Мы отправили новую ссылку. После её открытия приглашение будет принято автоматически."
+    ru: "Электронная почта ещё не подтверждена. Мы отправили новую ссылку. После её открытия приглашение будет принято автоматически.",
+    en: "Your email is not confirmed yet. We have sent a new link. Opening it will automatically accept the invitation."
   },
   loginPrompt: {
     no: "Skriv inn passordet for {email} for å godta invitasjonen.",
     uk: "Введіть пароль від акаунта {email}, щоб прийняти запрошення.",
-    ru: "Введите пароль от аккаунта {email}, чтобы принять приглашение."
+    ru: "Введите пароль от аккаунта {email}, чтобы принять приглашение.",
+    en: "Enter the password for {email} to accept the invitation."
   },
   pendingExisting: {
     no: "En konto er allerede opprettet for denne adressen, men e-posten er ikke bekreftet. Send en ny lenke og åpne den fra e-posten.",
@@ -63,7 +65,8 @@ const INVITE_TEXT = {
   accepted: {
     no: "Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.",
     uk: "Запрошення прийнято. Профіль учня створено, а акаунт підключено до студії.",
-    ru: "Приглашение принято. Профиль ученика создан, а аккаунт подключён к студии."
+    ru: "Приглашение принято. Профиль ученика создан, а аккаунт подключён к студии.",
+    en: "Your invitation has been accepted. Your student profile is ready and your account is connected to the studio."
   }
 };
 
@@ -326,6 +329,13 @@ async function resendConfirmation({ quiet = false } = {}) {
       const message = String(error.message || "").toLowerCase();
       if (message.includes("already confirmed") || message.includes("confirmed")) {
         setMode("login");
+        if (!token) {
+          const loginFallback = $("inviteStudentLoginLink");
+          if (loginFallback) {
+            loginFallback.hidden = false;
+            loginFallback.textContent = inviteText("studentLogin");
+          }
+        }
         if (!quiet) status(inviteText("alreadyConfirmed"));
         return { alreadyConfirmed: true };
       }
@@ -500,8 +510,11 @@ async function initialize() {
   } catch (error) {
     $("inviteAuthForm").hidden = true;
     $("inviteResendConfirmation").hidden = true;
-    $("inviteStudentLoginLink").hidden = Boolean(token || session);
-    $("inviteStudentLoginLink").textContent = inviteText("studentLogin");
+    const loginFallback = $("inviteStudentLoginLink");
+    if (loginFallback) {
+      loginFallback.hidden = Boolean(token || session);
+      loginFallback.textContent = inviteText("studentLogin");
+    }
     status(error?.message || "Could not load the invitation.");
     $("inviteSubmit").disabled = true;
   }
