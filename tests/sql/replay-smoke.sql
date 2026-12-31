@@ -36,7 +36,9 @@ insert into public.studios(id,name,created_by) values
  ('00000000-0000-4000-8000-000000000012','Replay studio B','00000000-0000-4000-8000-000000000002');
 insert into public.studio_members(id,studio_id,user_id,role,status,invited_by) values
  ('00000000-0000-4000-8000-000000000021','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000001','owner','active',null),
- ('00000000-0000-4000-8000-000000000022','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000002','owner','active',null),
+ ('00000000-0000-4000-8000-000000000022','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000002','owner','active',null);
+-- Owner AFTER triggers create a trial subscription before student capacity is evaluated.
+insert into public.studio_members(id,studio_id,user_id,role,status,invited_by) values
  ('00000000-0000-4000-8000-000000000023','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000003','student','active','00000000-0000-4000-8000-000000000001');
 insert into public.student_profiles(id,studio_id,studio_member_id,preferred_name,email,subjects) values
  ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000023','Replay Student','student@example.invalid',array['voice']);
