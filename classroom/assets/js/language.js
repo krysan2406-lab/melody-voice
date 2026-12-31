@@ -5836,6 +5836,29 @@
     "Loading directory…":"Loading directory…","Previous":"Previous","Next":"Next"
   });
 
+
+  const passwordRecoveryTranslations = {
+    "Glemt passord?": {uk:"Забули пароль?",ru:"Забыли пароль?",en:"Forgot password?"},
+    "Skriv inn e-postadressen til kontoen din først.": {uk:"Спочатку введіть електронну адресу свого облікового запису.",ru:"Сначала введите адрес электронной почты своей учётной записи.",en:"Enter your account email address first."},
+    "Skriv inn e-postadressen til elevkontoen din først.": {uk:"Спочатку введіть електронну адресу учнівського облікового запису.",ru:"Сначала введите адрес электронной почты ученической учётной записи.",en:"Enter your student account email address first."},
+    "Hvis det finnes en konto med denne e-postadressen, sender vi en lenke for å tilbakestille passordet. Sjekk også søppelpost.": {uk:"Якщо обліковий запис із цією адресою існує, ми надішлемо посилання для скидання пароля. Перевірте також папку «Спам».",ru:"Если учётная запись с таким адресом существует, мы отправим ссылку для сброса пароля. Проверьте также папку «Спам».",en:"If an account exists for this email, we'll send a password reset link. Check your spam folder too."},
+    "Kunne ikke sende lenken. Prøv igjen.": {uk:"Не вдалося надіслати посилання. Спробуйте ще раз.",ru:"Не удалось отправить ссылку. Попробуйте ещё раз.",en:"Could not send the link. Please try again."},
+    "Opprett nytt passord.": {uk:"Створіть новий пароль.",ru:"Создайте новый пароль.",en:"Create a new password."},
+    "Velg et nytt passord for kontoen din. Bruk minst 8 tegn.": {uk:"Виберіть новий пароль для свого облікового запису. Використовуйте щонайменше 8 символів.",ru:"Выберите новый пароль для своей учётной записи. Используйте не менее 8 символов.",en:"Choose a new password for your account. Use at least 8 characters."},
+    "Nytt passord": {uk:"Новий пароль",ru:"Новый пароль",en:"New password"},
+    "Gjenta passord": {uk:"Повторіть пароль",ru:"Повторите пароль",en:"Confirm password"},
+    "Lagre nytt passord": {uk:"Зберегти новий пароль",ru:"Сохранить новый пароль",en:"Save new password"},
+    "Lenken mangler, er utløpt eller er allerede brukt. Be om en ny lenke fra innloggingssiden.": {uk:"Посилання відсутнє, прострочене або вже використане. Запросіть нове посилання зі сторінки входу.",ru:"Ссылка отсутствует, истекла или уже использована. Запросите новую ссылку на странице входа.",en:"The link is missing, expired, or already used. Request a new link from the sign-in page."},
+    "Passordet må inneholde minst 8 tegn.": {uk:"Пароль має містити щонайменше 8 символів.",ru:"Пароль должен содержать не менее 8 символов.",en:"Your password must contain at least 8 characters."},
+    "Passordene er ikke like. Kontroller og prøv igjen.": {uk:"Паролі не збігаються. Перевірте їх і спробуйте ще раз.",ru:"Пароли не совпадают. Проверьте их и попробуйте снова.",en:"Passwords do not match. Check them and try again."},
+    "Lenken mangler eller er utløpt. Be om en ny tilbakestillingslenke.": {uk:"Посилання відсутнє або прострочене. Запросіть нове посилання для скидання пароля.",ru:"Ссылка отсутствует или истекла. Запросите новую ссылку для сброса пароля.",en:"The link is missing or expired. Request a new password reset link."},
+    "Passordet er oppdatert. Du kan nå logge inn med det nye passordet.": {uk:"Пароль оновлено. Тепер ви можете увійти з новим паролем.",ru:"Пароль обновлён. Теперь вы можете войти с новым паролем.",en:"Your password has been updated. You can now sign in with it."},
+    "Kunne ikke oppdatere passordet. Be om en ny lenke og prøv igjen.": {uk:"Не вдалося оновити пароль. Запросіть нове посилання та спробуйте ще раз.",ru:"Не удалось обновить пароль. Запросите новую ссылку и попробуйте снова.",en:"Could not update the password. Request a new link and try again."}
+  };
+  for (const [source, values] of Object.entries(passwordRecoveryTranslations)) {
+    for (const locale of ["uk", "ru", "en"]) dictionaries[locale][source] = values[locale];
+  }
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
