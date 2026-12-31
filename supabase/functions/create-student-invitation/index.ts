@@ -92,15 +92,32 @@ Deno.serve(async (req: Request) => {
     p_lesson_duration_minutes: lessonDurationMinutes,
   });
   if (createError || !invitationId) {
+    const errorText = createError?.message ?? "";
     const isForbidden = createError?.code === "42501";
-    const isLimited = createError?.message?.toLowerCase().includes("rate limit");
+    const isLimited = errorText.toLowerCase().includes("rate limit");
+    const subscriptionInactive = errorText.includes("TEACHER_SUBSCRIPTION_INACTIVE");
+    const subscriptionRequired = errorText.includes("TEACHER_SUBSCRIPTION_REQUIRED");
+    const studentLimitMatch = errorText.match(/TEACHER_STUDENT_LIMIT_REACHED:(\\d+)/);
     console.error("Student invitation record creation failed", {
       code: createError?.code ?? null,
-      message: createError?.message?.slice(0, 500) ?? "No invitation ID returned",
+      reason: subscriptionInactive ? "subscription_inactive"
+        : subscriptionRequired ? "subscription_required"
+        : studentLimitMatch ? "student_limit_reached"
+        : isLimited ? "rate_limited" : "other",
+      message: errorText.slice(0, 500) || "No invitation ID returned",
     });
-    return json({ error: isForbidden ? "You do not have permission to invite students to this studio."
-      : isLimited ? "Too many invitations. Please try again later." : "Could not create the invitation." },
-      isForbidden ? 403 : isLimited ? 429 : 400);
+    const message = subscriptionInactive
+      ? "Your trial or subscription has ended. Open Subscription to activate a plan before inviting more students."
+      : subscriptionRequired
+        ? "This studio does not have an active subscription yet. Open Subscription or contact support."
+        : studentLimitMatch
+          ? `Your current plan allows up to ${studentLimitMatch[1]} active or pending students. Upgrade your plan to invite more.`
+          : isLimited
+            ? "Too many invitations. Please try again later."
+            : isForbidden
+              ? "You do not have permission to invite students to this studio."
+              : "Could not create the invitation.";
+    return json({ error: message }, subscriptionInactive || subscriptionRequired || isForbidden ? 403 : isLimited ? 429 : studentLimitMatch ? 409 : 400);
   }
 
   const invitationUrl = `${parsedBase.origin}/classroom/accept-invitation.html?token=${token}`;
