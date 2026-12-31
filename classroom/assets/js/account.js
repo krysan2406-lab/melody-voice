@@ -60,7 +60,28 @@ function setMode(next) {
   $("showLogin").classList.toggle("is-active", !signup);
   $("showLogin").setAttribute("aria-pressed", String(!signup));
   $("accountStatus").hidden = true;
+  $("teacherForgotPassword").hidden = signup;
 }
+
+$("teacherForgotPassword").addEventListener("click", async () => {
+  const email = $("accountEmail").value.trim().toLowerCase();
+  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    status("Skriv inn e-postadressen til kontoen din først.");
+    $("accountEmail").focus();
+    return;
+  }
+  const button = $("teacherForgotPassword");
+  button.disabled = true;
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: new URL("./reset-password.html", window.location.href).toString()
+    });
+    if (error) throw error;
+    status("Hvis det finnes en konto med denne e-postadressen, sender vi en lenke for å tilbakestille passordet. Sjekk også søppelpost.");
+  } catch (error) {
+    status(error.message || "Kunne ikke sende lenken. Prøv igjen.");
+  } finally { button.disabled = false; }
+});
 
 function ensureSwitchAccountButton() {
   let button = $("switchAccountButton");
