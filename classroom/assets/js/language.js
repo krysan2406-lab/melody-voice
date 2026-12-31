@@ -5867,6 +5867,39 @@
     "Tilbake til innlogging": "Back to sign in"
   });
 
+  Object.assign(dictionaries.uk, {
+    "Your trial or subscription has ended. Open Subscription to activate a plan before inviting more students.": "Пробний період або підписка завершилися. Відкрийте розділ «Підписка», щоб активувати тариф і запрошувати учнів.",
+    "This studio does not have an active subscription yet. Open Subscription or contact support.": "Для цієї студії ще немає активної підписки. Відкрийте розділ «Підписка» або зверніться до підтримки.",
+    "Your current plan allows up to": "Ваш поточний тариф дозволяє мати не більше",
+    "active or pending students. Upgrade your plan to invite more.": "активних учнів або запрошень. Змініть тариф, щоб запросити більше.",
+    "Skriv inn visningsnavnet ditt.": "Введіть ім'я, яке відображатиметься у профілі.",
+    "Visningsnavnet kan ikke være lengre enn 120 tegn.": "Ім'я профілю не може перевищувати 120 символів.",
+    "Profilen ble ikke funnet. Logg ut og inn igjen før du prøver på nytt.": "Профіль не знайдено. Вийдіть з акаунта та увійдіть знову.",
+    "Profilnavnet er lagret på kontoen din. Andre lokale innstillinger lagres i denne nettleseren.": "Ім'я профілю збережено в акаунті. Інші локальні налаштування зберігаються в цьому браузері.",
+    "Kunne ikke lagre profilnavnet. Prøv igjen.": "Не вдалося зберегти ім'я профілю. Спробуйте ще раз.",
+    "Lagrer …": "Збереження …"
+  });
+  Object.assign(dictionaries.ru, {
+    "Your trial or subscription has ended. Open Subscription to activate a plan before inviting more students.": "Пробный период или подписка завершились. Откройте раздел «Подписка», чтобы активировать тариф и приглашать учеников.",
+    "This studio does not have an active subscription yet. Open Subscription or contact support.": "Для этой студии ещё нет активной подписки. Откройте раздел «Подписка» или обратитесь в поддержку.",
+    "Your current plan allows up to": "Ваш текущий тариф позволяет иметь не более",
+    "active or pending students. Upgrade your plan to invite more.": "активных учеников или приглашений. Измените тариф, чтобы пригласить больше.",
+    "Skriv inn visningsnavnet ditt.": "Введите имя, которое будет отображаться в профиле.",
+    "Visningsnavnet kan ikke være lengre enn 120 tegn.": "Имя профиля не может превышать 120 символов.",
+    "Profilen ble ikke funnet. Logg ut og inn igjen før du prøver på nytt.": "Профиль не найден. Выйдите из аккаунта и войдите снова.",
+    "Profilnavnet er lagret på kontoen din. Andre lokale innstillinger lagres i denne nettleseren.": "Имя профиля сохранено в аккаунте. Другие локальные настройки сохраняются в этом браузере.",
+    "Kunne ikke lagre profilnavnet. Prøv igjen.": "Не удалось сохранить имя профиля. Попробуйте ещё раз.",
+    "Lagrer …": "Сохранение …"
+  });
+  Object.assign(dictionaries.en, {
+    "Skriv inn visningsnavnet ditt.": "Enter your display name.",
+    "Visningsnavnet kan ikke være lengre enn 120 tegn.": "The display name cannot exceed 120 characters.",
+    "Profilen ble ikke funnet. Logg ut og inn igjen før du prøver på nytt.": "Profile not found. Sign out and sign in again before trying.",
+    "Profilnavnet er lagret på kontoen din. Andre lokale innstillinger lagres i denne nettleseren.": "Your profile name is saved to your account. Other local settings are saved in this browser.",
+    "Kunne ikke lagre profilnavnet. Prøv igjen.": "Could not save your profile name. Please try again.",
+    "Lagrer …": "Saving …"
+  });
+
   const passwordRecoveryTranslations = {
     "Glemt passord?": {uk:"Забули пароль?",ru:"Забыли пароль?",en:"Forgot password?"},
     "Skriv inn e-postadressen til kontoen din først.": {uk:"Спочатку введіть електронну адресу свого облікового запису.",ru:"Сначала введите адрес электронной почты своей учётной записи.",en:"Enter your account email address first."},
