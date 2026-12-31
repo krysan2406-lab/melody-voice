@@ -97,7 +97,7 @@ Deno.serve(async (req: Request) => {
     const isLimited = errorText.toLowerCase().includes("rate limit");
     const subscriptionInactive = errorText.includes("TEACHER_SUBSCRIPTION_INACTIVE");
     const subscriptionRequired = errorText.includes("TEACHER_SUBSCRIPTION_REQUIRED");
-    const studentLimitMatch = errorText.match(/TEACHER_STUDENT_LIMIT_REACHED:(\\d+)/);
+    const studentLimitMatch = errorText.match(/TEACHER_STUDENT_LIMIT_REACHED:(\d+)/);
     console.error("Student invitation record creation failed", {
       code: createError?.code ?? null,
       reason: subscriptionInactive ? "subscription_inactive"
