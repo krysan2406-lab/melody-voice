@@ -18,7 +18,7 @@ begin
  union all select 'realtime|'||schemaname||'.'||tablename from pg_publication_tables where pubname='supabase_realtime' and schemaname='public'
  union all select 'function|'||n.nspname||'.'||p.proname||'('||oidvectortypes(p.proargtypes)||')|definer='||p.prosecdef::text from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f'
  union all select 'index|'||schemaname||'.'||tablename||'.'||indexname from pg_indexes where schemaname in ('public','private')
- union all select 'trigger|auth.users.'||tgname from pg_trigger where tgrelid='auth.users'::regclass and tgname='on_auth_user_created_classroom' and not tgisinternal
+ union all select 'trigger|auth.users.'||tgname from pg_trigger where tgrelid='auth.users'::regclass and tgname in ('on_auth_user_created_classroom','auth_user_confirmation_auto_accept_student_invitation') and not tgisinternal
 ), expected(signature) as (values
     ('column|private.classroom_message_email_outbox.attempt_count|integer|notnull=true'),
     ('column|private.classroom_message_email_outbox.created_at|timestamp with time zone|notnull=true'),
