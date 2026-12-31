@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const INVITATION_TOKEN_KEY = "melody_voice_pending_invitation_token";
 
 let token = "";
+let alternateToken = "";
 let invitationDetails = null;
 let invitationValid = false;
 let invitationUsesEmailFallback = false;
@@ -128,11 +129,13 @@ function readInvitationToken() {
     hashParams.get("token")
   ];
   const fromUrl = candidates.find((value) => /^[a-f0-9]{64}$/.test(value || "")) || "";
-  const candidate = fromUrl || readStoredInvitationToken();
+  const storedToken = readStoredInvitationToken();
+  alternateToken = fromUrl && storedToken && fromUrl !== storedToken ? storedToken : "";
+  const candidate = fromUrl || storedToken;
   if (!/^[a-f0-9]{64}$/.test(candidate)) return "";
 
-  // URL tokens take precedence over persisted values, so a newly issued
-  // invitation replaces an older revoked token.
+  // URL tokens take precedence, but retain the previously saved token as a
+  // recovery candidate in case the opened email contains an already-revoked link.
   rememberInvitationToken(candidate);
   return candidate;
 }
@@ -211,6 +214,21 @@ async function loadInvitationDetails(session) {
       tokenLookupError = error;
     } else if (data?.details) {
       details = data.details;
+    }
+
+    if (!details && alternateToken) {
+      const recovered = await supabase.functions.invoke("get-student-invitation-details", {
+        body: { token: alternateToken }
+      });
+      if (!recovered.error && recovered.data?.details) {
+        token = alternateToken;
+        rememberInvitationToken(token);
+        alternateToken = "";
+        details = recovered.data.details;
+        tokenLookupError = null;
+      } else if (recovered.error) {
+        tokenLookupError = recovered.error;
+      }
     }
   }
 
