@@ -5782,6 +5782,60 @@
   Object.assign(dictionaries.ru, { "/ måned": "/ месяц" });
   Object.assign(dictionaries.en, { "/ måned": "/ month" });
 
+
+  // Platform admin dashboard translations.
+  Object.assign(dictionaries.uk, {
+    "Melody Voice · Platform Admin":"Melody Voice · Адміністрування платформи",
+    "PLATFORM":"ПЛАТФОРМА","Sign out":"Вийти","PLATFORM CONTROL":"КЕРУВАННЯ ПЛАТФОРМОЮ",
+    "Admin overview":"Огляд адміністратора","A private overview of the Melody Voice Classroom platform.":"Приватний огляд платформи Melody Voice Classroom.",
+    "Refresh data":"Оновити дані","Checking administrator access…":"Перевірка прав адміністратора…",
+    "Accounts":"Облікові записи","Registered profiles":"Зареєстровані профілі","Studios":"Студії",
+    "Teacher workspaces":"Робочі простори викладачів","Memberships":"Учасництва","Studio connections":"Зв’язки зі студіями",
+    "Subscriptions":"Підписки","Teacher billing records":"Записи підписок викладачів","Webhook events":"Події webhook",
+    "Stripe event records":"Записи подій Stripe","Plan · status · currency":"Тариф · статус · валюта",
+    "No subscription data.":"Немає даних про підписки.","Webhook processing":"Обробка webhook",
+    "Stripe event status":"Статус подій Stripe","No webhook data.":"Немає даних webhook.",
+    "PLATFORM DIRECTORY":"КАТАЛОГ ПЛАТФОРМИ","Users":"Користувачі",
+    "Platform accounts and sign-in status.":"Облікові записи платформи та статус входу.",
+    "Student access removal suspends the selected student's memberships. Teacher offboarding suspends teacher memberships, removes the personal avatar and unused unpublished files, and preserves published/assigned student materials plus lesson and payment history. Studio owners must transfer ownership first.":"Видалення доступу учня призупиняє його учасництва. Відключення викладача призупиняє його учасництва, видаляє особистий аватар і невикористані неопубліковані файли, зберігаючи опубліковані матеріали учнів, історію уроків і платежів. Власники студій спочатку мають передати право власності.",
+    "Search directory":"Пошук у каталозі","Search":"Пошук","Loading users…":"Завантаження користувачів…",
+    "Loading directory…":"Завантаження каталогу…","Previous":"Назад","Next":"Далі"
+  });
+  Object.assign(dictionaries.ru, {
+    "Melody Voice · Platform Admin":"Melody Voice · Администрирование платформы",
+    "PLATFORM":"ПЛАТФОРМА","Sign out":"Выйти","PLATFORM CONTROL":"УПРАВЛЕНИЕ ПЛАТФОРМОЙ",
+    "Admin overview":"Обзор администратора","A private overview of the Melody Voice Classroom platform.":"Закрытый обзор платформы Melody Voice Classroom.",
+    "Refresh data":"Обновить данные","Checking administrator access…":"Проверка прав администратора…",
+    "Accounts":"Аккаунты","Registered profiles":"Зарегистрированные профили","Studios":"Студии",
+    "Teacher workspaces":"Рабочие пространства преподавателей","Memberships":"Участия","Studio connections":"Связи со студиями",
+    "Subscriptions":"Подписки","Teacher billing records":"Записи подписок преподавателей","Webhook events":"События webhook",
+    "Stripe event records":"Записи событий Stripe","Plan · status · currency":"Тариф · статус · валюта",
+    "No subscription data.":"Нет данных о подписках.","Webhook processing":"Обработка webhook",
+    "Stripe event status":"Статус событий Stripe","No webhook data.":"Нет данных webhook.",
+    "PLATFORM DIRECTORY":"КАТАЛОГ ПЛАТФОРМЫ","Users":"Пользователи",
+    "Platform accounts and sign-in status.":"Аккаунты платформы и статус входа.",
+    "Student access removal suspends the selected student's memberships. Teacher offboarding suspends teacher memberships, removes the personal avatar and unused unpublished files, and preserves published/assigned student materials plus lesson and payment history. Studio owners must transfer ownership first.":"Удаление доступа ученика приостанавливает его участие. Отключение преподавателя приостанавливает его членство, удаляет личный аватар и неиспользуемые неопубликованные файлы, сохраняя опубликованные материалы учеников, историю уроков и платежей. Владельцы студий сначала должны передать право собственности.",
+    "Search directory":"Поиск по каталогу","Search":"Поиск","Loading users…":"Загрузка пользователей…",
+    "Loading directory…":"Загрузка каталога…","Previous":"Назад","Next":"Далее"
+  });
+  Object.assign(dictionaries.en, {
+    "Melody Voice · Platform Admin":"Melody Voice · Platform Admin",
+    "PLATFORM":"PLATFORM","Sign out":"Sign out","PLATFORM CONTROL":"PLATFORM CONTROL",
+    "Admin overview":"Admin overview","A private overview of the Melody Voice Classroom platform.":"A private overview of the Melody Voice Classroom platform.",
+    "Refresh data":"Refresh data","Checking administrator access…":"Checking administrator access…",
+    "Accounts":"Accounts","Registered profiles":"Registered profiles","Studios":"Studios",
+    "Teacher workspaces":"Teacher workspaces","Memberships":"Memberships","Studio connections":"Studio connections",
+    "Subscriptions":"Subscriptions","Teacher billing records":"Teacher billing records","Webhook events":"Webhook events",
+    "Stripe event records":"Stripe event records","Plan · status · currency":"Plan · status · currency",
+    "No subscription data.":"No subscription data.","Webhook processing":"Webhook processing",
+    "Stripe event status":"Stripe event status","No webhook data.":"No webhook data.",
+    "PLATFORM DIRECTORY":"PLATFORM DIRECTORY","Users":"Users",
+    "Platform accounts and sign-in status.":"Platform accounts and sign-in status.",
+    "Student access removal suspends the selected student's memberships. Teacher offboarding suspends teacher memberships, removes the personal avatar and unused unpublished files, and preserves published/assigned student materials plus lesson and payment history. Studio owners must transfer ownership first.":"Student access removal suspends the selected student's memberships. Teacher offboarding suspends teacher memberships, removes the personal avatar and unused unpublished files, and preserves published/assigned student materials plus lesson and payment history. Studio owners must transfer ownership first.",
+    "Search directory":"Search directory","Search":"Search","Loading users…":"Loading users…",
+    "Loading directory…":"Loading directory…","Previous":"Previous","Next":"Next"
+  });
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
