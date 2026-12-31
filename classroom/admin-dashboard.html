@@ -1,17 +1,29 @@
 <!doctype html>
-<html lang="en">
+<html lang="no">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>Melody Voice · Platform Admin</title>
   <link rel="stylesheet" href="./assets/css/admin-dashboard.css">
+  <link rel="stylesheet" href="./assets/css/language.css">
+  <link rel="stylesheet" href="./assets/css/responsive.css">
+  <script src="./assets/js/language.js" defer></script>
 </head>
 <body>
   <main class="admin-shell">
     <header class="admin-header">
       <a class="brand" href="./dashboard.html" aria-label="Melody Voice Classroom">MELODY VOICE <span>PLATFORM</span></a>
       <div class="header-actions">
+        <div class="languages">
+          <button type="button" class="language-trigger" aria-label="Choose language">NO <span class="language-chevron"></span></button>
+          <div class="language-menu" role="menu" hidden>
+            <button type="button" data-lang="no">Norsk</button>
+            <button type="button" data-lang="uk">Українська</button>
+            <button type="button" data-lang="ru">Русский</button>
+            <button type="button" data-lang="en">English</button>
+          </div>
+        </div>
         <span id="admin-email" class="admin-email"></span>
         <button id="sign-out" class="button button-quiet" type="button">Sign out</button>
       </div>
