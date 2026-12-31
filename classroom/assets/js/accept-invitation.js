@@ -8,6 +8,7 @@ let alternateToken = "";
 let invitationDetails = null;
 let invitationValid = false;
 let invitationUsesEmailFallback = false;
+let invitationAlreadyAccepted = false;
 let mode = "signup";
 let busy = false;
 
@@ -48,9 +49,16 @@ const INVITE_TEXT = {
     ru: "Для этого адреса уже создан аккаунт, но почта ещё не подтверждена. Отправьте новую ссылку и откройте её из письма."
   },
   linkMissing: {
-    no: "Invitasjonslenken mangler eller er ugyldig. Åpne den opprinnelige invitasjonen i samme nettleser, eller be læreren sende den på nytt.",
-    uk: "Посилання-запрошення відсутнє або недійсне. Відкрийте початковий лист-запрошення в цьому ж браузері або попросіть викладача надіслати його знову.",
-    ru: "Ссылка-приглашение отсутствует или недействительна. Откройте исходное письмо-приглашение в этом же браузере или попросите преподавателя отправить его снова."
+    no: "Invitasjonslenken mangler eller er ugyldig. Hvis du allerede har bekreftet e-posten, logg inn som elev.",
+    uk: "Посилання-запрошення не відкрилося. Якщо пошту вже підтверджено, увійдіть до учнівського кабінету.",
+    ru: "Ссылка-приглашение не открылась. Если почта уже подтверждена, войдите в ученический кабинет.",
+    en: "The invitation link did not open correctly. If your email is already confirmed, sign in as a student."
+  },
+  studentLogin: {
+    no: "Logg inn som elev",
+    uk: "Увійти як учень",
+    ru: "Войти как ученик",
+    en: "Student sign in"
   },
   accepted: {
     no: "Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.",
@@ -148,7 +156,8 @@ function clearInvitationToken() {
 function buildEmailConfirmationRedirect() {
   if (token) rememberInvitationToken(token);
   const redirect = new URL(location.href);
-  redirect.searchParams.set("invite_token", token);
+  if (token) redirect.searchParams.set("invite_token", token);
+  else redirect.searchParams.delete("invite_token");
   redirect.searchParams.delete("token");
   redirect.hash = "";
   return redirect.toString();
@@ -237,6 +246,10 @@ async function loadInvitationDetails(session) {
   if (!details && session?.user?.email_confirmed_at) {
     const { data, error } = await supabase.rpc("get_my_pending_student_invitation_details");
     if (error) throw error;
+    if (data?.already_accepted) {
+      invitationAlreadyAccepted = true;
+      return;
+    }
     if (data?.multiple_pending_invitations) {
       throw new Error("There is more than one active invitation for this email. Open the exact invitation email from your teacher.");
     }
@@ -427,16 +440,39 @@ $("inviteResendConfirmation").addEventListener("click", async () => {
 
 async function initialize() {
   token = readInvitationToken();
+  let session = null;
 
   try {
-    // Process the email callback before looking up the invitation. The
-    // confirmed-email fallback can recover even when tab-scoped storage
-    // or redirect parameters were dropped by the email app.
+    // Process Auth callbacks before checking the invitation. Email confirmation
+    // now provisions the student on the server, so the callback may arrive
+    // without the original invitation query string.
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     if (sessionError) throw sessionError;
+    session = sessionData.session;
 
-    let session = sessionData.session;
+    if (!token && session?.user && !session.user.email_confirmed_at) {
+      // A pending account can still request its confirmation email even if
+      // the email app stripped the original invitation token.
+      invitationDetails = {
+        invited_email: String(session.user.email || "").trim().toLowerCase()
+      };
+      if (!invitationDetails.invited_email) throw new Error(inviteText("linkMissing"));
+      $("inviteAuthForm").hidden = true;
+      $("inviteEmail").value = invitationDetails.invited_email;
+      setMode("pending");
+      status(inviteText("emailNotConfirmed"));
+      return;
+    }
+
     await loadInvitationDetails(session);
+
+    if (invitationAlreadyAccepted) {
+      $("inviteAuthForm").hidden = true;
+      $("inviteResendConfirmation").hidden = true;
+      status(inviteText("accepted"));
+      setTimeout(() => location.replace("./dashboard.html"), 700);
+      return;
+    }
 
     if (session && !sessionMatchesInvitation(session.user)) {
       // The browser may still contain the teacher's session. Never accept a
@@ -464,6 +500,8 @@ async function initialize() {
   } catch (error) {
     $("inviteAuthForm").hidden = true;
     $("inviteResendConfirmation").hidden = true;
+    $("inviteStudentLoginLink").hidden = Boolean(token || session);
+    $("inviteStudentLoginLink").textContent = inviteText("studentLogin");
     status(error?.message || "Could not load the invitation.");
     $("inviteSubmit").disabled = true;
   }
