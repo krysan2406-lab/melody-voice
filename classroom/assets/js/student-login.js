@@ -13,25 +13,65 @@ function showStatus(message) {
 }
 
 async function routeByStudentMembership(user) {
-  const { data: memberships, error } = await supabase
-    .from("studio_members")
-    .select("id, role, status")
-    .eq("user_id", user.id)
-    .eq("status", "active");
+  const loadMemberships = async () => {
+    const { data, error } = await supabase
+      .from("studio_members")
+      .select("id, role, status")
+      .eq("user_id", user.id)
+      .eq("status", "active");
+    if (error) throw error;
+    return data || [];
+  };
 
-  if (error) throw error;
-  if ((memberships || []).some((membership) => membership.role === "student")) {
-    const id=new URLSearchParams(location.search).get("lesson_id");
-    const valid=id&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
-    location.replace(valid?"./student-lesson-room.html?lesson_id="+encodeURIComponent(id):"./dashboard.html");
+  let memberships = await loadMemberships();
+  const routeToStudentDashboard = () => {
+    const id = new URLSearchParams(location.search).get("lesson_id");
+    const valid = id && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+    location.replace(valid
+      ? "./student-lesson-room.html?lesson_id=" + encodeURIComponent(id)
+      : "./dashboard.html");
+  };
+
+  if (memberships.some((membership) => membership.role === "student")) {
+    routeToStudentDashboard();
     return;
   }
-  if ((memberships || []).some((membership) => ["owner", "teacher"].includes(membership.role))) {
+
+  // A confirmed student may reach this page from another browser after the
+  // email app dropped the invitation URL. Recover the one pending invitation
+  // securely by auth.uid() and the confirmed account email.
+  const { data: invitation, error: invitationError } = await supabase.rpc(
+    "get_my_pending_student_invitation_details"
+  );
+  if (invitationError) throw invitationError;
+
+  if (invitation?.multiple_pending_invitations) {
+    throw new Error("Flere aktive invitasjoner finnes for denne e-postadressen. Åpne den nyeste invitasjonen fra læreren.");
+  }
+
+  if (invitation && invitation.invited_email) {
+    if (String(invitation.invited_email).trim().toLowerCase() !== String(user.email || "").trim().toLowerCase()) {
+      throw new Error("Invitasjonen er sendt til en annen e-postadresse. Logg inn med adressen fra invitasjonen.");
+    }
+
+    const { error: acceptError } = await supabase.rpc("accept_my_student_invitation");
+    if (acceptError) throw acceptError;
+
+    memberships = await loadMemberships();
+    if (memberships.some((membership) => membership.role === "student")) {
+      routeToStudentDashboard();
+      return;
+    }
+    throw new Error("Invitasjonen er funnet, men elevtilgangen kunne ikke aktiveres. Kontakt læreren din.");
+  }
+
+  if (memberships.some((membership) => ["owner", "teacher"].includes(membership.role))) {
     await supabase.auth.signOut();
     throw new Error("Denne kontoen er registrert som lærer. Bruk «Jeg er lærer» for å logge inn.");
   }
+
   await supabase.auth.signOut();
-  throw new Error("Kontoen har ikke et aktivt elevmedlemskap. Åpne invitasjonslenken fra læreren din eller kontakt læreren.");
+  throw new Error("Kontoen har ikke et aktivt elevmedlemskap eller en ventende invitasjon. Åpne invitasjonslenken fra læreren din eller kontakt læreren.");
 }
 
 forgotButton.addEventListener("click", async () => {
