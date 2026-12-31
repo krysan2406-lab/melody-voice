@@ -512,7 +512,10 @@ async function initialize() {
     $("inviteResendConfirmation").hidden = true;
     const loginFallback = $("inviteStudentLoginLink");
     if (loginFallback) {
-      loginFallback.hidden = Boolean(token || session);
+      // Email may have been confirmed in a different browser context. The
+      // server-side Auth trigger has already accepted the invitation; allow
+      // the student to sign in here even when this tab has neither token nor session.
+      loginFallback.hidden = false;
       loginFallback.textContent = inviteText("studentLogin");
     }
     status(error?.message || "Could not load the invitation.");
