@@ -36,7 +36,7 @@ async function routeByStudentMembership(user) {
 
 forgotButton.addEventListener("click", async () => {
   const email = emailInput.value.trim().toLowerCase();
-  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     showStatus("Skriv inn e-postadressen til elevkontoen din først.");
     emailInput.focus();
     return;
