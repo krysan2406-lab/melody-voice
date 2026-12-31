@@ -37,11 +37,54 @@ insert into public.studios(id,name,created_by) values
 insert into public.studio_members(id,studio_id,user_id,role,status,invited_by) values
  ('00000000-0000-4000-8000-000000000021','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000001','owner','active',null),
  ('00000000-0000-4000-8000-000000000022','00000000-0000-4000-8000-000000000012','00000000-0000-4000-8000-000000000002','owner','active',null);
--- Owner AFTER triggers create a trial subscription before student capacity is evaluated.
-insert into public.studio_members(id,studio_id,user_id,role,status,invited_by) values
- ('00000000-0000-4000-8000-000000000023','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000003','student','active','00000000-0000-4000-8000-000000000001');
-insert into public.student_profiles(id,studio_id,studio_member_id,preferred_name,email,subjects) values
- ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000023','Replay Student','student@example.invalid',array['voice']);
+-- Owner AFTER triggers create a trial subscription before the invitation is created.
+insert into private.studio_invitations
+  (studio_id,invited_email,role,token_hash,invited_by,expires_at,subjects,lesson_duration_minutes)
+values
+  ('00000000-0000-4000-8000-000000000011','student@example.invalid','student',
+   extensions.digest(repeat('a',64),'sha256'),
+   '00000000-0000-4000-8000-000000000001',
+   now()+interval '7 days',array['voice'],45);
+-- Simulate Supabase Auth confirming the email. The auth.users trigger must
+-- accept the one pending invitation and provision the student automatically.
+update auth.users
+set email_confirmed_at=now()
+where id='00000000-0000-4000-8000-000000000003';
+
+do $invitation_confirmation$
+begin
+  if not exists (
+    select 1 from private.studio_invitations
+    where invited_email='student@example.invalid'
+      and accepted_at is not null
+      and accepted_by='00000000-0000-4000-8000-000000000003'
+  ) then
+    raise exception 'Email confirmation did not auto-accept the pending student invitation';
+  end if;
+  if not exists (
+    select 1 from public.studio_members
+    where studio_id='00000000-0000-4000-8000-000000000011'
+      and user_id='00000000-0000-4000-8000-000000000003'
+      and role='student'
+      and status='active'
+  ) then
+    raise exception 'Email confirmation did not create an active student membership';
+  end if;
+  if not exists (
+    select 1 from public.student_profiles
+    where studio_id='00000000-0000-4000-8000-000000000011'
+      and email='student@example.invalid'
+      and preferred_name='Replay Student'
+      and subjects=array['voice']::text[]
+      and default_lesson_duration_minutes=45
+  ) then
+    raise exception 'Email confirmation did not create the invited student profile';
+  end if;
+end
+$invitation_confirmation$;
+
+insert into public.student_private_notes(student_profile_id,studio_id,note,created_by) values
+ ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000011','Synthetic private note','00000000-0000-4000-8000-000000000001');
 insert into public.student_private_notes(student_profile_id,studio_id,note,created_by) values
  ('00000000-0000-4000-8000-000000000031','00000000-0000-4000-8000-000000000011','Synthetic private note','00000000-0000-4000-8000-000000000001');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
