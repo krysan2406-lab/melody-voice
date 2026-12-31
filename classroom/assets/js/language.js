@@ -5922,6 +5922,29 @@
     for (const locale of ["uk", "ru", "en"]) dictionaries[locale][source] = values[locale];
   }
 
+
+  Object.assign(dictionaries.uk, {
+    "Opprett passord": "Створіть пароль",
+    "Send ny bekreftelseslenke": "Надіслати нове посилання для підтвердження",
+    "Opprett konto og godta invitasjon": "Створити акаунт і прийняти запрошення",
+    "Logg inn og godta invitasjon": "Увійти й прийняти запрошення",
+    "Passord": "Пароль"
+  });
+  Object.assign(dictionaries.ru, {
+    "Opprett passord": "Создайте пароль",
+    "Send ny bekreftelseslenke": "Отправить новую ссылку для подтверждения",
+    "Opprett konto og godta invitasjon": "Создать аккаунт и принять приглашение",
+    "Logg inn og godta invitasjon": "Войти и принять приглашение",
+    "Passord": "Пароль"
+  });
+  Object.assign(dictionaries.en, {
+    "Opprett passord": "Create password",
+    "Send ny bekreftelseslenke": "Send a new confirmation link",
+    "Opprett konto og godta invitasjon": "Create account and accept invitation",
+    "Logg inn og godta invitasjon": "Sign in and accept invitation",
+    "Passord": "Password"
+  });
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and
