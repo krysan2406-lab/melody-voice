@@ -1,7 +1,33 @@
 import { supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
-const token = new URLSearchParams(location.search).get("token") || "";
+const INVITATION_TOKEN_KEY = "melody_voice_pending_invitation_token";
+
+function readInvitationToken() {
+  const params = new URLSearchParams(location.search);
+  // Keep the invitation token under its own parameter on the auth callback.
+  // Supabase may add auth-related query parameters during email confirmation.
+  const fromUrl = params.get("invite_token") || params.get("token") || "";
+  let stored = "";
+  try { stored = sessionStorage.getItem(INVITATION_TOKEN_KEY) || ""; } catch { /* storage may be unavailable */ }
+  const candidate = /^[a-f0-9]{64}$/.test(fromUrl) ? fromUrl : stored;
+  if (/^[a-f0-9]{64}$/.test(candidate)) {
+    try { sessionStorage.setItem(INVITATION_TOKEN_KEY, candidate); } catch { /* URL remains the source of truth */ }
+    return candidate;
+  }
+  return "";
+}
+
+const token = readInvitationToken();
+
+function buildEmailConfirmationRedirect() {
+  const redirect = new URL(location.href);
+  redirect.searchParams.set("invite_token", token);
+  // Avoid ambiguity with Supabase's own confirmation parameters.
+  redirect.searchParams.delete("token");
+  redirect.hash = "";
+  return redirect.toString();
+}
 
 let mode = "login";
 let busy = false;
@@ -126,7 +152,7 @@ async function submitInvitation(event) {
             phone: $("invitePhone").value.trim() || null,
             parent_contact: $("inviteParentContact").value.trim() || null
           },
-          emailRedirectTo: location.href
+          emailRedirectTo: buildEmailConfirmationRedirect()
         }
       });
       if (error) throw error;
@@ -165,9 +191,11 @@ $("inviteAuthForm").addEventListener("submit", submitInvitation);
 
 async function initialize() {
   try {
-    await loadInvitationDetails();
+    // Let supabase-js process the email-confirmation callback and exchange its
+    // PKCE code before continuing with the invitation flow.
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
+    await loadInvitationDetails();
     if (data.session) {
       fillStudentDetails(data.session.user);
       setMode("complete");
