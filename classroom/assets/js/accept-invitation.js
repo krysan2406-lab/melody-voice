@@ -1,37 +1,42 @@
-import { supabase } from "./core/supabase-client.js";
+import { studentInvitationSupabase as supabase } from "./core/supabase-client.js";
 
 const $ = (id) => document.getElementById(id);
 const INVITATION_TOKEN_KEY = "melody_voice_pending_invitation_token";
 
+let token = "";
+let invitationDetails = null;
+let invitationValid = false;
+let mode = "signup";
+let busy = false;
+
 function readInvitationToken() {
   const params = new URLSearchParams(location.search);
-  // Keep the invitation token under its own parameter on the auth callback.
-  // Supabase may add auth-related query parameters during email confirmation.
   const fromUrl = params.get("invite_token") || params.get("token") || "";
   let stored = "";
-  try { stored = sessionStorage.getItem(INVITATION_TOKEN_KEY) || ""; } catch { /* storage may be unavailable */ }
-  const candidate = /^[a-f0-9]{64}$/.test(fromUrl) ? fromUrl : stored;
-  if (/^[a-f0-9]{64}$/.test(candidate)) {
-    try { sessionStorage.setItem(INVITATION_TOKEN_KEY, candidate); } catch { /* URL remains the source of truth */ }
-    return candidate;
+  try {
+    stored = sessionStorage.getItem(INVITATION_TOKEN_KEY) || "";
+  } catch {
+    /* storage may be unavailable */
   }
-  return "";
-}
 
-const token = readInvitationToken();
+  const candidate = /^[a-f0-9]{64}$/.test(fromUrl) ? fromUrl : stored;
+  if (!/^[a-f0-9]{64}$/.test(candidate)) return "";
+
+  try {
+    sessionStorage.setItem(INVITATION_TOKEN_KEY, candidate);
+  } catch {
+    /* The query parameter remains available as a fallback. */
+  }
+  return candidate;
+}
 
 function buildEmailConfirmationRedirect() {
   const redirect = new URL(location.href);
   redirect.searchParams.set("invite_token", token);
-  // Avoid ambiguity with Supabase's own confirmation parameters.
   redirect.searchParams.delete("token");
   redirect.hash = "";
   return redirect.toString();
 }
-
-let mode = "login";
-let busy = false;
-let invitationValid = false;
 
 function status(message) {
   $("inviteStatus").textContent = message;
@@ -40,27 +45,29 @@ function status(message) {
 
 function setMode(next) {
   mode = next;
-  const complete = mode === "complete";
-  const passwordField = $("invitePasswordField");
-  const password = $("invitePassword");
-  const profileFields = ["inviteName", "invitePhone", "inviteParentContact"];
-  const showProfileFields = mode === "signup" || complete;
+  const isSignup = mode === "signup";
+  const isLogin = mode === "login";
+  const isPending = mode === "pending";
 
-  passwordField.hidden = complete;
-  password.required = !complete;
-  password.autocomplete = mode === "signup" ? "new-password" : "current-password";
-  for (const fieldId of profileFields) {
+  $("inviteEmailField").hidden = false;
+  $("inviteEmail").readOnly = true;
+  $("invitePasswordField").hidden = !isSignup && !isLogin;
+  $("invitePassword").required = isSignup || isLogin;
+  $("invitePassword").autocomplete = isSignup ? "new-password" : "current-password";
+  $("invitePasswordLabel").textContent = isSignup ? "Opprett passord" : "Passord";
+
+  for (const fieldId of ["inviteName", "invitePhone", "inviteParentContact"]) {
     const field = $(fieldId);
     const wrapper = field.closest(".account-field");
-    if (wrapper) wrapper.hidden = !showProfileFields;
-    field.required = fieldId === "inviteName" && mode === "signup";
+    if (wrapper) wrapper.hidden = !isSignup;
+    field.required = fieldId === "inviteName" && isSignup;
   }
 
-  $("inviteSubmit").textContent = complete
-    ? "Fullfør registreringen"
-    : mode === "signup"
-      ? "Opprett konto og fortsett"
-      : "Logg inn og godta invitasjon";
+  $("inviteSubmit").hidden = isPending;
+  $("inviteSubmit").textContent = isSignup
+    ? "Opprett konto og godta invitasjon"
+    : "Logg inn og godta invitasjon";
+  $("inviteResendConfirmation").hidden = !isPending;
   $("inviteStatus").hidden = true;
 }
 
@@ -82,6 +89,7 @@ function showInvitationDetails(details) {
 
 async function loadInvitationDetails() {
   if (!token) throw new Error("Invitasjonslenken mangler eller er ugyldig.");
+
   const { data, error } = await supabase.functions.invoke("get-student-invitation-details", {
     body: { token }
   });
@@ -89,106 +97,158 @@ async function loadInvitationDetails() {
   if (!data?.details) {
     throw new Error(data?.error || "Invitasjonen er utløpt, allerede brukt eller tilbakekalt. Be læreren sende en ny invitasjon.");
   }
-  showInvitationDetails(data.details);
+
+  const details = data.details;
+  const invitedEmail = String(details.invited_email || "").trim().toLowerCase();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(invitedEmail)) {
+    throw new Error("Invitasjonen mangler en gyldig mottakeradresse. Be læreren sende invitasjonen på nytt.");
+  }
+  if (!["new", "unconfirmed", "confirmed"].includes(details.account_status)) {
+    throw new Error("Kunne ikke fastslå kontostatus for invitasjonen. Prøv igjen senere.");
+  }
+
+  invitationDetails = { ...details, invited_email: invitedEmail };
+  $("inviteEmail").value = invitedEmail;
+  showInvitationDetails(details);
   invitationValid = true;
 }
 
 function fillStudentDetails(user) {
   const metadata = user?.user_metadata || {};
-  if (user?.email) $("inviteEmail").value = user.email;
-  if (metadata.display_name && !$("inviteName").value) $("inviteName").value = metadata.display_name;
-  if (metadata.phone && !$("invitePhone").value) $("invitePhone").value = metadata.phone;
-  if (metadata.parent_contact && !$("inviteParentContact").value) {
-    $("inviteParentContact").value = metadata.parent_contact;
-  }
+  if (metadata.display_name) $("inviteName").value = metadata.display_name;
+  if (metadata.phone) $("invitePhone").value = metadata.phone;
+  if (metadata.parent_contact) $("inviteParentContact").value = metadata.parent_contact;
 }
 
-async function saveStudentDetailsToAccount() {
-  const displayName = $("inviteName").value.trim();
-  const phone = $("invitePhone").value.trim();
-  const parentContact = $("inviteParentContact").value.trim();
-
-  if (!displayName) throw new Error("Skriv inn navnet ditt før du fortsetter.");
-  if (displayName.length > 120 || phone.length > 40 || parentContact.length > 160) {
-    throw new Error("Kontroller lengden på profilfeltene og prøv igjen.");
-  }
-
-  const { error } = await supabase.auth.updateUser({
-    data: {
-      display_name: displayName,
-      phone: phone || null,
-      parent_contact: parentContact || null
-    }
-  });
-  if (error) throw error;
+function sessionMatchesInvitation(user) {
+  return String(user?.email || "").trim().toLowerCase() === invitationDetails?.invited_email;
 }
 
-async function acceptInvitation() {
-  const { data, error } = await supabase.rpc("accept_student_invitation", {
-    p_token: token
-  });
+async function acceptInvitation(session) {
+  if (!session?.user) throw new Error("Du må bekrefte e-postadressen før invitasjonen kan godtas.");
+  if (!sessionMatchesInvitation(session.user)) {
+    throw new Error("Denne kontoen bruker ikke e-postadressen invitasjonen ble sendt til. Logg inn med den viste invitasjonsadressen.");
+  }
+  if (!session.user.email_confirmed_at) {
+    throw new Error("E-postadressen er ennå ikke bekreftet. Bruk lenken i bekreftelsesmeldingen.");
+  }
+
+  const { error } = await supabase.rpc("accept_student_invitation", { p_token: token });
   if (error) throw error;
+
+  $("inviteAuthForm").hidden = true;
+  $("inviteResendConfirmation").hidden = true;
   status("Invitasjonen er godtatt. Elevprofilen din er opprettet, og kontoen er koblet til studioet.");
-  setTimeout(() => location.href = "./dashboard.html", 1000);
-  return data;
+  setTimeout(() => location.replace("./dashboard.html"), 900);
+}
+
+async function resendConfirmation({ quiet = false } = {}) {
+  const email = invitationDetails?.invited_email;
+  if (!email) throw new Error("Invitasjonsadressen mangler.");
+
+  $("inviteResendConfirmation").disabled = true;
+  try {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: buildEmailConfirmationRedirect() }
+    });
+    if (error) {
+      const message = String(error.message || "").toLowerCase();
+      if (message.includes("already confirmed") || message.includes("confirmed")) {
+        setMode("login");
+        status("Denne e-postadressen er allerede bekreftet. Увійдіть із паролем, щоб прийняти запрошення.");
+        return;
+      }
+      throw error;
+    }
+
+    if (!quiet) {
+      status("Ми надіслали нове посилання для підтвердження на " + email + ". Відкрийте його — запрошення буде прийнято автоматично.");
+    }
+  } finally {
+    $("inviteResendConfirmation").disabled = false;
+  }
 }
 
 async function submitInvitation(event) {
   event.preventDefault();
   if (busy) return;
-  if (!invitationValid) {
+  if (!invitationValid || !invitationDetails) {
     status("Invitasjonen kunne ikke verifiseres. Be læreren sende en ny invitasjon.");
     return;
   }
 
-  const email = $("inviteEmail").value.trim().toLowerCase();
+  const email = invitationDetails.invited_email;
   const password = $("invitePassword").value;
-
   if (!email) return;
+
   busy = true;
   $("inviteSubmit").disabled = true;
   $("inviteStatus").hidden = true;
 
   try {
     if (mode === "signup") {
+      const displayName = $("inviteName").value.trim();
+      const phone = $("invitePhone").value.trim();
+      const parentContact = $("inviteParentContact").value.trim();
+      if (!displayName) throw new Error("Skriv inn navnet ditt før du fortsetter.");
+      if (displayName.length > 120 || phone.length > 40 || parentContact.length > 160) {
+        throw new Error("Kontroller lengden på profilfeltene og prøv igjen.");
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           data: {
-            display_name: $("inviteName").value.trim(),
-            phone: $("invitePhone").value.trim() || null,
-            parent_contact: $("inviteParentContact").value.trim() || null
+            display_name: displayName,
+            phone: phone || null,
+            parent_contact: parentContact || null
           },
           emailRedirectTo: buildEmailConfirmationRedirect()
         }
       });
       if (error) throw error;
-      if (!data.session) {
-        status("Vi har sendt en bekreftelseslenke til e-posten din. Åpne den for å bekrefte kontoen, og kom deretter tilbake hit for å fullføre registreringen.");
+
+      if (data.session) {
+        await acceptInvitation(data.session);
         return;
       }
-    } else if (mode === "login") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-    }
 
-    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-    if (sessionError) throw sessionError;
-    if (!sessionData.session) {
-      status("Kontoen er opprettet. Bekreft e-postadressen din, og åpne lenken på nytt for å fullføre registreringen.");
+      // Supabase intentionally hides whether an email already exists. An
+      // empty identities array means this address already has an account;
+      // resend its confirmation instead of trapping the student in signup.
+      if (Array.isArray(data.user?.identities) && data.user.identities.length === 0) {
+        setMode("pending");
+        try {
+          await resendConfirmation({ quiet: true });
+          status("Для цієї адреси вже створено незавершений акаунт. Ми надіслали нове підтвердження. Відкрийте лист — запрошення буде прийнято автоматично.");
+        } catch (resendError) {
+          status(resendError?.message || "Не вдалося повторно надіслати підтвердження. Спробуйте ще раз.");
+        }
+        return;
+      }
+
+      setMode("pending");
+      status("Ми надіслали лист для підтвердження на " + email + ". Відкрийте посилання в листі — після підтвердження запрошення буде прийнято автоматично. Повторно вводити пароль не потрібно.");
       return;
     }
-    if (sessionData.session.user.email?.toLowerCase() !== email) {
-      throw new Error("Bruk den samme e-postadressen som mottok invitasjonen.");
-    }
 
-    // Existing students only authenticate and accept the invitation.
-    // Their saved profile must not be requested or overwritten during login.
-    if (mode === "signup" || mode === "complete") {
-      await saveStudentDetailsToAccount();
+    if (mode === "login") {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        const message = String(error.message || "").toLowerCase();
+        if (message.includes("email not confirmed") || message.includes("not confirmed")) {
+          setMode("pending");
+          await resendConfirmation({ quiet: true });
+          status("Електронну пошту ще не підтверджено. Ми надіслали нове посилання. Після його відкриття запрошення буде прийнято автоматично.");
+          return;
+        }
+        throw error;
+      }
+      await acceptInvitation(data.session);
     }
-    await acceptInvitation();
   } catch (error) {
     status(error?.message || "Kunne ikke fullføre invitasjonen. Kontroller opplysningene og prøv igjen.");
   } finally {
@@ -197,26 +257,55 @@ async function submitInvitation(event) {
   }
 }
 
-$("inviteShowSignup").addEventListener("click", () => setMode("signup"));
-$("inviteShowLogin").addEventListener("click", () => setMode("login"));
 $("inviteAuthForm").addEventListener("submit", submitInvitation);
+$("inviteResendConfirmation").addEventListener("click", async () => {
+  try {
+    await resendConfirmation();
+  } catch (error) {
+    status(error?.message || "Kunne ikke sende en ny bekreftelseslenke.");
+  }
+});
 
 async function initialize() {
+  token = readInvitationToken();
+
   try {
-    // Let supabase-js process the email-confirmation callback and exchange its
-    // PKCE code before continuing with the invitation flow.
-    const { data, error } = await supabase.auth.getSession();
-    if (error) throw error;
+    // This page uses Supabase's implicit browser callback so email links also
+    // create a session when opened from a separate email-app browser context.
+    // getSession waits for Supabase to process the callback hash first.
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+
     await loadInvitationDetails();
-    if (data.session) {
-      fillStudentDetails(data.session.user);
-      setMode("complete");
-    } else {
+
+    let session = sessionData.session;
+    if (session && !sessionMatchesInvitation(session.user)) {
+      // The browser may still contain the teacher's session. Do not attempt
+      // to accept a student invitation with a different account.
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      session = null;
+    }
+
+    if (session && sessionMatchesInvitation(session.user) && session.user.email_confirmed_at) {
+      fillStudentDetails(session.user);
+      await acceptInvitation(session);
+      return;
+    }
+
+    if (invitationDetails.account_status === "confirmed") {
       setMode("login");
+      status("Введіть пароль від акаунта " + invitationDetails.invited_email + ", щоб прийняти запрошення.");
+    } else if (invitationDetails.account_status === "unconfirmed") {
+      setMode("pending");
+      status("Акаунт для цієї адреси вже створено, але пошту ще не підтверджено. Надішліть нове посилання та відкрийте його з цього листа.");
+    } else {
+      setMode("signup");
     }
   } catch (error) {
     status(error?.message || "Kunne ikke laste invitasjonen.");
     $("inviteSubmit").disabled = true;
+    $("inviteResendConfirmation").disabled = true;
   }
 }
 
