@@ -65,7 +65,7 @@ function setMode(next) {
 
 $("teacherForgotPassword").addEventListener("click", async () => {
   const email = $("accountEmail").value.trim().toLowerCase();
-  if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     status("Skriv inn e-postadressen til kontoen din først.");
     $("accountEmail").focus();
     return;
