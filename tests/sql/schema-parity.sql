@@ -1,5 +1,5 @@
 \set ON_ERROR_STOP on
--- Read-only structural snapshot of the fully replayed Classroom schema on 2026-12-30.
+-- Read-only structural snapshot of the fully replayed Classroom schema on 2026-12-31.
 -- No row data, credentials, or secrets. Refresh deliberately after schema changes.
 -- Compares object names, types, RLS flags and function privilege mode; not
 -- complete policy/function bodies, ACLs or data equivalence.
@@ -925,7 +925,45 @@ begin
     ('table|public.teacher_payment_records|rls=true'),
     ('trigger|public.teacher_payment_records.teacher_payment_records_audit'),
     ('trigger|public.teacher_payment_log_acceptances.teacher_payment_log_acceptances_guard'),
-    ('trigger|public.teacher_payment_records.teacher_payment_records_guard')
+    ('trigger|public.teacher_payment_records.teacher_payment_records_guard'),
+    ('column|private.admin_audit_log.action|text|notnull=true'),
+    ('column|private.admin_audit_log.actor_user_id|uuid|notnull=false'),
+    ('column|private.admin_audit_log.created_at|timestamp with time zone|notnull=true'),
+    ('column|private.admin_audit_log.details|jsonb|notnull=true'),
+    ('column|private.admin_audit_log.id|bigint|notnull=true'),
+    ('column|private.admin_audit_log.target_id|text|notnull=false'),
+    ('column|private.admin_audit_log.target_type|text|notnull=false'),
+    ('column|private.platform_admins.created_at|timestamp with time zone|notnull=true'),
+    ('column|private.platform_admins.granted_by|uuid|notnull=false'),
+    ('column|private.platform_admins.note|text|notnull=false'),
+    ('column|private.platform_admins.user_id|uuid|notnull=true'),
+    ('constraint|private.admin_audit_log.admin_audit_log_action_check|c'),
+    ('constraint|private.admin_audit_log.admin_audit_log_actor_user_id_fkey|f'),
+    ('constraint|private.admin_audit_log.admin_audit_log_details_check|c'),
+    ('constraint|private.admin_audit_log.admin_audit_log_pkey|p'),
+    ('constraint|private.admin_audit_log.admin_audit_log_target_id_check|c'),
+    ('constraint|private.admin_audit_log.admin_audit_log_target_type_check|c'),
+    ('constraint|private.platform_admins.platform_admins_granted_by_fkey|f'),
+    ('constraint|private.platform_admins.platform_admins_note_check|c'),
+    ('constraint|private.platform_admins.platform_admins_pkey|p'),
+    ('constraint|private.platform_admins.platform_admins_user_id_fkey|f'),
+    ('function|private.get_my_pending_student_invitation_details_impl()|definer=true'),
+    ('function|private.is_platform_admin()|definer=true'),
+    ('function|public.accept_my_student_invitation()|definer=false'),
+    ('function|public.admin_get_platform_admin_ids(uuid[])|definer=true'),
+    ('function|public.admin_offboard_teacher(uuid, uuid)|definer=true'),
+    ('function|public.admin_remove_classroom_access(uuid, uuid)|definer=true'),
+    ('function|public.get_my_pending_student_invitation_details()|definer=false'),
+    ('function|public.is_platform_admin()|definer=true'),
+    ('function|public.log_platform_admin_audit(uuid, text, text, text, jsonb)|definer=true'),
+    ('index|private.admin_audit_log.admin_audit_log_actor_created_idx'),
+    ('index|private.admin_audit_log.admin_audit_log_created_at_idx'),
+    ('index|private.admin_audit_log.admin_audit_log_pkey'),
+    ('index|private.admin_audit_log.admin_audit_log_target_idx'),
+    ('index|private.platform_admins.platform_admins_pkey'),
+    ('policy|private.platform_admins.platform_admins_self_check|SELECT'),
+    ('table|private.admin_audit_log|rls=true'),
+    ('table|private.platform_admins|rls=true')
   ), drift as (
     select 'missing: '||signature as detail from (select signature from expected except select signature from signatures) missing
     union all
@@ -935,4 +973,4 @@ begin
   if differences is not null then raise exception 'Replay schema drift:%', E'\n'||differences; end if;
 end
 $parity$;
-select '755 catalog signatures match the 2026-12-20 replay snapshot' as result;
+select '793 catalog signatures match the 2026-12-31 replay snapshot' as result;
