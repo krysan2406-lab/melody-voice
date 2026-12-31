@@ -234,7 +234,7 @@ async function loadInvitationDetails(session) {
   }
 
   const invitedEmail = String(details.invited_email || "").trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(invitedEmail)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invitedEmail)) {
     throw new Error("The invitation does not contain a valid recipient email. Ask the teacher to send a new invitation.");
   }
   if (!["new", "unconfirmed", "confirmed"].includes(details.account_status)) {
