@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { calculatePackageTimeBalances, formatPackageTime } from "../classroom/assets/js/core/package-time.js";
 
 test("package balances subtract actual milliseconds and reserve scheduled lesson durations", () => {
@@ -51,7 +52,7 @@ test("student and teacher package summaries use the same minute ledger and sched
 
   const shared = calculatePackageTimeBalances(packages, ledger, lessons);
   const teacherRemaining = shared.balances.get("p-hour");
-  const studentRemaining = Math.max(0, shared.balances.get("p-hour") || 0);
+  const studentRemaining = shared.balances.get("p-hour");
   const worked = Math.max(0, packages[0].total_ms - studentRemaining);
 
   assert.equal(teacherRemaining, 420 * 60_000);
@@ -69,4 +70,26 @@ test("partial lesson charges are reflected as exact minutes rather than whole le
   );
   assert.equal(result.balances.get("partial"), 563 * 60_000);
   assert.equal(formatPackageTime(result.balances.get("partial")), "563 min");
+});
+
+
+test("package balances preserve signed overdrawn minutes for both teacher and student",()=>{
+  const packages=[{id:"p-overdrawn",total_ms:60*60_000}];
+  const ledger=[{package_id:"p-overdrawn",entry_type:"debit",quantity_ms:75*60_000}];
+  const shared=calculatePackageTimeBalances(packages,ledger,[]);
+  const teacherBalance=shared.balances.get("p-overdrawn");
+  const studentBalance=shared.balances.get("p-overdrawn");
+  assert.equal(teacherBalance,-15*60_000);
+  assert.equal(studentBalance,teacherBalance);
+});
+
+test("student package view uses shared signed balances and keeps paid completed packages visible",()=>{
+  const student=readFileSync(new URL("../classroom/assets/js/student-calendar-live.js",import.meta.url),"utf8");
+  const teacher=readFileSync(new URL("../classroom/assets/js/teacher-packages-live.js",import.meta.url),"utf8");
+  assert.ok(student.includes("const remainingMs = Number(packageTime.balances.get(pkg.id) ?? 0)"));
+  assert.ok(student.includes('pkg.payment_status === "paid" && pkg.status !== "cancelled"'));
+  assert.ok(student.includes("pkg.remainingMs < 0"));
+  assert.ok(teacher.includes("state.balances.has(pkg.id) ? Number(state.balances.get(pkg.id))"));
+  assert.ok(student.includes("calculatePackageTimeBalances(packages, ledger, lessons)"));
+  assert.ok(teacher.includes("calculatePackageTimeBalances(packages, ledger, plannedLessons)"));
 });
