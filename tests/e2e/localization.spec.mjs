@@ -142,3 +142,56 @@ test("teacher package card labels switch correctly in all supported languages", 
     expect(actual, language).toEqual(expected[language]);
   }
 });
+
+
+test("live lesson room language selector changes room copy in every supported language", async ({ page }) => {
+  await page.goto("/classroom/lesson.html");
+  const trigger = page.locator(".language-trigger");
+  const label = page.locator(".room-timer-label");
+  const cases = [
+    ["no", "NO", "Tid i rommet"],
+    ["uk", "UA", "Час у кімнаті"],
+    ["ru", "RU", "Время в комнате"],
+    ["en", "EN", "Time in room"]
+  ];
+  for (const [language, code, expectedLabel] of cases) {
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const option = page.locator('.language-menu [data-lang="' + language + '"]');
+    await expect(option).toBeVisible();
+    await option.click();
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    await expect(trigger).toContainText(code);
+    await expect(label).toHaveText(expectedLabel);
+    await expect(page.locator(".language-menu")).toBeHidden();
+  }
+});
+
+test("student lesson room translates page content without translating teacher-provided values", async ({ page }) => {
+  await page.goto("/classroom/student-lesson-room.html");
+  await page.locator("#roomLessonTopic").evaluate(el => {
+    el.hidden = false;
+    el.textContent = "Teacher-provided song title";
+  });
+  await page.locator("#roomLessonDate").evaluate(el => { el.textContent = "Wednesday 7 January"; });
+  await page.locator("#roomLessonTime").evaluate(el => { el.textContent = "10:00 – 11:00"; });
+  await page.locator("#roomLessonDuration").evaluate(el => { el.textContent = "45 min"; });
+
+  const expected = {
+    uk: ["Навчальна кімната", "Переглянути календар"],
+    ru: ["Учебная комната", "Посмотреть календарь"],
+    en: ["Classroom", "View calendar"],
+    no: ["Undervisningsrom", "Se kalenderen"]
+  };
+  for (const language of ["uk", "ru", "en", "no"]) {
+    await page.locator(".language-trigger").click();
+    await page.locator('.language-menu [data-lang="' + language + '"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang", language);
+    await expect(page.locator("#roomPageTitle")).toHaveText(expected[language][0]);
+    await expect(page.locator("#roomCalendarLink")).toHaveText(expected[language][1]);
+    await expect(page.locator("#roomLessonTopic")).toHaveText("Teacher-provided song title");
+    await expect(page.locator("#roomLessonDate")).toHaveText("Wednesday 7 January");
+    await expect(page.locator("#roomLessonTime")).toHaveText("10:00 – 11:00");
+    await expect(page.locator("#roomLessonDuration")).toHaveText("45 min");
+  }
+});

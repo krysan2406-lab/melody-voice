@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="./assets/css/settings.css?v=da79b5296114">
   <link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d">
   <link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8">
-  <script src="./assets/js/language.js?v=20261217-archive1" defer></script>
+  <script src="./assets/js/language.js?v=20270101-room-language-fix1" defer></script>
   <script src="./assets/js/preferences.js?v=20261216-studenttheme1" defer></script>
   <link rel="stylesheet" href="./assets/css/student-lesson-room.css?v=20261216-room1">
   <script src="./assets/js/student-sidebar.js?v=20261216-roomroute2"></script>
@@ -76,7 +76,7 @@
         </div>
       </header>
 
-      <div class="content-wrap student-room-entry" data-no-i18n>
+      <div class="content-wrap student-room-entry">
         <header class="student-room-heading"><h1><span id="roomPageTitle">Undervisningsrom</span><em aria-hidden="true">.</em></h1><a class="student-room-calendar" href="./student-calendar.html" id="roomCalendarLink">Se kalenderen</a></header>
         <section class="student-room-card" id="studentRoomCard" aria-busy="true" aria-labelledby="roomLessonTitle" hidden>
           <div class="student-room-card-content">
@@ -84,11 +84,11 @@
             <div class="student-room-copy">
               <span class="student-room-state" id="roomLessonState"></span>
               <h2 id="roomLessonTitle"></h2>
-              <p id="roomLessonTopic" hidden></p>
+              <p id="roomLessonTopic" data-no-i18n hidden></p>
               <div class="student-room-details">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><time id="roomLessonDate"></time></span>
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="roomLessonTime"></span></span>
-                <span id="roomLessonDuration"></span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><time id="roomLessonDate" data-no-i18n></time></span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="roomLessonTime" data-no-i18n></span></span>
+                <span id="roomLessonDuration" data-no-i18n></span>
               </div>
             </div>
           </div>
