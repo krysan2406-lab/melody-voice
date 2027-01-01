@@ -74,3 +74,12 @@ test("teacher calendar fetches every field needed to mirror server-side pending 
  assert.ok(calendar.includes('planned_ms,compensation_only,state,credit_ms'));
  assert.ok(calendar.includes('state.fairBalances = fairTimeBalances(fairRecords)'));
 });
+
+
+test("student and teacher dashboards load the same updated Fair Time debt helper",()=>{
+ const studentPage=readFileSync(new URL("../classroom/dashboard.html",import.meta.url),"utf8");
+ const teacherPage=readFileSync(new URL("../classroom/teacher-dashboard.html",import.meta.url),"utf8");
+ const version="fair-time-overview.js?v=20270101-fair-debt1";
+ assert.ok(studentPage.includes(version));
+ assert.ok(teacherPage.includes(version));
+});
