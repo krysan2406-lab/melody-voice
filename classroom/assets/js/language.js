@@ -5954,6 +5954,16 @@
     "Bekreft e-postadressen": "Confirm email address"
   });
 
+  Object.assign(dictionaries.uk, {
+    "Delte filer og innsendte oppgaver": "Спільні файли та надіслані завдання"
+  });
+  Object.assign(dictionaries.ru, {
+    "Delte filer og innsendte oppgaver": "Общие файлы и отправленные задания"
+  });
+  Object.assign(dictionaries.en, {
+    "Delte filer og innsendte oppgaver": "Shared files and submitted assignments"
+  });
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and

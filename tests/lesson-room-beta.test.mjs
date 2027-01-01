@@ -27,6 +27,10 @@ test("the shared materials library and YouTube resource have separate layouts",(
     assert.equal(WORKSPACE_LAYOUTS[key].materials,false);
   }
   assert.equal(WORKSPACE_LAYOUTS["video-resource"].label,"Videoressurs");
+  const language = readFileSync(new URL("../classroom/assets/js/language.js",import.meta.url),"utf8");
+  for (const locale of ["uk","ru","en"]) {
+    assert.match(language,new RegExp("Object\\.assign\\(dictionaries\\."+locale+"[\\s\\S]*?Delte filer og innsendte oppgaver"));
+  }
   const tools=readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js",import.meta.url),"utf8");
   assert.doesNotMatch(tools,/ROOM_FILE_PREVIEW_ENABLED/);
   assert.match(tools,/data-room-material-open/);
