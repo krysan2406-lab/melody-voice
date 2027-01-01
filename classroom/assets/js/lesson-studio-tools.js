@@ -64,8 +64,11 @@ const state = {
   channelStatus: "connecting",
   audioContext: null,
   pianoDestination: null,
+  remotePianoDestination: null,
   ownsAudioContext: false,
   audioEnabled: false,
+  remotePianoInstrument: null,
+  pianoSampleLoader: null,
   activeNotes: new Map(),
   locallyHeldNotes: new Set(),
   localNoteSources: new Map(),
@@ -1512,15 +1515,18 @@ async function initializePianoAudio() {
     }
     if (state.audioContext.state === "suspended") await state.audioContext.resume();
 
-    if (!state.pianoInstrument) {
+    if (!state.pianoInstrument || !state.remotePianoInstrument) {
       if (!pianoLibraryPromise) {
         pianoLibraryPromise = import("https://esm.sh/smplr@1.3.0");
       }
-      const { SplendidGrandPiano, CacheStorage } = await pianoLibraryPromise;
+      const { SplendidGrandPiano, CacheStorage, SampleLoader } = await pianoLibraryPromise;
       const notes = Array.from({ length: 88 }, (_, index) => 21 + index);
       const sampleStorage = typeof caches !== "undefined" ? CacheStorage() : undefined;
-      state.pianoInstrument = SplendidGrandPiano(state.audioContext, {
-        destination: state.pianoDestination || state.audioContext.destination,
+      // Share decoded sample buffers, while keeping the local and remote instruments
+      // on independent Web Audio destinations so their levels never affect each other.
+      state.pianoSampleLoader ||= SampleLoader(state.audioContext);
+      const sharedOptions = {
+        loader: state.pianoSampleLoader,
         volume: 88,
         velocity: 92,
         decayTime: 0.55,
@@ -1533,11 +1539,28 @@ async function initializePianoAudio() {
         onLoadProgress: ({ loaded, total }) => {
           setStatus(`LASTER PIANOLYD … ${loaded}/${total}`, "info");
         }
-      });
-      await state.pianoInstrument.ready;
+      };
+      if (!state.pianoInstrument) {
+        state.pianoInstrument = SplendidGrandPiano(state.audioContext, {
+          ...sharedOptions,
+          destination: state.pianoDestination || state.audioContext.destination
+        });
+      }
+      if (!state.remotePianoInstrument) {
+        state.remotePianoInstrument = SplendidGrandPiano(state.audioContext, {
+          ...sharedOptions,
+          destination: state.remotePianoDestination || state.audioContext.destination
+        });
+      }
+      await Promise.all([state.pianoInstrument.ready, state.remotePianoInstrument.ready]);
     }
 
-    if(state.destroyed){state.pianoInstrument?.dispose?.();return false;}
+    if (state.destroyed) {
+      state.pianoInstrument?.dispose?.();
+      state.remotePianoInstrument?.dispose?.();
+      state.remotePianoInstrument?.dispose?.();
+      return false;
+    }
     state.audioEnabled = true;
     $("studio-piano-audio").textContent = "PIANOLYD ER AKTIV";
     $("studio-piano-audio").classList.add("is-active");
@@ -1570,15 +1593,23 @@ function setRemoteNoteVisual(midi, sourceUserId, pressed) {
   syncPressedKey(note);
 }
 
+function pianoInstrumentForSource(sourceUserId) {
+  return sourceUserId === state.userId
+    ? state.pianoInstrument
+    : (state.remotePianoInstrument || state.pianoInstrument);
+}
+
 function playTone(midi, sourceUserId = state.userId, velocity = 92) {
-  if (!state.audioEnabled || !state.pianoInstrument || !Number.isInteger(Number(midi))) return;
+  if (!state.audioEnabled || !Number.isInteger(Number(midi))) return;
+  const instrument = pianoInstrumentForSource(sourceUserId);
+  if (!instrument) return;
   const note = Number(midi);
   const pitch = midiNoteName(note);
   if (!pitch) return;
   const stopId = `${sourceUserId}:${note}`;
   try {
     if (state.activeNotes.has(stopId)) return;
-    state.pianoInstrument.start({ note: pitch, stopId, velocity: Math.max(1,Math.min(127,Number(velocity)||92)) });
+    instrument.start({ note: pitch, stopId, velocity: Math.max(1, Math.min(127, Number(velocity) || 92)) });
     state.activeNotes.set(stopId, true);
     syncPressedKey(note);
   } catch (error) {
@@ -1594,8 +1625,9 @@ function playRemoteNote(midi, sourceUserId, velocity = 92) {
 function releaseNote(midi, sourceUserId = state.userId) {
   const note = Number(midi);
   const stopId = `${sourceUserId}:${note}`;
-  if (state.pianoInstrument && state.activeNotes.has(stopId)) {
-    try { state.pianoInstrument.stop(stopId); } catch { /* The note may already have ended. */ }
+  const instrument = pianoInstrumentForSource(sourceUserId);
+  if (instrument && state.activeNotes.has(stopId)) {
+    try { instrument.stop(stopId); } catch { /* The note may already have ended. */ }
     state.activeNotes.delete(stopId);
   }
   syncPressedKey(note);
@@ -2054,7 +2086,7 @@ function watchViewerResize() {
   state.resizeObserver.observe(host);
 }
 
-export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video", audioContext = null, pianoDestination = null, audioMode = "mixed" }) {
+export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video", audioContext = null, pianoDestination = null, remotePianoDestination = null, audioMode = "mixed" }) {
   state.lessonId = lessonId;
   state.roomData = roomData;
   state.role = roomData?.role;
@@ -2067,6 +2099,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
   if (uploadPdfButton) uploadPdfButton.hidden = state.role !== "teacher";
   state.audioContext = audioContext;
   state.pianoDestination = pianoDestination;
+  state.remotePianoDestination = remotePianoDestination;
   state.audioMode = audioMode === "separate" ? "separate" : "mixed";
   state.remotePianoAudioViaMeeting = null;
   state.ownsAudioContext = !audioContext;
@@ -2167,6 +2200,9 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
       if (state.ownsAudioContext) state.audioContext?.close?.().catch(() => {});
       state.audioContext = null;
       state.pianoDestination = null;
+      state.remotePianoDestination = null;
+      state.remotePianoInstrument = null;
+      state.pianoSampleLoader = null;
       state.pdf?.destroy?.();
       if (state.channel) supabase.removeChannel(state.channel);
       state.channel = null;
