@@ -862,7 +862,6 @@ function registerConferenceEvents(conference) {
         initialLayout: $("jitsi-container")?.dataset.layout || "video",
         audioContext: state.audioContext,
         pianoDestination: state.audioMode === "separate" ? state.pianoMonitorGain : state.pianoOutput,
-        pianoAudioViaMeeting: state.audioMode !== "separate",
         audioMode: state.audioMode
       });
       if(!state.connected||state.leaving||state.disposed||state.conference!==conference){studioTools.destroy();return;}
