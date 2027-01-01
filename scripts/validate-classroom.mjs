@@ -92,7 +92,8 @@ for (const file of htmlFiles) {
       // Runtime-localized Professional Audio controls are populated by lesson-native-room.js.
       'Audio profile', 'Standard', 'Professional Audio Mode', 'Lærerens piano',
       'Juster separat mottatt pianolyd.', 'Professional Audio diagnostics',
-      'Collecting audio statistics…'
+      'Collecting audio statistics…', 'Juster volumet på det separate pianoet du mottar.',
+      'Lydanalyse'
     ]);
     const visibleText = [...markup.matchAll(/>([^<>]+)</g)]
       .map(match => match[1]
