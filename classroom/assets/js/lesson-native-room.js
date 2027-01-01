@@ -134,6 +134,63 @@ function bindAudioProfileSelector() {
   updateAudioProfileLabels();
 }
 
+async function updateProfessionalAudioDiagnostics() {
+  const output = $("room-audio-diagnostics-status");
+  if (!output || state.audioMode !== "separate" || !state.connected || !state.conference || state.audioStatsInFlight) return;
+  state.audioStatsInFlight = true;
+  try {
+    const peerConnection = state.conference.getActivePeerConnection?.();
+    if (!peerConnection || typeof peerConnection.getStats !== "function") {
+      output.textContent = "WebRTC audio statistics are not exposed by this JaaS session.";
+      return;
+    }
+    const report = await peerConnection.getStats();
+    const rows = report && typeof report.values === "function" ? [...report.values()] : [];
+    const inboundAudio = rows.filter(item =>
+      item?.type === "inbound-rtp" && (item.kind === "audio" || item.mediaType === "audio")
+    );
+    const totalReceived = inboundAudio.reduce((sum, item) => sum + (Number(item.packetsReceived) || 0), 0);
+    const totalLost = inboundAudio.reduce((sum, item) => sum + Math.max(0, Number(item.packetsLost) || 0), 0);
+    const jitterValues = inboundAudio.map(item => Number(item.jitter)).filter(Number.isFinite);
+    const jitterMs = jitterValues.length
+      ? Math.max(...jitterValues) * 1000
+      : null;
+    const selectedPair = rows.find(item =>
+      item?.type === "candidate-pair" && item.state === "succeeded" &&
+      (item.selected === true || item.nominated === true)
+    );
+    const rttMs = Number.isFinite(Number(selectedPair?.currentRoundTripTime))
+      ? Number(selectedPair.currentRoundTripTime) * 1000
+      : null;
+    const packetLossPct = totalReceived + totalLost > 0
+      ? totalLost / (totalReceived + totalLost) * 100
+      : null;
+
+    const microphoneTrack = state.microphoneStream?.getAudioTracks?.()[0];
+    const settings = microphoneTrack?.getSettings?.() || {};
+    const micParts = [];
+    if (Number.isFinite(settings.sampleRate)) micParts.push(`${settings.sampleRate} Hz`);
+    if (typeof settings.echoCancellation === "boolean" || typeof settings.echoCancellation === "string") {
+      micParts.push(`EC ${String(settings.echoCancellation)}`);
+    }
+    if (typeof settings.noiseSuppression === "boolean") micParts.push(`NS ${settings.noiseSuppression ? "on" : "off"}`);
+    if (typeof settings.autoGainControl === "boolean") micParts.push(`AGC ${settings.autoGainControl ? "on" : "off"}`);
+
+    const parts = [];
+    if (packetLossPct !== null) parts.push(`Incoming audio packet loss ${packetLossPct.toFixed(2)}%`);
+    else parts.push("Incoming audio packet statistics unavailable");
+    if (jitterMs !== null) parts.push(`jitter ${jitterMs.toFixed(1)} ms`);
+    if (rttMs !== null) parts.push(`ICE RTT ${Math.round(rttMs)} ms`);
+    if (micParts.length) parts.push(`Microphone capture: ${micParts.join(" · ")}`);
+    output.textContent = parts.join(" | ");
+  } catch (error) {
+    output.textContent = "WebRTC audio diagnostics are temporarily unavailable.";
+    console.warn("Professional Audio diagnostics failed", { message: error?.message || "Unknown error" });
+  } finally {
+    state.audioStatsInFlight = false;
+  }
+}
+
 function updateMidiLatencyDisplay(detail = null) {
   const node = $("room-midi-latency");
   if (!node) return;
