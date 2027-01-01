@@ -126,3 +126,23 @@ test("room volume controls bind after this participant joins and loads account-l
   assert.match(room, /state\.userId = sessionData\.session\.user\.id/);
   assert.match(room, /restoreRoomAudioPreferences\(state\.userId\)/);
 });
+
+
+test("separate-audio prototype keeps piano out of Jitsi and renders it locally from Realtime", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  const studio = readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../classroom/lesson.html", import.meta.url), "utf8");
+  const studentEntry = readFileSync(new URL("../classroom/assets/js/student-lesson-entry.js", import.meta.url), "utf8");
+
+  assert.match(room, /get\("audio_mode"\) === "separate"/);
+  assert.match(room, /if \(state\.audioMode === "mixed"\)/);
+  assert.match(room, /sourceType: state\.audioMode === "separate" \? "microphone" : "piano-mix"/);
+  assert.match(room, /pianoDestination: state\.audioMode === "separate" \? state\.pianoMonitorGain : state\.pianoOutput/);
+  assert.match(room, /pianoAudioViaMeeting: state\.audioMode !== "separate"/);
+  assert.match(studio, /state\.pianoAudioViaMeeting = state\.audioMode !== "separate" && pianoAudioViaMeeting/);
+  assert.match(studio, /piano-latency-ping/);
+  assert.match(studio, /piano-latency-pong/);
+  assert.match(html, /id="room-midi-latency"/);
+  assert.match(studentEntry, /requestedAudioMode/);
+  assert.match(studentEntry, /destination\.set\("audio_mode", "separate"\)/);
+});
