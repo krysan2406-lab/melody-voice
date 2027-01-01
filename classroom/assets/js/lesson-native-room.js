@@ -7,7 +7,7 @@ import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-came
 import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20261220-role-local-volume2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
-// Beta-only prototype switch. Both participants must enter with audio_mode=separate.
+// The optional URL value preselects the profile; users can still choose before joining.
 const ROOM_AUDIO_MODE = new URLSearchParams(window.location.search).get("audio_mode") === "separate"
   ? "separate"
   : "mixed";
@@ -31,12 +31,16 @@ const state = {
   pianoOutput: null,
   pianoSendGain: null,
   pianoMonitorGain: null,
+  remotePianoGain: null,
   microphoneStream: null,
   microphoneSource: null,
   microphoneGain: null,
   microphoneVolume: LESSON_AUDIO_MIX.microphone,
   pianoVolume: LESSON_AUDIO_MIX.piano,
+  remotePianoVolume: 1,
   remoteAudioVolume: 1,
+  audioStatsTimer: 0,
+  audioStatsInFlight: false,
   cameraEnabled: false,
   microphoneEnabled: false,
   previewStream: null,
@@ -65,35 +69,69 @@ document.addEventListener("visibilitychange",()=>{if(sessionClock.running)sessio
 function updateRoomAudioModeLabels() {
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
-    no: { ownPiano: "Mitt piano", studentPiano: "Elevens piano", teacherPiano: "Lærerens piano", teacherVoice: "Lærerens stemme", studentVoice: "Elevens stemme" },
-    uk: { ownPiano: "Моє піаніно", studentPiano: "Піаніно учня", teacherPiano: "Піаніно викладача", teacherVoice: "Голос викладача", studentVoice: "Голос учня" },
-    ru: { ownPiano: "Моё пианино", studentPiano: "Пианино ученика", teacherPiano: "Пианино преподавателя", teacherVoice: "Голос преподавателя", studentVoice: "Голос ученика" },
-    en: { ownPiano: "My piano", studentPiano: "Student's piano", teacherPiano: "Teacher's piano", teacherVoice: "Teacher's voice", studentVoice: "Student's voice" }
+    no: { ownPiano: "Mitt piano", studentPiano: "Elevens piano", teacherPiano: "Lærerens piano", teacherVoice: "Lærerens stemme", studentVoice: "Elevens stemme", otherAudio: "Lyd fra den andre deltakeren", ownDescription: "Juster hvor høyt du hører ditt eget piano.", remoteDescription: "Juster volumet på den andre deltakerens separate piano." },
+    uk: { ownPiano: "Моє піаніно", studentPiano: "Піаніно учня", teacherPiano: "Піаніно викладача", teacherVoice: "Голос викладача", studentVoice: "Голос учня", otherAudio: "Аудіо іншого учасника", ownDescription: "Налаштуйте гучність власного піаніно.", remoteDescription: "Налаштуйте гучність окремого піаніно іншого учасника." },
+    ru: { ownPiano: "Моё пианино", studentPiano: "Пианино ученика", teacherPiano: "Пианино преподавателя", teacherVoice: "Голос преподавателя", studentVoice: "Голос ученика", otherAudio: "Аудио другого участника", ownDescription: "Настройте громкость собственного пианино.", remoteDescription: "Настройте громкость отдельного пианино другого участника." },
+    en: { ownPiano: "My piano", studentPiano: "Student's piano", teacherPiano: "Teacher's piano", teacherVoice: "Teacher's voice", studentVoice: "Student's voice", otherAudio: "Other participant's audio", ownDescription: "Adjust how loudly you hear your own piano.", remoteDescription: "Adjust the other participant's separate piano volume." }
   }[language] || {
-    ownPiano: "Mitt piano", studentPiano: "Elevens piano", teacherPiano: "Lærerens piano", teacherVoice: "Lærerens stemme", studentVoice: "Elevens stemme"
+    ownPiano: "Mitt piano", studentPiano: "Elevens piano", teacherPiano: "Lærerens piano", teacherVoice: "Lærerens stemme", studentVoice: "Elevens stemme", otherAudio: "Lyd fra den andre deltakeren", ownDescription: "Juster hvor høyt du hører ditt eget piano.", remoteDescription: "Juster volumet på den andre deltakerens separate piano."
   };
   const role = state.roomData?.role;
   const remotePianoIsSeparate = state.remotePianoAudioViaMeeting === false;
   const pianoLabel = $("room-piano-volume-label");
   const voiceLabel = $("room-remote-volume-label");
   const pianoDescription = $("room-piano-volume-description");
-  if (pianoLabel) {
-    pianoLabel.textContent = remotePianoIsSeparate
-      ? (role === "student" ? copy.teacherPiano : copy.studentPiano)
-      : "Pianovolum";
+  const remotePianoControl = $("room-remote-piano-volume")?.closest(".room-volume-control");
+  const remotePianoLabel = $("room-remote-piano-volume-label");
+  const remoteAudioDescription = $("room-remote-volume-description");
+  if (pianoLabel) pianoLabel.textContent = copy.ownPiano;
+  if (pianoDescription) pianoDescription.textContent = copy.ownDescription;
+  if (remotePianoLabel) {
+    remotePianoLabel.textContent = role === "student" ? copy.teacherPiano : copy.studentPiano;
   }
+  if (remotePianoControl) remotePianoControl.hidden = !remotePianoIsSeparate;
   if (voiceLabel) {
     voiceLabel.textContent = remotePianoIsSeparate
       ? (role === "student" ? copy.teacherVoice : copy.studentVoice)
-      : "Lyd fra den andre deltakeren";
+      : copy.otherAudio;
   }
-  const descriptions = {
-    no: "Juster pianovolumet.",
-    uk: "Налаштуйте гучність піаніно.",
-    ru: "Настройте громкость пианино.",
-    en: "Adjust piano playback volume."
+  if (remoteAudioDescription) {
+    remoteAudioDescription.textContent = remotePianoIsSeparate
+      ? (language === "uk" ? "Голос іншого учасника через Jitsi." : language === "ru" ? "Голос другого участника через Jitsi." : language === "en" ? "The other participant's voice over Jitsi." : "Den andre deltakerens stemme via Jitsi.")
+      : (language === "uk" ? "Голос і піаніно, якщо інший учасник використовує стандартний режим." : language === "ru" ? "Голос и пианино, если другой участник использует стандартный режим." : language === "en" ? "Voice and piano when the other participant uses Standard mode." : "Stemme og piano hvis den andre deltakeren bruker standardmodus.");
+  }
+}
+
+function updateAudioProfileLabels() {
+  const language = (document.documentElement.lang || "no").split("-")[0];
+  const copy = {
+    no: { label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional skiller stemmen fra det innebygde pianoet. Pianoet sendes som MIDI og spilles lokalt hos mottakeren. Akustisk pianolyd som fanges av mikrofonen, forblir en del av mikrofonsporet." },
+    uk: { label: "Аудіопрофіль", standard: "Стандартний", professional: "Professional Audio Mode", hint: "Professional відокремлює голос від вбудованого піаніно. Ноти передаються як MIDI та відтворюються локально на пристрої отримувача. Акустичний звук піаніно, захоплений мікрофоном, залишається частиною мікрофонного каналу." },
+    ru: { label: "Аудиопрофиль", standard: "Стандартный", professional: "Professional Audio Mode", hint: "Professional отделяет голос от встроенного пианино. Ноты передаются как MIDI и воспроизводятся локально на устройстве получателя. Акустический звук пианино, захваченный микрофоном, остаётся частью микрофонного канала." },
+    en: { label: "Audio profile", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional separates voice from the built-in piano. Piano notes travel as MIDI and are synthesized locally on the receiving device. Acoustic piano captured by the microphone remains part of the microphone channel." }
+  }[language] || {
+    label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional skiller stemmen fra det innebygde pianoet. Pianoet sendes som MIDI og spilles lokalt hos mottakeren. Akustisk pianolyd som fanges av mikrofonen, forblir en del av mikrofonsporet."
   };
-  if (pianoDescription) pianoDescription.textContent = descriptions[language] || descriptions.no;
+  const label = $("prejoin-audio-mode-label");
+  const select = $("prejoin-audio-mode");
+  const hint = $("prejoin-audio-mode-hint");
+  const standard = select?.querySelector('option[value="mixed"]');
+  const professional = select?.querySelector('option[value="separate"]');
+  if (label) label.textContent = copy.label;
+  if (standard) standard.textContent = copy.standard;
+  if (professional) professional.textContent = copy.professional;
+  if (hint) hint.textContent = copy.hint;
+}
+
+function bindAudioProfileSelector() {
+  const select = $("prejoin-audio-mode");
+  if (!select) return;
+  select.value = state.audioMode;
+  select.addEventListener("change", () => {
+    state.audioMode = select.value === "separate" ? "separate" : "mixed";
+    updateAudioProfileLabels();
+  });
+  updateAudioProfileLabels();
 }
 
 function updateMidiLatencyDisplay(detail = null) {
@@ -119,7 +157,11 @@ window.addEventListener("lesson-remote-audio-mode", event => {
   state.remotePianoAudioViaMeeting = event.detail?.pianoViaMeeting ?? null;
   updateRoomAudioModeLabels();
 });
-window.addEventListener("classroom-language-change", updateRoomAudioModeLabels);
+window.addEventListener("classroom-language-change", () => {
+  updateRoomAudioModeLabels();
+  updateAudioProfileLabels();
+});
+bindAudioProfileSelector();
 
 function getRoleDashboardPath(role) {
   if (role === "teacher") return "./teacher-dashboard.html";
@@ -502,10 +544,12 @@ function restoreRoomAudioPreferences(userId) {
   const preferences = readLessonAudioPreferences(storage, userId, {
     microphone: LESSON_AUDIO_MIX.microphone,
     piano: LESSON_AUDIO_MIX.piano,
-    remote: 1
+    remote: 1,
+    remotePiano: 1
   });
   state.microphoneVolume = preferences.microphone;
   state.pianoVolume = preferences.piano;
+  state.remotePianoVolume = preferences.remotePiano;
   state.remoteAudioVolume = preferences.remote;
 }
 
@@ -515,7 +559,8 @@ function persistRoomAudioPreferences() {
   writeLessonAudioPreferences(storage, state.userId, {
     microphone: state.microphoneVolume,
     piano: state.pianoVolume,
-    remote: state.remoteAudioVolume
+    remote: state.remoteAudioVolume,
+    remotePiano: state.remotePianoVolume
   });
 }
 
@@ -554,6 +599,15 @@ function bindRoomAudioControls() {
       write: value => {
         state.pianoVolume = value;
         setRoomGain(state.pianoMonitorGain, value);
+      }
+    },
+    {
+      input: "room-remote-piano-volume",
+      output: "room-remote-piano-volume-value",
+      read: () => state.remotePianoVolume,
+      write: value => {
+        state.remotePianoVolume = value;
+        setRoomGain(state.remotePianoGain, value);
       }
     },
     {
@@ -616,6 +670,10 @@ function prepareAudioGraph() {
   pianoOutput.connect(pianoMonitorGain);
   pianoMonitorGain.connect(context.destination);
 
+  const remotePianoGain = context.createGain();
+  remotePianoGain.gain.value = state.remotePianoVolume;
+  remotePianoGain.connect(context.destination);
+
   const microphoneGain = context.createGain();
   microphoneGain.gain.value = 0;
   microphoneGain.connect(mixDestination);
@@ -625,6 +683,7 @@ function prepareAudioGraph() {
   state.pianoOutput = pianoOutput;
   state.pianoSendGain = pianoSendGain;
   state.pianoMonitorGain = pianoMonitorGain;
+  state.remotePianoGain = remotePianoGain;
   state.microphoneGain = microphoneGain;
 
   return resumePromise.then(async () => {
@@ -826,6 +885,14 @@ function registerConferenceEvents(conference) {
     if(state.disposed||state.leaving||state.conference!==conference)return;
     state.connected = true;
     sessionClock.start();
+    const audioDiagnostics = $("room-audio-diagnostics");
+    if (audioDiagnostics) audioDiagnostics.hidden = state.audioMode !== "separate";
+    window.clearInterval(state.audioStatsTimer);
+    state.audioStatsTimer = 0;
+    if (state.audioMode === "separate") {
+      void updateProfessionalAudioDiagnostics();
+      state.audioStatsTimer = window.setInterval(() => { void updateProfessionalAudioDiagnostics(); }, 5000);
+    }
     const guideButton=document.querySelector("[data-onboarding-room]");
     if(guideButton&&["teacher","student"].includes(state.roomData?.role)){
       guideButton.dataset.role=state.roomData.role;
@@ -871,6 +938,7 @@ function registerConferenceEvents(conference) {
         initialLayout: $("jitsi-container")?.dataset.layout || "video",
         audioContext: state.audioContext,
         pianoDestination: state.audioMode === "separate" ? state.pianoMonitorGain : state.pianoOutput,
+        remotePianoDestination: state.remotePianoGain,
         audioMode: state.audioMode
       });
       if(!state.connected||state.leaving||state.disposed||state.conference!==conference){studioTools.destroy();return;}
@@ -1089,6 +1157,10 @@ function cleanupAudioGraph() {
   state.pianoOutput = null;
   state.pianoSendGain = null;
   state.pianoMonitorGain = null;
+  state.remotePianoGain = null;
+  window.clearInterval(state.audioStatsTimer);
+  state.audioStatsTimer = 0;
+  state.audioStatsInFlight = false;
   state.audioContext = null;
 }
 
