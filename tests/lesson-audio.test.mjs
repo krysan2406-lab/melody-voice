@@ -138,8 +138,10 @@ test("separate-audio prototype keeps piano out of Jitsi and renders it locally f
   assert.match(room, /if \(state\.audioMode === "mixed"\)/);
   assert.match(room, /sourceType: state\.audioMode === "separate" \? "microphone" : "piano-mix"/);
   assert.match(room, /pianoDestination: state\.audioMode === "separate" \? state\.pianoMonitorGain : state\.pianoOutput/);
-  assert.match(room, /pianoAudioViaMeeting: state\.audioMode !== "separate"/);
-  assert.match(studio, /state\.pianoAudioViaMeeting = state\.audioMode !== "separate" && pianoAudioViaMeeting/);
+  assert.match(studio, /state\.remotePianoAudioViaMeeting = counterpart/);
+  assert.match(studio, /counterpart\.audioMode !== "separate"/);
+  assert.match(studio, /state\.remotePianoAudioViaMeeting === true/);
+  assert.match(studio, /state\.remotePianoAudioViaMeeting === false/);
   assert.match(studio, /piano-latency-ping/);
   assert.match(studio, /piano-latency-pong/);
   assert.match(html, /id="room-midi-latency"/);
@@ -155,4 +157,14 @@ test("audio source labels distinguish teacher voice and piano in separate mode",
   assert.match(room, /role === "student" \? copy\.teacherVoice : copy\.studentVoice/);
   assert.match(room, /Lyd fra den andre deltakeren/);
   assert.match(html, /id="room-piano-volume-description"/);
+});
+
+
+test("remote piano routing follows the sender's mode, not the local participant's mode", () => {
+  const studio = readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js", import.meta.url), "utf8");
+  assert.match(studio, /state\.remotePianoAudioViaMeeting = counterpart/);
+  assert.match(studio, /counterpart\.audioMode !== "separate"/);
+  assert.match(studio, /state\.remotePianoAudioViaMeeting === false[\s\S]*?playRemoteNote/);
+  assert.match(studio, /state\.remotePianoAudioViaMeeting === true[\s\S]*?setRemoteNoteVisual/);
+  assert.doesNotMatch(studio, /state\.audioModeCompatible/);
 });
