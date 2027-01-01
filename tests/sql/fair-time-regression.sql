@@ -7,7 +7,7 @@ declare
   pkg uuid:=gen_random_uuid(); pkg2 uuid:=gen_random_uuid(); pkg3 uuid:=gen_random_uuid();
   l1 uuid:=gen_random_uuid(); l2 uuid:=gen_random_uuid(); l3 uuid:=gen_random_uuid(); l4 uuid:=gen_random_uuid();
   l5 uuid:=gen_random_uuid(); l6 uuid:=gen_random_uuid(); l7 uuid:=gen_random_uuid(); l8 uuid:=gen_random_uuid();
-  l9 uuid:=gen_random_uuid(); l10 uuid:=gen_random_uuid(); l11 uuid:=gen_random_uuid();
+  l9 uuid:=gen_random_uuid(); l10 uuid:=gen_random_uuid(); l11 uuid:=gen_random_uuid(); l12 uuid:=gen_random_uuid();
   tc uuid:=gen_random_uuid(); sc uuid:=gen_random_uuid(); result jsonb; rec public.lesson_time_records%rowtype; n bigint;
 begin
   insert into auth.users(id,email,raw_user_meta_data) values(t,t||'@example.invalid','{}'),(s,s||'@example.invalid','{}'),(outsider,outsider||'@example.invalid','{}');
@@ -107,6 +107,22 @@ begin
   select * into rec from public.lesson_time_records where lesson_id=l7;
   if rec.credit_ms<>301000 or (select quantity_ms from public.lesson_package_ledger where lesson_id=l7 and entry_type='debit')<>2399000 then raise exception 'grace overrun boundary wrong'; end if;
 
+  -- A separate compensation lesson pays down the debt carried from the previous package.
+  if private.fair_time_balance(studio,sp,'voice')<>301000 then raise exception 'make-up debt did not carry to compensation lesson'; end if;
+  insert into public.lessons(id,studio_id,student_profile_id,teacher_user_id,subject,starts_at,duration_minutes,delivery_mode,fair_time_compensation,created_by)
+  values(l12,studio,sp,t,'voice',now()-interval '9 hours',30,'online',true,t);
+  perform private.fair_time_record((select l from public.lessons l where id=l12),'online');
+  update public.lesson_time_records set actual_ms=600000,finalized_at=clock_timestamp() where lesson_id=l12;
+  perform public.complete_teacher_lesson(l12);
+  select * into rec from public.lesson_time_records where lesson_id=l12;
+  if rec.compensated_ms<>301000 or rec.bonus_ms<>299000 then
+    raise exception 'compensation lesson did not repay debt before assigning remaining time as bonus';
+  end if;
+  if private.fair_time_balance(studio,sp,'voice')<>0 then raise exception 'compensation lesson did not clear outstanding debt'; end if;
+  if exists(select 1 from public.lesson_package_ledger where lesson_id=l12 and entry_type='debit') then
+    raise exception 'compensation lesson created package debit';
+  end if;
+
   -- A tracked lesson cannot be edited; cancelling it releases time and never creates a debit.
   insert into public.lessons(id,studio_id,student_profile_id,teacher_user_id,package_id,subject,starts_at,duration_minutes,created_by)
   values(l8,studio,sp,t,pkg,'voice',now()-interval '5 hours',45,t);
@@ -154,6 +170,14 @@ begin
   perform set_config('request.jwt.claims',jsonb_build_object('sub',s,'role','authenticated')::text,true);
   result:=public.fair_time_confirm_physical(l4,20);
   if not (result->>'matched')::boolean then raise exception 'matching physical confirmation failed'; end if;
+  perform set_config('request.jwt.claim.sub',t::text,true);
+  perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
+  perform public.complete_teacher_lesson(l4);
+  select * into rec from public.lesson_time_records where lesson_id=l4;
+  if rec.state<>'settled' or rec.actual_ms<>1200000 then raise exception 'matched in-person lesson did not settle correctly'; end if;
+  if exists(select 1 from public.lesson_package_ledger where lesson_id=l4 and entry_type='debit') then
+    raise exception 'unpackaged in-person lesson created package debit';
+  end if;
 end $test$;
 select 'Fair Time database regression passed' as result;
 rollback;
