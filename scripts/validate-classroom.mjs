@@ -401,7 +401,12 @@ const hasMixedPianoAudio =
   nativeRoomSource.includes('pianoSendGain.connect(mixDestination)');
 const hasSeparateRealtimePiano =
   nativeRoomSource.includes('pianoDestination: state.audioMode === "separate" ? state.pianoMonitorGain : state.pianoOutput') &&
+  nativeRoomSource.includes('remotePianoDestination: state.remotePianoGain') &&
   studioToolsSource.includes('state.audioMode = audioMode === "separate" ? "separate" : "mixed"') &&
+  studioToolsSource.includes('SampleLoader(state.audioContext)') &&
+  studioToolsSource.includes('state.remotePianoInstrument = SplendidGrandPiano') &&
+  nativeRoomSource.includes('prejoin-audio-mode') &&
+  nativeRoomSource.includes('updateProfessionalAudioDiagnostics') &&
   studioToolsSource.includes('state.remotePianoAudioViaMeeting = counterpart') &&
   studioToolsSource.includes('counterpart.audioMode !== "separate"') &&
   studioToolsSource.includes('piano-latency-ping') &&
