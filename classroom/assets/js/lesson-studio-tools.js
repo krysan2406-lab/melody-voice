@@ -91,7 +91,7 @@ const state = {
   pianoPointer: null,
   pianoBroadcastQueue: Promise.resolve(),
   audioMode: "mixed",
-  audioModeCompatible: false,
+  remotePianoAudioViaMeeting: null,
   midiLatencyTimer: 0,
   pendingMidiPings: new Map(),
   midiLatencySamples: [],
@@ -516,12 +516,16 @@ function reconcileWorkspacePresence() {
       Math.max(Number(b.layoutUpdatedAt) || 0, Number(b.modeUpdatedAt) || 0)
     )
     .at(-1) || null;
-  if (counterpart && counterpart.audioMode && counterpart.audioMode !== state.audioMode) {
-    state.audioModeCompatible = false;
-    setStatus("AUDIO MODE MISMATCH · Both participants must use the same audio_mode.", "warning");
-    return;
+  const previousRemotePianoAudioViaMeeting = state.remotePianoAudioViaMeeting;
+  // Audio routing is negotiated per sender: legacy/mixed peers send piano in Jitsi;
+  // separate-mode peers send voice in Jitsi and piano notes over Realtime.
+  state.remotePianoAudioViaMeeting = counterpart
+    ? counterpart.audioMode !== "separate"
+    : null;
+  if (counterpart && previousRemotePianoAudioViaMeeting !== state.remotePianoAudioViaMeeting &&
+      state.remotePianoAudioViaMeeting === false) {
+    void requestPianoState();
   }
-  state.audioModeCompatible = Boolean(counterpart);
   if (!counterpart) {
     setStatus(
       state.role === "teacher" ? "SANNTID TILKOBLET · VENTER PÅ ELEV" : "SANNTID TILKOBLET · VENTER PÅ LÆRER",
@@ -584,8 +588,11 @@ function applyRemotePianoState(userId, notes) {
   clearRemoteNotesForUser(userId);
   for (const value of new Set(notes.map(Number))) {
     if (!isValidPianoNote(value)) continue;
-    if (state.pianoAudioViaMeeting) setRemoteNoteVisual(value, userId, true);
-    else playRemoteNote(value, userId);
+    if (state.remotePianoAudioViaMeeting === true || state.remotePianoAudioViaMeeting === null) {
+      setRemoteNoteVisual(value, userId, true);
+    } else {
+      playRemoteNote(value, userId);
+    }
   }
 }
 
@@ -603,16 +610,22 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "piano-note-on" }, incoming("piano-note-on", (message) => {
       const payload = channelPayload(message);
       if (payload.userId && payload.userId !== state.userId && isValidPianoNote(payload.midi)) {
-        if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, true);
-        else playRemoteNote(payload.midi, payload.userId, payload.velocity);
+        if (state.remotePianoAudioViaMeeting === true || state.remotePianoAudioViaMeeting === null) {
+          setRemoteNoteVisual(payload.midi, payload.userId, true);
+        } else {
+          playRemoteNote(payload.midi, payload.userId, payload.velocity);
+        }
         if(payload.input==="midi")revealMidiKey(payload.midi);
       }
     }))
     .on("broadcast", { event: "piano-note-off" }, incoming("piano-note-off", (message) => {
       const payload = channelPayload(message);
       if (payload.userId && payload.userId !== state.userId && isValidPianoNote(payload.midi)) {
-        if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, false);
-        else releaseNote(payload.midi, payload.userId);
+        if (state.remotePianoAudioViaMeeting === true || state.remotePianoAudioViaMeeting === null) {
+          setRemoteNoteVisual(payload.midi, payload.userId, false);
+        } else {
+          releaseNote(payload.midi, payload.userId);
+        }
       }
     }))
     .on("broadcast", { event: "piano-latency-ping" }, incoming("piano-latency-ping", async (message) => {
@@ -2038,7 +2051,7 @@ function watchViewerResize() {
   state.resizeObserver.observe(host);
 }
 
-export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video", audioContext = null, pianoDestination = null, pianoAudioViaMeeting = false, audioMode = "mixed" }) {
+export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video", audioContext = null, pianoDestination = null, audioMode = "mixed" }) {
   state.lessonId = lessonId;
   state.roomData = roomData;
   state.role = roomData?.role;
@@ -2052,8 +2065,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
   state.audioContext = audioContext;
   state.pianoDestination = pianoDestination;
   state.audioMode = audioMode === "separate" ? "separate" : "mixed";
-  state.audioModeCompatible = false;
-  state.pianoAudioViaMeeting = state.audioMode !== "separate" && pianoAudioViaMeeting;
+  state.remotePianoAudioViaMeeting = null;
   state.ownsAudioContext = !audioContext;
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
@@ -2144,7 +2156,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
       state.locallyHeldNotes.clear();
       state.localNoteSources.clear();
       state.remoteVisualNotes.clear();
-      state.pianoAudioViaMeeting = false;
+      state.remotePianoAudioViaMeeting = null;
       clearYouTubePlayer();
       clearStoredMaterialPreview();
       window.clearTimeout(state.materialRefreshTimer);
