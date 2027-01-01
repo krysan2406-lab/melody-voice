@@ -87,6 +87,7 @@ test("student package view uses shared signed balances and keeps paid completed 
   const student=readFileSync(new URL("../classroom/assets/js/student-calendar-live.js",import.meta.url),"utf8");
   const teacher=readFileSync(new URL("../classroom/assets/js/teacher-packages-live.js",import.meta.url),"utf8");
   assert.ok(student.includes("const remainingMs = Number(packageTime.balances.get(pkg.id) ?? 0)"));
+  assert.ok(student.includes("const workedMs = Math.max(0, totalMs - remainingMs)"));
   assert.ok(student.includes('pkg.payment_status === "paid" && pkg.status !== "cancelled"'));
   assert.ok(student.includes("pkg.remainingMs < 0"));
   assert.ok(teacher.includes("state.balances.has(pkg.id) ? Number(state.balances.get(pkg.id))"));
