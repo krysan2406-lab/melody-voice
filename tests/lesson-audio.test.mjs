@@ -7,7 +7,8 @@ import {
   setMusicContentHint,
   clampRoomVolume,
   readLessonAudioPreferences,
-  writeLessonAudioPreferences
+  writeLessonAudioPreferences,
+  createLessonPlaybackEchoController
 } from "../classroom/assets/js/core/lesson-audio.js";
 
 test("lesson microphone capture preserves the selected device and applies the right echo mode", () => {
@@ -30,12 +31,81 @@ test("lesson microphone capture preserves the selected device and applies the ri
   const defaultDevice = createLessonMicrophoneConstraints("");
   assert.equal("deviceId" in defaultDevice.audio, false);
   assert.equal(defaultDevice.audio.echoCancellation, "remote-only");
+
+  assert.equal(createLessonMicrophoneConstraints("", "mixed", true).audio.echoCancellation, "all");
+  assert.equal(createLessonMicrophoneConstraints("", "separate", false).audio.echoCancellation, "all");
 });
 
 test("lesson audio mix keeps microphone at unity and lowers piano without attenuating the voice bus", () => {
   assert.equal(LESSON_AUDIO_MIX.microphone, 1);
   assert.ok(LESSON_AUDIO_MIX.piano > 0.5 && LESSON_AUDIO_MIX.piano < 0.88);
 });
+test("local synchronized playback switches microphone capture to all-system echo cancellation and restores the music mode", async () => {
+  const calls = [];
+  const track = {
+    readyState: "live",
+    settings: { echoCancellation: "remote-only" },
+    async applyConstraints(constraints) {
+      calls.push(constraints);
+      this.settings.echoCancellation = constraints.echoCancellation;
+    },
+    getSettings() { return this.settings; }
+  };
+  const controller = createLessonPlaybackEchoController({
+    getTrack: () => track,
+    getAudioMode: () => "mixed"
+  });
+
+  await controller.sync();
+  assert.equal(calls.at(-1).echoCancellation, "remote-only");
+  await controller.setSource("youtube:lesson-video", true);
+  assert.equal(calls.at(-1).echoCancellation, "all");
+  assert.equal(calls.at(-1).noiseSuppression, false);
+  assert.equal(calls.at(-1).autoGainControl, false);
+  assert.equal(controller.isPlaybackActive(), true);
+
+  await controller.setSource("youtube:lesson-video", false);
+  assert.equal(calls.at(-1).echoCancellation, "remote-only");
+  assert.equal(controller.isPlaybackActive(), false);
+});
+
+test("local playback echo controller keeps all-system cancellation for Professional Audio", async () => {
+  const calls = [];
+  const track = {
+    readyState: "live",
+    async applyConstraints(constraints) { calls.push(constraints); },
+    getSettings: () => ({ echoCancellation: "all" })
+  };
+  const controller = createLessonPlaybackEchoController({
+    getTrack: () => track,
+    getAudioMode: () => "separate"
+  });
+  await controller.sync();
+  assert.equal(calls[0].echoCancellation, "all");
+  await controller.setSource("material:audio", false);
+  assert.equal(calls.length, 1);
+});
+
+test("local playback echo controller falls back to browser-managed echo cancellation when all-mode is rejected", async () => {
+  const calls = [];
+  const track = {
+    readyState: "live",
+    current: "remote-only",
+    async applyConstraints(constraints) {
+      calls.push(constraints);
+      if (constraints.echoCancellation === "all") throw new Error("mode unsupported");
+      this.current = constraints.echoCancellation;
+    },
+    getSettings() { return { echoCancellation: this.current === true ? true : this.current }; }
+  };
+  const controller = createLessonPlaybackEchoController({
+    getTrack: () => track,
+    getAudioMode: () => "mixed"
+  });
+  await controller.setSource("youtube:lesson-video", true);
+  assert.deepEqual(calls.map(call => call.echoCancellation), ["all", true]);
+});
+
 
 test("music content hint is applied only to audio tracks", () => {
   const audioTrack = { kind: "audio", contentHint: "" };
@@ -49,7 +119,9 @@ test("music content hint is applied only to audio tracks", () => {
 
 test("lesson room uses music-friendly capture for initial and replacement microphones", () => {
   const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
-  assert.match(room, /createLessonMicrophoneConstraints\(deviceId, state\.audioMode\)/);
+  assert.match(room, /createLessonMicrophoneConstraints\(deviceId, state\.audioMode, playbackEchoController\.isPlaybackActive\(\)\)/);
+  assert.match(room, /lesson-local-playback-audio/);
+  assert.match(room, /playbackEchoController\.sync\(\)/);
   assert.match(room, /getAudioTracks\(\)\.forEach\(setMusicContentHint\)/);
   assert.match(room, /pianoSendGain\.gain\.value = LESSON_AUDIO_MIX\.piano/);
   assert.match(room, /setRoomGain\(state\.microphoneGain, state\.microphoneVolume\)/);

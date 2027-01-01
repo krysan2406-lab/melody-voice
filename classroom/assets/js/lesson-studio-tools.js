@@ -15,6 +15,16 @@ const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
+const YOUTUBE_SYNC_INTERVAL_MS = 1000;
+const YOUTUBE_SYNC_DRIFT_THRESHOLD_SECONDS = 0.7;
+const MATERIAL_SYNC_INTERVAL_MS = 1000;
+const MATERIAL_SYNC_DRIFT_THRESHOLD_SECONDS = 0.7;
+
+function setLocalPlaybackAudioActive(sourceId, active) {
+  window.dispatchEvent(new CustomEvent("lesson-local-playback-audio", {
+    detail: { sourceId, active: active === true }
+  }));
+}
 import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20270101-materials-room1";
 
 function hasNotesPane(layout = state.currentLayout) {
@@ -257,6 +267,7 @@ function loadYouTubeIframeApi() {
 }
 
 function clearYouTubePlayer() {
+  if (state.youtubeVideoId) setLocalPlaybackAudioActive("youtube:" + state.youtubeVideoId, false);
   if (state.youtubeSyncTimer) {
     window.clearInterval(state.youtubeSyncTimer);
     state.youtubeSyncTimer = null;
@@ -325,7 +336,7 @@ function startYoutubePlaybackHeartbeat() {
   state.youtubeSyncTimer = window.setInterval(() => {
     if (state.youtubePlaybackOwner !== state.userId) return;
     publishYoutubePlayback();
-  }, 2000);
+  }, YOUTUBE_SYNC_INTERVAL_MS);
 }
 
 function applyRemoteYoutubePlayback(payload) {
@@ -347,7 +358,7 @@ function applyRemoteYoutubePlayback(payload) {
   state.youtubeSuppressUntil = Date.now() + 2500;
 
   try {
-    if (Math.abs(currentTime - targetTime) > 1.1) player.seekTo(targetTime, true);
+    if (Math.abs(currentTime - targetTime) > YOUTUBE_SYNC_DRIFT_THRESHOLD_SECONDS) player.seekTo(targetTime, true);
 
     if (remoteState === 1 && localState !== 1) {
       player.playVideo();
@@ -384,6 +395,7 @@ async function initializeYouTubePlayer(frame, videoId) {
             if (state.destroyed || state.youtubeVideoId !== videoId) { event.target.destroy?.(); finish(false); return; }
             state.youtubePlayer = event.target;
             state.youtubePlayerReady = true;
+            setLocalPlaybackAudioActive("youtube:" + videoId, youtubePlayerState() === 1);
             $("studio-link-status").textContent = state.role === "teacher"
               ? "YouTube er klar. Avspillingen synkroniseres med eleven."
               : "YouTube er klar. Avspillingen synkroniseres med læreren.";
@@ -398,6 +410,9 @@ async function initializeYouTubePlayer(frame, videoId) {
             finish(true);
           },
           onStateChange: (event) => {
+            if ([0, 1, 2].includes(event.data)) {
+              setLocalPlaybackAudioActive("youtube:" + videoId, event.data === 1);
+            }
             if (Date.now() < state.youtubeSuppressUntil) return;
             if ([0, 1, 2].includes(event.data)) {
               publishYoutubePlayback();
@@ -1037,6 +1052,7 @@ function scheduleMaterialRefresh() {
 }
 
 function clearStoredMaterialPreview() {
+  if (state.activeMediaId) setLocalPlaybackAudioActive("material:" + state.activeMediaId, false);
   if (state.activeFileUrl) URL.revokeObjectURL(state.activeFileUrl);
   state.activeFileUrl = "";
   state.activeMediaId = null;
@@ -1061,6 +1077,16 @@ async function broadcastMaterialMediaState() {
 }
 
 function attachMaterialMediaSync(media, materialId) {
+  const sourceId = "material:" + materialId;
+  const updateLocalPlaybackAudio = () => {
+    setLocalPlaybackAudioActive(sourceId, !media.paused && !media.ended);
+  };
+  listen(media, "play", updateLocalPlaybackAudio);
+  listen(media, "pause", updateLocalPlaybackAudio);
+  listen(media, "ended", updateLocalPlaybackAudio);
+  listen(media, "emptied", updateLocalPlaybackAudio);
+  updateLocalPlaybackAudio();
+
   if (state.role !== "teacher") {
     media.controls = false;
     return;
@@ -1075,7 +1101,7 @@ function attachMaterialMediaSync(media, materialId) {
   listen(media,"seeked", publish);
   listen(media,"timeupdate", () => {
     const now = Date.now();
-    if (now - state.mediaLastBroadcastAt < 1400) return;
+    if (now - state.mediaLastBroadcastAt < MATERIAL_SYNC_INTERVAL_MS) return;
     state.mediaLastBroadcastAt = now;
     publish();
   });
@@ -1086,7 +1112,7 @@ async function applyRemoteMaterialMediaState(payload) {
   const media = $("studio-material-preview-content")?.querySelector("audio,video");
   if (!media) return;
   const currentTime = Math.max(0, Number(payload.currentTime) || 0);
-  if (Number.isFinite(currentTime) && Math.abs(media.currentTime - currentTime) > 1.25) {
+  if (Number.isFinite(currentTime) && Math.abs(media.currentTime - currentTime) > MATERIAL_SYNC_DRIFT_THRESHOLD_SECONDS) {
     try { media.currentTime = currentTime; } catch { /* Metadata may not be ready yet. */ }
   }
   if (payload.paused) {

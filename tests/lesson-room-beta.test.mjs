@@ -35,6 +35,16 @@ test("the shared materials library and YouTube resource have separate layouts",(
   assert.doesNotMatch(tools,/ROOM_FILE_PREVIEW_ENABLED/);
   assert.match(tools,/data-room-material-open/);
 });
+test("local YouTube and uploaded media playback notify the microphone echo controller",()=>{
+  const studio=readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js",import.meta.url),"utf8");
+  assert.match(studio,/YOUTUBE_SYNC_INTERVAL_MS = 1000/);
+  assert.match(studio,/YOUTUBE_SYNC_DRIFT_THRESHOLD_SECONDS = 0\.7/);
+  assert.match(studio,/MATERIAL_SYNC_INTERVAL_MS = 1000/);
+  assert.match(studio,/setLocalPlaybackAudioActive\("youtube:" \+ videoId, event\.data === 1\)/);
+  assert.match(studio,/setLocalPlaybackAudioActive\(sourceId, !media\.paused && !media\.ended\)/);
+  assert.match(studio,/setLocalPlaybackAudioActive\("material:" \+ state\.activeMediaId, false\)/);
+});
+
 test("lesson video accepts only valid YouTube videos",()=>{
   for(const url of ["https://youtu.be/dQw4w9WgXcQ","https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90","https://youtube.com/shorts/dQw4w9WgXcQ"]){
     assert.equal(resolveLessonVideoEmbed(url).type,"youtube");

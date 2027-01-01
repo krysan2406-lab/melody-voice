@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270101
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270101-professional-audio2";
+import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270101-local-video-audio1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 // The optional URL value preselects the profile; users can still choose before joining.
@@ -35,6 +35,7 @@ const state = {
   microphoneStream: null,
   microphoneSource: null,
   microphoneGain: null,
+  playbackEchoController: null,
   microphoneVolume: LESSON_AUDIO_MIX.microphone,
   pianoVolume: LESSON_AUDIO_MIX.piano,
   remotePianoVolume: 1,
@@ -56,6 +57,21 @@ const state = {
 };
 
 let lessonInitializationPromise = null;
+const playbackEchoController = createLessonPlaybackEchoController({
+  getTrack: () => state.microphoneStream?.getAudioTracks?.()[0] || null,
+  getAudioMode: () => state.audioMode,
+  onError: (error, mode) => console.warn("Could not update microphone echo cancellation", {
+    requestedMode: mode,
+    message: error?.message || "Unknown error"
+  })
+});
+state.playbackEchoController = playbackEchoController;
+window.addEventListener("lesson-local-playback-audio", event => {
+  const detail = event.detail || {};
+  if (typeof detail.sourceId !== "string" || !detail.sourceId.trim()) return;
+  void playbackEchoController.setSource(detail.sourceId, detail.active === true);
+});
+
 const fairTimeDisplayClock=createFairTimeDisplayClock({onUpdate:result=>{
   const timer=$("room-fair-elapsed");
   if(timer){const value=formatFairTime(result.actual_ms)+" / "+formatFairTime(result.planned_ms);if(timer.textContent!==value)timer.textContent=value;}
@@ -794,9 +810,10 @@ async function connectMicrophone() {
     return;
   }
   const deviceId = $("native-microphone-device")?.value || $("prejoin-microphone").value;
-  const constraints = createLessonMicrophoneConstraints(deviceId, state.audioMode);
+  const constraints = createLessonMicrophoneConstraints(deviceId, state.audioMode, playbackEchoController.isPlaybackActive());
   state.microphoneStream = await navigator.mediaDevices.getUserMedia(constraints);
   state.microphoneStream.getAudioTracks().forEach(setMusicContentHint);
+  await playbackEchoController.sync();
   state.microphoneSource = state.audioContext.createMediaStreamSource(state.microphoneStream);
   state.microphoneSource.connect(state.microphoneGain);
   setRoomGain(state.microphoneGain, state.microphoneVolume);
@@ -804,8 +821,10 @@ async function connectMicrophone() {
 
 async function switchMicrophoneDevice(deviceId) {
   if (!state.connected || !state.audioContext || !state.microphoneGain || !deviceId) return;
-  const stream = await navigator.mediaDevices.getUserMedia(createLessonMicrophoneConstraints(deviceId, state.audioMode));
+  const stream = await navigator.mediaDevices.getUserMedia(createLessonMicrophoneConstraints(deviceId, state.audioMode, playbackEchoController.isPlaybackActive()));
   stream.getAudioTracks().forEach(setMusicContentHint);
+  state.microphoneStream = stream;
+  await playbackEchoController.sync();
   const nextSource = state.audioContext.createMediaStreamSource(stream);
   nextSource.connect(state.microphoneGain);
   const previousSource = state.microphoneSource;
@@ -1235,6 +1254,7 @@ function cleanupAudioGraph() {
   state.microphoneStream = null;
   state.microphoneSource = null;
   state.microphoneGain = null;
+  void playbackEchoController.sync();
   state.mixDestination = null;
   state.pianoOutput = null;
   state.pianoSendGain = null;

@@ -6,20 +6,95 @@ export const LESSON_AUDIO_MIX = Object.freeze({
   piano: 0.62
 });
 
-export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mixed") {
+export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mixed", localMediaPlayback = false) {
   const selectedDevice = typeof deviceId === "string" ? deviceId.trim() : "";
   const professionalAudio = audioMode === "separate";
   return {
     audio: {
       ...(selectedDevice ? { deviceId: { exact: selectedDevice } } : {}),
-      // In Professional Audio, piano notes and shared video are delivered on their
-      // own paths. Do not feed local speaker playback back into the microphone.
-      // Standard mode retains remote-only AEC for legacy local accompaniment.
-      echoCancellation: professionalAudio ? "all" : "remote-only",
+      // When local video/audio is playing, cancel the local system playout from
+      // the mic. Each participant hears their own synchronized player instance.
+      echoCancellation: professionalAudio || localMediaPlayback ? "all" : "remote-only",
       noiseSuppression: false,
       autoGainControl: false
     },
     video: false
+  };
+}
+
+export function createLessonPlaybackEchoController({
+  getTrack,
+  getAudioMode,
+  onError = () => {}
+} = {}) {
+  const activeSources = new Set();
+  let appliedTrack = null;
+  let appliedMode = null;
+  let queue = Promise.resolve();
+
+  async function applyMode(track, mode) {
+    if (typeof track?.applyConstraints !== "function") {
+      throw new Error("Microphone track does not support applyConstraints.");
+    }
+    const base = { noiseSuppression: false, autoGainControl: false };
+    try {
+      await track.applyConstraints({ ...base, echoCancellation: mode });
+    } catch (error) {
+      if (mode !== "all") throw error;
+      await track.applyConstraints({ ...base, echoCancellation: true });
+    }
+
+    const actual = track.getSettings?.().echoCancellation;
+    if (mode === "all" && (actual === false || actual === "remote-only")) {
+      await track.applyConstraints({ ...base, echoCancellation: true });
+      const fallback = track.getSettings?.().echoCancellation;
+      if (fallback === false || fallback === "remote-only") {
+        throw new Error("Browser did not apply local-playback echo cancellation.");
+      }
+    }
+  }
+
+  function sync() {
+    queue = queue.catch(() => {}).then(async () => {
+      const track = typeof getTrack === "function" ? getTrack() : null;
+      if (!track || track.readyState === "ended") return false;
+      const mode = getAudioMode?.() === "separate" || activeSources.size > 0 ? "all" : "remote-only";
+      if (track !== appliedTrack) {
+        appliedTrack = track;
+        appliedMode = null;
+      }
+      if (appliedMode === mode) return true;
+      try {
+        await applyMode(track, mode);
+        if (typeof getTrack === "function" && getTrack() !== track) return false;
+        appliedMode = mode;
+        return true;
+      } catch (error) {
+        onError(error, mode);
+        return false;
+      }
+    });
+    return queue;
+  }
+
+  function setSource(sourceId, active) {
+    const key = String(sourceId || "").trim();
+    if (!key) return Promise.resolve(false);
+    if (active === true) activeSources.add(key);
+    else activeSources.delete(key);
+    return sync();
+  }
+
+  return {
+    setSource,
+    sync,
+    clear() {
+      activeSources.clear();
+      return sync();
+    },
+    isPlaybackActive() {
+      return activeSources.size > 0;
+    }
   };
 }
 
