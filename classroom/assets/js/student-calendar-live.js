@@ -248,7 +248,7 @@ async function loadStudentPackages() {
   state.packages = packages.map((pkg) => {
     const totalMs = Math.max(0, Number(pkg.total_ms) || 0);
     const remainingMs = Number(packageTime.balances.get(pkg.id) ?? 0);
-    const workedMs = Math.max(0, totalMs - Math.max(0, remainingMs));
+    const workedMs = Math.max(0, totalMs - remainingMs);
     const reservedMs = Math.max(0, packageTime.reservations.get(pkg.id) || 0);
     const availableMs = Math.max(0, packageTime.available.get(pkg.id) || 0);
     return { ...pkg, totalMs, remainingMs, workedMs, reservedMs, availableMs };
