@@ -247,39 +247,41 @@ async function loadStudentPackages() {
   const packageTime = calculatePackageTimeBalances(packages, ledger, lessons);
   state.packages = packages.map((pkg) => {
     const totalMs = Math.max(0, Number(pkg.total_ms) || 0);
-    const remainingMs = Math.max(0, packageTime.balances.get(pkg.id) || 0);
-    const workedMs = Math.max(0, totalMs - remainingMs);
+    const remainingMs = Number(packageTime.balances.get(pkg.id) ?? 0);
+    const workedMs = Math.max(0, totalMs - Math.max(0, remainingMs));
     const reservedMs = Math.max(0, packageTime.reservations.get(pkg.id) || 0);
     const availableMs = Math.max(0, packageTime.available.get(pkg.id) || 0);
     return { ...pkg, totalMs, remainingMs, workedMs, reservedMs, availableMs };
   });
 
-  const active = state.packages.filter((pkg) =>
-    pkg.status === "active" && pkg.payment_status === "paid" && pkg.remainingMs > 0
+  const visiblePackages = state.packages.filter((pkg) =>
+    pkg.payment_status === "paid" && pkg.status !== "cancelled"
   );
-  if (!active.length) {
+  if (!visiblePackages.length) {
     host.innerHTML = '<div class="student-empty-state"><span class="student-empty-icon" aria-hidden="true">✳</span><strong>Ingen aktiv pakke ennå</strong><p>Når læreren din registrerer en undervisningspakke, vises timer og fremgang her.</p></div>';
     return;
   }
 
   const language = (document.documentElement.lang || "no").slice(0, 2);
-  host.innerHTML = active.map((pkg) => {
+  host.innerHTML = visiblePackages.map((pkg) => {
     const progress = pkg.totalMs > 0
       ? Math.min(100, Math.round((pkg.workedMs / pkg.totalMs) * 100)) : 0;
     const subject = pkg.subject === "piano" ? "Piano" : "Vokal";
     const subjectLabel = language === "en" && pkg.subject !== "piano" ? "Voice" : subject;
     const totalLabel = formatPackageTime(pkg.totalMs);
     const workedLabel = formatPackageTime(pkg.workedMs);
-    const remainingLabel = formatPackageTime(pkg.remainingMs);
     const reservedLabel = formatPackageTime(pkg.reservedMs);
     const availableLabel = formatPackageTime(pkg.availableMs);
     const copy = language === "uk"
-      ? { total: "Усього в пакеті", worked: "Відпрацьовано", remaining: "Залишилося", reserved: "Зарезервовано", available: "Доступно для бронювання" }
+      ? { total: "Усього в пакеті", worked: "Відпрацьовано", remaining: "Залишилося", overdrawn: "Перевищення", reserved: "Зарезервовано", available: "Доступно для бронювання" }
       : language === "ru"
-        ? { total: "Всего в пакете", worked: "Отработано", remaining: "Осталось", reserved: "Зарезервировано", available: "Доступно для бронирования" }
+        ? { total: "Всего в пакете", worked: "Отработано", remaining: "Осталось", overdrawn: "Перерасход", reserved: "Зарезервировано", available: "Доступно для бронирования" }
         : language === "en"
-          ? { total: "Total package time", worked: "Completed", remaining: "Remaining", reserved: "Reserved", available: "Available to book" }
-          : { total: "Totalt i pakken", worked: "Gjennomført", remaining: "Gjenstår", reserved: "Reservert", available: "Tilgjengelig for booking" };
+          ? { total: "Total package time", worked: "Completed", remaining: "Remaining", overdrawn: "Overdrawn", reserved: "Reserved", available: "Available to book" }
+          : { total: "Totalt i pakken", worked: "Gjennomført", remaining: "Gjenstår", overdrawn: "Overtrukket", reserved: "Reservert", available: "Tilgjengelig for booking" };
+    const remainingLabel = pkg.remainingMs < 0
+      ? copy.overdrawn + ": " + formatPackageTime(-pkg.remainingMs)
+      : formatPackageTime(pkg.remainingMs);
     return '<article class="student-live-package">' +
       '<div class="student-live-package-top"><span>' + subjectLabel + ' · ' + Number(pkg.duration_minutes) + (language === "en" ? ' min per lesson' : ' min per time') + '</span><strong>' + remainingLabel + '</strong></div>' +
       '<div class="student-live-package-progress"><i style="width:' + progress + '%"></i></div>' +
