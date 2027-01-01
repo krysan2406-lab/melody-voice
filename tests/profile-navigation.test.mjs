@@ -60,3 +60,21 @@ test("teacher name and avatar are persisted in the database and reloaded after l
   assert.match(avatar, /\.select\(["']display_name, avatar_path["']\)/);
   assert.match(avatar, /renderTeacherAvatar\(data\?\.avatar_path/);
 });
+
+test("student identity is loaded from persisted profiles after authentication", () => {
+  const pageAuth = read("classroom/assets/js/student-page-auth.js");
+  const authContext = read("classroom/assets/js/student-auth-context.js");
+  assert.match(pageAuth, /initializeStudentPage\(\)/);
+  assert.match(authContext, /from\(["']profiles["']\)/);
+  assert.match(authContext, /from\(["']student_profiles["']\)/);
+  assert.match(authContext, /preferred_name\?\.trim\(\)/);
+  assert.match(authContext, /applyStudentIdentity\(context\)/);
+});
+
+test("teacher package history query includes archived and completed packages", () => {
+  const packages = read("classroom/assets/js/teacher-packages-live.js");
+  assert.match(packages, /state\.historicalStudents = await readPages/);
+  assert.match(packages, /\.from\(["']lesson_packages["']\)/);
+  assert.match(packages, /state\.packages = packages/);
+  assert.match(packages, /state\.packages\.filter\(\(pkg\) =>\s*isCompleted\(pkg\)\)/);
+});
