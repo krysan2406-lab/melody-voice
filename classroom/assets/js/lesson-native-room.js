@@ -84,17 +84,16 @@ function updateMidiLatencyDisplay(detail = null) {
   node.hidden = state.audioMode !== "separate";
   if (state.audioMode !== "separate") return;
   const language = (document.documentElement.lang || "no").split("-")[0];
-  const labels = {
-    no: "MIDI rundturstid",
-    uk: "Час проходження MIDI туди й назад",
-    ru: "Время прохождения MIDI туда и обратно",
-    en: "MIDI round-trip"
-  };
-  const label = labels[language] || labels.no;
+  const copy = {
+    no: { label: "MIDI rundturstid", measuring: "måler …" },
+    uk: { label: "Затримка MIDI (туди й назад)", measuring: "вимірювання …" },
+    ru: { label: "Задержка MIDI (туда и обратно)", measuring: "измерение …" },
+    en: { label: "MIDI round-trip", measuring: "measuring …" }
+  }[language] || { label: "MIDI rundturstid", measuring: "måler …" };
   const value = Number(detail?.medianRttMs);
   node.textContent = Number.isFinite(value)
-    ? `${label}: ${Math.round(value)} ms RTT`
-    : `${label}: måler …`;
+    ? `${copy.label}: ${Math.round(value)} ms RTT`
+    : `${copy.label}: ${copy.measuring}`;
 }
 
 window.addEventListener("lesson-midi-latency", event => updateMidiLatencyDisplay(event.detail));
