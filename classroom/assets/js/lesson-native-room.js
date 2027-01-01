@@ -823,14 +823,13 @@ async function switchMicrophoneDevice(deviceId) {
   if (!state.connected || !state.audioContext || !state.microphoneGain || !deviceId) return;
   const stream = await navigator.mediaDevices.getUserMedia(createLessonMicrophoneConstraints(deviceId, state.audioMode, playbackEchoController.isPlaybackActive()));
   stream.getAudioTracks().forEach(setMusicContentHint);
-  state.microphoneStream = stream;
-  await playbackEchoController.sync();
   const nextSource = state.audioContext.createMediaStreamSource(stream);
-  nextSource.connect(state.microphoneGain);
   const previousSource = state.microphoneSource;
   const previousStream = state.microphoneStream;
-  state.microphoneSource = nextSource;
   state.microphoneStream = stream;
+  await playbackEchoController.sync();
+  nextSource.connect(state.microphoneGain);
+  state.microphoneSource = nextSource;
   try { previousSource?.disconnect(); } catch {}
   previousStream?.getTracks().forEach((track) => track.stop());
   setRoomGain(state.microphoneGain, state.microphoneEnabled ? state.microphoneVolume : 0);
