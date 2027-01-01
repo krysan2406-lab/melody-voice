@@ -14,6 +14,7 @@ const lang=()=>document.documentElement.lang.split("-")[0];
 const t=()=>copy[lang()]||copy.no;
 const locale=()=>({no:"nb-NO",uk:"uk-UA",ru:"ru-RU",en:"en-GB"})[lang()]||"nb-NO";
 const requestedLessonId=new URLSearchParams(location.search).get("lesson_id");
+const requestedAudioMode=new URLSearchParams(location.search).get("audio_mode");
 const specificCopy={
  en:['Lesson unavailable','This lesson may have been cancelled, completed, or may not belong to your account.'],
  no:["Undervisningstimen er ikke tilgjengelig","Timen kan være avlyst, avsluttet eller ikke knyttet til kontoen din."],
@@ -91,7 +92,9 @@ $("roomJoinButton").addEventListener("click",async()=>{
   if(!after||after.id!==before.id||after.starts_at!==before.starts_at||after.duration_minutes!==before.duration_minutes){
     changed=true;render();return;
   }
-  window.location.assign("./lesson.html?lesson_id="+encodeURIComponent(after.id));
+  const destination = new URLSearchParams({ lesson_id: after.id });
+  if (requestedAudioMode === "separate") destination.set("audio_mode", "separate");
+  window.location.assign("./lesson.html?" + destination.toString());
   render();
 });
 window.addEventListener("classroom-language-change",()=>{renderedKey="";render();});
