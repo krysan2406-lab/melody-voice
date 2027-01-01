@@ -22,6 +22,20 @@ declare p uuid:=current_setting('test.archive.profile')::uuid; r jsonb;
 begin
   r:=public.manage_student_archive(p,'inspect');
   if (r->>'scheduled')::int<>1 or (r->>'future')::int<>1 or (r->>'unused_paid')::int<>4 then raise exception 'preview incorrect'; end if;
+
+  -- An authenticated student may read their active profile but cannot change
+  -- staff-managed personal fields through a direct PostgREST UPDATE.
+  perform set_config('request.jwt.claim.sub',current_setting('test.archive.student'),true);
+  update public.student_profiles set preferred_name='Unauthorized change', phone='99999999',
+    parent_contact='Unauthorized contact', email='changed@example.invalid'
+    where id=p;
+  if not exists(select 1 from public.student_profiles where id=p and preferred_name='Archive test'
+      and phone is null and parent_contact is null
+      and email=current_setting('test.archive.student')||'@example.invalid') then
+    raise exception 'student changed staff-managed personal data';
+  end if;
+  perform set_config('request.jwt.claim.sub',current_setting('test.archive.teacher'),true);
+
   begin perform public.manage_student_archive(p,'archive',true); raise exception 'future not blocked'; exception when check_violation then if sqlerrm<>'ARCHIVE_SCHEDULED_LESSONS' then raise; end if; end;
 end $$;
 reset role;
@@ -34,7 +48,11 @@ begin
   r:=public.manage_student_archive(p,'archive',true);
   if r->>'status'<>'suspended' then raise exception 'archive failed'; end if;
   if not exists(select 1 from public.student_profiles where id=p) then raise exception 'staff profile hidden'; end if;
-  if (select sum(price_amount) from public.lesson_packages where student_profile_id=p)<>1200 then raise exception 'payment lost'; end if;
+  if (select sum(price_amount) from public.lesson_packages where student_profile_id=p)<>1200
+    or not exists(select 1 from public.lesson_packages where student_profile_id=p
+      and payment_status='paid' and purchased_at is not null and payment_source='manual') then
+    raise exception 'package purchase/payment history lost';
+  end if;
   if (select count(*) from public.lessons where student_profile_id=p)<>1 then raise exception 'lesson lost'; end if;
   if not exists(select 1 from public.classroom_materials where studio_id=current_setting('test.archive.studio')::uuid) then raise exception 'material lost'; end if;
   perform set_config('request.jwt.claim.sub',current_setting('test.archive.student'),true);
