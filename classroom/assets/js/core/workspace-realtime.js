@@ -19,6 +19,7 @@ export function validWorkspaceStroke(s,p,lessonId) {
 }
 export function validWorkspacePresence(p,localId,remoteId,remoteRole) {
   return record(p)&&uuid(p.userId)&&p.userId!==localId&&p.userId===remoteId&&p.role===remoteRole&&
+    (p.audioMode===undefined||["mixed","separate"].includes(p.audioMode))&&
     layouts.has(p.layout)&&stamp(p.layoutUpdatedAt)&&
     (p.mode===null||modes.has(p.mode))&&stamp(p.modeUpdatedAt);
 }
@@ -29,6 +30,7 @@ export function validateWorkspacePayload(event,p,{localId,remoteId,remoteRole,le
     case "piano-note-on": return midi(p.midi)&&(p.velocity===undefined||(Number.isInteger(p.velocity)&&p.velocity>=1&&p.velocity<=127))&&(p.input===undefined||p.input==="midi");
     case "piano-note-off": return midi(p.midi);
     case "piano-state": return Array.isArray(p.notes)&&p.notes.length<=88&&p.notes.every(midi);
+    case "piano-latency-ping": case "piano-latency-pong": return uuid(p.pingId);
     case "piano-state-request": case "materials-refresh": case "youtube-state-request": case "workspace-state-request": return true;
     case "pdf-state-request": return role(p.role)&&p.role===remoteRole;
     case "pdf-state": return role(p.role)&&p.role===remoteRole&&uuid(p.materialId)&&page(p.pageNumber);
@@ -49,7 +51,7 @@ export function validateWorkspacePayload(event,p,{localId,remoteId,remoteRole,le
 // Release events have their own budget so rapid playing does not trap notes.
 export function createWorkspaceRateLimiter(now=()=>performance.now()) {
   const windows=new Map();
-  const limits={"piano-note-on":120,"piano-note-off":120,"pdf-stroke-preview":35,"pdf-stroke":30,"piano-state":8,"piano-state-request":4,"workspace-state-request":4,"youtube-state-request":4,"materials-refresh":6,"pdf-open":5,"pdf-state":5,"pdf-state-request":4,"material-file-open":5,"resource-link":5,"pdf-page":15,"workspace-layout":12,"workspace-mode":12};
+  const limits={"piano-note-on":120,"piano-note-off":120,"piano-latency-ping":2,"piano-latency-pong":2,"pdf-stroke-preview":35,"pdf-stroke":30,"piano-state":8,"piano-state-request":4,"workspace-state-request":4,"youtube-state-request":4,"materials-refresh":6,"pdf-open":5,"pdf-state":5,"pdf-state-request":4,"material-file-open":5,"resource-link":5,"pdf-page":15,"workspace-layout":12,"workspace-mode":12};
   function accept(key,limit,t){
     const list=windows.get(key)||[];
     while(list.length&&list[0]<=t-1000)list.shift();
