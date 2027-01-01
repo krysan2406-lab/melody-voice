@@ -45,11 +45,15 @@ test("teacher name and avatar are persisted in the database and reloaded after l
   const settings = read("classroom/teacher-settings.html");
   const avatar = read("classroom/assets/js/teacher-profile-avatar.js");
   const migration = read("supabase/migrations/20270101195301_restrict_student_profile_identity_updates.sql");
+  const storageMigration = read("supabase/migrations/20270101195439_restrict_teacher_avatar_storage_writes.sql");
   assert.match(settings, /from\(["']profiles["']\)\.select\(["']display_name, avatar_path["']\)/);
   assert.match(settings, /update\(\{display_name:displayName\}\)/);
   assert.match(migration, /security invoker/i);
   assert.match(migration, /sm\.role in \('owner', 'teacher'\)/);
   assert.match(migration, /PROFILE_IDENTITY_UPDATE_STAFF_ONLY/);
+  assert.match(storageMigration, /teacher_avatar_insert_own/);
+  assert.match(storageMigration, /teacher_avatar_delete_own/);
+  assert.match(storageMigration, /sm\.role in \('owner', 'teacher'\)/);
   assert.match(settings, /storage\.from\(["']teacher-avatars["']\)\.upload/);
   assert.match(settings, /from\(["']profiles["']\)\s*\.update\(\{avatar_path:uploadedPath\}\)/);
   assert.match(settings, /from\(["']profiles["']\)\s*\.update\(\{avatar_path:null\}\)/);
