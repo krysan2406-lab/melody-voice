@@ -106,3 +106,12 @@ test("student closes Fair Time presence after the teacher leaves, while allowing
   assert.match(native,/function clearRemoteParticipantGraceTimer\(\)/);
   assert.match(native,/state\.fairTime\?\.stop\(\)/);
 });
+
+
+test("teacher departure and disconnect grace messages are translated in every supported language",()=>{
+  const language=readFileSync(new URL("../classroom/assets/js/language.js",import.meta.url),"utf8");
+  for(const locale of ["uk","ru","en"]){
+    assert.match(language,new RegExp("Object\\.assign\\(dictionaries\\."+locale+"[\\s\\S]*?Læreren er frakoblet"));
+    assert.match(language,new RegExp("Object\\.assign\\(dictionaries\\."+locale+"[\\s\\S]*?Læreren har forlatt undervisningsrommet"));
+  }
+});
