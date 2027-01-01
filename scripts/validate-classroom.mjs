@@ -88,7 +88,11 @@ for (const file of htmlFiles) {
       'Netlify:', '8x8 JaaS:', 'Resend:', 'Datatilsynet',
       'melodyvoice.no@mail.com', 'Europe/Oslo (CET/CEST)', 'Europe/Kyiv',
       'UTC', '⌘ K', 'MIN', '0 PDF', '0 kr', 'C1', 'C2', 'C3', 'C4',
-      'C5', 'C6', 'C7', 'C4 – B5'
+      'C5', 'C6', 'C7', 'C4 – B5',
+      // Runtime-localized Professional Audio controls are populated by lesson-native-room.js.
+      'Audio profile', 'Standard', 'Professional Audio Mode', 'Lærerens piano',
+      'Juster separat mottatt pianolyd.', 'Professional Audio diagnostics',
+      'Collecting audio statistics…'
     ]);
     const visibleText = [...markup.matchAll(/>([^<>]+)</g)]
       .map(match => match[1]
