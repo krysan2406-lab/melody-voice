@@ -395,8 +395,18 @@ for (const required of ['note >= 21 && note <= 108', 'Array.from({ length: 88 },
   }
 }
 
-if (!nativeRoomSource.includes('pianoDestination: state.pianoOutput') || !nativeRoomSource.includes('pianoAudioViaMeeting: true')) {
-  errors.push('classroom/assets/js/lesson-native-room.js: piano sound must be mixed into the live meeting audio track');
+const hasMixedPianoAudio =
+  nativeRoomSource.includes('if (state.audioMode === "mixed")') &&
+  nativeRoomSource.includes('pianoOutput.connect(pianoSendGain)') &&
+  nativeRoomSource.includes('pianoSendGain.connect(mixDestination)');
+const hasSeparateRealtimePiano =
+  nativeRoomSource.includes('pianoDestination: state.audioMode === "separate" ? state.pianoMonitorGain : state.pianoOutput') &&
+  nativeRoomSource.includes('pianoAudioViaMeeting: state.audioMode !== "separate"') &&
+  studioToolsSource.includes('state.audioMode = audioMode === "separate" ? "separate" : "mixed"') &&
+  studioToolsSource.includes('piano-latency-ping') &&
+  studioToolsSource.includes('piano-latency-pong');
+if (!hasMixedPianoAudio || !hasSeparateRealtimePiano) {
+  errors.push('classroom/assets/js/lesson-native-room.js: mixed fallback and separate Realtime piano prototype must both remain available');
 }
 const roomTokenPath = path.join(ROOT, 'supabase', 'functions', 'create-lesson-room-token', 'index.ts');
 if (fs.existsSync(roomTokenPath)) {
