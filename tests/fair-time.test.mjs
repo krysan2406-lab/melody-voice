@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {fairTimeBalances,fairTimeCompletedCounts,fairTimeMinutes,fairTimeOutstandingMs,createFairTimeSession} from "../classroom/assets/js/core/fair-time.js";
 test("only settled balances count, and compensation stays with student and subject",()=>{
  const r=(credit_ms,compensated_ms,state="settled",student_profile_id="a",subject="voice")=>({credit_ms,compensated_ms,state,student_profile_id,subject});
@@ -65,4 +66,11 @@ test("pending Fair Time debt follows the package-only five-minute settlement rul
  assert.equal(fairTimeBalances([fiveMinutesAndOneSecondEarly]).get("a|voice"),301000);
  assert.equal(fairTimeOutstandingMs({...fiveMinutesAndOneSecondEarly,package_id:null}),0);
  assert.equal(fairTimeOutstandingMs({...fiveMinutesAndOneSecondEarly,package_id:null,compensation_only:true}),0);
+});
+
+
+test("teacher calendar fetches every field needed to mirror server-side pending debt",()=>{
+ const calendar=readFileSync(new URL("../classroom/assets/js/teacher-calendar-live.js",import.meta.url),"utf8");
+ assert.ok(calendar.includes('planned_ms,compensation_only,state,credit_ms'));
+ assert.ok(calendar.includes('state.fairBalances = fairTimeBalances(fairRecords)'));
 });
