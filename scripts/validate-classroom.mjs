@@ -401,8 +401,9 @@ const hasMixedPianoAudio =
   nativeRoomSource.includes('pianoSendGain.connect(mixDestination)');
 const hasSeparateRealtimePiano =
   nativeRoomSource.includes('pianoDestination: state.audioMode === "separate" ? state.pianoMonitorGain : state.pianoOutput') &&
-  nativeRoomSource.includes('pianoAudioViaMeeting: state.audioMode !== "separate"') &&
   studioToolsSource.includes('state.audioMode = audioMode === "separate" ? "separate" : "mixed"') &&
+  studioToolsSource.includes('state.remotePianoAudioViaMeeting = counterpart') &&
+  studioToolsSource.includes('counterpart.audioMode !== "separate"') &&
   studioToolsSource.includes('piano-latency-ping') &&
   studioToolsSource.includes('piano-latency-pong');
 if (!hasMixedPianoAudio || !hasSeparateRealtimePiano) {
