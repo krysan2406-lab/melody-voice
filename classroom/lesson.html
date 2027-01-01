@@ -343,7 +343,7 @@
                       <label class="room-volume-control" for="room-remote-piano-volume" hidden>
                         <span id="room-remote-piano-volume-label">Lærerens piano</span> <output id="room-remote-piano-volume-value">100%</output>
                         <input id="room-remote-piano-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Volum på mottatt piano">
-                        <small>Juster separat mottatt pianolyd.</small>
+                        <small id="room-remote-piano-volume-description">Juster volumet på det separate pianoet du mottar.</small>
                       </label>
                       <label class="room-volume-control" for="room-remote-volume">
                         <span id="room-remote-volume-label">Lyd fra den andre deltakeren</span> <output id="room-remote-volume-value">100%</output>
@@ -352,8 +352,8 @@
                       </label>
                       <small id="room-midi-latency" hidden aria-live="polite"></small>
                       <details id="room-audio-diagnostics" hidden>
-                        <summary id="room-audio-diagnostics-title">Professional Audio diagnostics</summary>
-                        <small id="room-audio-diagnostics-status" aria-live="polite">Collecting audio statistics…</small>
+                        <summary id="room-audio-diagnostics-title">Lydanalyse</summary>
+                        <small id="room-audio-diagnostics-status" aria-live="polite"></small>
                       </details>
                     </div>
                   </details>
