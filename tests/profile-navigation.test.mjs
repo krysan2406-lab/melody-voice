@@ -41,9 +41,15 @@ test("student page logos return to the student dashboard", () => {
   }
 });
 
-test("teacher avatar upload is persisted in the profile and reloaded from it", () => {
+test("teacher name and avatar are persisted in the database and reloaded after login", () => {
   const settings = read("classroom/teacher-settings.html");
   const avatar = read("classroom/assets/js/teacher-profile-avatar.js");
+  const migration = read("supabase/migrations/20270101195301_restrict_student_profile_identity_updates.sql");
+  assert.match(settings, /from\(["']profiles["']\)\.select\(["']display_name, avatar_path["']\)/);
+  assert.match(settings, /update\(\{display_name:displayName\}\)/);
+  assert.match(migration, /security invoker/i);
+  assert.match(migration, /sm\.role in \('owner', 'teacher'\)/);
+  assert.match(migration, /PROFILE_IDENTITY_UPDATE_STAFF_ONLY/);
   assert.match(settings, /storage\.from\(["']teacher-avatars["']\)\.upload/);
   assert.match(settings, /from\(["']profiles["']\)\s*\.update\(\{avatar_path:uploadedPath\}\)/);
   assert.match(settings, /from\(["']profiles["']\)\s*\.update\(\{avatar_path:null\}\)/);
