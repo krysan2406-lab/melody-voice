@@ -43,17 +43,16 @@ export function fairTimeCompletedCounts(records, studentIds){
   }
   return counts;
 }
+function pendingFairTimeDebtMs(record){
+  if(record?.state!=="tracking"||!record.finalized_at||!record.package_id||record.compensation_only)return 0;
+  const planned=Math.max(0,Number(record.planned_ms)||0);
+  const actual=Math.max(0,Number(record.actual_ms)||0);
+  // Match private.fair_time_settle_lesson(): only package shortfalls greater than five minutes accrue debt.
+  return actual<Math.max(0,planned-300000)?Math.max(0,planned-actual):0;
+}
 export function fairTimeOutstandingMs(record){
-  // Settled non-package lessons can carry make-up debt in credit_ms.
-  if(record?.state==="settled"){
-    return Math.max(0,Number(record.credit_ms||0)-Number(record.compensated_ms||0));
-  }
-  // A finalized tracking row already has an authoritative two-party duration.
-  // Show its shortfall immediately, before the teacher later settles the lesson.
-  if(record?.state==="tracking"&&record.finalized_at){
-    return Math.max(0,Number(record.planned_ms||0)-Number(record.actual_ms||0));
-  }
-  return 0;
+  if(record?.state==="settled")return Math.max(0,Number(record.credit_ms||0)-Number(record.compensated_ms||0));
+  return pendingFairTimeDebtMs(record);
 }
 export function fairTimeBalances(records){
   const result=new Map();
@@ -61,9 +60,7 @@ export function fairTimeBalances(records){
     // Settled compensation rows may be negative and must offset prior credit.
     const delta=r.state==="settled"
       ? Number(r.credit_ms||0)-Number(r.compensated_ms||0)
-      : r.state==="tracking"&&r.finalized_at
-        ? Math.max(0,Number(r.planned_ms||0)-Number(r.actual_ms||0))
-        : 0;
+      : pendingFairTimeDebtMs(r);
     if(!delta)continue;
     const key=r.student_profile_id+"|"+r.subject;
     result.set(key,(result.get(key)||0)+delta);
