@@ -10,9 +10,9 @@ import {
   writeLessonAudioPreferences
 } from "../classroom/assets/js/core/lesson-audio.js";
 
-test("lesson microphone capture uses music-friendly processing and preserves selected device", () => {
-  const selected = createLessonMicrophoneConstraints("  microphone-123  ");
-  assert.deepEqual(selected, {
+test("lesson microphone capture preserves the selected device and applies the right echo mode", () => {
+  const standard = createLessonMicrophoneConstraints("  microphone-123  ", "mixed");
+  assert.deepEqual(standard, {
     audio: {
       deviceId: { exact: "microphone-123" },
       echoCancellation: "remote-only",
@@ -22,11 +22,14 @@ test("lesson microphone capture uses music-friendly processing and preserves sel
     video: false
   });
 
+  const professional = createLessonMicrophoneConstraints("microphone-123", "separate");
+  assert.equal(professional.audio.echoCancellation, "all");
+  assert.equal(professional.audio.noiseSuppression, false);
+  assert.equal(professional.audio.autoGainControl, false);
+
   const defaultDevice = createLessonMicrophoneConstraints("");
   assert.equal("deviceId" in defaultDevice.audio, false);
   assert.equal(defaultDevice.audio.echoCancellation, "remote-only");
-  assert.equal(defaultDevice.audio.noiseSuppression, false);
-  assert.equal(defaultDevice.audio.autoGainControl, false);
 });
 
 test("lesson audio mix keeps microphone at unity and lowers piano without attenuating the voice bus", () => {
@@ -46,7 +49,7 @@ test("music content hint is applied only to audio tracks", () => {
 
 test("lesson room uses music-friendly capture for initial and replacement microphones", () => {
   const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
-  assert.match(room, /createLessonMicrophoneConstraints\(deviceId\)/);
+  assert.match(room, /createLessonMicrophoneConstraints\(deviceId, state\.audioMode\)/);
   assert.match(room, /getAudioTracks\(\)\.forEach\(setMusicContentHint\)/);
   assert.match(room, /pianoSendGain\.gain\.value = LESSON_AUDIO_MIX\.piano/);
   assert.match(room, /setRoomGain\(state\.microphoneGain, state\.microphoneVolume\)/);
@@ -218,4 +221,22 @@ test("Professional Audio diagnostics use the active Jitsi peer connection stats 
   assert.match(room, /packetsLost/);
   assert.match(room, /currentRoundTripTime/);
   assert.match(room, /MIDI rundturstid|MIDI round-trip/);
+});
+
+test("Professional Audio dispatches MIDI notes before local sample loading and without ACK serialization", () => {
+  const studio = readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js", import.meta.url), "utf8");
+  assert.doesNotMatch(studio, /pianoBroadcastQueue/);
+  assert.match(studio, /function broadcastPiano\(event, payload\)\s*\{[\s\S]*?return broadcast\(event, payload\);/);
+  const noteOnStart = studio.indexOf("async function pianoNoteOn");
+  const noteOnSend = studio.indexOf('void broadcastPiano("piano-note-on"', noteOnStart);
+  const audioWait = studio.indexOf("await ensureAudio()", noteOnStart);
+  assert.ok(noteOnStart >= 0 && noteOnSend > noteOnStart && audioWait > noteOnSend);
+  assert.match(studio, /void broadcastPiano\("piano-note-off"/);
+});
+
+test("Professional Audio diagnostics expose average inbound jitter-buffer delay", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  assert.match(room, /jitterBufferDelay/);
+  assert.match(room, /jitterBufferEmittedCount/);
+  assert.match(room, /copy\.jitterBuffer/);
 });

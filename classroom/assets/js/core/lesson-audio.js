@@ -6,13 +6,16 @@ export const LESSON_AUDIO_MIX = Object.freeze({
   piano: 0.62
 });
 
-export function createLessonMicrophoneConstraints(deviceId = "") {
+export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mixed") {
   const selectedDevice = typeof deviceId === "string" ? deviceId.trim() : "";
+  const professionalAudio = audioMode === "separate";
   return {
     audio: {
       ...(selectedDevice ? { deviceId: { exact: selectedDevice } } : {}),
-      // Keep local accompaniment, but remove remote WebRTC playback from mic capture.
-      echoCancellation: "remote-only",
+      // In Professional Audio, piano notes and shared video are delivered on their
+      // own paths. Do not feed local speaker playback back into the microphone.
+      // Standard mode retains remote-only AEC for legacy local accompaniment.
+      echoCancellation: professionalAudio ? "all" : "remote-only",
       noiseSuppression: false,
       autoGainControl: false
     },

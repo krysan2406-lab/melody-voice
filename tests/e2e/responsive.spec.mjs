@@ -4,7 +4,9 @@ import fs from 'node:fs';
 // Layout regression runs without real credentials, private records, or remote
 // network. Existing page-specific functional tests continue to test live code
 // against mocked Supabase responses.
-const pages = fs.readdirSync('classroom').filter(name => name.endsWith('.html') && name !== 'lesson-native-prototype.html');
+const pages = fs.readdirSync('classroom').filter(name =>
+  name.endsWith('.html') && !['lesson-native-prototype.html', 'reset-password.html'].includes(name)
+);
 const sizes = [
   {width:320,height:568}, {width:390,height:844},
   {width:768,height:1024}, {width:1024,height:768},

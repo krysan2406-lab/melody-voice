@@ -1,10 +1,10 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270101-professional-audio1";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270101-professional-audio2";
 
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270101-professional-audio1";
+import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270101-professional-audio2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 // The optional URL value preselects the profile; users can still choose before joining.
@@ -149,10 +149,10 @@ async function updateProfessionalAudioDiagnostics() {
   state.audioStatsInFlight = true;
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
-    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Statistikk for innkommende lyd er ikke tilgjengelig", packetLoss: "pakketap inn", jitter: "jitter", rtt: "ICE RTT", mic: "Mikrofonopptak" },
-    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", rtt: "ICE RTT", mic: "Захоплення мікрофона" },
-    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", rtt: "ICE RTT", mic: "Захват микрофона" },
-    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "incoming packet loss", jitter: "jitter", rtt: "ICE RTT", mic: "Microphone capture" }
+    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Statistikk for innkommende lyd er ikke tilgjengelig", packetLoss: "pakketap inn", jitter: "jitter", jitterBuffer: "jitterbuffer", rtt: "ICE RTT", mic: "Mikrofonopptak" },
+    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", jitterBuffer: "буфер джитера", rtt: "ICE RTT", mic: "Захоплення мікрофона" },
+    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", jitterBuffer: "буфер джиттера", rtt: "ICE RTT", mic: "Захват микрофона" },
+    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "incoming packet loss", jitter: "jitter", jitterBuffer: "jitter buffer", rtt: "ICE RTT", mic: "Microphone capture" }
   }[language] || {
     unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Statistikk for innkommende lyd er ikke tilgjengelig", packetLoss: "pakketap inn", jitter: "jitter", rtt: "ICE RTT", mic: "Mikrofonopptak"
   };
@@ -171,6 +171,9 @@ async function updateProfessionalAudioDiagnostics() {
     const totalLost = inboundAudio.reduce((sum, item) => sum + Math.max(0, Number(item.packetsLost) || 0), 0);
     const jitterValues = inboundAudio.map(item => Number(item.jitter)).filter(Number.isFinite);
     const jitterMs = jitterValues.length ? Math.max(...jitterValues) * 1000 : null;
+    const jitterBufferDelay = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferDelay) || 0), 0);
+    const jitterBufferEmitted = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferEmittedCount) || 0), 0);
+    const jitterBufferMs = jitterBufferEmitted > 0 ? jitterBufferDelay / jitterBufferEmitted * 1000 : null;
     const selectedPair = rows.find(item =>
       item?.type === "candidate-pair" && item.state === "succeeded" &&
       (item.selected === true || item.nominated === true)
@@ -196,6 +199,7 @@ async function updateProfessionalAudioDiagnostics() {
     if (packetLossPct !== null) parts.push(`${copy.packetLoss} ${packetLossPct.toFixed(2)}%`);
     else parts.push(copy.packetsUnavailable);
     if (jitterMs !== null) parts.push(`${copy.jitter} ${jitterMs.toFixed(1)} ms`);
+    if (jitterBufferMs !== null) parts.push(`${copy.jitterBuffer} ${jitterBufferMs.toFixed(1)} ms`);
     if (rttMs !== null) parts.push(`${copy.rtt} ${Math.round(rttMs)} ms`);
     if (micParts.length) parts.push(`${copy.mic}: ${micParts.join(" · ")}`);
     output.textContent = parts.join(" | ");
@@ -790,7 +794,7 @@ async function connectMicrophone() {
     return;
   }
   const deviceId = $("native-microphone-device")?.value || $("prejoin-microphone").value;
-  const constraints = createLessonMicrophoneConstraints(deviceId);
+  const constraints = createLessonMicrophoneConstraints(deviceId, state.audioMode);
   state.microphoneStream = await navigator.mediaDevices.getUserMedia(constraints);
   state.microphoneStream.getAudioTracks().forEach(setMusicContentHint);
   state.microphoneSource = state.audioContext.createMediaStreamSource(state.microphoneStream);
@@ -800,7 +804,7 @@ async function connectMicrophone() {
 
 async function switchMicrophoneDevice(deviceId) {
   if (!state.connected || !state.audioContext || !state.microphoneGain || !deviceId) return;
-  const stream = await navigator.mediaDevices.getUserMedia(createLessonMicrophoneConstraints(deviceId));
+  const stream = await navigator.mediaDevices.getUserMedia(createLessonMicrophoneConstraints(deviceId, state.audioMode));
   stream.getAudioTracks().forEach(setMusicContentHint);
   const nextSource = state.audioContext.createMediaStreamSource(stream);
   nextSource.connect(state.microphoneGain);

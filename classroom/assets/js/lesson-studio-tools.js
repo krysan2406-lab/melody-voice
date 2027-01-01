@@ -92,7 +92,6 @@ const state = {
   youtubeSyncTimer: null,
   pianoScrollFrame: 0,
   pianoPointer: null,
-  pianoBroadcastQueue: Promise.resolve(),
   audioMode: "mixed",
   remotePianoAudioViaMeeting: null,
   midiLatencyTimer: 0,
@@ -168,9 +167,9 @@ function incoming(event, handler) {
 }
 
 function broadcastPiano(event, payload) {
-  const send = state.pianoBroadcastQueue.then(() => broadcast(event, payload));
-  state.pianoBroadcastQueue = send.catch(() => {});
-  return send;
+  // Supabase Realtime preserves WebSocket message order. Do not serialize note
+  // events behind server ACKs: rapid MIDI chords must be dispatched immediately.
+  return broadcast(event, payload);
 }
 
 async function sendMidiLatencyPing() {
@@ -1641,13 +1640,15 @@ async function pianoNoteOn(midi, announce = true, source = "pointer", velocity =
   sources.add(source);state.localNoteSources.set(note,sources);
   state.locallyHeldNotes.add(note);syncPressedKey(note);
   if(alreadyHeld)return;
+  // Publish the MIDI event before awaiting local sample readiness. The receiver
+  // has its own instrument instance; its attack must not wait for this device.
+  if(announce)void broadcastPiano("piano-note-on",{midi:note,userId:state.userId,velocity,...(source.startsWith("midi:")?{input:"midi"}:{})});
   const ready=state.audioEnabled&&state.audioContext?.state==="running" || await ensureAudio();
   if(!ready||state.localNoteSources.get(note)!==sources||!state.locallyHeldNotes.has(note)||state.destroyed)return;
   playTone(note,state.userId,velocity);
-  if(announce)await broadcastPiano("piano-note-on",{midi:note,userId:state.userId,velocity,...(source.startsWith("midi:")?{input:"midi"}:{})});
 }
 
-async function pianoNoteOff(midi, announce = true, source = "pointer") {
+function pianoNoteOff(midi, announce = true, source = "pointer") {
   const note=Number(midi);
   if(!isValidPianoNote(note))return;
   const sources=state.localNoteSources.get(note);
@@ -1656,7 +1657,7 @@ async function pianoNoteOff(midi, announce = true, source = "pointer") {
   state.localNoteSources.delete(note);
   const wasHeld=state.locallyHeldNotes.delete(note);
   releaseNote(note,state.userId);
-  if(announce&&wasHeld)await broadcastPiano("piano-note-off",{midi:note,userId:state.userId});
+  if(announce&&wasHeld)void broadcastPiano("piano-note-off",{midi:note,userId:state.userId});
 }
 
 function buildPiano() {
