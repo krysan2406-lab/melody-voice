@@ -424,3 +424,19 @@ html[lang="ru"] #workspace-content>#meeting-grid::after{content:"УЧЕНИК"}
 #lesson-workspace-frame .room-fair-time[hidden],#lesson-workspace-frame #lesson-ended-fair[hidden]{display:none!important}
 #lesson-workspace-frame .room-fair-time[data-state="paused"]{color:#efc58e}
 @media(max-width:760px){#lesson-workspace-frame[data-room-shell="compact"] .workspace-callbar{flex-wrap:wrap!important}#lesson-workspace-frame .room-fair-time{order:2}#lesson-workspace-frame .room-session-timer{order:1}#lesson-workspace-frame .workspace-window-controls{order:3;margin-left:auto}}
+
+/* Professional Audio Mode controls: keep hidden source buses out of the popover until negotiated. */
+#lesson-workspace-frame[data-room-shell="compact"] .room-volume-control[hidden],
+#lesson-workspace-frame[data-room-shell="compact"] #room-audio-diagnostics[hidden] {
+  display:none!important;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #room-audio-diagnostics {
+  min-width:0;padding-top:9px;border-top:1px solid #51473b;color:#d8c7ae;
+  font:400 10px/1.5 Manrope,sans-serif;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #room-audio-diagnostics summary {
+  cursor:pointer;color:#d8c7ae;font:600 10px/1.5 Manrope,sans-serif;
+}
+#lesson-workspace-frame[data-room-shell="compact"] #room-audio-diagnostics-status {
+  display:block;margin-top:7px;overflow-wrap:anywhere;color:#b8ad9e;
+}
