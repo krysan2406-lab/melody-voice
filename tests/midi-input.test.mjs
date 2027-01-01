@@ -110,3 +110,17 @@ test("MIDI pitch mapping follows standard note numbers and frequencies",()=>{
   assert.ok(Math.abs(midiNoteFrequency(60)-261.625565)<0.001);
   assert.deepEqual(describeMidiNote(48),{midi:48,note:"C3",frequencyHz:130.81});
 });
+
+
+test("MIDI latency ping/pong accepts only the verified peer and UUID request IDs", () => {
+  const ctx = {
+    localId: "00000000-0000-4000-8000-000000000001",
+    remoteId: "00000000-0000-4000-8000-000000000002",
+    remoteRole: "student"
+  };
+  const pingId = "00000000-0000-4000-8000-000000000003";
+  assert.equal(validateWorkspacePayload("piano-latency-ping", { userId: ctx.remoteId, pingId }, ctx), true);
+  assert.equal(validateWorkspacePayload("piano-latency-pong", { userId: ctx.remoteId, pingId }, ctx), true);
+  assert.equal(validateWorkspacePayload("piano-latency-ping", { userId: ctx.remoteId, pingId: "not-a-uuid" }, ctx), false);
+  assert.equal(validateWorkspacePayload("piano-latency-pong", { userId: ctx.localId, pingId }, ctx), false);
+});
