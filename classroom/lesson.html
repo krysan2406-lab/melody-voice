@@ -328,15 +328,16 @@
                         <small>Hvor høyt den andre deltakeren hører stemmen din.</small>
                       </label>
                       <label class="room-volume-control" for="room-piano-volume">
-                        <span>Mitt piano <output id="room-piano-volume-value">62%</output></span>
+                        <span id="room-piano-volume-label">Mitt piano</span> <output id="room-piano-volume-value">62%</output>
                         <input id="room-piano-volume" type="range" min="0" max="100" step="1" value="62" aria-label="Volum for piano">
                         <small>Juster hvor høyt du hører ditt eget piano.</small>
                       </label>
                       <label class="room-volume-control" for="room-remote-volume">
-                        <span>Lyd fra den andre deltakeren <output id="room-remote-volume-value">100%</output></span>
+                        <span id="room-remote-volume-label">Lyd fra den andre deltakeren</span> <output id="room-remote-volume-value">100%</output>
                         <input id="room-remote-volume" type="range" min="0" max="100" step="1" value="100" aria-label="Volum på mottatt lyd">
                         <small>Juster hvor høyt du hører den andre deltakeren.</small>
                       </label>
+                      <small id="room-midi-latency" hidden aria-live="polite">MIDI rundturstid: måler …</small>
                     </div>
                   </details>
                   <button type="button" id="native-leave" class="is-danger" aria-label="Forlat møtet" title="Forlat møtet"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 14c0-4 4-7 9-7s9 3 9 7v3l-5 1-1-4H9l-1 4-5-1z"/></svg><span>Forlat</span></button>
