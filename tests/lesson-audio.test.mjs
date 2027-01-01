@@ -146,3 +146,13 @@ test("separate-audio prototype keeps piano out of Jitsi and renders it locally f
   assert.match(studentEntry, /requestedAudioMode/);
   assert.match(studentEntry, /destination\.set\("audio_mode", "separate"\)/);
 });
+
+
+test("audio source labels distinguish teacher voice and piano in separate mode", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../classroom/lesson.html", import.meta.url), "utf8");
+  assert.match(room, /const separate = state\.audioMode === "separate"/);
+  assert.match(room, /role === "student" \? copy\.teacherVoice : copy\.studentVoice/);
+  assert.match(room, /Lyd fra den andre deltakeren/);
+  assert.match(html, /id="room-piano-volume-description"/);
+});
