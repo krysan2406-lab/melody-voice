@@ -76,6 +76,9 @@
               <div class="room-fair-time" id="room-fair-time" hidden><span id="room-fair-status">Venter på begge deltakere</span><time id="room-fair-elapsed" data-no-i18n>00:00</time></div>
               <div class="workspace-window-controls" role="group" aria-label="Kontroller undervisningsvinduet">
                 <button type="button" class="mv-tour-room" data-onboarding-room data-no-i18n hidden>Omvisning</button>
+                <button type="button" class="lesson-complete-button" id="lesson-complete-live" aria-label="Avslutt og registrer timen" title="Avslutt og registrer timen" hidden>
+                  <span class="lesson-complete-icon" aria-hidden="true">✓</span><span class="lesson-complete-label">Avslutt og registrer timen</span>
+                </button>
                 <button type="button" class="workspace-fullscreen-toggle" id="workspace-fullscreen-toggle" aria-label="Åpne undervisningsrommet i fullskjerm" aria-pressed="false" title="Fullskjerm">
                   <span aria-hidden="true">□</span><span class="workspace-fullscreen-label">FULLSKJERM</span>
                 </button>
@@ -149,12 +152,14 @@
               <section class="lesson-ended" id="lesson-ended" hidden aria-labelledby="lesson-ended-title">
                 <div class="lesson-ended-card">
                   <h2 id="lesson-ended-title" tabindex="-1">Takk for timen<span aria-hidden="true">.</span></h2>
-                  <p>Du har forlatt undervisningsrommet.</p>
+                  <p id="lesson-ended-description">Du har forlatt undervisningsrommet.</p>
+                  <p id="lesson-completion-status" class="lesson-completion-status" role="status" aria-live="polite" hidden></p>
                   <div class="lesson-ended-duration">
                     <span>Tid i rommet</span>
                     <time id="lesson-ended-elapsed" data-no-i18n>00:00</time>
                   </div>
                   <div class="lesson-ended-duration" id="lesson-ended-fair" hidden><span>Bekreftet undervisningstid</span><time id="lesson-ended-fair-elapsed" data-no-i18n>00:00</time><span id="lesson-ended-fair-remaining"></span><p id="lesson-ended-fair-status" aria-live="polite"></p></div>
+                  <button type="button" class="lesson-ended-action" id="lesson-complete-ended" hidden>Marker timen som gjennomført</button>
                   <a class="lesson-ended-action" id="lesson-ended-home" href="#role-pending">Tilbake til oversikten</a>
                 </div>
               </section>
@@ -377,7 +382,7 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20270101-local-video-audio1"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20270101-room-completion1"></script>
   <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour2"></script>
 </body>
 </html>

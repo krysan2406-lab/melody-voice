@@ -48,6 +48,11 @@ const state = {
   studioTools: null,
   fairTime: null,
   fairTimeFinalizer: null,
+  fairTimeFinalizationPromise: null,
+  lessonStatusChannel: null,
+  hasJoinedRoom: false,
+  lessonCompleted: false,
+  completingLesson: false,
   connected: false,
   teacherPresent: false,
   joining: false,
@@ -146,6 +151,167 @@ function updateAudioProfileLabels() {
     ru: "Диагностика аудио",
     en: "Professional Audio diagnostics"
   })[language] || "Lydanalyse";
+}
+
+
+function roomTranslate(source) {
+  return window.classroomTranslateText?.(source) || source;
+}
+
+function syncLessonCompletionControls() {
+  const teacherCanComplete = state.roomData?.role === "teacher" && !state.lessonCompleted;
+  const liveButton = $("lesson-complete-live");
+  const endedButton = $("lesson-complete-ended");
+  if (liveButton) {
+    liveButton.hidden = !(teacherCanComplete && state.connected);
+    liveButton.disabled = state.completingLesson;
+    liveButton.setAttribute("aria-busy", String(state.completingLesson));
+  }
+  if (endedButton) {
+    endedButton.hidden = !(teacherCanComplete && state.hasJoinedRoom && !state.connected);
+    endedButton.disabled = state.completingLesson;
+    endedButton.setAttribute("aria-busy", String(state.completingLesson));
+  }
+}
+
+function setLessonCompletionStatus(message, status = "info") {
+  const node = $("lesson-completion-status");
+  if (!node) return;
+  node.hidden = !message;
+  node.textContent = message || "";
+  node.dataset.state = status;
+}
+
+function lessonCompletionErrorText(error) {
+  return [error?.message, error?.details, error?.hint, error?.code].filter(Boolean).join(" ");
+}
+
+function isRetryableLessonCompletionError(error) {
+  return /PACKAGE_TIME_NOT_FINALIZED|FAIR_TIME_ROOM_STILL_ACTIVE/.test(lessonCompletionErrorText(error));
+}
+
+function lessonCompletionErrorMessage(error) {
+  const detail = lessonCompletionErrorText(error);
+  if (detail.includes("LESSON_NOT_STARTED_YET")) {
+    return "Timen kan først registreres som gjennomført fra det planlagte starttidspunktet.";
+  }
+  if (detail.includes("PACKAGE_TIME_NOT_FINALIZED")) {
+    return "Den bekreftede undervisningstiden er ikke klar ennå. Vent litt og prøv igjen.";
+  }
+  if (detail.includes("PACKAGE_TIME_NOT_VERIFIED") || detail.includes("FAIR_TIME_PHYSICAL_CONFIRMATION_REQUIRED")) {
+    return "Undervisningstiden er ikke bekreftet av begge deltakerne. Pakkesaldoen er ikke endret.";
+  }
+  if (detail.includes("FAIR_TIME_ROOM_STILL_ACTIVE")) {
+    return "En deltaker er fortsatt tilkoblet. Vent litt og prøv igjen.";
+  }
+  if (detail.includes("LESSON_NOT_SCHEDULED")) {
+    return "Timen er allerede gjennomført eller avlyst.";
+  }
+  if (detail.includes("PACKAGE_NOT_ACTIVE_OR_PAID")) {
+    return "Pakken er ikke aktiv eller betalingen er ikke registrert.";
+  }
+  if (detail.includes("PACKAGE_BALANCE_EMPTY")) {
+    return "Pakken har ingen tilgjengelig tid igjen.";
+  }
+  return "Kunne ikke registrere timen. Prøv igjen.";
+}
+
+async function callExistingLessonCompletion() {
+  const { data, error } = await supabase.rpc("complete_teacher_lesson", { p_lesson_id: lessonId });
+  if (!error) return data;
+
+  // A lost response can arrive after the database transaction committed.
+  // Confirm the persisted status rather than risking a second accounting action.
+  if (lessonCompletionErrorText(error).includes("LESSON_NOT_SCHEDULED")) {
+    const { data: lesson, error: lookupError } = await supabase
+      .from("lessons")
+      .select("status")
+      .eq("id", lessonId)
+      .maybeSingle();
+    if (!lookupError && lesson?.status === "completed") {
+      return { lesson_id: lessonId, status: "completed", already_completed: true };
+    }
+  }
+  throw error;
+}
+
+async function completeLessonFromRoom() {
+  if (state.roomData?.role !== "teacher" || state.completingLesson || state.lessonCompleted || !lessonId) return;
+  const confirmation = roomTranslate(
+    "Vil du avslutte undervisningsrommet og registrere timen som gjennomført? Bekreftet undervisningstid og eventuell pakkesaldo behandles av den vanlige registreringen."
+  );
+  if (!window.confirm(confirmation)) return;
+
+  state.completingLesson = true;
+  syncLessonCompletionControls();
+  setLessonCompletionStatus("Avslutter undervisningsrommet …", "pending");
+  if (state.connected) {
+    setStatus("Avslutter undervisningsrommet …");
+    await leaveMeeting({ completionFlow: true });
+  }
+
+  try {
+    let result;
+    try {
+      result = await callExistingLessonCompletion();
+    } catch (error) {
+      if (!isRetryableLessonCompletionError(error)) throw error;
+
+      setLessonCompletionStatus("Bekrefter undervisningstiden før registrering …", "pending");
+      const finalization = await startFairTimeFinalization({ maxWait: 45000, restart: true });
+      if (!finalization?.finalized) {
+        throw new Error("PACKAGE_TIME_NOT_FINALIZED");
+      }
+      result = await callExistingLessonCompletion();
+    }
+
+    state.lessonCompleted = true;
+    state.fairTimeFinalizer?.stop();
+    setLessonCompletionStatus("Timen er registrert som gjennomført.", "success");
+    setStatus("Timen er registrert som gjennomført.");
+    return result;
+  } catch (error) {
+    const message = lessonCompletionErrorMessage(error);
+    setLessonCompletionStatus(message, "error");
+    setStatus(message, true);
+  } finally {
+    state.completingLesson = false;
+    syncLessonCompletionControls();
+  }
+}
+
+function removeLessonStatusChannel() {
+  if (!state.lessonStatusChannel) return;
+  const channel = state.lessonStatusChannel;
+  state.lessonStatusChannel = null;
+  void supabase.removeChannel(channel);
+}
+
+function watchLessonCompletion() {
+  if (state.roomData?.role !== "student" || !lessonId || state.lessonStatusChannel) return;
+  state.lessonStatusChannel = supabase
+    .channel("lesson-completion:" + lessonId + ":" + state.userId)
+    .on("postgres_changes", {
+      event: "UPDATE",
+      schema: "public",
+      table: "lessons",
+      filter: "id=eq." + lessonId
+    }, payload => {
+      if (payload?.new?.status !== "completed" || state.lessonCompleted || state.disposed) return;
+      state.lessonCompleted = true;
+      const message = "Læreren har avsluttet og registrert timen som gjennomført.";
+      if (state.connected) {
+        void leaveMeeting({ endMessage: message });
+      } else {
+        showLessonEnded(0, message);
+        removeLessonStatusChannel();
+      }
+    })
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("Lesson completion status subscription unavailable", status);
+      }
+    });
 }
 
 function bindAudioProfileSelector() {
@@ -984,6 +1150,8 @@ function registerConferenceEvents(conference) {
   conference.on(events.CONFERENCE_JOINED, async () => {
     if(state.disposed||state.leaving||state.conference!==conference)return;
     state.connected = true;
+    state.hasJoinedRoom = true;
+    syncLessonCompletionControls();
     sessionClock.start();
     const audioDiagnostics = $("room-audio-diagnostics");
     if (audioDiagnostics) audioDiagnostics.hidden = state.audioMode !== "separate";
@@ -1156,23 +1324,42 @@ function updateLessonEndedFairTime(result) {
   }
 }
 
-function startFairTimeFinalization() {
-  if(!state.fairTime||!lessonId)return;
+function startFairTimeFinalization({maxWait=300000,restart=false}={}) {
+  if(!state.fairTime||!lessonId)return Promise.resolve(null);
+  if(!restart&&state.fairTimeFinalizer?.running&&state.fairTimeFinalizationPromise){
+    return state.fairTimeFinalizationPromise;
+  }
+  state.fairTimeFinalizer?.stop();
+  let resolveFinalization;
+  let resolved=false;
+  const finalizationPromise=new Promise(resolve=>{resolveFinalization=resolve;});
+  const finish=result=>{
+    if(resolved)return;
+    resolved=true;
+    resolveFinalization(result);
+  };
+  state.fairTimeFinalizationPromise=finalizationPromise;
   state.fairTimeFinalizer=createFairTimeFinalizer({
     client:supabase,
     lessonId,
+    maxWait,
     onUpdate:result=>{
       if(result?.error){console.warn("Fair Time final snapshot unavailable",result.error);return;}
       updateLessonEndedFairTime(result);
+      if(result?.finalized||result?.timed_out)finish(result);
     }
   });
   state.fairTimeFinalizer.start();
+  return finalizationPromise;
 }
 
-function showLessonEnded(elapsed) {
+function showLessonEnded(elapsed,endMessage=null) {
   $("room-session-timer").hidden=true;
   $("lesson-ended-elapsed").textContent=formatLessonElapsed(elapsed);
   $("room-fair-time").hidden=true;
+  const description=$("lesson-ended-description");
+  if(description)description.textContent=endMessage||"Du har forlatt undervisningsrommet.";
+  if(!state.completingLesson&&!endMessage)setLessonCompletionStatus("");
   const confirmed=state.fairTime?.latest;
   if(confirmed){
     $("lesson-ended-fair").hidden=false;
@@ -1191,11 +1378,12 @@ function showLessonEnded(elapsed) {
   closeWorkspaceLayoutMenu();
   $("lesson-tools-toolbar").hidden=true;
   $("lesson-ended").hidden=false;
-  setStatus("Du har forlatt undervisningsrommet.");
+  setStatus(endMessage||"Du har forlatt undervisningsrommet.");
+  syncLessonCompletionControls();
   $("lesson-ended-title").focus({preventScroll:true});
 }
 
-async function leaveMeeting() {
+async function leaveMeeting({endMessage=null,completionFlow=false}={}) {
   if(state.leaving||state.disposed)return;
   state.leaving=true;
   document.dispatchEvent(new Event("melody:room-guide-close"));
@@ -1225,9 +1413,17 @@ async function leaveMeeting() {
     syncWorkspaceModeControls();
     $("native-call-controls").hidden = true;
     $("meeting-grid").hidden = true;
-    if(!state.disposed&&elapsed!==null){showLessonEnded(elapsed);startFairTimeFinalization();}
-    else if(!state.disposed)setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
+    if(!state.disposed&&elapsed!==null){
+      showLessonEnded(elapsed,endMessage);
+      startFairTimeFinalization({maxWait:completionFlow?45000:300000});
+    }else if(!state.disposed&&endMessage){
+      showLessonEnded(0,endMessage);
+    }else if(!state.disposed){
+      setStatus("Du har forlatt videorommet. Timen er fortsatt planlagt.");
+    }
+    if(state.roomData?.role==="student")removeLessonStatusChannel();
     state.leaving=false;
+    syncLessonCompletionControls();
   }
 }
 
@@ -1310,6 +1506,8 @@ async function startLessonRoom() {
   }
 
   state.roomData = data;
+  watchLessonCompletion();
+  syncLessonCompletionControls();
   updateRoomAudioModeLabels();
   updateMidiLatencyDisplay();
   for (const linkId of ["lessonHomeLink", "lessonExitLink"]) {
@@ -1421,11 +1619,15 @@ window.addEventListener("offline",()=>{state.fairTime?.pause();fairTimeDisplayCl
 window.addEventListener("online",()=>{if(state.connected&&!state.leaving){state.fairTime?.start();fairTimeDisplayClock.start();}});
 navigator.mediaDevices?.addEventListener?.("devicechange", () => refreshDevices().catch(() => {}));
 $("native-leave").addEventListener("click", leaveMeeting);
+$("lesson-complete-live")?.addEventListener("click", completeLessonFromRoom);
+$("lesson-complete-ended")?.addEventListener("click", completeLessonFromRoom);
 
 window.addEventListener("pagehide", () => {
   state.disposed = true;
   sessionClock.stop();
   void state.fairTime?.stop();
+  state.fairTimeFinalizer?.stop();
+  removeLessonStatusChannel();
   unbindWorkspaceLayoutMenu();
   unbindRoomDeviceMenu();
   unbindRoomAudioControls();

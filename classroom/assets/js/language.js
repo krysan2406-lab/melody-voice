@@ -5964,6 +5964,59 @@
     "Delte filer og innsendte oppgaver": "Shared files and submitted assignments"
   });
 
+
+  Object.assign(dictionaries.uk, {
+    "Avslutt og registrer timen": "Завершити й зареєструвати урок",
+    "Marker timen som gjennomført": "Позначити урок проведеним",
+    "Vil du avslutte undervisningsrommet og registrere timen som gjennomført? Bekreftet undervisningstid og eventuell pakkesaldo behandles av den vanlige registreringen.": "Завершити навчальну кімнату й позначити урок проведеним? Підтверджений навчальний час і залишок пакета буде оброблено наявним механізмом обліку.",
+    "Avslutter undervisningsrommet …": "Завершуємо навчальну кімнату…",
+    "Bekrefter undervisningstiden før registrering …": "Підтверджуємо навчальний час перед реєстрацією…",
+    "Timen er registrert som gjennomført.": "Урок позначено проведеним.",
+    "Læreren har avsluttet og registrert timen som gjennomført.": "Викладач завершив урок і позначив його проведеним.",
+    "Den bekreftede undervisningstiden er ikke klar ennå. Vent litt og prøv igjen.": "Підтверджений навчальний час ще не готовий. Зачекайте трохи й спробуйте знову.",
+    "Undervisningstiden er ikke bekreftet av begge deltakerne. Pakkesaldoen er ikke endret.": "Навчальний час не підтверджено обома учасниками. Баланс пакета не змінено.",
+    "En deltaker er fortsatt tilkoblet. Vent litt og prøv igjen.": "Один з учасників ще підключений. Зачекайте трохи й спробуйте знову.",
+    "Timen kan først registreres som gjennomført fra det planlagte starttidspunktet.": "Урок можна позначити проведеним лише після запланованого часу початку.",
+    "Timen er allerede gjennomført eller avlyst.": "Цей урок уже проведено або скасовано.",
+    "Pakken er ikke aktiv eller betalingen er ikke registrert.": "Пакет неактивний або оплату не зареєстровано.",
+    "Pakken har ingen tilgjengelig tid igjen.": "У пакеті більше немає доступного часу.",
+    "Kunne ikke registrere timen. Prøv igjen.": "Не вдалося зареєструвати урок. Спробуйте ще раз."
+  });
+  Object.assign(dictionaries.ru, {
+    "Avslutt og registrer timen": "Завершить и зарегистрировать урок",
+    "Marker timen som gjennomført": "Отметить урок проведённым",
+    "Vil du avslutte undervisningsrommet og registrere timen som gjennomført? Bekreftet undervisningstid og eventuell pakkesaldo behandles av den vanlige registreringen.": "Завершить учебную комнату и отметить урок проведённым? Подтверждённое учебное время и остаток пакета будут обработаны существующим механизмом учёта.",
+    "Avslutter undervisningsrommet …": "Завершаем учебную комнату…",
+    "Bekrefter undervisningstiden før registrering …": "Подтверждаем учебное время перед регистрацией…",
+    "Timen er registrert som gjennomført.": "Урок отмечен проведённым.",
+    "Læreren har avsluttet og registrert timen som gjennomført.": "Преподаватель завершил урок и отметил его проведённым.",
+    "Den bekreftede undervisningstiden er ikke klar ennå. Vent litt og prøv igjen.": "Подтверждённое учебное время ещё не готово. Подождите немного и попробуйте снова.",
+    "Undervisningstiden er ikke bekreftet av begge deltakerne. Pakkesaldoen er ikke endret.": "Учебное время не подтверждено обоими участниками. Баланс пакета не изменён.",
+    "En deltaker er fortsatt tilkoblet. Vent litt og prøv igjen.": "Один из участников ещё подключён. Подождите немного и попробуйте снова.",
+    "Timen kan først registreres som gjennomført fra det planlagte starttidspunktet.": "Урок можно отметить проведённым только с запланированного времени начала.",
+    "Timen er allerede gjennomført eller avlyst.": "Этот урок уже проведён или отменён.",
+    "Pakken er ikke aktiv eller betalingen er ikke registrert.": "Пакет неактивен или оплата не зарегистрирована.",
+    "Pakken har ingen tilgjengelig tid igjen.": "В пакете больше не осталось доступного времени.",
+    "Kunne ikke registrere timen. Prøv igjen.": "Не удалось зарегистрировать урок. Попробуйте снова."
+  });
+  Object.assign(dictionaries.en, {
+    "Avslutt og registrer timen": "Finish and register lesson",
+    "Marker timen som gjennomført": "Mark lesson as completed",
+    "Vil du avslutte undervisningsrommet og registrere timen som gjennomført? Bekreftet undervisningstid og eventuell pakkesaldo behandles av den vanlige registreringen.": "Finish the lesson room and mark the lesson as completed? Confirmed teaching time and any package balance will be handled by the existing accounting process.",
+    "Avslutter undervisningsrommet …": "Closing the lesson room …",
+    "Bekrefter undervisningstiden før registrering …": "Confirming teaching time before registration …",
+    "Timen er registrert som gjennomført.": "The lesson has been marked as completed.",
+    "Læreren har avsluttet og registrert timen som gjennomført.": "The teacher has ended the lesson and marked it as completed.",
+    "Den bekreftede undervisningstiden er ikke klar ennå. Vent litt og prøv igjen.": "The confirmed teaching time is not ready yet. Wait a moment and try again.",
+    "Undervisningstiden er ikke bekreftet av begge deltakerne. Pakkesaldoen er ikke endret.": "Teaching time has not been confirmed by both participants. The package balance has not changed.",
+    "En deltaker er fortsatt tilkoblet. Vent litt og prøv igjen.": "One participant is still connected. Wait a moment and try again.",
+    "Timen kan først registreres som gjennomført fra det planlagte starttidspunktet.": "A lesson can only be marked as completed from its scheduled start time.",
+    "Timen er allerede gjennomført eller avlyst.": "This lesson has already been completed or cancelled.",
+    "Pakken er ikke aktiv eller betalingen er ikke registrert.": "The package is not active or payment has not been recorded.",
+    "Pakken har ingen tilgjengelig tid igjen.": "There is no available time left in this package.",
+    "Kunne ikke registrere timen. Prøv igjen.": "Could not register the lesson. Please try again."
+  });
+
   applyLanguage(readLanguage(), false);
 
   // Mark only standalone decorative external-link arrows. Content and

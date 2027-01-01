@@ -82,3 +82,17 @@ test("piano black keys use actual rendered white and black key widths, not unres
   assert.match(layout,/blackNotes\[0\]\?\.getBoundingClientRect\(\)\.width/);
   assert.doesNotMatch(layout,/getComputedStyle\(viewport\)\.getPropertyValue/);
 });
+
+
+test("teacher can finish a lesson from the room using the existing completion and accounting RPC",()=>{
+  const html=readFileSync(new URL("../classroom/lesson.html",import.meta.url),"utf8");
+  const native=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
+  assert.match(html,/id="lesson-complete-live"/);
+  assert.match(html,/id="lesson-complete-ended"/);
+  assert.match(native,/state\.roomData\?\.role !== "teacher"/);
+  assert.match(native,/supabase\.rpc\("complete_teacher_lesson", \{ p_lesson_id: lessonId \}\)/);
+  assert.match(native,/startFairTimeFinalization\(\{ maxWait: 45000, restart: true \}\)/);
+  assert.match(native,/state\.lessonStatusChannel = supabase[\s\S]*?table: "lessons"[\s\S]*?payload\?\.new\?\.status !== "completed"/);
+  assert.doesNotMatch(native,/\.from\("lessons"\)\s*\.update\(\s*\{\s*status:\s*["']completed/);
+  assert.doesNotMatch(native,/from\("lesson_package_ledger"\)/);
+});

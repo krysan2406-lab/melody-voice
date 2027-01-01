@@ -440,3 +440,25 @@ html[lang="ru"] #workspace-content>#meeting-grid::after{content:"УЧЕНИК"}
 #lesson-workspace-frame[data-room-shell="compact"] #room-audio-diagnostics-status {
   display:block;margin-top:7px;overflow-wrap:anywhere;color:#b8ad9e;
 }
+
+
+/* Teacher-only completion action; the server's existing completion RPC owns all accounting. */
+#lesson-workspace-frame .lesson-complete-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;
+  min-height:29px;padding:0 10px;border:1px solid rgba(185,154,114,.7);border-radius:3px;
+  background:#ae9470;color:#201a13;font:700 8px Manrope,sans-serif;letter-spacing:.035em;
+  cursor:pointer;transition:background .18s ease,border-color .18s ease,opacity .18s ease;
+}
+#lesson-workspace-frame .lesson-complete-button:hover{background:#c5aa84;border-color:#d8bd98}
+#lesson-workspace-frame .lesson-complete-button:disabled{cursor:wait;opacity:.55}
+#lesson-workspace-frame .lesson-complete-button[hidden],
+#lesson-workspace-frame #lesson-complete-ended[hidden]{display:none!important}
+#lesson-workspace-frame .lesson-complete-icon{font-size:13px;line-height:1}
+#lesson-workspace-frame .lesson-completion-status{margin:12px 0 18px;color:#c5aa84;font:500 11px/1.55 Manrope,sans-serif}
+#lesson-workspace-frame .lesson-completion-status[data-state="error"]{color:#efc58e}
+#lesson-workspace-frame .lesson-completion-status[data-state="success"]{color:#c5d4b2}
+#lesson-workspace-frame .lesson-completion-status[hidden]{display:none!important}
+@media(max-width:600px){
+  #lesson-workspace-frame .lesson-complete-button{width:30px;padding:0}
+  #lesson-workspace-frame .lesson-complete-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

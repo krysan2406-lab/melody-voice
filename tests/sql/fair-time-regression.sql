@@ -53,6 +53,14 @@ begin
   perform set_config('request.jwt.claim.sub',t::text,true);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',t,'role','authenticated')::text,true);
   perform public.complete_teacher_lesson(l1);
+  begin
+    perform public.complete_teacher_lesson(l1);
+    raise exception 'duplicate lesson completion was accepted';
+  exception when check_violation then null;
+  end;
+  if (select count(*) from public.lesson_package_ledger where lesson_id=l1 and entry_type='debit')<>1 then
+    raise exception 'duplicate completion created an extra package debit';
+  end if;
   select * into rec from public.lesson_time_records where lesson_id=l1;
   if rec.credit_ms<>1800000 or rec.compensated_ms<>0 then raise exception '15/45 accounting wrong'; end if;
   if (select quantity_ms from public.lesson_package_ledger where lesson_id=l1 and entry_type='debit')<>900000 then raise exception '15/45 package debit wrong'; end if;
