@@ -32,6 +32,15 @@ declare
   r jsonb;
   original_name text;
 begin
+  -- Students may read their own profile, but cannot edit staff-managed personal data.
+  perform set_config('request.jwt.claim.sub',current_setting('test.archive.student'),true);
+  update public.student_profiles set preferred_name='Student tampering attempt', phone='99999999'
+    where id=p;
+  if found then raise exception 'student changed staff-managed profile fields'; end if;
+  perform set_config('request.jwt.claim.sub',current_setting('test.archive.teacher'),true);
+  update public.student_profiles set preferred_name='Teacher approved update'
+    where id=p;
+  if not found then raise exception 'staff profile update blocked'; end if;
   r:=public.manage_student_archive(p,'inspect');
   if (r->>'scheduled')::int<>1 or (r->>'future')::int<>1 or (r->>'unused_paid')::int<>4 then raise exception 'preview incorrect'; end if;
 
