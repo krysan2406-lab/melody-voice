@@ -265,7 +265,7 @@ async function loadCalendarData() {
       .eq("studio_id", state.studioId)
       .order("created_at", { ascending: false }).limit(120),
     readPages(() => supabase.from("lesson_time_records")
-      .select("lesson_id,student_profile_id,package_id,subject,state,credit_ms,compensated_ms,actual_ms,finalized_at,source")
+      .select("lesson_id,student_profile_id,package_id,subject,planned_ms,compensation_only,state,credit_ms,compensated_ms,actual_ms,finalized_at,source")
       .eq("studio_id",state.studioId).order("lesson_id"))
   ]);
   state.fairBalances = fairTimeBalances(fairRecords);
