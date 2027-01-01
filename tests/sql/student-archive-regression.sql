@@ -76,6 +76,13 @@ begin
       and display_name='Archive teacher profile saved') then
     raise exception 'teacher profile update was blocked';
   end if;
+  begin
+    update public.profiles set avatar_path=current_setting('test.archive.student')||'/forged.jpg'
+      where user_id=auth.uid();
+    raise exception 'teacher referenced another user avatar';
+  exception when insufficient_privilege then
+    null;
+  end;
 
   begin perform public.manage_student_archive(p,'archive',true); raise exception 'future not blocked'; exception when check_violation then if sqlerrm<>'ARCHIVE_SCHEDULED_LESSONS' then raise; end if; end;
 end $$;
