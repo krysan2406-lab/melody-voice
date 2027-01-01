@@ -9,21 +9,27 @@ test("beta lesson room joins in conversation and keeps only five menu presets",(
   const native=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
   assert.match(native,/setWorkspaceLayout\("video", false\);/);
   assert.doesNotMatch(native,/setWorkspaceLayout\(state\.roomData\?\.subject/);
-  assert.deepEqual([...html.matchAll(/data-workspace-layout="([^"]+)"/g)].map(m=>m[1]),["video","notes-piano","materials","video-notes","video-piano"]);
+  assert.deepEqual([...html.matchAll(/data-workspace-layout="([^"]+)"/g)].map(m=>m[1]),["video","notes-piano","materials","video-resource","video-notes","video-piano"]);
   assert.match(html,/data-workspace-layout="video" aria-pressed="true"/);
-  assert.deepEqual(WORKSPACE_MODE_LAYOUTS,{video:"video",piano:"piano",pdf:"notes",link:"materials"});
+  assert.deepEqual(WORKSPACE_MODE_LAYOUTS,{video:"video",piano:"piano",pdf:"notes",link:"video-resource"});
   assert.equal(WORKSPACE_LAYOUTS.video.notes,false);
   assert.equal(WORKSPACE_LAYOUTS.video.piano,false);
   assert.equal(WORKSPACE_LAYOUTS.video.resource,false);
   assert.equal(WORKSPACE_LAYOUTS.notes.notes,true);
   assert.equal(WORKSPACE_LAYOUTS.piano.piano,true);
 });
-test("all video resource layouts exclude stored-file library",()=>{
-  for(const key of ["materials","video-notes","video-piano"]){
+test("the shared materials library and YouTube resource have separate layouts",()=>{
+  assert.equal(WORKSPACE_LAYOUTS.materials.materials,true);
+  assert.equal(WORKSPACE_LAYOUTS.materials.resource,false);
+  assert.equal(WORKSPACE_LAYOUTS.materials.label,"Materiell");
+  for(const key of ["video-resource","video-notes","video-piano"]){
     assert.equal(WORKSPACE_LAYOUTS[key].resource,true);
     assert.equal(WORKSPACE_LAYOUTS[key].materials,false);
   }
-  assert.equal(WORKSPACE_LAYOUTS.materials.label,"Videoressurs");
+  assert.equal(WORKSPACE_LAYOUTS["video-resource"].label,"Videoressurs");
+  const tools=readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js",import.meta.url),"utf8");
+  assert.doesNotMatch(tools,/ROOM_FILE_PREVIEW_ENABLED/);
+  assert.match(tools,/data-room-material-open/);
 });
 test("lesson video accepts only valid YouTube videos",()=>{
   for(const url of ["https://youtu.be/dQw4w9WgXcQ","https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90","https://youtube.com/shorts/dQw4w9WgXcQ"]){

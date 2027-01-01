@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 
 // Real production HTML/CSS/preset/menu code; mock only conference/auth startup.
 // No camera, credentials, network or Supabase data needed to test geometry.
-test("five beta presets and two direct tools switch without overlap", async ({page})=>{
+test("six beta presets and two direct tools switch without overlap", async ({page})=>{
   await page.route("**/*",route=>{
     const url=new URL(route.request().url());
     if(url.origin!=="http://127.0.0.1:8765")return route.abort();
@@ -40,11 +40,11 @@ test("five beta presets and two direct tools switch without overlap", async ({pa
   const menu=page.locator("#workspace-layout-menu");
   await expect(page.locator("#jitsi-container")).toHaveAttribute("data-layout","video");
   await expect(page.locator("#lesson-studio-workspace")).toBeHidden();
-  await expect(menu.locator("[data-workspace-layout]")).toHaveCount(5);
+  await expect(menu.locator("[data-workspace-layout]")).toHaveCount(6);
   await expect(menu.locator('[data-workspace-layout="notes"],[data-workspace-layout="piano"]')).toHaveCount(0);
-  const expected={video:[],notes:["score"],piano:["piano"],materials:["link"],"video-notes":["score","link"],"video-piano":["piano","link"],"notes-piano":["score","piano"]};
+  const expected={video:[],notes:["score"],piano:["piano"],materials:["link"],"video-resource":["link"],"video-notes":["score","link"],"video-piano":["piano","link"],"notes-piano":["score","piano"]};
   const overlap=(a,b)=>a&&b&&Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
-  for(const id of ["video","notes","piano","notes-piano","materials","video-notes","video-piano","notes","materials","piano","video"]){
+  for(const id of ["video","notes","piano","notes-piano","materials","video-resource","video-notes","video-piano","notes","materials","video-resource","piano","video"]){
     if(id==="notes"||id==="piano"){
       const direct=page.locator('.lesson-toolbar-tool[data-room-mode="'+(id==="notes"?"pdf":"piano")+'"]');
       await direct.click();
@@ -58,7 +58,16 @@ test("five beta presets and two direct tools switch without overlap", async ({pa
     await expect(menu).toBeHidden();
     await expect(page.locator("#jitsi-container")).toHaveAttribute("data-layout",id);
     await expect(page.locator("#meeting-grid")).toBeVisible();
-    if(["video-notes","video-piano","materials"].includes(id)){
+    if(id==="materials"){
+      const resource=page.locator("#studio-link-panel");
+      const library=resource.locator(".studio-material-library");
+      await expect(library).toBeVisible();
+      await expect(library.locator(".studio-material-item")).toHaveCount(4);
+      await expect(resource.locator("#studio-link-url")).toBeHidden();
+      await expect(resource.locator("#studio-link-empty")).toBeHidden();
+      await expect(resource).toHaveAttribute("data-resource-view","materials");
+    }
+    if(["video-resource","video-notes","video-piano"].includes(id)){
       const resource=page.locator("#studio-link-panel");
       const library=resource.locator(".studio-material-library");
       await expect(resource.locator("#studio-link-url")).toBeVisible();

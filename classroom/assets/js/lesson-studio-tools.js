@@ -4,7 +4,7 @@ import { bindPianoKeyboard } from "./core/piano-keyboard.js?v=20261215-piano1";
 import { renderScoreLibrary, bindScoreLibrary } from "./core/score-library.js?v=20261215-score1";
 import { escapeHtml as escapeMaterialHtml } from "./core/security.js";
 import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js?v=20261219-pdf-sync1";
-import { createWorkspaceLayoutSync } from "./core/workspace-layout-sync.js?v=20261217-layout-sync2";
+import { createWorkspaceLayoutSync } from "./core/workspace-layout-sync.js?v=20270101-materials-room1";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
 import { createRealtimeStatusHandler } from "./core/realtime-status.js";
@@ -15,9 +15,7 @@ const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
-// Keep stored files intact; preview of non-PDF library files is deferred during the beta.
-const ROOM_FILE_PREVIEW_ENABLED = false;
-import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20261217-room-beta1";
+import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20270101-materials-room1";
 
 function hasNotesPane(layout = state.currentLayout) {
   return WORKSPACE_LAYOUTS[layout]?.notes === true;
@@ -668,7 +666,6 @@ async function connectWorkspaceChannel() {
     .on("postgres_changes", { event: "*", schema: "public", table: "classroom_materials", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
     .on("postgres_changes", { event: "*", schema: "public", table: "classroom_material_assignments", filter: "studio_id=eq." + state.roomData.studio_id }, scheduleMaterialRefresh)
     .on("broadcast", { event: "material-file-open" }, incoming("material-file-open", async (message) => {
-      if (!ROOM_FILE_PREVIEW_ENABLED) return;
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !["teacher", "student"].includes(payload.role)) return;
       let material = state.materials.find((item) => item.id === payload.materialId);
@@ -679,7 +676,7 @@ async function connectWorkspaceChannel() {
       if (!material) { setStatus("Denne filen er ikke tilgjengelig for elevkontoen.", "warning"); return; }
       try {
         if (state.currentLayout !== "materials") {
-          window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+          window.dispatchEvent(new CustomEvent("lesson-workspace-layout", { detail: { layout: "materials" } }));
         }
         await openStoredMaterialPreview(material, { announce: false });
       } catch (error) {
@@ -688,13 +685,11 @@ async function connectWorkspaceChannel() {
       }
     }))
     .on("broadcast", { event: "material-media-state" }, incoming("material-media-state", async (message) => {
-      if (!ROOM_FILE_PREVIEW_ENABLED) return;
       const payload = channelPayload(message);
       if (payload.userId === state.userId || payload.role !== "teacher") return;
       await applyRemoteMaterialMediaState(payload);
     }))
     .on("broadcast", { event: "material-media-ready" }, incoming("material-media-ready", async (message) => {
-      if (!ROOM_FILE_PREVIEW_ENABLED) return;
       const payload = channelPayload(message);
       if (state.role !== "teacher" || payload.userId === state.userId || payload.role !== "student" ||
           payload.materialId !== state.activeMediaId) return;
@@ -929,7 +924,6 @@ function materialDateLabel(value) {
 }
 
 function renderRoomMaterialLibrary() {
-  if (!ROOM_FILE_PREVIEW_ENABLED) return;
   const host = $("studio-material-library-list");
   const empty = $("studio-material-library-empty");
   const count = $("studio-library-count");
@@ -1169,12 +1163,12 @@ async function openRoomMaterial(material, { announce = true } = {}) {
   renderRoomMaterialLibrary();
   if (material.resource_type === "link" && material.external_url) {
     clearStoredMaterialPreview();
-    if (!hasVideoResourcePane()) window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+    if (state.currentLayout !== "video-resource") window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
     return applyResourceLink(material.external_url, { announce, materialId: material.id });
   }
 
   if (material.storage_path && ["audio", "video", "image"].includes(material.resource_type)) {
-    if (state.currentLayout !== "materials") window.dispatchEvent(new CustomEvent("lesson-workspace-mode", { detail: { mode: "link" } }));
+    if (state.currentLayout !== "materials") window.dispatchEvent(new CustomEvent("lesson-workspace-layout", { detail: { layout: "materials" } }));
     return openStoredMaterialPreview(material, { announce });
   }
 
@@ -2032,8 +2026,7 @@ function attachEvents() {
   listen($("studio-piano-audio"),"click", () => { ensureAudio(); });
 
   listen($("studio-material-library-list"),"click", async (event) => {
-    if (!ROOM_FILE_PREVIEW_ENABLED) return;
-    const button = event.target.closest("[data-room-material-open]");
+      const button = event.target.closest("[data-room-material-open]");
     if (!button) return;
     const material = state.materials.find((item) => item.id === button.dataset.roomMaterialOpen);
     if (!material) return;

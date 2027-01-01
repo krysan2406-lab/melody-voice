@@ -1,5 +1,5 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270101-professional-audio2";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270101-materials-room1";
 
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
@@ -13,7 +13,7 @@ const ROOM_AUDIO_MODE = new URLSearchParams(window.location.search).get("audio_m
   : "mixed";
 const $ = (id) => document.getElementById(id);
 
-import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu, bindRoomDeviceMenu } from "./core/workspace-layout.js?v=20261217-room-beta1";
+import { WORKSPACE_LAYOUTS, WORKSPACE_MODE_LAYOUTS, applyWorkspacePreset, bindWorkspaceLayoutMenu, bindRoomDeviceMenu } from "./core/workspace-layout.js?v=20270101-materials-room1";
 
 let unbindRoomAudioControls = () => {};
 

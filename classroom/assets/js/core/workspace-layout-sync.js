@@ -1,5 +1,5 @@
 // Shared layout state travels by Broadcast, not by repeated Presence.track().
-import { WORKSPACE_LAYOUT_IDS } from "./workspace-layout.js?v=20261217-room-beta1";
+import { WORKSPACE_LAYOUT_IDS } from "./workspace-layout.js?v=20270101-materials-room1";
 
 export function createWorkspaceLayoutSync({state, send, onRemote, now=Date.now, schedule=setTimeout, cancel=clearTimeout, delay=150}) {
   let timer=null, pending=false, inFlight=false, stopped=false, retries=0;

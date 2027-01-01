@@ -3,12 +3,13 @@ export const WORKSPACE_LAYOUTS = Object.freeze({
   video: { video: true, resource: false, notes: false, piano: false, materials: false, label: "Samtale" },
   notes: { video: true, resource: false, notes: true, piano: false, materials: false, label: "Noter" },
   piano: { video: true, resource: false, notes: false, piano: true, materials: false, label: "Piano" },
-  materials: { video: true, resource: true, notes: false, piano: false, materials: false, label: "Videoressurs" },
+  materials: { video: true, resource: false, notes: false, piano: false, materials: true, label: "Materiell" },
+  "video-resource": { video: true, resource: true, notes: false, piano: false, materials: false, label: "Videoressurs" },
   "video-notes": { video: true, resource: true, notes: true, piano: false, materials: false, label: "Videoressurs + noter" },
   "video-piano": { video: true, resource: true, notes: false, piano: true, materials: false, label: "Videoressurs + piano" },
   "notes-piano": { video: true, resource: false, notes: true, piano: true, materials: false, label: "Noter + piano" }
 });
-export const WORKSPACE_MODE_LAYOUTS = Object.freeze({video:"video",piano:"piano",pdf:"notes",link:"materials"});
+export const WORKSPACE_MODE_LAYOUTS = Object.freeze({video:"video",piano:"piano",pdf:"notes",link:"video-resource"});
 export const WORKSPACE_LAYOUT_IDS = new Set(Object.keys(WORKSPACE_LAYOUTS));
 export function applyWorkspacePreset(layout, root=document) {
   if (!Object.hasOwn(WORKSPACE_LAYOUTS,layout)) return false;
@@ -38,7 +39,7 @@ export function applyWorkspacePreset(layout, root=document) {
     tool.inert=!visible;
   }
   const resourcePanel=get("studio-link-panel");
-  resourcePanel.dataset.resourceView=config.resource?"video":"materials";
+  resourcePanel.dataset.resourceView=config.resource?"video":config.materials?"materials":"none";
   for(const node of resourcePanel.querySelectorAll("[data-material-library-only]")){
     node.hidden=!config.materials;
     node.inert=!config.materials;

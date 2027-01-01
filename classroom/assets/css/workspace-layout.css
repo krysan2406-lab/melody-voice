@@ -16,10 +16,11 @@
 #workspace-layout-menu .workspace-layout-preview i:nth-child(-n+2){background:#625440!important}
 #workspace-layout-menu .workspace-layout-preview[data-preview="video"] i:nth-child(n+3){display:none}
 #workspace-layout-menu .workspace-layout-preview[data-preview="video"]{grid-template-rows:1fr!important}
-#workspace-layout-menu .workspace-layout-preview:is([data-preview="notes"],[data-preview="piano"],[data-preview="materials"]) i:nth-child(3){grid-column:1/-1!important;background:#d8cab6!important}
+#workspace-layout-menu .workspace-layout-preview:is([data-preview="notes"],[data-preview="piano"],[data-preview="materials"],[data-preview="video-resource"]) i:nth-child(3){grid-column:1/-1!important;background:#d8cab6!important}
 #workspace-layout-menu .workspace-layout-preview:is([data-preview="notes"],[data-preview="piano"],[data-preview="materials"]) i:nth-child(4){display:none}
 #workspace-layout-menu .workspace-layout-preview[data-preview="piano"] i:nth-child(3){background:#a78a62!important}
 #workspace-layout-menu .workspace-layout-preview[data-preview="materials"] i:nth-child(3){background:#816c50!important}
+#workspace-layout-menu .workspace-layout-preview[data-preview="video-resource"] i:nth-child(3){background:#625440!important}
 
 #lesson-workspace-frame #jitsi-container[data-room-grid][data-layout]{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;
@@ -133,7 +134,8 @@
 #lesson-workspace-frame[data-layout="piano"] #workspace-content>#lesson-studio-workspace{
   grid-template-rows:auto minmax(215px,1fr);
 }
-#lesson-workspace-frame[data-layout="materials"] #workspace-content>#lesson-studio-workspace{
+#lesson-workspace-frame[data-layout="materials"] #workspace-content>#lesson-studio-workspace,
+#lesson-workspace-frame[data-layout="video-resource"] #workspace-content>#lesson-studio-workspace{
   grid-template-rows:auto minmax(250px,1fr);
 }
 #lesson-workspace-frame[data-layout="notes-piano"] #workspace-content>#lesson-studio-workspace{
@@ -357,4 +359,18 @@
 
 #workspace-content #studio-link-panel[data-resource-view="video"]:has(#studio-material-preview-wrap:not([hidden])):has(#studio-link-frame-wrap[hidden]) #studio-link-empty{
   grid-row:2;grid-column:1;min-height:0!important;height:100%;box-sizing:border-box;
+}
+
+/* Dedicated shared-materials view, separate from the synchronized YouTube desk. */
+#workspace-content #studio-link-panel[data-resource-view="materials"]{
+  display:flex!important;flex-direction:column!important;gap:10px!important;overflow:auto!important;
+}
+#workspace-content #studio-link-panel[data-resource-view="materials"] :is(.studio-video-bar,.studio-link-frame-wrap,.studio-link-empty,.studio-link-actions){
+  display:none!important;
+}
+#workspace-content #studio-link-panel[data-resource-view="materials"] .studio-material-library{
+  display:grid!important;flex:1 1 auto;min-height:0;overflow:auto;
+}
+#workspace-content #studio-link-panel[data-resource-view="materials"] .studio-material-library-list{
+  max-height:none!important;min-height:120px;overflow:auto;
 }
