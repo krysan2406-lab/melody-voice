@@ -168,3 +168,13 @@ test("remote piano routing follows the sender's mode, not the local participant'
   assert.match(studio, /state\.remotePianoAudioViaMeeting === true[\s\S]*?setRemoteNoteVisual/);
   assert.doesNotMatch(studio, /state\.audioModeCompatible/);
 });
+
+
+test("room volume labels follow remote sender mode, not local audio mode", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  const studio = readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js", import.meta.url), "utf8");
+  assert.match(studio, /lesson-remote-audio-mode/);
+  assert.match(room, /remotePianoIsSeparate = state\.remotePianoAudioViaMeeting === false/);
+  assert.match(room, /role === "student" \? copy\.teacherPiano : copy\.studentPiano/);
+  assert.match(room, /role === "student" \? copy\.teacherVoice : copy\.studentVoice/);
+});
