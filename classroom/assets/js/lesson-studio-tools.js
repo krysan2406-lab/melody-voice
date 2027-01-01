@@ -90,6 +90,11 @@ const state = {
   pianoScrollFrame: 0,
   pianoPointer: null,
   pianoBroadcastQueue: Promise.resolve(),
+  audioMode: "mixed",
+  audioModeCompatible: false,
+  midiLatencyTimer: 0,
+  pendingMidiPings: new Map(),
+  midiLatencySamples: [],
   lastStrokeBroadcastAt: 0,
   resizeObserver: null,
   resizeTimer: null,
@@ -163,6 +168,35 @@ function broadcastPiano(event, payload) {
   const send = state.pianoBroadcastQueue.then(() => broadcast(event, payload));
   state.pianoBroadcastQueue = send.catch(() => {});
   return send;
+}
+
+async function sendMidiLatencyPing() {
+  if (state.audioMode !== "separate" || !state.channel || !state.connected || state.destroyed) return;
+  const pingId = makeId();
+  state.pendingMidiPings.set(pingId, performance.now());
+  while (state.pendingMidiPings.size > 8) {
+    state.pendingMidiPings.delete(state.pendingMidiPings.keys().next().value);
+  }
+  const sent = await broadcast("piano-latency-ping", { userId: state.userId, pingId }, { quiet: true });
+  if (!sent) state.pendingMidiPings.delete(pingId);
+}
+
+function recordMidiLatencyPong(payload) {
+  const startedAt = state.pendingMidiPings.get(payload.pingId);
+  if (!Number.isFinite(startedAt)) return;
+  state.pendingMidiPings.delete(payload.pingId);
+  const rttMs = Math.max(0, performance.now() - startedAt);
+  state.midiLatencySamples.push(rttMs);
+  if (state.midiLatencySamples.length > 9) state.midiLatencySamples.shift();
+  const sorted = [...state.midiLatencySamples].sort((a, b) => a - b);
+  const medianRttMs = sorted[Math.floor(sorted.length / 2)];
+  window.dispatchEvent(new CustomEvent("lesson-midi-latency", {
+    detail: {
+      rttMs: Math.round(rttMs),
+      medianRttMs: Math.round(medianRttMs),
+      sampleCount: sorted.length
+    }
+  }));
 }
 
 async function broadcast(event, payload, {quiet=false} = {}) {
@@ -482,6 +516,12 @@ function reconcileWorkspacePresence() {
       Math.max(Number(b.layoutUpdatedAt) || 0, Number(b.modeUpdatedAt) || 0)
     )
     .at(-1) || null;
+  if (counterpart && counterpart.audioMode && counterpart.audioMode !== state.audioMode) {
+    state.audioModeCompatible = false;
+    setStatus("AUDIO MODE MISMATCH · Both participants must use the same audio_mode.", "warning");
+    return;
+  }
+  state.audioModeCompatible = Boolean(counterpart);
   if (!counterpart) {
     setStatus(
       state.role === "teacher" ? "SANNTID TILKOBLET · VENTER PÅ ELEV" : "SANNTID TILKOBLET · VENTER PÅ LÆRER",
@@ -503,6 +543,7 @@ async function trackWorkspacePresence() {
   const result = await state.channel.track({
     userId: state.userId,
     role: state.role,
+    audioMode: state.audioMode,
     mode: state.currentMode,
     modeUpdatedAt: state.modeUpdatedAt,
     layout: state.currentLayout,
@@ -573,6 +614,13 @@ async function connectWorkspaceChannel() {
         if (state.pianoAudioViaMeeting) setRemoteNoteVisual(payload.midi, payload.userId, false);
         else releaseNote(payload.midi, payload.userId);
       }
+    }))
+    .on("broadcast", { event: "piano-latency-ping" }, incoming("piano-latency-ping", async (message) => {
+      const payload = channelPayload(message);
+      await broadcast("piano-latency-pong", { userId: state.userId, pingId: payload.pingId }, { quiet: true });
+    }))
+    .on("broadcast", { event: "piano-latency-pong" }, incoming("piano-latency-pong", (message) => {
+      recordMidiLatencyPong(channelPayload(message));
     }))
     .on("broadcast", { event: "piano-state-request" }, incoming("piano-state-request", (message) => {
       const payload = channelPayload(message);
@@ -785,6 +833,11 @@ async function connectWorkspaceChannel() {
       if (state.destroyed || state.channel !== channel) { window.clearTimeout(fallback); if (!settled) { settled=true; resolve(false); } return; }
       state.rateLimiter.reset();
       state.connected = true;
+      if (state.audioMode === "separate") {
+        window.clearInterval(state.midiLatencyTimer);
+        void sendMidiLatencyPing();
+        state.midiLatencyTimer = window.setInterval(() => { void sendMidiLatencyPing(); }, 5000);
+      }
       state.channelStatus = "SUBSCRIBED";
       window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
         detail: { connected: true, status: state.channelStatus }
@@ -818,6 +871,9 @@ async function connectWorkspaceChannel() {
       onDisconnected: ({ status, error }) => {
       if (state.destroyed || state.channel !== channel) { window.clearTimeout(fallback); if (!settled) { settled=true; resolve(false); } return; }
       state.connected = false;
+      window.clearInterval(state.midiLatencyTimer);
+      state.midiLatencyTimer = 0;
+      state.pendingMidiPings.clear();
       state.channelStatus = status;
       layoutSync?.pause();
       window.dispatchEvent(new CustomEvent("lesson-workspace-sync-status", {
@@ -1982,7 +2038,7 @@ function watchViewerResize() {
   state.resizeObserver.observe(host);
 }
 
-export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video", audioContext = null, pianoDestination = null, pianoAudioViaMeeting = false }) {
+export async function initializeLessonStudioTools({ lessonId, roomData, initialLayout = "video", audioContext = null, pianoDestination = null, pianoAudioViaMeeting = false, audioMode = "mixed" }) {
   state.lessonId = lessonId;
   state.roomData = roomData;
   state.role = roomData?.role;
@@ -1995,7 +2051,9 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
   if (uploadPdfButton) uploadPdfButton.hidden = state.role !== "teacher";
   state.audioContext = audioContext;
   state.pianoDestination = pianoDestination;
-  state.pianoAudioViaMeeting = pianoAudioViaMeeting;
+  state.audioMode = audioMode === "separate" ? "separate" : "mixed";
+  state.audioModeCompatible = false;
+  state.pianoAudioViaMeeting = state.audioMode !== "separate" && pianoAudioViaMeeting;
   state.ownsAudioContext = !audioContext;
   const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw sessionError;
@@ -2059,6 +2117,10 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
       if (state.destroyed) return;
       state.midiObserver?.disconnect();
       state.midiInput?.destroy();
+      window.clearInterval(state.midiLatencyTimer);
+      state.midiLatencyTimer = 0;
+      state.pendingMidiPings.clear();
+      state.midiLatencySamples = [];
       state.destroyed = true;
       layoutSync?.destroy();
       state.listeners?.destroy();
