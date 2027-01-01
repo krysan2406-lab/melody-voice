@@ -36,7 +36,7 @@ test("student roster counts only real Fair Time sessions confirmed by both parti
 });
 
 test("finalized but unsettled sessions immediately contribute their verified shortfall",()=>{
- const pending={student_profile_id:"a",subject:"voice",state:"tracking",source:"online",planned_ms:1800000,actual_ms:810000,finalized_at:"2026-12-19T12:00:00Z",credit_ms:0,compensated_ms:0};
+ const pending={student_profile_id:"a",subject:"voice",package_id:"package-1",compensation_only:false,state:"tracking",source:"online",planned_ms:1800000,actual_ms:810000,finalized_at:"2026-12-19T12:00:00Z",credit_ms:0,compensated_ms:0};
  const stillLive={...pending,finalized_at:null};
  const settled={...pending,state:"settled",credit_ms:990000,compensated_ms:0};
  assert.equal(fairTimeOutstandingMs(pending),990000);
@@ -52,4 +52,17 @@ test("package-backed make-up debt is included in Fair Time owed balances",()=>{
  assert.equal(balances.get("a|voice"),1290000);
  assert.equal(fairTimeOutstandingMs(packageDebt),990000);
  assert.equal(fairTimeOutstandingMs({...packageDebt,compensated_ms:240000}),750000);
+});
+
+
+test("pending Fair Time debt follows the package-only five-minute settlement rule",()=>{
+ const base={student_profile_id:"a",subject:"voice",package_id:"package-1",compensation_only:false,state:"tracking",source:"online",planned_ms:1800000,finalized_at:"2027-01-01T12:00:00Z",credit_ms:0,compensated_ms:0};
+ const exactlyFiveMinutesEarly={...base,actual_ms:1500000};
+ const fiveMinutesAndOneSecondEarly={...base,actual_ms:1499000};
+ assert.equal(fairTimeOutstandingMs(exactlyFiveMinutesEarly),0);
+ assert.equal(fairTimeBalances([exactlyFiveMinutesEarly]).get("a|voice"),undefined);
+ assert.equal(fairTimeOutstandingMs(fiveMinutesAndOneSecondEarly),301000);
+ assert.equal(fairTimeBalances([fiveMinutesAndOneSecondEarly]).get("a|voice"),301000);
+ assert.equal(fairTimeOutstandingMs({...fiveMinutesAndOneSecondEarly,package_id:null}),0);
+ assert.equal(fairTimeOutstandingMs({...fiveMinutesAndOneSecondEarly,package_id:null,compensation_only:true}),0);
 });
