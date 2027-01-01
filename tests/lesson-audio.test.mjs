@@ -71,6 +71,8 @@ test("lesson room exposes independent controls for microphone, piano, and remote
   assert.match(html, /id="room-microphone-volume"/);
   assert.match(html, /id="room-piano-volume"/);
   assert.match(html, /id="room-remote-volume"/);
+  assert.match(html, /id="room-remote-piano-volume"/);
+  assert.match(room, /setRoomGain\(state\.remotePianoGain, value\)/);
   assert.match(room, /setRoomGain\(state\.microphoneGain, state\.microphoneEnabled \? value : 0\)/);
   assert.match(room, /setRoomGain\(state\.pianoMonitorGain, value\)/);
   assert.match(room, /applyRemoteAudioVolume\(\)/);
@@ -98,8 +100,8 @@ test("audio preferences are isolated by authenticated account and safely persist
     getItem: key => values.has(key) ? values.get(key) : null,
     setItem: (key, value) => values.set(key, value)
   };
-  const teacher = { microphone: 0.8, piano: 0.35, remote: 0.7 };
-  const student = { microphone: 0.55, piano: 0.9, remote: 0.4 };
+  const teacher = { microphone: 0.8, piano: 0.35, remote: 0.7, remotePiano: 0.6 };
+  const student = { microphone: 0.55, piano: 0.9, remote: 0.4, remotePiano: 0.85 };
   assert.equal(writeLessonAudioPreferences(storage, "teacher-user", teacher), true);
   assert.equal(writeLessonAudioPreferences(storage, "student-user", student), true);
   assert.deepEqual(readLessonAudioPreferences(storage, "teacher-user"), teacher);
@@ -138,6 +140,10 @@ test("separate-audio prototype keeps piano out of Jitsi and renders it locally f
   assert.match(room, /if \(state\.audioMode === "mixed"\)/);
   assert.match(room, /sourceType: state\.audioMode === "separate" \? "microphone" : "piano-mix"/);
   assert.match(room, /pianoDestination: state\.audioMode === "separate" \? state\.pianoMonitorGain : state\.pianoOutput/);
+  assert.match(room, /remotePianoDestination: state\.remotePianoGain/);
+  assert.match(studio, /remotePianoInstrument: null/);
+  assert.match(studio, /SampleLoader\(state\.audioContext\)/);
+  assert.match(studio, /destination: state\.remotePianoDestination \|\| state\.audioContext\.destination/);
   assert.match(studio, /state\.remotePianoAudioViaMeeting = counterpart/);
   assert.match(studio, /counterpart\.audioMode !== "separate"/);
   assert.match(studio, /state\.remotePianoAudioViaMeeting === true/);
@@ -153,10 +159,13 @@ test("separate-audio prototype keeps piano out of Jitsi and renders it locally f
 test("audio source labels distinguish teacher voice and piano in separate mode", () => {
   const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../classroom/lesson.html", import.meta.url), "utf8");
-  assert.match(room, /const separate = state\.audioMode === "separate"/);
+  assert.match(room, /remotePianoIsSeparate = state\.remotePianoAudioViaMeeting === false/);
+  assert.match(room, /pianoLabel\.textContent = copy\.ownPiano/);
   assert.match(room, /role === "student" \? copy\.teacherVoice : copy\.studentVoice/);
-  assert.match(room, /Lyd fra den andre deltakeren/);
+  assert.match(room, /remotePianoControl\.hidden = !remotePianoIsSeparate/);
   assert.match(html, /id="room-piano-volume-description"/);
+  assert.match(html, /id="prejoin-audio-mode"/);
+  assert.match(html, /Professional Audio Mode/);
 });
 
 
@@ -177,4 +186,36 @@ test("room volume labels follow remote sender mode, not local audio mode", () =>
   assert.match(room, /remotePianoIsSeparate = state\.remotePianoAudioViaMeeting === false/);
   assert.match(room, /role === "student" \? copy\.teacherPiano : copy\.studentPiano/);
   assert.match(room, /role === "student" \? copy\.teacherVoice : copy\.studentVoice/);
+});
+
+
+test("Professional Audio keeps local and remote piano levels on independent Web Audio destinations", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  const studio = readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js", import.meta.url), "utf8");
+  assert.match(room, /const remotePianoGain = context\.createGain\(\)/);
+  assert.match(room, /remotePianoGain\.connect\(context\.destination\)/);
+  assert.match(room, /setRoomGain\(state\.pianoMonitorGain, value\)/);
+  assert.match(room, /setRoomGain\(state\.remotePianoGain, value\)/);
+  assert.match(studio, /function pianoInstrumentForSource\(sourceUserId\)/);
+  assert.match(studio, /sourceUserId === state\.userId/);
+  assert.match(studio, /state\.remotePianoInstrument = SplendidGrandPiano/);
+  assert.match(studio, /state\.pianoInstrument = SplendidGrandPiano/);
+});
+
+test("Professional Audio selector describes microphone-captured acoustic piano limitation", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  const html = readFileSync(new URL("../classroom/lesson.html", import.meta.url), "utf8");
+  assert.match(html, /id="prejoin-audio-mode-hint"/);
+  assert.match(room, /Acoustic piano captured by the microphone remains part of the microphone channel/);
+  assert.match(room, /Акустичний звук піаніно, захоплений мікрофоном/);
+});
+
+test("Professional Audio diagnostics use the active Jitsi peer connection stats and actual microphone settings", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  assert.match(room, /getActivePeerConnection\?\.\(\)/);
+  assert.match(room, /peerConnection\.getStats/);
+  assert.match(room, /microphoneTrack\?\.getSettings\?\.\(\)/);
+  assert.match(room, /packetsLost/);
+  assert.match(room, /currentRoundTripTime/);
+  assert.match(room, /MIDI rundturstid|MIDI round-trip/);
 });
