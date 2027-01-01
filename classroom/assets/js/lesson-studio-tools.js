@@ -1558,7 +1558,6 @@ async function initializePianoAudio() {
     if (state.destroyed) {
       state.pianoInstrument?.dispose?.();
       state.remotePianoInstrument?.dispose?.();
-      state.remotePianoInstrument?.dispose?.();
       return false;
     }
     state.audioEnabled = true;
@@ -2197,6 +2196,7 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
       clearStoredMaterialPreview();
       window.clearTimeout(state.materialRefreshTimer);
       state.pianoInstrument?.dispose?.();
+      state.remotePianoInstrument?.dispose?.();
       if (state.ownsAudioContext) state.audioContext?.close?.().catch(() => {});
       state.audioContext = null;
       state.pianoDestination = null;
