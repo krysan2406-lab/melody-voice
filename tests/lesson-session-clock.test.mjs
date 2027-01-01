@@ -34,8 +34,8 @@ test("production room starts timer on confirmed conference join and shows role-s
   const js=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
   const html=readFileSync(new URL("../classroom/lesson.html",import.meta.url),"utf8");
   assert.match(js,/events\.CONFERENCE_JOINED[\s\S]*?sessionClock\.start\(\)/);
-  assert.match(js,/async function leaveMeeting\(\)[\s\S]*?const elapsed=sessionClock\.stop\(\)/);
-  assert.match(js,/if\(!state\.disposed&&elapsed!==null\)\{showLessonEnded\(elapsed\);startFairTimeFinalization\(\);\}/);
+  assert.match(js,/async function leaveMeeting\(\{endMessage=null,completionFlow=false\}=\{\}\)[\s\S]*?const elapsed=sessionClock\.stop\(\)/);
+  assert.match(js,/if\(!state\.disposed&&elapsed!==null\)\{[\s\S]*?showLessonEnded\(elapsed,endMessage\);[\s\S]*?if\(!completionFlow\)startFairTimeFinalization\(\)/);
   assert.match(js,/getRoleDashboardPath\(state\.roomData\?\.role\)/);
   assert.match(html,/id="room-session-timer" role="timer"[^>]*hidden/);
   assert.match(html,/id="lesson-ended" hidden/);

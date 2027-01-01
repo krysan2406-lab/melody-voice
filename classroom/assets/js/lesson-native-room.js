@@ -53,6 +53,8 @@ const state = {
   hasJoinedRoom: false,
   lessonCompleted: false,
   completingLesson: false,
+  remoteParticipantPresent: false,
+  remoteUserLeftTimer: 0,
   connected: false,
   teacherPresent: false,
   joining: false,
@@ -285,6 +287,12 @@ function removeLessonStatusChannel() {
   const channel = state.lessonStatusChannel;
   state.lessonStatusChannel = null;
   void supabase.removeChannel(channel);
+}
+
+function clearRemoteParticipantGraceTimer() {
+  if (!state.remoteUserLeftTimer) return;
+  window.clearTimeout(state.remoteUserLeftTimer);
+  state.remoteUserLeftTimer = 0;
 }
 
 function watchLessonCompletion() {
@@ -1225,6 +1233,8 @@ function registerConferenceEvents(conference) {
     if(!state.disposed&&!state.leaving&&state.conference===conference&&sessionClock.hasStarted)void leaveMeeting();
   });
   conference.on(events.USER_JOINED, (id) => {
+    state.remoteParticipantPresent = true;
+    clearRemoteParticipantGraceTimer();
     createVideoTile(id, false, participantName(id));
     setStatus("En deltaker ble med i undervisningsrommet.");
   });
@@ -1232,6 +1242,19 @@ function registerConferenceEvents(conference) {
     const tile = state.tiles.get(String(id));
     tile?.tile.remove();
     state.tiles.delete(String(id));
+
+    // A lesson room has one teacher and one student. When the teacher leaves,
+    // the student closes their own Fair Time presence so the server can
+    // finalize the shared interval before the teacher records completion.
+    if (state.roomData?.role !== "student" || !state.connected || state.leaving) return;
+    state.remoteParticipantPresent = false;
+    clearRemoteParticipantGraceTimer();
+    setStatus("Læreren er frakoblet. Venter på at forbindelsen skal gjenopprettes.");
+    state.remoteUserLeftTimer = window.setTimeout(() => {
+      state.remoteUserLeftTimer = 0;
+      if (state.disposed || state.leaving || !state.connected || state.remoteParticipantPresent) return;
+      void leaveMeeting({ endMessage: "Læreren har forlatt undervisningsrommet." });
+    }, 10000);
   });
 }
 
@@ -1386,6 +1409,7 @@ function showLessonEnded(elapsed,endMessage=null) {
 async function leaveMeeting({endMessage=null,completionFlow=false}={}) {
   if(state.leaving||state.disposed)return;
   state.leaving=true;
+  clearRemoteParticipantGraceTimer();
   document.dispatchEvent(new Event("melody:room-guide-close"));
   const elapsed=sessionClock.stop();
   fairTimeDisplayClock.stop();
@@ -1415,7 +1439,7 @@ async function leaveMeeting({endMessage=null,completionFlow=false}={}) {
     $("meeting-grid").hidden = true;
     if(!state.disposed&&elapsed!==null){
       showLessonEnded(elapsed,endMessage);
-      startFairTimeFinalization({maxWait:completionFlow?45000:300000});
+      if(!completionFlow)startFairTimeFinalization();
     }else if(!state.disposed&&endMessage){
       showLessonEnded(0,endMessage);
     }else if(!state.disposed){
@@ -1627,6 +1651,7 @@ window.addEventListener("pagehide", () => {
   sessionClock.stop();
   void state.fairTime?.stop();
   state.fairTimeFinalizer?.stop();
+  clearRemoteParticipantGraceTimer();
   removeLessonStatusChannel();
   unbindWorkspaceLayoutMenu();
   unbindRoomDeviceMenu();

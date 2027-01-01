@@ -96,3 +96,13 @@ test("teacher can finish a lesson from the room using the existing completion an
   assert.doesNotMatch(native,/\.from\("lessons"\)\s*\.update\(\s*\{\s*status:\s*["']completed/);
   assert.doesNotMatch(native,/from\("lesson_package_ledger"\)/);
 });
+
+
+test("student closes Fair Time presence after the teacher leaves, while allowing a short reconnect grace period",()=>{
+  const native=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
+  assert.match(native,/conference\.on\(events\.USER_LEFT,[\s\S]*?state\.roomData\?\.role !== "student"/);
+  assert.match(native,/state\.remoteUserLeftTimer = window\.setTimeout\([\s\S]*?10000\)/);
+  assert.match(native,/leaveMeeting\(\{ endMessage: "Læreren har forlatt undervisningsrommet\." \}\)/);
+  assert.match(native,/function clearRemoteParticipantGraceTimer\(\)/);
+  assert.match(native,/state\.fairTime\?\.stop\(\)/);
+});
