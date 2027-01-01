@@ -72,10 +72,23 @@ function updateRoomAudioModeLabels() {
     ownPiano: "Mitt piano", teacherPiano: "Lærerens piano", teacherVoice: "Lærerens stemme", studentVoice: "Elevens stemme"
   };
   const role = state.roomData?.role;
+  const separate = state.audioMode === "separate";
   const pianoLabel = $("room-piano-volume-label");
   const voiceLabel = $("room-remote-volume-label");
-  if (pianoLabel) pianoLabel.textContent = role === "student" && state.audioMode === "separate" ? copy.teacherPiano : copy.ownPiano;
-  if (voiceLabel) voiceLabel.textContent = role === "student" ? copy.teacherVoice : copy.studentVoice;
+  const pianoDescription = $("room-piano-volume-description");
+  if (pianoLabel) pianoLabel.textContent = separate && role === "student" ? copy.teacherPiano : copy.ownPiano;
+  if (voiceLabel) {
+    voiceLabel.textContent = separate
+      ? (role === "student" ? copy.teacherVoice : copy.studentVoice)
+      : "Lyd fra den andre deltakeren";
+  }
+  const descriptions = {
+    no: "Juster pianovolumet.",
+    uk: "Налаштуйте гучність піаніно.",
+    ru: "Настройте громкость пианино.",
+    en: "Adjust piano playback volume."
+  };
+  if (pianoDescription) pianoDescription.textContent = descriptions[language] || descriptions.no;
 }
 
 function updateMidiLatencyDisplay(detail = null) {
