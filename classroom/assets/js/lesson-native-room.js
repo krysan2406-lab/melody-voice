@@ -69,10 +69,10 @@ document.addEventListener("visibilitychange",()=>{if(sessionClock.running)sessio
 function updateRoomAudioModeLabels() {
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
-    no: { ownPiano: "Mitt piano", studentPiano: "Elevens piano", teacherPiano: "Lærerens piano", teacherVoice: "Lærerens stemme", studentVoice: "Elevens stemme", otherAudio: "Lyd fra den andre deltakeren", ownDescription: "Juster hvor høyt du hører ditt eget piano.", remoteDescription: "Juster volumet på den andre deltakerens separate piano." },
-    uk: { ownPiano: "Моє піаніно", studentPiano: "Піаніно учня", teacherPiano: "Піаніно викладача", teacherVoice: "Голос викладача", studentVoice: "Голос учня", otherAudio: "Аудіо іншого учасника", ownDescription: "Налаштуйте гучність власного піаніно.", remoteDescription: "Налаштуйте гучність окремого піаніно іншого учасника." },
-    ru: { ownPiano: "Моё пианино", studentPiano: "Пианино ученика", teacherPiano: "Пианино преподавателя", teacherVoice: "Голос преподавателя", studentVoice: "Голос ученика", otherAudio: "Аудио другого участника", ownDescription: "Настройте громкость собственного пианино.", remoteDescription: "Настройте громкость отдельного пианино другого участника." },
-    en: { ownPiano: "My piano", studentPiano: "Student's piano", teacherPiano: "Teacher's piano", teacherVoice: "Teacher's voice", studentVoice: "Student's voice", otherAudio: "Other participant's audio", ownDescription: "Adjust how loudly you hear your own piano.", remoteDescription: "Adjust the other participant's separate piano volume." }
+    no: { ownPiano: "Mitt piano", studentPiano: "Elevens piano", teacherPiano: "Lærerens piano", teacherVoice: "Lærerens stemme", studentVoice: "Elevens stemme", otherAudio: "Lyd fra den andre deltakeren", ownDescription: "Juster hvor høyt du hører ditt eget piano.", remoteDescription: "Juster volumet på den andre deltakerens separate piano.", remotePianoDescription: "Juster volumet på det separate pianoet du mottar.", remotePianoDescription: "Juster volumet på det separate pianoet du mottar." },
+    uk: { ownPiano: "Моє піаніно", studentPiano: "Піаніно учня", teacherPiano: "Піаніно викладача", teacherVoice: "Голос викладача", studentVoice: "Голос учня", otherAudio: "Аудіо іншого учасника", ownDescription: "Налаштуйте гучність власного піаніно.", remoteDescription: "Налаштуйте гучність окремого піаніно іншого учасника.", remotePianoDescription: "Налаштуйте гучність окремого піаніно, яке ви отримуєте." },
+    ru: { ownPiano: "Моё пианино", studentPiano: "Пианино ученика", teacherPiano: "Пианино преподавателя", teacherVoice: "Голос преподавателя", studentVoice: "Голос ученика", otherAudio: "Аудио другого участника", ownDescription: "Настройте громкость собственного пианино.", remoteDescription: "Настройте громкость отдельного пианино другого участника.", remotePianoDescription: "Настройте громкость отдельного получаемого пианино." },
+    en: { ownPiano: "My piano", studentPiano: "Student's piano", teacherPiano: "Teacher's piano", teacherVoice: "Teacher's voice", studentVoice: "Student's voice", otherAudio: "Other participant's audio", ownDescription: "Adjust how loudly you hear your own piano.", remoteDescription: "Adjust the other participant's separate piano volume.", remotePianoDescription: "Adjust the separate piano audio you receive." }
   }[language] || {
     ownPiano: "Mitt piano", studentPiano: "Elevens piano", teacherPiano: "Lærerens piano", teacherVoice: "Lærerens stemme", studentVoice: "Elevens stemme", otherAudio: "Lyd fra den andre deltakeren", ownDescription: "Juster hvor høyt du hører ditt eget piano.", remoteDescription: "Juster volumet på den andre deltakerens separate piano."
   };
@@ -84,12 +84,14 @@ function updateRoomAudioModeLabels() {
   const remotePianoControl = $("room-remote-piano-volume")?.closest(".room-volume-control");
   const remotePianoLabel = $("room-remote-piano-volume-label");
   const remoteAudioDescription = $("room-remote-volume-description");
+  const remotePianoDescription = $("room-remote-piano-volume-description");
   if (pianoLabel) pianoLabel.textContent = copy.ownPiano;
   if (pianoDescription) pianoDescription.textContent = copy.ownDescription;
   if (remotePianoLabel) {
     remotePianoLabel.textContent = role === "student" ? copy.teacherPiano : copy.studentPiano;
   }
   if (remotePianoControl) remotePianoControl.hidden = !remotePianoIsSeparate;
+  if (remotePianoDescription) remotePianoDescription.textContent = copy.remotePianoDescription;
   if (voiceLabel) {
     voiceLabel.textContent = remotePianoIsSeparate
       ? (role === "student" ? copy.teacherVoice : copy.studentVoice)
@@ -115,12 +117,19 @@ function updateAudioProfileLabels() {
   const label = $("prejoin-audio-mode-label");
   const select = $("prejoin-audio-mode");
   const hint = $("prejoin-audio-mode-hint");
+  const diagnosticsTitle = $("room-audio-diagnostics-title");
   const standard = select?.querySelector('option[value="mixed"]');
   const professional = select?.querySelector('option[value="separate"]');
   if (label) label.textContent = copy.label;
   if (standard) standard.textContent = copy.standard;
   if (professional) professional.textContent = copy.professional;
   if (hint) hint.textContent = copy.hint;
+  if (diagnosticsTitle) diagnosticsTitle.textContent = ({
+    no: "Lydanalyse",
+    uk: "Діагностика аудіо",
+    ru: "Диагностика аудио",
+    en: "Professional Audio diagnostics"
+  })[language] || "Lydanalyse";
 }
 
 function bindAudioProfileSelector() {
@@ -138,10 +147,19 @@ async function updateProfessionalAudioDiagnostics() {
   const output = $("room-audio-diagnostics-status");
   if (!output || state.audioMode !== "separate" || !state.connected || !state.conference || state.audioStatsInFlight) return;
   state.audioStatsInFlight = true;
+  const language = (document.documentElement.lang || "no").split("-")[0];
+  const copy = {
+    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Statistikk for innkommende lyd er ikke tilgjengelig", packetLoss: "pakketap inn", jitter: "jitter", rtt: "ICE RTT", mic: "Mikrofonopptak" },
+    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", rtt: "ICE RTT", mic: "Захоплення мікрофона" },
+    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", rtt: "ICE RTT", mic: "Захват микрофона" },
+    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "incoming packet loss", jitter: "jitter", rtt: "ICE RTT", mic: "Microphone capture" }
+  }[language] || {
+    unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Statistikk for innkommende lyd er ikke tilgjengelig", packetLoss: "pakketap inn", jitter: "jitter", rtt: "ICE RTT", mic: "Mikrofonopptak"
+  };
   try {
     const peerConnection = state.conference.getActivePeerConnection?.();
     if (!peerConnection || typeof peerConnection.getStats !== "function") {
-      output.textContent = "WebRTC audio statistics are not exposed by this JaaS session.";
+      output.textContent = copy.unavailable;
       return;
     }
     const report = await peerConnection.getStats();
@@ -152,9 +170,7 @@ async function updateProfessionalAudioDiagnostics() {
     const totalReceived = inboundAudio.reduce((sum, item) => sum + (Number(item.packetsReceived) || 0), 0);
     const totalLost = inboundAudio.reduce((sum, item) => sum + Math.max(0, Number(item.packetsLost) || 0), 0);
     const jitterValues = inboundAudio.map(item => Number(item.jitter)).filter(Number.isFinite);
-    const jitterMs = jitterValues.length
-      ? Math.max(...jitterValues) * 1000
-      : null;
+    const jitterMs = jitterValues.length ? Math.max(...jitterValues) * 1000 : null;
     const selectedPair = rows.find(item =>
       item?.type === "candidate-pair" && item.state === "succeeded" &&
       (item.selected === true || item.nominated === true)
@@ -177,14 +193,19 @@ async function updateProfessionalAudioDiagnostics() {
     if (typeof settings.autoGainControl === "boolean") micParts.push(`AGC ${settings.autoGainControl ? "on" : "off"}`);
 
     const parts = [];
-    if (packetLossPct !== null) parts.push(`Incoming audio packet loss ${packetLossPct.toFixed(2)}%`);
-    else parts.push("Incoming audio packet statistics unavailable");
-    if (jitterMs !== null) parts.push(`jitter ${jitterMs.toFixed(1)} ms`);
-    if (rttMs !== null) parts.push(`ICE RTT ${Math.round(rttMs)} ms`);
-    if (micParts.length) parts.push(`Microphone capture: ${micParts.join(" · ")}`);
+    if (packetLossPct !== null) parts.push(`${copy.packetLoss} ${packetLossPct.toFixed(2)}%`);
+    else parts.push(copy.packetsUnavailable);
+    if (jitterMs !== null) parts.push(`${copy.jitter} ${jitterMs.toFixed(1)} ms`);
+    if (rttMs !== null) parts.push(`${copy.rtt} ${Math.round(rttMs)} ms`);
+    if (micParts.length) parts.push(`${copy.mic}: ${micParts.join(" · ")}`);
     output.textContent = parts.join(" | ");
   } catch (error) {
-    output.textContent = "WebRTC audio diagnostics are temporarily unavailable.";
+    output.textContent = ({
+      no: "Kunne ikke hente WebRTC-lydstatistikk akkurat nå.",
+      uk: "Не вдалося отримати статистику аудіо WebRTC.",
+      ru: "Не удалось получить статистику аудио WebRTC.",
+      en: "WebRTC audio diagnostics are temporarily unavailable."
+    })[language] || "Kunne ikke hente WebRTC-lydstatistikk akkurat nå.";
     console.warn("Professional Audio diagnostics failed", { message: error?.message || "Unknown error" });
   } finally {
     state.audioStatsInFlight = false;
