@@ -17,8 +17,11 @@ insert into public.lesson_packages(studio_id,student_profile_id,subject,duration
 insert into public.lessons(studio_id,student_profile_id,teacher_user_id,created_by,subject,duration_minutes,starts_at) values(current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,auth.uid(),auth.uid(),'voice',30,now()+interval '30 days');
 insert into public.classroom_materials(studio_id,uploaded_by,uploader_role,title,resource_type,external_url,is_published,share_with_all) values(current_setting('test.archive.studio')::uuid,auth.uid(),'teacher','Archive material','link','https://example.invalid/archive',true,true);
 set local role authenticated;
-do $$
-declare p uuid:=current_setting('test.archive.profile')::uuid; r jsonb;
+do $
+declare
+  p uuid:=current_setting('test.archive.profile')::uuid;
+  r jsonb;
+  original_name text;
 begin
   r:=public.manage_student_archive(p,'inspect');
   if (r->>'scheduled')::int<>1 or (r->>'future')::int<>1 or (r->>'unused_paid')::int<>4 then raise exception 'preview incorrect'; end if;
@@ -34,7 +37,27 @@ begin
       and email=current_setting('test.archive.student')||'@example.invalid') then
     raise exception 'student changed staff-managed personal data';
   end if;
+
+  select display_name into original_name from public.profiles where user_id=auth.uid();
+  begin
+    update public.profiles set display_name='Unauthorized student name',
+      avatar_path=current_setting('test.archive.teacher')||'/forged.jpg'
+      where user_id=auth.uid();
+    raise exception 'student changed shared profile identity fields';
+  exception when insufficient_privilege then
+    null;
+  end;
+  if not exists(select 1 from public.profiles where user_id=auth.uid()
+      and display_name is not distinct from original_name and avatar_path is null) then
+    raise exception 'student profile identity fields changed despite trigger';
+  end if;
+
   perform set_config('request.jwt.claim.sub',current_setting('test.archive.teacher'),true);
+  update public.profiles set display_name='Archive teacher profile saved' where user_id=auth.uid();
+  if not exists(select 1 from public.profiles where user_id=auth.uid()
+      and display_name='Archive teacher profile saved') then
+    raise exception 'teacher profile update was blocked';
+  end if;
 
   begin perform public.manage_student_archive(p,'archive',true); raise exception 'future not blocked'; exception when check_violation then if sqlerrm<>'ARCHIVE_SCHEDULED_LESSONS' then raise; end if; end;
 end $$;
