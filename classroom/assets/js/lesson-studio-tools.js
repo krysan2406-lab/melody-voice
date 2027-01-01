@@ -522,6 +522,9 @@ function reconcileWorkspacePresence() {
   state.remotePianoAudioViaMeeting = counterpart
     ? counterpart.audioMode !== "separate"
     : null;
+  window.dispatchEvent(new CustomEvent("lesson-remote-audio-mode", {
+    detail: { pianoViaMeeting: state.remotePianoAudioViaMeeting }
+  }));
   if (counterpart && previousRemotePianoAudioViaMeeting !== state.remotePianoAudioViaMeeting &&
       state.remotePianoAudioViaMeeting === false) {
     void requestPianoState();
