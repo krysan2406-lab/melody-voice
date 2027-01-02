@@ -6048,6 +6048,27 @@
     "Headphones (lowest latency)": "Headphones (lowest latency)"
   });
 
+  Object.assign(dictionaries.no, {
+    "Ingen ledige starttider igjen i dag.": "Ingen ledige starttider igjen i dag.",
+    "Ingen ledige tider": "Ingen ledige tider",
+    "Velg en fremtidig starttid for timen.": "Velg en fremtidig starttid for timen."
+  });
+  Object.assign(dictionaries.uk, {
+    "Ingen ledige starttider igjen i dag.": "На сьогодні більше немає доступного часу для початку уроку.",
+    "Ingen ledige tider": "Немає доступного часу",
+    "Velg en fremtidig starttid for timen.": "Виберіть майбутній час початку уроку."
+  });
+  Object.assign(dictionaries.ru, {
+    "Ingen ledige starttider igjen i dag.": "На сегодня больше нет доступного времени для начала урока.",
+    "Ingen ledige tider": "Нет доступного времени",
+    "Velg en fremtidig starttid for timen.": "Выберите будущее время начала урока."
+  });
+  Object.assign(dictionaries.en, {
+    "Ingen ledige starttider igjen i dag.": "No more start times are available today.",
+    "Ingen ledige tider": "No available times",
+    "Velg en fremtidig starttid for timen.": "Choose a future lesson start time."
+  });
+
   function markMobileArrows(root) {
     const mark = el => {
       if (!el.matches('span,b') || el.children.length) return;
