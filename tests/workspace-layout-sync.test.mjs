@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createWorkspaceLayoutSync } from "../classroom/assets/js/core/workspace-layout-sync.js";
+import { validateWorkspacePayload, validWorkspacePresence } from "../classroom/assets/js/core/workspace-realtime.js";
+import { WORKSPACE_LAYOUT_IDS } from "../classroom/assets/js/core/workspace-layout.js";
 
 function harness(){
   let now=1000, id=0;
@@ -41,7 +43,7 @@ function harness(){
 test("every teacher preset and toolbar mode reaches the student; >5 rapid switches do not use Presence",async()=>{
   const h=harness(),t=h.peer("teacher",1000),s=h.peer("student");
   h.connect(t,s);t.sync.resume();s.sync.resume();await h.advance(300);
-  const sequence=["piano","notes","materials","notes","piano","video","notes-piano","video-notes","video-piano","materials","piano","video"];
+  const sequence=["piano","notes","materials","notes","piano","video","notes-piano","video-notes","video-piano","video-resource","materials","piano","video"];
   for(const layout of sequence){
     assert.equal(t.sync.select(layout),true);
     await h.advance(150);
@@ -94,4 +96,21 @@ test("production wiring publishes presence only on subscription and does not loc
   assert.match(tools,/event: "workspace-state-request"/);
   assert.match(tools,/broadcastLayout\(layout\) \{\s*return layoutSync\?\.select\(layout\);/);
   assert.doesNotMatch(tools,/Oppsettet ble endret lokalt, men kunne ikke synkroniseres/);
+});
+
+test("workspace layout validator accepts every canonical layout, including video-resource",()=>{
+  const localId="11111111-1111-4111-8111-111111111111";
+  const remoteId="22222222-2222-4222-8222-222222222222";
+  const timestamp=Date.now();
+  for(const layout of WORKSPACE_LAYOUT_IDS){
+    const payload={userId:remoteId,role:"teacher",layout,layoutUpdatedAt:timestamp};
+    assert.equal(validateWorkspacePayload("workspace-layout",payload,{localId,remoteId,remoteRole:"teacher"}),true,layout+" broadcast");
+    assert.equal(validWorkspacePresence({
+      userId:remoteId,role:"teacher",audioMode:"mixed",mode:null,modeUpdatedAt:0,
+      layout,layoutUpdatedAt:timestamp
+    },localId,remoteId,"teacher"),true,layout+" presence");
+  }
+  assert.equal(validateWorkspacePayload("workspace-layout",{
+    userId:remoteId,role:"teacher",layout:"unsupported-layout",layoutUpdatedAt:timestamp
+  },{localId,remoteId,remoteRole:"teacher"}),false);
 });
