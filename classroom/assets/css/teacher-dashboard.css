@@ -559,6 +559,10 @@ body.modal-open{overflow:hidden}
 .teacher-calendar-selected-lessons{display:grid;gap:6px}
 .teacher-calendar-lesson{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 11px;border:1px solid #eee5d8;border-radius:4px;background:#faf7f1;transition:background .18s,border-color .18s}
 .teacher-calendar-lesson:hover{border-color:#cdb897;background:#f3eadc}
+.teacher-calendar-lesson-main{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;color:inherit;text-decoration:none}
+.teacher-calendar-lesson-main:focus-visible,.teacher-calendar-join:focus-visible{outline:2px solid #b89a72;outline-offset:2px}
+.teacher-calendar-join{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;padding:6px 9px;border:1px solid #d9c7a8;border-radius:4px;background:#f2eadf;color:#765f3d;font-size:9px;font-weight:700;white-space:nowrap;text-decoration:none;transition:background .18s,border-color .18s,color .18s}
+.teacher-calendar-join:hover{border-color:#b89a72;background:#e9dcc8;color:#5f4b31}
 .teacher-calendar-lesson time{width:42px;flex:0 0 42px;color:#897454;font-size:10px;font-weight:700}
 .teacher-calendar-lesson-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#ae8d62}
 .teacher-calendar-lesson-dot.is-piano{background:#9a91b7}
@@ -579,6 +583,8 @@ body.modal-open{overflow:hidden}
  .teacher-calendar-weekdays{gap:2px}
  .teacher-calendar-days{gap:3px}
  .teacher-calendar-lesson{gap:7px;padding:8px}
+ .teacher-calendar-lesson-main{gap:7px}
+ .teacher-calendar-join{padding:5px 7px;font-size:8px}
  .teacher-calendar-lesson-duration{font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){
@@ -1357,6 +1363,8 @@ body.modal-open{overflow:hidden}
 :root[data-theme="dark"] .teacher-calendar-lesson-duration{
   color:#c2a078;
 }
+:root[data-theme="dark"] .teacher-calendar-join{border-color:rgba(197,167,125,.42);background:linear-gradient(110deg,rgba(184,154,114,.16),rgba(184,154,114,.09));color:#d7bd98;box-shadow:inset 0 1px 0 rgba(255,245,225,.035)}
+:root[data-theme="dark"] .teacher-calendar-join:hover{border-color:#b89a72;background:linear-gradient(110deg,rgba(184,154,114,.25),rgba(184,154,114,.16));color:#f1e7d9}
 
 
 /* Dark theme: replace the pale subscription action with a restrained bronze surface. */
