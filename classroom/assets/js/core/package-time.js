@@ -28,3 +28,14 @@ export function calculatePackageTimeBalances(packages = [], ledger = [], lessons
   }
   return { balances, reservations, available };
 }
+
+/**
+ * Suggest a safe lesson duration from the package's currently unreserved balance.
+ * Durations are rounded down to five-minute increments and never exceed the package's nominal lesson length.
+ */
+export function suggestPackageLessonDuration(availableMs, packageDuration, studentDuration = 45) {
+  const availableMinutes = Math.floor(Math.max(0, Number(availableMs) || 0) / 300000) * 5;
+  const nominalMinutes = Number(packageDuration) || Number(studentDuration) || 45;
+  if (availableMinutes <= 0) return null;
+  return Math.min(availableMinutes, nominalMinutes);
+}
