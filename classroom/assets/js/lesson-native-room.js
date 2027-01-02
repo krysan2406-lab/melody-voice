@@ -343,9 +343,9 @@ async function updateProfessionalAudioDiagnostics() {
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
     no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", receiver: "mottaker" },
-    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", jitterBuffer: "фактичний буфер", target: "ціль", minimum: "мінімум", rtt: "ICE RTT", mic: "мікрофон", capture: "затримка захоплення", graph: "аудіограф", receiver: "приймач" },
-    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", jitterBuffer: "фактический буфер", target: "цель", minimum: "минимум", rtt: "ICE RTT", mic: "микрофон", capture: "задержка захвата", graph: "аудиограф", receiver: "приёмник" },
-    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "packet loss", jitter: "jitter", jitterBuffer: "actual buffer", target: "target", minimum: "minimum", rtt: "ICE RTT", mic: "microphone", capture: "capture latency", graph: "audio graph", receiver: "receiver" }
+    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", jitterBuffer: "фактичний буфер", target: "ціль", minimum: "мінімум", rtt: "ICE RTT", mic: "мікрофон", capture: "затримка захоплення", receiver: "приймач" },
+    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", jitterBuffer: "фактический буфер", target: "цель", minimum: "минимум", rtt: "ICE RTT", mic: "микрофон", capture: "задержка захвата", receiver: "приёмник" },
+    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "packet loss", jitter: "jitter", jitterBuffer: "actual buffer", target: "target", minimum: "minimum", rtt: "ICE RTT", mic: "microphone", capture: "capture latency", receiver: "receiver" }
   }[language] || {
     unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", graph: "lydgraf", receiver: "mottaker"
   };
@@ -1203,6 +1203,17 @@ function applyRemoteAudioLatencyTarget(track, attempt = 0) {
   // Allow the active P2P/JVB receiver to appear after the remote track event.
   if (attempt < 8) {
     window.setTimeout(() => applyRemoteAudioLatencyTarget(track, attempt + 1), 125 * (attempt + 1));
+  } else {
+    const details = {
+      applied: false,
+      requestedMs: LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,
+      receivers: [],
+      route: state.conference.isP2PActive?.() ? "p2p" : "jvb",
+      reason: "audio receiver not found",
+      updatedAt: Date.now()
+    };
+    state.remoteAudioLatencyDetails.set(track.getId(), details);
+    console.warn("Melody Voice could not find the active inbound audio receiver for playout tuning", details);
   }
   return false;
 }
