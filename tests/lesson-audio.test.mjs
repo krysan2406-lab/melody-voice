@@ -39,7 +39,8 @@ test("lesson microphone capture preserves the selected device and applies the ri
   assert.equal(defaultDevice.audio.echoCancellation, "remote-only");
 
   assert.equal(createLessonMicrophoneConstraints("", "mixed", true).audio.echoCancellation, "all");
-  assert.equal(createLessonMicrophoneConstraints("", "separate", false).audio.echoCancellation, "all");
+  assert.equal(createLessonMicrophoneConstraints("", "separate", false).audio.echoCancellation, "remote-only");
+  assert.equal(createLessonMicrophoneConstraints("", "separate", true).audio.echoCancellation, "remote-only");
 
   const lowLatency = createLessonMicrophoneConstraints("", "mixed", false, { latency: true });
   assert.deepEqual(lowLatency.audio.latency, { ideal: 0.01 });
