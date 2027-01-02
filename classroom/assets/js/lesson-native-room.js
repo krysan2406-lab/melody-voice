@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270102
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency3";
+import { LESSON_AUDIO_MIX, LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, collectLessonAudioRuntimeDiagnostics, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency4";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 // The optional URL value preselects the profile; users can still choose before joining.
@@ -373,6 +373,14 @@ async function updateProfessionalAudioDiagnostics() {
     }
     const report = await peerConnection.getStats();
     const rows = report && typeof report.values === "function" ? [...report.values()] : [];
+    const activeAudioReceiver = peerConnection.getReceivers?.()
+      .find(receiver => receiver?.track?.kind === "audio") || null;
+    const runtimeDiagnostics = collectLessonAudioRuntimeDiagnostics({
+      navigatorLike: navigator,
+      audioContext: state.audioContext,
+      microphoneTrack: state.microphoneStream?.getAudioTracks?.()[0] || null,
+      receiver: activeAudioReceiver
+    });
     const inboundAudio = rows.filter(item =>
       item?.type === "inbound-rtp" && (item.kind === "audio" || item.mediaType === "audio")
     );
@@ -427,17 +435,25 @@ async function updateProfessionalAudioDiagnostics() {
       : null;
 
     const receiverDetails = [...state.remoteAudioLatencyDetails.values()].at(-1) || null;
-    const microphoneTrack = state.microphoneStream?.getAudioTracks?.()[0];
-    const settings = microphoneTrack?.getSettings?.() || {};
+    const settings = state.microphoneStream?.getAudioTracks?.()[0]?.getSettings?.() || {};
+    const mic = runtimeDiagnostics.microphone;
+    const audioGraph = runtimeDiagnostics.audioContext;
     const micParts = [];
-    if (Number.isFinite(settings.sampleRate)) micParts.push(`${settings.sampleRate} Hz`);
-    if (Number.isFinite(settings.latency)) micParts.push(`${copy.capture} ${Math.round(settings.latency * 1000)} ms`);
-    if (typeof settings.echoCancellation === "boolean" || typeof settings.echoCancellation === "string") {
-      micParts.push(`EC ${String(settings.echoCancellation)}`);
-    }
-    if (typeof settings.noiseSuppression === "boolean") micParts.push(`NS ${settings.noiseSuppression ? "on" : "off"}`);
-    if (typeof settings.autoGainControl === "boolean") micParts.push(`AGC ${settings.autoGainControl ? "on" : "off"}`);
-    const parts = [];
+    if (mic.sampleRate !== null) micParts.push(`${mic.sampleRate} Hz`);
+    if (mic.channelCount !== null) micParts.push(`${mic.channelCount} ch`);
+    if (mic.latencyMs !== null) micParts.push(`${copy.capture} ${mic.latencyMs} ms`);
+    else micParts.push(`${copy.capture} ${mic.latencyConstraintSupported ? "not reported" : "unsupported"}`);
+    if (mic.echoCancellation !== null) micParts.push(`EC ${String(mic.echoCancellation)}`);
+    if (mic.noiseSuppression !== null) micParts.push(`NS ${mic.noiseSuppression ? "on" : "off"}`);
+    if (mic.autoGainControl !== null) micParts.push(`AGC ${mic.autoGainControl ? "on" : "off"}`);
+    const parts = [`Browser ${runtimeDiagnostics.browser}`];
+    const graphParts = [];
+    if (audioGraph.state) graphParts.push(audioGraph.state);
+    if (audioGraph.sampleRate !== null) graphParts.push(`${audioGraph.sampleRate} Hz`);
+    if (audioGraph.latencyHint !== null) graphParts.push(`hint ${String(audioGraph.latencyHint)}`);
+    if (audioGraph.baseLatencyMs !== null) graphParts.push(`base ${audioGraph.baseLatencyMs} ms`);
+    if (audioGraph.outputLatencyMs !== null) graphParts.push(`output ${audioGraph.outputLatencyMs} ms`);
+    if (graphParts.length) parts.push(`Web Audio (local graph) ${graphParts.join(" / ")}`);
     if (packetLossPct !== null) parts.push(`${copy.packetLoss} ${packetLossPct.toFixed(2)}%`);
     else parts.push(copy.packetsUnavailable);
     if (jitterMs !== null) parts.push(`${copy.jitter} ${jitterMs.toFixed(1)} ms`);
@@ -991,9 +1007,13 @@ function prepareAudioGraph() {
   // Retain a constructor fallback for browsers that reject AudioContext options.
   let context;
   try {
-    context = new AudioContextClass({ latencyHint: "interactive" });
+    context = new AudioContextClass({ latencyHint: LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS });
   } catch {
-    context = new AudioContextClass();
+    try {
+      context = new AudioContextClass({ latencyHint: "interactive" });
+    } catch {
+      context = new AudioContextClass();
+    }
   }
   const resumePromise = context.resume();
   const mixDestination = context.createMediaStreamDestination();
