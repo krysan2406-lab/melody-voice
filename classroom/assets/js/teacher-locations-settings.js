@@ -11,6 +11,7 @@ if (root) {
   let userId = null;
   let locations = [];
 
+  const t = (value) => window.classroomTranslateText?.(value) || value;
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
@@ -54,12 +55,12 @@ if (root) {
     const name = nameInput.value.trim();
     const address = addressInput.value.trim();
     if (!name || !address) {
-      say("Fyll inn både navn og adresse.", true);
+      say(t("Fyll inn både navn og adresse."), true);
       (!name ? nameInput : addressInput).focus();
       return;
     }
     if (name.length > 80 || address.length > 300) {
-      say("Navnet kan være maks 80 tegn og adressen maks 300 tegn.", true);
+      say(t("Navnet kan være maks 80 tegn og adressen maks 300 tegn."), true);
       return;
     }
     addButton.disabled = true;
@@ -71,9 +72,9 @@ if (root) {
       nameInput.value = "";
       addressInput.value = "";
       await load();
-      say("Undervisningsstedet er lagret.");
+      say(t("Undervisningsstedet er lagret."));
     } catch (error) {
-      say(error?.code === "23505" ? "Dette undervisningsstedet er allerede registrert." : (error?.message || "Kunne ikke lagre undervisningsstedet."), true);
+      say(error?.code === "23505" ? t("Dette undervisningsstedet er allerede registrert.") : (error?.message || t("Kunne ikke lagre undervisningsstedet.")), true);
     } finally {
       addButton.disabled = false;
     }
@@ -89,12 +90,12 @@ if (root) {
         .eq("id", id).eq("studio_id", studioId);
       if (error) throw error;
       await load();
-      say("Undervisningsstedet er fjernet. Tidligere timer beholder lagret adresse.");
+      say(t("Undervisningsstedet er fjernet. Tidligere timer beholder lagret adresse."));
     } catch (error) {
       button.disabled = false;
-      say(error?.message || "Kunne ikke fjerne undervisningsstedet.", true);
+      say(error?.message || t("Kunne ikke fjerne undervisningsstedet."), true);
     }
   });
 
-  initialize().catch((error) => say(error?.message || "Kunne ikke laste undervisningssteder.", true));
+  initialize().catch((error) => say(error?.message || t("Kunne ikke laste undervisningssteder."), true));
 }
