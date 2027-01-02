@@ -1,10 +1,10 @@
 import { supabase } from "./core/supabase-client.js";
-import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270101-local-video-audio1";
+import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270102-workspace-resource-sync1";
 
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, clampRoomVolume, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270101-local-video-audio1";
+import { LESSON_AUDIO_MIX, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-audio-latency1";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 // The optional URL value preselects the profile; users can still choose before joining.
@@ -1098,6 +1098,52 @@ function participantName(participantId) {
   return participant?.getDisplayName?.() || "Deltaker";
 }
 
+function applyRemoteAudioLatencyTarget(track, attempt = 0) {
+  if (!track || track.getType?.() !== "audio" || track.isLocal?.() ||
+      state.disposed || state.leaving || !state.conference) return false;
+  const nativeTrack = track.getTrack?.();
+  const peerConnection = state.conference.getActivePeerConnection?.();
+  const receivers = peerConnection?.getReceivers?.() || [];
+  const audioReceivers = receivers.filter(receiver => receiver?.track?.kind === "audio");
+  const receiver = audioReceivers.find(item => nativeTrack?.id && item.track?.id === nativeTrack.id) ||
+    (!nativeTrack?.id && audioReceivers.length === 1 ? audioReceivers[0] : null);
+  if (receiver) {
+    const applied = applyLessonAudioJitterBufferTarget(receiver);
+    if (applied) {
+      console.info("Melody Voice incoming audio latency target applied", {
+        targetMs: LESSON_AUDIO_JITTER_BUFFER_TARGET_MS
+      });
+    }
+    return applied;
+  }
+  if (attempt < 4) {
+    window.setTimeout(() => applyRemoteAudioLatencyTarget(track, attempt + 1), 100 * (attempt + 1));
+  }
+  return false;
+}
+
+async function applyMixedAudioSenderQuality(attempt = 0) {
+  if (state.audioMode !== "mixed" || state.disposed || state.leaving || !state.conference) return false;
+  const mediaTrack = state.mixedAudioTrack?.getTrack?.();
+  const peerConnection = state.conference.getActivePeerConnection?.();
+  const audioSenders = peerConnection?.getSenders?.().filter(sender => sender?.track?.kind === "audio") || [];
+  const sender = audioSenders.find(item => mediaTrack?.id && item.track?.id === mediaTrack.id) ||
+    (audioSenders.length === 1 ? audioSenders[0] : null);
+  if (!sender) {
+    if (attempt < 4) {
+      window.setTimeout(() => { void applyMixedAudioSenderQuality(attempt + 1); }, 150 * (attempt + 1));
+    }
+    return false;
+  }
+  const applied = await applyLessonAudioSenderBitrateLimit(sender);
+  if (applied) {
+    console.info("Melody Voice mixed audio bitrate ceiling applied", {
+      maxBitrateBps: LESSON_AUDIO_MAX_BITRATE_BPS
+    });
+  }
+  return applied;
+}
+
 function handleTrackAdded(track) {
   if (track.getType() === "video") {
     const isLocal = track.isLocal();
@@ -1124,6 +1170,7 @@ function handleTrackAdded(track) {
     audio.volume = clampRoomVolume(state.remoteAudioVolume, 1);
     $("native-audio-host").append(audio);
     track.attach(audio);
+    applyRemoteAudioLatencyTarget(track);
     applyRemoteAudioVolume();
     audio.play?.().catch(() => {
       setStatus("Trykk på siden for å aktivere lyd fra den andre deltakeren.");
@@ -1159,6 +1206,7 @@ function registerConferenceEvents(conference) {
     if(state.disposed||state.leaving||state.conference!==conference)return;
     state.connected = true;
     state.hasJoinedRoom = true;
+    void applyMixedAudioSenderQuality();
     syncLessonCompletionControls();
     sessionClock.start();
     const audioDiagnostics = $("room-audio-diagnostics");
