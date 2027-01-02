@@ -36,6 +36,7 @@ const state = {
   microphoneSource: null,
   microphoneGain: null,
   playbackEchoController: null,
+  directMicrophoneTrack: false,
   microphoneVolume: LESSON_AUDIO_MIX.microphone,
   pianoVolume: LESSON_AUDIO_MIX.piano,
   remotePianoVolume: 1,
@@ -148,10 +149,10 @@ function updateRoomAudioModeLabels() {
 function updateAudioProfileLabels() {
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
-    no: { label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional skiller stemmen fra det innebygde pianoet. Pianoet sendes som MIDI og spilles lokalt hos mottakeren. Akustisk pianolyd som fanges av mikrofonen, forblir en del av mikrofonsporet." },
-    uk: { label: "Аудіопрофіль", standard: "Стандартний", professional: "Professional Audio Mode", hint: "Professional відокремлює голос від вбудованого піаніно. Ноти передаються як MIDI та відтворюються локально на пристрої отримувача. Акустичний звук піаніно, захоплений мікрофоном, залишається частиною мікрофонного каналу." },
-    ru: { label: "Аудиопрофиль", standard: "Стандартный", professional: "Professional Audio Mode", hint: "Professional отделяет голос от встроенного пианино. Ноты передаются как MIDI и воспроизводятся локально на устройстве получателя. Акустический звук пианино, захваченный микрофоном, остаётся частью микрофонного канала." },
-    en: { label: "Audio profile", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional separates voice from the built-in piano. Piano notes travel as MIDI and are synthesized locally on the receiving device. Acoustic piano captured by the microphone remains part of the microphone channel." }
+    no: { label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional sender mikrofonen direkte utenom Web Audio-miksen. Pianoet sendes separat som MIDI. Bruk hodetelefoner for lavest forsinkelse og for å unngå at lokal musikk kommer inn i mikrofonen." },
+    uk: { label: "Аудіопрофіль", standard: "Стандартний", professional: "Professional Audio Mode", hint: "Professional передає мікрофон напряму, оминаючи аудіомікшер Web Audio. Піаніно передається окремо через MIDI. Для мінімальної затримки й уникнення потрапляння мінусовки в мікрофон використовуй навушники." },
+    ru: { label: "Аудиопрофиль", standard: "Стандартный", professional: "Professional Audio Mode", hint: "Professional передаёт микрофон напрямую, минуя аудиомикшер Web Audio. Пианино передаётся отдельно через MIDI. Для минимальной задержки и защиты от попадания минусовки в микрофон используйте наушники." },
+    en: { label: "Audio profile", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional sends the microphone directly, bypassing the Web Audio mixer. Piano is sent separately as MIDI. Use headphones for the lowest latency and to prevent local backing audio from leaking into the microphone." }
   }[language] || {
     label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional skiller stemmen fra det innebygde pianoet. Pianoet sendes som MIDI og spilles lokalt hos mottakeren. Akustisk pianolyd som fanges av mikrofonen, forblir en del av mikrofonsporet."
   };
@@ -159,12 +160,31 @@ function updateAudioProfileLabels() {
   const select = $("prejoin-audio-mode");
   const hint = $("prejoin-audio-mode-hint");
   const diagnosticsTitle = $("room-audio-diagnostics-title");
+  const microphoneVolumeInput = $("room-microphone-volume");
+  const microphoneVolumeDescription = $("room-microphone-volume-description");
   const standard = select?.querySelector('option[value="mixed"]');
   const professional = select?.querySelector('option[value="separate"]');
   if (label) label.textContent = copy.label;
   if (standard) standard.textContent = copy.standard;
   if (professional) professional.textContent = copy.professional;
   if (hint) hint.textContent = copy.hint;
+  const directMicrophone = state.audioMode === "separate";
+  if (microphoneVolumeInput) microphoneVolumeInput.disabled = directMicrophone;
+  if (microphoneVolumeDescription && directMicrophone) {
+    microphoneVolumeDescription.textContent = ({
+      no: "Direkte mikrofonbane: bruk mikrofonens inngangsnivå i systeminnstillingene. Hodetelefoner anbefales.",
+      uk: "Прямий канал мікрофона: регулюй вхідний рівень у системних налаштуваннях. Рекомендовано навушники.",
+      ru: "Прямой канал микрофона: настройте входной уровень в системе. Рекомендуются наушники.",
+      en: "Direct microphone path: adjust input level in system settings. Headphones are recommended."
+    })[language] || "Direct microphone path: adjust input level in system settings. Headphones are recommended.";
+  } else if (microphoneVolumeDescription) {
+    microphoneVolumeDescription.textContent = ({
+      no: "Hvor høyt den andre deltakeren hører stemmen din.",
+      uk: "Наскільки голосно інший учасник чує твій голос.",
+      ru: "Насколько громко другой участник слышит ваш голос.",
+      en: "How loudly the other participant hears your voice."
+    })[language] || "How loudly the other participant hears your voice.";
+  }
   if (diagnosticsTitle) diagnosticsTitle.textContent = ({
     no: "Lydforsinkelse",
     uk: "Затримка аудіо",
@@ -445,7 +465,10 @@ async function updateProfessionalAudioDiagnostics() {
     if (mic.echoCancellation !== null) micParts.push(`EC ${String(mic.echoCancellation)}`);
     if (mic.noiseSuppression !== null) micParts.push(`NS ${mic.noiseSuppression ? "on" : "off"}`);
     if (mic.autoGainControl !== null) micParts.push(`AGC ${mic.autoGainControl ? "on" : "off"}`);
-    const parts = [`Browser ${runtimeDiagnostics.browser}`];
+    const outgoingRoute = state.directMicrophoneTrack &&
+      microphoneTrack?.id === state.mixedAudioTrack?.getTrack?.()?.id
+      ? "direct microphone" : "Web Audio mix";
+    const parts = [`Browser ${runtimeDiagnostics.browser}`, `Mic route ${outgoingRoute}`];
     const graphParts = [];
     if (audioGraph.state) graphParts.push(audioGraph.state);
     if (audioGraph.sampleRate !== null) graphParts.push(`${audioGraph.sampleRate} Hz`);
@@ -1054,9 +1077,36 @@ function prepareAudioGraph() {
   });
 }
 
+function createJitsiAudioTrackFromStream(stream, sourceType = "microphone") {
+  const audioTracks = stream?.getAudioTracks?.() || [];
+  if (audioTracks.length !== 1 || audioTracks[0].readyState !== "live") {
+    throw new Error("A live microphone audio track is required.");
+  }
+  setMusicContentHint(audioTracks[0]);
+  const tracks = window.JitsiMeetJS.createLocalTracksFromMediaStreams([{
+    mediaType: "audio",
+    sourceType,
+    stream
+  }]);
+  if (!tracks?.length) throw new Error("Kunne not create the outgoing lesson audio track.");
+  const jitsiTrack = tracks[0];
+  const nativeTrack = jitsiTrack.getTrack?.();
+  if (nativeTrack) setMusicContentHint(nativeTrack);
+  return jitsiTrack;
+}
+
 function createMixedAudioTrack() {
+  // Professional Audio uses the original microphone track directly. This removes
+  // the MediaStreamAudioSource -> Gain -> MediaStreamDestination round-trip.
+  // A silent graph track is used only when the participant joins with mic muted.
+  if (state.audioMode === "separate" && state.microphoneStream?.getAudioTracks?.()[0]?.readyState === "live") {
+    state.directMicrophoneTrack = true;
+    state.mixedAudioTrack = createJitsiAudioTrackFromStream(state.microphoneStream, "microphone");
+    return state.mixedAudioTrack;
+  }
   const mixedStream = state.mixDestination.stream;
   mixedStream.getAudioTracks().forEach(setMusicContentHint);
+  state.directMicrophoneTrack = false;
   const tracks = window.JitsiMeetJS.createLocalTracksFromMediaStreams([{
     mediaType: "audio",
     sourceType: state.audioMode === "separate" ? "microphone" : "piano-mix",
@@ -1069,6 +1119,27 @@ function createMixedAudioTrack() {
   return state.mixedAudioTrack;
 }
 
+async function replaceOutgoingAudioTrack(nextTrack) {
+  const previousTrack = state.mixedAudioTrack;
+  if (previousTrack && state.conference) {
+    await state.conference.replaceTrack(previousTrack, nextTrack);
+  } else if (previousTrack && state.localTracks.includes(previousTrack)) {
+    state.localTracks = state.localTracks.map(track => track === previousTrack ? nextTrack : track);
+  } else if (state.conference) {
+    await state.conference.addTrack(nextTrack);
+    state.localTracks.push(nextTrack);
+  } else {
+    state.localTracks = state.localTracks.map(track => track === previousTrack ? nextTrack : track);
+  }
+  if (previousTrack) {
+    state.localTracks = state.localTracks.map(track => track === previousTrack ? nextTrack : track);
+    try { await previousTrack.dispose?.(); } catch { /* The new track is already active. */ }
+  } else if (!state.localTracks.includes(nextTrack)) {
+    state.localTracks.push(nextTrack);
+  }
+  state.mixedAudioTrack = nextTrack;
+}
+
 function buildLessonMicrophoneConstraints(deviceId) {
   return createLessonMicrophoneConstraints(
     deviceId,
@@ -1079,22 +1150,81 @@ function buildLessonMicrophoneConstraints(deviceId) {
 }
 
 async function connectMicrophone() {
+  const existingTrack = state.microphoneStream?.getAudioTracks?.()[0] || null;
+  if (state.audioMode === "separate" && existingTrack?.readyState === "live") {
+    // If the room was joined muted, replace the silent placeholder with a direct
+    // microphone track once the user explicitly enables the microphone.
+    if (state.conference && state.mixedAudioTrack?.getTrack?.() !== existingTrack) {
+      const nextTrack = createJitsiAudioTrackFromStream(state.microphoneStream, "microphone");
+      await replaceOutgoingAudioTrack(nextTrack);
+      state.directMicrophoneTrack = true;
+      void applyMixedAudioSenderQuality();
+    }
+    return;
+  }
   if (state.microphoneSource) {
     setRoomGain(state.microphoneGain, state.microphoneVolume);
     return;
   }
   const deviceId = $("native-microphone-device")?.value || $("prejoin-microphone").value;
   const constraints = buildLessonMicrophoneConstraints(deviceId);
-  state.microphoneStream = await navigator.mediaDevices.getUserMedia(constraints);
-  state.microphoneStream.getAudioTracks().forEach(setMusicContentHint);
+  const stream = await navigator.mediaDevices.getUserMedia(constraints);
+  state.microphoneStream = stream;
+  stream.getAudioTracks().forEach(setMusicContentHint);
   await playbackEchoController.sync();
-  state.microphoneSource = state.audioContext.createMediaStreamSource(state.microphoneStream);
+
+  if (state.audioMode === "separate") {
+    // Direct native track: no AudioContext processing or MediaStreamAudioDestinationNode.
+    if (state.conference && state.mixedAudioTrack) {
+      const nextTrack = createJitsiAudioTrackFromStream(stream, "microphone");
+      try {
+        await replaceOutgoingAudioTrack(nextTrack);
+      } catch (error) {
+        state.microphoneStream = null;
+        stream.getTracks().forEach(track => track.stop());
+        await playbackEchoController.sync();
+        throw error;
+      }
+      state.directMicrophoneTrack = true;
+      void applyMixedAudioSenderQuality();
+    }
+    return;
+  }
+
+  state.microphoneSource = state.audioContext.createMediaStreamSource(stream);
   state.microphoneSource.connect(state.microphoneGain);
   setRoomGain(state.microphoneGain, state.microphoneVolume);
 }
 
 async function switchMicrophoneDevice(deviceId) {
-  if (!state.connected || !state.audioContext || !state.microphoneGain || !deviceId) return;
+  if (!state.connected || !deviceId) return;
+  if (state.audioMode === "separate") {
+    const stream = await navigator.mediaDevices.getUserMedia(buildLessonMicrophoneConstraints(deviceId));
+    stream.getAudioTracks().forEach(setMusicContentHint);
+    const previousStream = state.microphoneStream;
+    const previousTrack = state.mixedAudioTrack;
+    state.microphoneStream = stream;
+    await playbackEchoController.sync();
+    const nextTrack = createJitsiAudioTrackFromStream(stream, "microphone");
+    try {
+      await replaceOutgoingAudioTrack(nextTrack);
+      state.directMicrophoneTrack = true;
+      stream.getAudioTracks().forEach(track => { track.enabled = state.microphoneEnabled; });
+      void applyMixedAudioSenderQuality();
+      previousStream?.getTracks().forEach(track => track.stop());
+      setStatus("Mikrofonen er byttet.");
+    } catch (error) {
+      try { await nextTrack.dispose?.(); } catch {}
+      stream.getTracks().forEach(track => track.stop());
+      state.microphoneStream = previousStream;
+      state.mixedAudioTrack = previousTrack;
+      await playbackEchoController.sync();
+      throw error;
+    }
+    return;
+  }
+
+  if (!state.audioContext || !state.microphoneGain) return;
   const stream = await navigator.mediaDevices.getUserMedia(buildLessonMicrophoneConstraints(deviceId));
   stream.getAudioTracks().forEach(setMusicContentHint);
   const nextSource = state.audioContext.createMediaStreamSource(stream);
@@ -1140,19 +1270,20 @@ async function switchCameraDevice(deviceId) {
 }
 
 async function enableMicrophone(enabled) {
-  if (!state.audioContext || !state.microphoneGain || !state.mixedAudioTrack) {
-    throw new Error("Lydforbindelsen er ikke klar ennå. Prøv igjen om et øyeblikk.");
+  if (!state.audioContext || !state.mixedAudioTrack) {
+    throw new Error("Lydforbindelsen er ikke klar ennå. Prøv igjen om et øjeblik.");
   }
 
   if (state.audioContext.state === "suspended") {
     await state.audioContext.resume();
   }
 
-  if (enabled) {
+  if (state.audioMode === "separate") {
+    if (enabled) await connectMicrophone();
+    state.microphoneStream?.getAudioTracks().forEach(track => { track.enabled = enabled; });
+  } else if (enabled) {
     await connectMicrophone();
-    state.microphoneStream?.getAudioTracks().forEach((track) => {
-      track.enabled = true;
-    });
+    state.microphoneStream?.getAudioTracks().forEach((track) => { track.enabled = true; });
     setRoomGain(state.microphoneGain, state.microphoneVolume);
   } else {
     setRoomGain(state.microphoneGain, 0);
@@ -1261,7 +1392,7 @@ function applyRemoteAudioLatencyTarget(track, attempt = 0) {
 }
 
 async function applyMixedAudioSenderQuality(attempt = 0) {
-  if (state.audioMode !== "mixed" || state.disposed || state.leaving || !state.conference) return false;
+  if (state.disposed || state.leaving || !state.conference) return false;
   const mediaTrack = state.mixedAudioTrack?.getTrack?.();
   const activePeerConnection = state.conference.getActivePeerConnection?.();
   // Jitsi returns a TraceablePeerConnection wrapper; native WebRTC methods live on .peerconnection.
@@ -1277,8 +1408,9 @@ async function applyMixedAudioSenderQuality(attempt = 0) {
   }
   const applied = await applyLessonAudioSenderBitrateLimit(sender);
   if (applied) {
-    console.info("Melody Voice mixed audio bitrate ceiling applied", {
-      maxBitrateBps: LESSON_AUDIO_MAX_BITRATE_BPS
+    console.info("Melody Voice outgoing audio bitrate ceiling applied", {
+      maxBitrateBps: LESSON_AUDIO_MAX_BITRATE_BPS,
+      route: state.directMicrophoneTrack ? "direct-microphone" : "web-audio-mix"
     });
   }
   return applied;
