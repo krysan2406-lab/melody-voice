@@ -6071,6 +6071,54 @@
     "Velg en fremtidig starttid for timen.": "Choose a future lesson start time."
   });
 
+  Object.assign(dictionaries.no, {
+    "Undervisningssteder": "Undervisningssteder",
+    "Legg til flere steder du underviser fysisk. Velg deretter et av dem når du oppretter en fysisk time.": "Legg til flere steder du underviser fysisk. Velg deretter et av dem når du oppretter en fysisk time.",
+    "Laster undervisningssteder …": "Laster undervisningssteder …",
+    "Adresse": "Adresse",
+    "Legg til sted": "Legg til sted",
+    "Undervisningssted": "Undervisningssted",
+    "Velg undervisningssted": "Velg undervisningssted",
+    "Legg til eller endre undervisningssteder under Lærerinnstillinger.": "Legg til eller endre undervisningssteder under Lærerinnstillinger.",
+    "Ingen lagrede undervisningssteder ennå.": "Ingen lagrede undervisningssteder ennå."
+  });
+
+  Object.assign(dictionaries.uk, {
+    "Undervisningssteder": "Місця проведення занять",
+    "Legg til flere steder du underviser fysisk. Velg deretter et av dem når du oppretter en fysisk time.": "Додайте кілька місць для очних занять. Потім вибирайте потрібне під час створення уроку.",
+    "Laster undervisningssteder …": "Завантаження місць проведення…",
+    "Adresse": "Адреса",
+    "Legg til sted": "Додати місце",
+    "Undervisningssted": "Місце проведення",
+    "Velg undervisningssted": "Виберіть місце проведення",
+    "Legg til eller endre undervisningssteder under Lærerinnstillinger.": "Додавайте або змінюйте місця проведення в налаштуваннях викладача.",
+    "Ingen lagrede undervisningssteder ennå.": "Збережених місць проведення поки немає."
+  });
+
+  Object.assign(dictionaries.ru, {
+    "Undervisningssteder": "Места проведения занятий",
+    "Legg til flere steder du underviser fysisk. Velg deretter et av dem når du oppretter en fysisk time.": "Добавьте несколько мест для очных занятий. Затем выбирайте нужное при создании урока.",
+    "Laster undervisningssteder …": "Загрузка мест проведения…",
+    "Adresse": "Адрес",
+    "Legg til sted": "Добавить место",
+    "Undervisningssted": "Место проведения",
+    "Velg undervisningssted": "Выберите место проведения",
+    "Legg til eller endre undervisningssteder under Lærerinnstillinger.": "Добавляйте или изменяйте места проведения в настройках преподавателя.",
+    "Ingen lagrede undervisningssteder ennå.": "Сохранённых мест проведения пока нет."
+  });
+
+  Object.assign(dictionaries.en, {
+    "Undervisningssteder": "Teaching locations",
+    "Legg til flere steder du underviser fysisk. Velg deretter et av dem når du oppretter en fysisk time.": "Add the places where you teach in person, then choose one when creating an in-person lesson.",
+    "Laster undervisningssteder …": "Loading teaching locations…",
+    "Adresse": "Address",
+    "Legg til sted": "Add location",
+    "Undervisningssted": "Teaching location",
+    "Velg undervisningssted": "Choose a teaching location",
+    "Legg til eller endre undervisningssteder under Lærerinnstillinger.": "Add or edit teaching locations in Teacher Settings.",
+    "Ingen lagrede undervisningssteder ennå.": "No teaching locations saved yet."
+  });
+
   function markMobileArrows(root) {
     const mark = el => {
       if (!el.matches('span,b') || el.children.length) return;
