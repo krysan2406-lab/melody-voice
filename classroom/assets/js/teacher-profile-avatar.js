@@ -2,6 +2,25 @@ import { supabase } from "./core/supabase-client.js";
 
 const BUCKET = "teacher-avatars";
 let renderRevision = 0;
+let activeUserId = null;
+const CACHE_PREFIX = "melodyVoiceTeacherAvatarV1:";
+
+function saveAvatarCache(path, name = "") {
+  if (!activeUserId) return;
+  try {
+    if (!path) {
+      localStorage.removeItem(CACHE_PREFIX + activeUserId);
+      document.documentElement.style.removeProperty("--teacher-avatar-preload");
+      return;
+    }
+    const url = supabase.storage.from(BUCKET).getPublicUrl(path).data?.publicUrl;
+    if (!url) return;
+    localStorage.setItem(CACHE_PREFIX + activeUserId, JSON.stringify({ path, url, name, savedAt: Date.now() }));
+    document.documentElement.style.setProperty("--teacher-avatar-preload", `url("${url.replace(/["\\]/g, "\\let renderRevision = 0;")}")`);
+  } catch (error) {
+    console.warn("Could not cache teacher avatar", error?.message || error);
+  }
+}
 
 function initials(name) {
   return String(name || "Teacher").trim().split(/\s+/).filter(Boolean).slice(0, 2)
@@ -13,9 +32,11 @@ function paintFallback(node, name) {
   node.replaceChildren(document.createTextNode(initials(name)));
 }
 
-export function renderTeacherAvatar(path, displayName = "") {
+export function renderTeacherAvatar(path, displayName = "", options = {}) {
   const revision = ++renderRevision;
   const nodes = [...document.querySelectorAll("[data-teacher-avatar]")];
+  if (options.clearCache) saveAvatarCache(null, displayName);
+  if (path) saveAvatarCache(path, displayName);
   if (!path) {
     nodes.forEach(node => paintFallback(node, displayName));
     return;
@@ -60,11 +81,18 @@ export function renderTeacherAvatar(path, displayName = "") {
 
 export async function loadTeacherAvatar(userId, fallbackName = "") {
   if (!userId) {
+    try {
+    const cached = JSON.parse(localStorage.getItem(CACHE_PREFIX + userId) || "null");
+    if (cached?.url && cached?.path) renderTeacherAvatar(cached.path, cached.name || fallbackName);
+    else renderTeacherAvatar(null, fallbackName);
+  } catch {
     renderTeacherAvatar(null, fallbackName);
+  }
     return null;
   }
 
-  // Never leave the account control blank while profile/storage requests run.
+  activeUserId = userId;
+  // Reuse the last successful photo immediately; refresh it in the background.
   renderTeacherAvatar(null, fallbackName);
   document.querySelectorAll("[data-teacher-name]").forEach(node => {
     node.textContent = fallbackName || "—";
@@ -88,7 +116,7 @@ export async function loadTeacherAvatar(userId, fallbackName = "") {
     return null;
   }
 
-  renderTeacherAvatar(data?.avatar_path || null, name);
+  renderTeacherAvatar(data?.avatar_path || null, name, { clearCache: !data?.avatar_path });
   return data || null;
 }
 
