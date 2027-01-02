@@ -6244,6 +6244,11 @@
   Object.assign(dictionaries.ru, {"Supabase Auth":"Supabase Auth","Security Advisor":"Security Advisor"});
   Object.assign(dictionaries.en, {"Supabase Auth":"Supabase Auth","Security Advisor":"Security Advisor"});
 
+  Object.assign(dictionaries.no, {"Google API User Data Policy":"Google API User Data Policy","Google Play User Data policy":"Google Play User Data policy"});
+  Object.assign(dictionaries.uk, {"Google API User Data Policy":"Політика Google API щодо даних користувачів","Google Play User Data policy":"Політика Google Play щодо даних користувачів"});
+  Object.assign(dictionaries.ru, {"Google API User Data Policy":"Политика Google API в отношении пользовательских данных","Google Play User Data policy":"Политика Google Play в отношении пользовательских данных"});
+  Object.assign(dictionaries.en, {"Google API User Data Policy":"Google API User Data Policy","Google Play User Data policy":"Google Play User Data policy"});
+
   function markMobileArrows(root) {
     const mark = el => {
       if (!el.matches('span,b') || el.children.length) return;
