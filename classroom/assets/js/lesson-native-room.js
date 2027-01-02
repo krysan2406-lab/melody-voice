@@ -60,7 +60,8 @@ const state = {
   joining: false,
   leaving: false,
   disposed: false,
-  tiles: new Map()
+  tiles: new Map(),
+  remoteAudioTracks: new Map()
 };
 
 let lessonInitializationPromise = null;
@@ -921,8 +922,14 @@ function prepareAudioGraph() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) throw new Error("Nettleseren støtter ikke Web Audio API.");
 
-  // Create and resume AudioContext immediately inside the user's Join click.
-  const context = new AudioContextClass();
+  // Request the browser's lowest-latency interactive graph for live microphone forwarding.
+  // Retain a constructor fallback for browsers that reject AudioContext options.
+  let context;
+  try {
+    context = new AudioContextClass({ latencyHint: "interactive" });
+  } catch {
+    context = new AudioContextClass();
+  }
   const resumePromise = context.resume();
   const mixDestination = context.createMediaStreamDestination();
   // Split piano audio into independent outgoing and local-monitor paths.
@@ -1107,19 +1114,31 @@ function applyRemoteAudioLatencyTarget(track, attempt = 0) {
   const peerConnection = activePeerConnection?.peerconnection || activePeerConnection;
   const receivers = peerConnection?.getReceivers?.() || [];
   const audioReceivers = receivers.filter(receiver => receiver?.track?.kind === "audio");
-  const receiver = audioReceivers.find(item => nativeTrack?.id && item.track?.id === nativeTrack.id) ||
-    (!nativeTrack?.id && audioReceivers.length === 1 ? audioReceivers[0] : null);
-  if (receiver) {
-    const applied = applyLessonAudioJitterBufferTarget(receiver);
-    if (applied) {
+  const matchingReceivers = nativeTrack?.id
+    ? audioReceivers.filter(item => item.track?.id === nativeTrack.id)
+    : [];
+  // A 1:1 lesson has one remote audio receiver; use it when Jitsi has not exposed
+  // the same MediaStreamTrack identifier through the wrapper yet.
+  const targetReceivers = matchingReceivers.length
+    ? matchingReceivers
+    : audioReceivers.length === 1 ? audioReceivers : [];
+  if (targetReceivers.length) {
+    let appliedCount = 0;
+    for (const receiver of targetReceivers) {
+      if (applyLessonAudioJitterBufferTarget(receiver)) appliedCount += 1;
+    }
+    if (appliedCount) {
       console.info("Melody Voice incoming audio latency target applied", {
-        targetMs: LESSON_AUDIO_JITTER_BUFFER_TARGET_MS
+        targetMs: LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,
+        receivers: appliedCount,
+        route: state.conference.isP2PActive?.() ? "p2p" : "jvb"
       });
     }
-    return applied;
+    return appliedCount > 0;
   }
-  if (attempt < 4) {
-    window.setTimeout(() => applyRemoteAudioLatencyTarget(track, attempt + 1), 100 * (attempt + 1));
+  // Allow the active P2P/JVB receiver to appear after the remote track event.
+  if (attempt < 8) {
+    window.setTimeout(() => applyRemoteAudioLatencyTarget(track, attempt + 1), 125 * (attempt + 1));
   }
   return false;
 }
@@ -1173,6 +1192,7 @@ function handleTrackAdded(track) {
     audio.dataset.roomRemoteAudio = "true";
     audio.volume = clampRoomVolume(state.remoteAudioVolume, 1);
     $("native-audio-host").append(audio);
+    state.remoteAudioTracks.set(trackId, track);
     track.attach(audio);
     applyRemoteAudioLatencyTarget(track);
     applyRemoteAudioVolume();
@@ -1191,6 +1211,9 @@ function handleTrackRemoved(track) {
     try { track.detach(node); } catch { /* Track may already be detached. */ }
     node.remove();
   }
+  if (track.getType() === "audio" && !track.isLocal()) {
+    state.remoteAudioTracks.delete(trackId);
+  }
   if (track.getType() === "video") {
     const key = track.isLocal() ? "local" : String(track.getParticipantId());
     const tile = state.tiles.get(key);
@@ -1206,6 +1229,15 @@ function registerConferenceEvents(conference) {
   conference.on(events.TRACK_MUTE_CHANGED, (track) => {
     syncVideoTrackState(track, state.tiles);
   });
+  // Jitsi can switch a two-person call between JVB and P2P after joining.
+  // Reapply the audio playout target to the newly active native PeerConnection.
+  if (events.P2P_STATUS) {
+    conference.on(events.P2P_STATUS, () => {
+      for (const track of state.remoteAudioTracks.values()) {
+        applyRemoteAudioLatencyTarget(track);
+      }
+    });
+  }
   conference.on(events.CONFERENCE_JOINED, async () => {
     if(state.disposed||state.leaving||state.conference!==conference)return;
     state.connected = true;
