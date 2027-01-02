@@ -9,7 +9,7 @@ async function loginTeacher(page) {
   await page.locator("#accountEmail").fill(teacherEmail);
   await page.locator("#accountPassword").fill(teacherPassword);
   await page.locator("#accountSubmit").click();
-  await expect(page).toHaveURL(/teacher-dashboard\\.html/, { timeout: 60000 });
+  await expect(page).toHaveURL(/teacher-dashboard\.html/, { timeout: 60000 });
 }
 
 async function openTeacherSettings(page) {
@@ -50,7 +50,7 @@ test("teacher avatar uploads to DEV storage and survives a fresh sign-in", async
     await expect(page.locator("#teacherAvatarStatus")).toContainText(/Profilbildet er oppdatert|profile picture updated|профільне фото оновлено|фото профиля обновлено/i);
 
     await page.locator("[data-classroom-logout]").first().click();
-    await expect(page).toHaveURL(/index\\.html\\?logged_out=1/, { timeout: 30000 });
+    await expect(page).toHaveURL(/index\.html\?logged_out=1/, { timeout: 30000 });
 
     await loginTeacher(page);
     await openTeacherSettings(page);
@@ -60,7 +60,7 @@ test("teacher avatar uploads to DEV storage and survives a fresh sign-in", async
     if (uploadStored) {
       try {
         if (!page.url().includes("/teacher-settings.html")) {
-          if (/index\\.html\\?logged_out=1|account\\.html/.test(page.url())) {
+          if (/index\.html\?logged_out=1|account\.html/.test(page.url())) {
             await loginTeacher(page);
           }
           await openTeacherSettings(page);
