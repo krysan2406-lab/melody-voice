@@ -38,6 +38,11 @@ test("lesson microphone capture preserves the selected device and applies the ri
 
   assert.equal(createLessonMicrophoneConstraints("", "mixed", true).audio.echoCancellation, "all");
   assert.equal(createLessonMicrophoneConstraints("", "separate", false).audio.echoCancellation, "all");
+
+  const lowLatency = createLessonMicrophoneConstraints("", "mixed", false, { latency: true });
+  assert.deepEqual(lowLatency.audio.latency, { ideal: 0.01 });
+  assert.equal(lowLatency.audio.echoCancellation, "remote-only");
+  assert.equal("latency" in createLessonMicrophoneConstraints("", "mixed", false, { latency: false }).audio, false);
 });
 
 test("lesson audio mix keeps microphone at unity and lowers piano without attenuating the voice bus", () => {
@@ -123,7 +128,9 @@ test("music content hint is applied only to audio tracks", () => {
 
 test("lesson room uses music-friendly capture for initial and replacement microphones", () => {
   const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
-  assert.match(room, /createLessonMicrophoneConstraints\(deviceId, state\.audioMode, playbackEchoController\.isPlaybackActive\(\)\)/);
+  assert.match(room, /buildLessonMicrophoneConstraints\(deviceId\)/);
+  assert.match(room, /getSupportedConstraints\?\.\(\)/);
+  assert.match(room, /supportedConstraints\?\.latency === true/);
   assert.match(room, /lesson-local-playback-audio/);
   assert.match(room, /playbackEchoController\.sync\(\)/);
   assert.match(room, /getAudioTracks\(\)\.forEach\(setMusicContentHint\)/);
@@ -318,16 +325,16 @@ test("Professional Audio diagnostics expose average inbound jitter-buffer delay"
 });
 
 test("incoming audio jitter buffer uses a guarded target with a legacy playout fallback",()=>{
-  assert.equal(LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,50);
+  assert.equal(LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,30);
   const modern={jitterBufferTarget:160};
   assert.equal(applyLessonAudioJitterBufferTarget(modern),true);
-  assert.equal(modern.jitterBufferTarget,50);
+  assert.equal(modern.jitterBufferTarget,30);
 
   const legacy={playoutDelayHint:0.16};
   assert.equal(applyLessonAudioJitterBufferTarget(legacy),true);
-  assert.equal(legacy.playoutDelayHint,0.05);
+  assert.equal(legacy.playoutDelayHint,0.03);
 
-  assert.equal(applyLessonAudioJitterBufferTarget({},50),false);
+  assert.equal(applyLessonAudioJitterBufferTarget({},30),false);
   assert.equal(applyLessonAudioJitterBufferTarget(modern,10),false);
   assert.equal(applyLessonAudioJitterBufferTarget(modern,5000),false);
 });
@@ -365,4 +372,14 @@ test("live voice playout target is reapplied when Jitsi switches between JVB and
   assert.match(room,/state\.remoteAudioTracks\.delete\(trackId\)/);
   assert.match(room,/events\.P2P_STATUS[\s\S]*?applyRemoteAudioLatencyTarget\(track\)/);
   assert.match(room,/latencyHint: "interactive"/);
+});
+
+test("live voice diagnostics expose actual, target and minimum jitter buffer plus microphone latency",()=>{
+  const room=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
+  assert.match(room,/jitterBufferTargetDelay/);
+  assert.match(room,/jitterBufferMinimumDelay/);
+  assert.match(room,/settings\.latency/);
+  assert.match(room,/state\.audioContext\?\.baseLatency/);
+  assert.match(room,/audioDiagnostics\.hidden = false/);
+  assert.doesNotMatch(room,/if \(state\.audioMode === "separate"\) \{\s*void updateProfessionalAudioDiagnostics/);
 });
