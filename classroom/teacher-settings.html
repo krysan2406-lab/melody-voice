@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="no">
 <head>
+  <script>(()=>{try{const auth=JSON.parse(localStorage.getItem("sb-ljnxozzpbbrtwhthjsdi-auth-token")||"null");const userId=auth?.user?.id||auth?.currentSession?.user?.id;if(!userId)return;const cached=JSON.parse(localStorage.getItem("melodyVoiceTeacherAvatarV1:"+userId)||"null");const url=cached?.url;if(!url||!url.startsWith("https://ljnxozzpbbrtwhthjsdi.supabase.co/storage/v1/object/public/teacher-avatars/"))return;document.documentElement.style.setProperty("--teacher-avatar-preload","url("+JSON.stringify(url)+")")}catch(e){}})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
@@ -47,7 +48,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
 .settings-subscription-link:hover,.settings-subscription-link:focus-visible{border-color:#b69a72;outline:none}
 .settings-subscription-link:focus-visible{box-shadow:0 0 0 2px #b69a7255}
 </style>
-<link rel="stylesheet" href="./assets/css/account-menu.css?v=20270102-avatar-stable1">
+<link rel="stylesheet" href="./assets/css/account-menu.css?v=20270102-avatar-cache1">
 <script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
   <link rel="stylesheet" href="./assets/css/onboarding-tour.css?v=20261217-tour1">
 <link rel="stylesheet" href="./assets/css/responsive.css?v=20261217-responsive1">
@@ -290,7 +291,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
    try{
      const {data:saved,error}=await supabase.from("profiles").update({avatar_path:null}).eq("user_id",user.id).select("user_id").maybeSingle();
      if(error||!saved)throw error||new Error("Profilbildet kunne ikke fjernes fra kontoen.");
-     avatarPath=null;renderTeacherAvatar(null,name);avatarRemove.hidden=true;
+     avatarPath=null;renderTeacherAvatar(null,name,{clearCache:true});avatarRemove.hidden=true;
      if(previous.startsWith(user.id+"/"))await supabase.storage.from("teacher-avatars").remove([previous]);
      announceAvatar("Profilbildet er fjernet.");
    }catch(error){announceAvatar(error?.message||"Kunne ikke fjerne profilbildet. Prøv igjen.",true);}
