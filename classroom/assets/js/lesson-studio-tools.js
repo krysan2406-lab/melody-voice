@@ -3,7 +3,7 @@ import { midiNoteName, describeMidiNote } from "./core/midi-note.js?v=20261220-m
 import { bindPianoKeyboard } from "./core/piano-keyboard.js?v=20261215-piano1";
 import { renderScoreLibrary, bindScoreLibrary } from "./core/score-library.js?v=20261215-score1";
 import { escapeHtml as escapeMaterialHtml } from "./core/security.js";
-import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js?v=20270102-workspace-layout-allow1";
+import { validateWorkspacePayload, validWorkspacePresence, createWorkspaceRateLimiter, createWorkspaceListeners } from "./core/workspace-realtime.js?v=20270102-youtube-clock-handshake1";
 import { createWorkspaceLayoutSync } from "./core/workspace-layout-sync.js?v=20270101-materials-room1";
 import { readPages } from "./core/query-pages.js";
 import { supabase } from "./core/supabase-client.js";
