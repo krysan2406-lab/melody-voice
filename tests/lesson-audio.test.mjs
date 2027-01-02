@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   LESSON_AUDIO_MIX,
+  LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,
+  LESSON_AUDIO_MAX_BITRATE_BPS,
+  applyLessonAudioJitterBufferTarget,
+  applyLessonAudioSenderBitrateLimit,
   createLessonMicrophoneConstraints,
   setMusicContentHint,
   clampRoomVolume,
@@ -311,4 +315,38 @@ test("Professional Audio diagnostics expose average inbound jitter-buffer delay"
   assert.match(room, /jitterBufferDelay/);
   assert.match(room, /jitterBufferEmittedCount/);
   assert.match(room, /copy\.jitterBuffer/);
+});
+
+test("incoming audio jitter buffer uses a guarded target with a legacy playout fallback",()=>{
+  assert.equal(LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,80);
+  const modern={jitterBufferTarget:160};
+  assert.equal(applyLessonAudioJitterBufferTarget(modern),true);
+  assert.equal(modern.jitterBufferTarget,80);
+
+  const legacy={playoutDelayHint:0.16};
+  assert.equal(applyLessonAudioJitterBufferTarget(legacy),true);
+  assert.equal(legacy.playoutDelayHint,0.08);
+
+  assert.equal(applyLessonAudioJitterBufferTarget({},80),false);
+  assert.equal(applyLessonAudioJitterBufferTarget(modern,10),false);
+  assert.equal(applyLessonAudioJitterBufferTarget(modern,5000),false);
+});
+
+test("mixed audio sender allows a higher Opus bitrate without replacing browser parameters",async()=>{
+  assert.equal(LESSON_AUDIO_MAX_BITRATE_BPS,96000);
+  let received=null;
+  const sender={
+    getParameters(){return {transactionId:"test",encodings:[{}]};},
+    async setParameters(parameters){received=parameters;}
+  };
+  assert.equal(await applyLessonAudioSenderBitrateLimit(sender),true);
+  assert.equal(received.encodings[0].maxBitrate,96000);
+  assert.equal(received.transactionId,"test");
+
+  const alreadyHigher={
+    getParameters(){return {encodings:[{maxBitrate:128000}]};},
+    async setParameters(){throw new Error("Should not lower an existing bitrate cap.");}
+  };
+  assert.equal(await applyLessonAudioSenderBitrateLimit(alreadyHigher),true);
+  assert.equal(await applyLessonAudioSenderBitrateLimit(null),false);
 });
