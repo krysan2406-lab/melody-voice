@@ -58,9 +58,9 @@ begin
   update public.student_profiles set preferred_name='Teacher approved update'
     where id=p;
   if not found then raise exception 'staff profile update blocked'; end if;
-  -- Preview is repeated after the completed historical lesson has been charged by the RPC.
+  -- Before settlement, both the future reservation and historical fixture are scheduled.
   r:=public.manage_student_archive(p,'inspect');
-  if (r->>'scheduled')::int<>1 or (r->>'future')::int<>1 or (r->>'unused_paid')::int<>4 then raise exception 'preview incorrect'; end if;
+  if (r->>'scheduled')::int<>2 or (r->>'future')::int<>1 or (r->>'unused_paid')::int<>4 then raise exception 'initial preview incorrect'; end if;
 
   -- An authenticated student may read their active profile but cannot change
   -- staff-managed personal fields through a direct PostgREST UPDATE.
