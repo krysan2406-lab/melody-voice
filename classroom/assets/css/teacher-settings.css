@@ -227,3 +227,9 @@
 .teacher-location-status{min-height:16px;margin:8px 0 0;color:var(--muted);font-size:10px}
 .teacher-location-status[data-error="true"]{color:#a34436}
 @media(max-width:640px){.teacher-location-add{grid-template-columns:1fr}.teacher-location-add-button{width:100%;min-height:42px}}
+
+#privacy .privacy-audit-meta{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);background:var(--cream);font-size:10px;line-height:1.6}
+#privacy .privacy-policy-link{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px}
+#privacy .privacy-policy-link a{color:var(--bronze-dark);text-decoration:underline;text-underline-offset:3px}
+#privacy .data-status-list b.status-warning{border-color:#e5d8c4;color:#987c57;background:#f7f1e7}
+#privacy .data-status-list b.status-planned{border-color:#d5dce5;color:#63748a;background:#eef2f6}
