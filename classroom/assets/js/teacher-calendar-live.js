@@ -574,7 +574,7 @@ function refreshPackageOptions() {
   const currentPackage=list.find(pkg=>pkg.id===current);
   const firstFunded=list.find(pkg=>packageAvailability(pkg,state.editingLessonId).available>=duration*60000);
   const preferredPackage=currentPackage||firstFunded||list[0]||null;
-  select.value=(current==="fair-time"&&(owed>0||editingComp))?"fair-time":preferredPackage?.id||"";
+  select.value=(current==="fair-time"&&(owed>0||editingComp))?"fair-time":preferredPackage?.id||(owed>0?"fair-time":"");
 
   const hint=$("lessonPackageHint");
   if(!hint)return;
@@ -878,6 +878,21 @@ async function saveLesson(event) {
   }
   const availabilityError=availabilityErrorFor(date,time,duration);
   if(availabilityError){showFormError(availabilityError);return;}
+  if(packageId){
+    const selectedPackage=packageFor(packageId);
+    const available=selectedPackage?packageAvailability(selectedPackage,state.editingLessonId).available:0;
+    if(!selectedPackage||available<duration*60000){
+      showFormError(translateCalendar("Den valgte pakken har ikke nok ledig tid. Velg kortere varighet eller en annen pakke."));
+      return;
+    }
+  }
+  if(compensation){
+    const owed=Math.max(0,state.fairBalances?.get(studentId+"|"+subject)||0);
+    if(owed<duration*60000){
+      showFormError(translateCalendar("Kompensasjonstiden kan ikke være lengre enn tiden eleven har til gode.")+" "+formatPackageTime(owed)+".");
+      return;
+    }
+  }
 
   let startsAt;
   try {
