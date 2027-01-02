@@ -128,9 +128,10 @@ test("music content hint is applied only to audio tracks", () => {
 
 test("lesson room uses music-friendly capture for initial and replacement microphones", () => {
   const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  const audio = readFileSync(new URL("../classroom/assets/js/core/lesson-audio.js", import.meta.url), "utf8");
   assert.match(room, /buildLessonMicrophoneConstraints\(deviceId\)/);
   assert.match(room, /getSupportedConstraints\?\.\(\)/);
-  assert.match(room, /supportedConstraints\?\.latency === true/);
+  assert.match(audio, /supportedConstraints\?\.latency === true/);
   assert.match(room, /lesson-local-playback-audio/);
   assert.match(room, /playbackEchoController\.sync\(\)/);
   assert.match(room, /getAudioTracks\(\)\.forEach\(setMusicContentHint\)/);
@@ -360,7 +361,7 @@ test("mixed audio sender allows a higher Opus bitrate without replacing browser 
 
 test("JaaS audio tuning unwraps TraceablePeerConnection to native RTP senders and receivers",()=>{
   const room=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
-  assert.equal([...room.matchAll(/activePeerConnection\?\.peerconnection \|\| activePeerConnection/g)].length,2);
+  assert.equal([...room.matchAll(/activePeerConnection\?\.peerconnection \|\| activePeerConnection/g)].length,3);
   assert.match(room,/applyRemoteAudioLatencyTarget\(track\)/);
   assert.match(room,/void applyMixedAudioSenderQuality\(\)/);
 });
