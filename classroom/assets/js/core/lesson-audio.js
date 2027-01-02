@@ -110,6 +110,82 @@ export function createLessonPlaybackEchoController({
 }
 
 // Prefer a short incoming voice buffer; the browser may raise this automatically if network jitter requires it.
+export const LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS = 0.01;
+
+export function collectLessonAudioRuntimeDiagnostics({
+  navigatorLike = null,
+  audioContext = null,
+  microphoneTrack = null,
+  receiver = null
+} = {}) {
+  let supportedConstraints = {};
+  try {
+    supportedConstraints = navigatorLike?.mediaDevices?.getSupportedConstraints?.() || {};
+  } catch {
+    // Capability checks are diagnostic only; unsupported APIs must not break a lesson.
+  }
+
+  let microphoneSettings = {};
+  try {
+    microphoneSettings = microphoneTrack?.getSettings?.() || {};
+  } catch {
+    // Some browser/device combinations do not expose track settings.
+  }
+
+  const userAgent = String(navigatorLike?.userAgent || "");
+  const brands = Array.isArray(navigatorLike?.userAgentData?.brands)
+    ? navigatorLike.userAgentData.brands.map(item => String(item?.brand || ""))
+    : [];
+  const brandText = brands.join(" ");
+  let browser = "Unknown";
+  if (/Microsoft Edge/i.test(brandText) || /Edg(?:A|iOS)?\//.test(userAgent)) browser = "Edge";
+  else if (/Firefox/i.test(brandText) || /Firefox\//.test(userAgent) || /FxiOS\//.test(userAgent)) browser = "Firefox";
+  else if (/Google Chrome|Chromium/i.test(brandText) || /Chrome\//.test(userAgent) || /CriOS\//.test(userAgent)) browser = "Chrome";
+  else if (/Safari\//.test(userAgent)) browser = "Safari";
+
+  const iosEngine = /iPhone|iPad|iPod|EdgiOS\//.test(userAgent) ||
+    /CriOS\//.test(userAgent) || /FxiOS\//.test(userAgent);
+  const engine = iosEngine || browser === "Safari" ? "WebKit"
+    : browser === "Firefox" ? "Gecko"
+      : browser === "Edge" || browser === "Chrome" ? "Blink" : "unknown";
+
+  const secondsToMs = value => Number.isFinite(Number(value))
+    ? Math.round(Number(value) * 1000 * 10) / 10
+    : null;
+  const finiteNumber = value => Number.isFinite(Number(value)) ? Number(value) : null;
+  const hasReceiverProperty = property => {
+    try {
+      return Boolean(receiver && property in Object(receiver));
+    } catch {
+      return false;
+    }
+  };
+
+  return {
+    browser: `${browser} / ${engine}`,
+    microphone: {
+      latencyConstraintSupported: supportedConstraints.latency === true,
+      latencyMs: secondsToMs(microphoneSettings.latency),
+      sampleRate: finiteNumber(microphoneSettings.sampleRate),
+      channelCount: finiteNumber(microphoneSettings.channelCount),
+      echoCancellation: microphoneSettings.echoCancellation ?? null,
+      noiseSuppression: microphoneSettings.noiseSuppression ?? null,
+      autoGainControl: microphoneSettings.autoGainControl ?? null
+    },
+    audioContext: {
+      state: typeof audioContext?.state === "string" ? audioContext.state : null,
+      sampleRate: finiteNumber(audioContext?.sampleRate),
+      latencyHint: audioContext?.latencyHint ?? null,
+      baseLatencyMs: secondsToMs(audioContext?.baseLatency),
+      outputLatencyMs: secondsToMs(audioContext?.outputLatency)
+    },
+    receiver: {
+      jitterBufferTargetSupported: hasReceiverProperty("jitterBufferTarget"),
+      playoutDelayHintSupported: hasReceiverProperty("playoutDelayHint")
+    }
+  };
+}
+
 export const LESSON_AUDIO_JITTER_BUFFER_TARGET_MS = 30;
 // A higher ceiling gives the mixed voice + sampled-piano track room for clearer Opus encoding.
 export const LESSON_AUDIO_MAX_BITRATE_BPS = 96000;
