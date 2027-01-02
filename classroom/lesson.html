@@ -138,6 +138,13 @@
                         <option value="separate">Professional Audio Mode</option>
                       </select>
                     </label>
+                    <label class="prejoin-field" for="prejoin-audio-output">
+                      <span id="prejoin-audio-output-label">Audio output</span>
+                      <select id="prejoin-audio-output">
+                        <option value="speakers">Speakers</option>
+                        <option value="headphones">Headphones (lowest latency)</option>
+                      </select>
+                    </label>
                     <p class="prejoin-hint" id="prejoin-audio-mode-hint"></p>
                     <p class="prejoin-hint" id="prejoin-hint" role="status" aria-live="polite">Kamera og mikrofon er avslått til du velger å slå dem på.</p>
                     <button type="button" class="prejoin-join-button" id="prejoin-join" disabled>
@@ -382,7 +389,7 @@
     <footer class="footer"><span>MELODY VOICE</span><span>ET PRIVAT UTVIKLINGSPROSJEKT</span></footer>
   </div>
   <script type="module" src="./assets/js/auth-logout.js?v=20261215-audit1"></script>
-  <script type="module" src="./assets/js/lesson-native-room.js?v=20270102-voice-latency10"></script>
+  <script type="module" src="./assets/js/lesson-native-room.js?v=20270102-voice-latency11"></script>
   <script type="module" src="./assets/js/onboarding-tour.js?v=20261217-tour2"></script>
 </body>
 </html>
