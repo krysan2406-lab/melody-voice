@@ -24,7 +24,7 @@ function setLocalPlaybackAudioActive(sourceId, active) {
   }));
 }
 import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20270101-materials-room1";
-import { YOUTUBE_SYNC_INTERVAL_MS, getYouTubePlaybackSyncPlan } from "./core/youtube-playback-sync.js?v=20270102-youtube-drift-sync1";
+import { YOUTUBE_SYNC_INTERVAL_MS, YOUTUBE_CLOCK_SYNC_SAMPLE_COUNT, YOUTUBE_CLOCK_SYNC_RETRY_INTERVAL_MS, YOUTUBE_CLOCK_SYNC_MAX_ATTEMPTS, getYouTubeClockSyncSample, selectYouTubeClockOffset, getYouTubePlaybackSyncPlan } from "./core/youtube-playback-sync.js?v=20270102-youtube-clock-sync1";
 
 function hasNotesPane(layout = state.currentLayout) {
   return WORKSPACE_LAYOUTS[layout]?.notes === true;
@@ -97,6 +97,12 @@ const state = {
   youtubeSuppressUntil: 0,
   youtubeRemoteSentAt: 0,
   pendingYoutubePlayback: null,
+  youtubeClockOffsetMs: null,
+  youtubeClockSyncReady: false,
+  youtubeClockSyncSamples: [],
+  youtubeClockSyncPending: new Map(),
+  youtubeClockSyncAttempts: 0,
+  youtubeClockSyncTimer: null,
   youtubeSyncTimer: null,
   pianoScrollFrame: 0,
   pianoPointer: null,
@@ -287,6 +293,13 @@ function clearYouTubePlayer() {
   state.pendingYoutubePlayback = null;
   state.youtubeSuppressUntil = 0;
   state.youtubeRemoteSentAt = 0;
+  if (state.youtubeClockSyncTimer) window.clearTimeout(state.youtubeClockSyncTimer);
+  state.youtubeClockSyncTimer = null;
+  state.youtubeClockOffsetMs = null;
+  state.youtubeClockSyncReady = false;
+  state.youtubeClockSyncSamples = [];
+  state.youtubeClockSyncPending.clear();
+  state.youtubeClockSyncAttempts = 0;
 }
 
 function clearExternalResourceState() {
@@ -340,14 +353,120 @@ function startYoutubePlaybackHeartbeat() {
   }, YOUTUBE_SYNC_INTERVAL_MS);
 }
 
+function finishYoutubeClockSync(videoId) {
+  if (state.destroyed || state.youtubeVideoId !== videoId || state.youtubeClockSyncReady) return;
+  if (state.youtubeClockSyncTimer) window.clearTimeout(state.youtubeClockSyncTimer);
+  state.youtubeClockSyncTimer = null;
+  const estimate = selectYouTubeClockOffset(state.youtubeClockSyncSamples);
+  state.youtubeClockOffsetMs = estimate?.offsetMs ?? null;
+  state.youtubeClockSyncReady = true;
+  state.youtubeClockSyncPending.clear();
+  state.pendingYoutubePlayback = null;
+  state.youtubeRemoteSentAt = 0;
+
+  console.info("Melody Voice YouTube initial clock synchronization", {
+    calibrated: Boolean(estimate),
+    offsetMs: estimate ? Math.round(estimate.offsetMs) : null,
+    medianRttMs: estimate ? Math.round(estimate.medianRttMs) : null,
+    samples: estimate?.sampleCount || 0
+  });
+
+  // Ask the owner for a fresh authoritative snapshot after calibration.
+  void broadcast("youtube-state-request", {
+    userId: state.userId,
+    role: state.role,
+    videoId,
+    clockSyncReady: true
+  }, { quiet: true });
+}
+
+function requestYoutubeClockSync(videoId) {
+  if (state.destroyed || state.role !== "student" || !state.youtubePlayerReady ||
+      state.youtubeVideoId !== videoId || state.youtubeClockSyncReady) return;
+  if (state.youtubeClockSyncSamples.length >= YOUTUBE_CLOCK_SYNC_SAMPLE_COUNT ||
+      state.youtubeClockSyncAttempts >= YOUTUBE_CLOCK_SYNC_MAX_ATTEMPTS) {
+    finishYoutubeClockSync(videoId);
+    return;
+  }
+
+  const requestId = makeId();
+  const clientSentAt = Date.now();
+  const clientSentMono = performance.now();
+  state.youtubeClockSyncAttempts += 1;
+  state.youtubeClockSyncPending.set(requestId, { clientSentAt, clientSentMono });
+  while (state.youtubeClockSyncPending.size > YOUTUBE_CLOCK_SYNC_MAX_ATTEMPTS) {
+    state.youtubeClockSyncPending.delete(state.youtubeClockSyncPending.keys().next().value);
+  }
+
+  void broadcast("youtube-clock-sync-request", {
+    userId: state.userId,
+    role: state.role,
+    videoId,
+    requestId,
+    clientSentAt
+  }, { quiet: true }).then(sent => {
+    if (!sent) state.youtubeClockSyncPending.delete(requestId);
+  });
+
+  if (state.youtubeClockSyncTimer) window.clearTimeout(state.youtubeClockSyncTimer);
+  state.youtubeClockSyncTimer = window.setTimeout(
+    () => requestYoutubeClockSync(videoId),
+    YOUTUBE_CLOCK_SYNC_RETRY_INTERVAL_MS
+  );
+}
+
+function replyYoutubeClockSync(payload) {
+  if (!payload || payload.userId === state.userId || payload.videoId !== state.youtubeVideoId ||
+      !state.youtubePlayerReady || state.youtubePlaybackOwner !== state.userId ||
+      state.role !== "teacher") return;
+  const ownerReceivedAt = Date.now();
+  const ownerSentAt = Date.now();
+  void broadcast("youtube-clock-sync-response", {
+    userId: state.userId,
+    role: state.role,
+    videoId: state.youtubeVideoId,
+    requestId: payload.requestId,
+    clientSentAt: payload.clientSentAt,
+    ownerReceivedAt,
+    ownerSentAt
+  }, { quiet: true });
+}
+
+function receiveYoutubeClockSync(payload) {
+  if (!payload || payload.userId === state.userId || state.role !== "student" ||
+      payload.videoId !== state.youtubeVideoId || state.youtubeClockSyncReady) return;
+  const pending = state.youtubeClockSyncPending.get(payload.requestId);
+  if (!pending || Number(payload.clientSentAt) !== pending.clientSentAt) return;
+  state.youtubeClockSyncPending.delete(payload.requestId);
+
+  const sample = getYouTubeClockSyncSample({
+    clientSentAt: pending.clientSentAt,
+    ownerReceivedAt: payload.ownerReceivedAt,
+    ownerSentAt: payload.ownerSentAt,
+    clientReceivedAt: Date.now(),
+    clientElapsedMs: performance.now() - pending.clientSentMono
+  });
+  if (sample) {
+    state.youtubeClockSyncSamples.push(sample);
+    if (state.youtubeClockSyncSamples.length > YOUTUBE_CLOCK_SYNC_SAMPLE_COUNT) {
+      state.youtubeClockSyncSamples.shift();
+    }
+  }
+
+  if (state.youtubeClockSyncSamples.length >= YOUTUBE_CLOCK_SYNC_SAMPLE_COUNT) {
+    finishYoutubeClockSync(state.youtubeVideoId);
+  }
+}
+
 function applyRemoteYoutubePlayback(payload) {
   if (!payload || payload.userId === state.userId || payload.videoId !== state.youtubeVideoId) return;
   const sentAt = Number(payload.sentAt);
   if (!Number.isFinite(sentAt)) return;
   state.youtubePlaybackOwner = payload.userId;
 
-  if (!state.youtubePlayerReady || !state.youtubePlayer) {
-    // Keep only the newest authoritative snapshot while the local iframe buffers.
+  if (!state.youtubePlayerReady || !state.youtubePlayer ||
+      (state.role === "student" && !state.youtubeClockSyncReady)) {
+    // Hold initial snapshots until the student has calibrated the two device clocks.
     const pendingSentAt = Number(state.pendingYoutubePlayback?.sentAt) || 0;
     if (sentAt > pendingSentAt) state.pendingYoutubePlayback = payload;
     return;
@@ -359,7 +478,8 @@ function applyRemoteYoutubePlayback(payload) {
   const plan = getYouTubePlaybackSyncPlan(payload, {
     now: Date.now(),
     currentTime: Math.max(0, Number(player.getCurrentTime?.()) || 0),
-    localState: youtubePlayerState()
+    localState: youtubePlayerState(),
+    clockOffsetMs: state.youtubeClockOffsetMs
   });
   if (!plan) return;
   state.youtubeSuppressUntil = Date.now() + 1800;
@@ -412,17 +532,9 @@ async function initializeYouTubePlayer(frame, videoId) {
               ? "YouTube er klar. Avspillingen synkroniseres med eleven."
               : "YouTube er klar. Avspillingen synkroniseres med læreren.";
             startYoutubePlaybackHeartbeat();
-            if (state.pendingYoutubePlayback) {
-              const pending = state.pendingYoutubePlayback;
-              state.pendingYoutubePlayback = null;
-              applyRemoteYoutubePlayback(pending);
-            }
             if (state.role === "student" && state.youtubePlaybackOwner !== state.userId) {
-              void broadcast("youtube-state-request", {
-                userId: state.userId,
-                role: state.role,
-                videoId
-              }, { quiet: true });
+              // Calibrate Windows/Mac wall-clock offset before applying the first playback timestamp.
+              requestYoutubeClockSync(videoId);
             } else if (state.youtubePlaybackOwner === state.userId) {
               publishYoutubePlayback();
             }
@@ -809,6 +921,12 @@ async function connectWorkspaceChannel() {
       const payload = channelPayload(message);
       if (payload.userId !== state.userId) applyRemoteYoutubePlayback(payload);
     }))
+    .on("broadcast", { event: "youtube-clock-sync-request" }, incoming("youtube-clock-sync-request", (message) => {
+      replyYoutubeClockSync(channelPayload(message));
+    }))
+    .on("broadcast", { event: "youtube-clock-sync-response" }, incoming("youtube-clock-sync-response", (message) => {
+      receiveYoutubeClockSync(channelPayload(message));
+    }))
     .on("broadcast", { event: "youtube-state-request" }, incoming("youtube-state-request", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !state.currentResourceUrl || !hasVideoResourcePane()) return;
@@ -837,9 +955,13 @@ async function connectWorkspaceChannel() {
           state.youtubeVideoId === resolved.videoId) {
         // Do not destroy/recreate an already loaded iframe for a repeated state response.
         if (state.youtubePlayerReady) {
-          void broadcast("youtube-state-request", {
-            userId: state.userId, role: state.role, videoId: resolved.videoId
-          }, { quiet: true });
+          if (state.role === "student" && !state.youtubeClockSyncReady) {
+            requestYoutubeClockSync(resolved.videoId);
+          } else {
+            void broadcast("youtube-state-request", {
+              userId: state.userId, role: state.role, videoId: resolved.videoId
+            }, { quiet: true });
+          }
         }
         return;
       }
