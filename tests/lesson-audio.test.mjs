@@ -318,16 +318,16 @@ test("Professional Audio diagnostics expose average inbound jitter-buffer delay"
 });
 
 test("incoming audio jitter buffer uses a guarded target with a legacy playout fallback",()=>{
-  assert.equal(LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,80);
+  assert.equal(LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,50);
   const modern={jitterBufferTarget:160};
   assert.equal(applyLessonAudioJitterBufferTarget(modern),true);
-  assert.equal(modern.jitterBufferTarget,80);
+  assert.equal(modern.jitterBufferTarget,50);
 
   const legacy={playoutDelayHint:0.16};
   assert.equal(applyLessonAudioJitterBufferTarget(legacy),true);
-  assert.equal(legacy.playoutDelayHint,0.08);
+  assert.equal(legacy.playoutDelayHint,0.05);
 
-  assert.equal(applyLessonAudioJitterBufferTarget({},80),false);
+  assert.equal(applyLessonAudioJitterBufferTarget({},50),false);
   assert.equal(applyLessonAudioJitterBufferTarget(modern,10),false);
   assert.equal(applyLessonAudioJitterBufferTarget(modern,5000),false);
 });
@@ -356,4 +356,13 @@ test("JaaS audio tuning unwraps TraceablePeerConnection to native RTP senders an
   assert.equal([...room.matchAll(/activePeerConnection\?\.peerconnection \|\| activePeerConnection/g)].length,2);
   assert.match(room,/applyRemoteAudioLatencyTarget\(track\)/);
   assert.match(room,/void applyMixedAudioSenderQuality\(\)/);
+});
+
+test("live voice playout target is reapplied when Jitsi switches between JVB and P2P",()=>{
+  const room=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
+  assert.match(room,/remoteAudioTracks: new Map\(\)/);
+  assert.match(room,/state\.remoteAudioTracks\.set\(trackId, track\)/);
+  assert.match(room,/state\.remoteAudioTracks\.delete\(trackId\)/);
+  assert.match(room,/events\.P2P_STATUS[\s\S]*?applyRemoteAudioLatencyTarget\(track\)/);
+  assert.match(room,/latencyHint: "interactive"/);
 });
