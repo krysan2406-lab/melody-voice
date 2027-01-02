@@ -523,70 +523,75 @@ window.addEventListener("classroom-language-change", () => {
   render();
 });
 
+function packageAvailability(pkg, exceptLessonId = null) {
+  const ownReservation = state.lessons.find(lesson => lesson.id===exceptLessonId && lesson.package_id===pkg.id);
+  const ownReservationMs = ownReservation ? Number(ownReservation.duration_minutes||0)*60000 : 0;
+  const reservedForOthers = Math.max(0,(state.packageReservations.get(pkg.id)||0)-ownReservationMs);
+  const balance = balanceFor(pkg.id);
+  return {balance,available:Math.max(0,balance-reservedForOthers)};
+}
+
+function packagesForStudent(studentId, subject, exceptLessonId = null) {
+  return state.packages.filter(pkg =>
+    pkg.student_profile_id===studentId && pkg.subject===subject
+    && pkg.status==="active" && pkg.payment_status==="paid"
+    && packageAvailability(pkg,exceptLessonId).available>0
+  );
+}
+
 function matchingPackages(studentId, subject, duration, exceptLessonId = null) {
-  const editingLesson = exceptLessonId ? state.lessons.find(lesson => lesson.id === exceptLessonId) : null;
-  const requestedMs = Math.max(0, Number(duration) || 0) * 60000;
-  return state.packages.filter(pkg => {
-    const ownReservationMs = editingLesson?.package_id === pkg.id
-      ? Number(editingLesson.duration_minutes || 0) * 60000 : 0;
-    const reservedForOthers = Math.max(0,(state.packageReservations.get(pkg.id)||0)-ownReservationMs);
-    const availableToSchedule = balanceFor(pkg.id)-reservedForOthers;
-    return pkg.student_profile_id===studentId && pkg.subject===subject
-      && pkg.status==="active" && pkg.payment_status==="paid"
-      && availableToSchedule>=requestedMs;
-  });
+  const requestedMs=Math.max(0,Number(duration)||0)*60000;
+  return packagesForStudent(studentId,subject,exceptLessonId)
+    .filter(pkg=>packageAvailability(pkg,exceptLessonId).available>=requestedMs);
+}
+
+function choosePackageDuration(pkg, studentDuration, exceptLessonId = null) {
+  const availableMinutes=Math.floor(packageAvailability(pkg,exceptLessonId).available/60000/5)*5;
+  const nominal=Number(pkg.duration_minutes)||Number(studentDuration)||45;
+  if(availableMinutes<=0)return null;
+  if(availableMinutes>=nominal)return nominal;
+  if(availableMinutes>=5)return availableMinutes;
+  return null;
 }
 
 function refreshPackageOptions() {
-  const studentId = $("lessonStudent").value;
-  const subject = $("lessonSubject").value;
-  const duration = Number($("lessonDuration").value);
-  const select = $("lessonPackage");
-  const current = select.value;
-  const list = matchingPackages(studentId, subject, duration, state.editingLessonId);
-  select.innerHTML = '<option value="">Ingen pakke · prøvetime / uten pakke</option>' +
-    list.map(pkg => {
-      const ownReservationMs = state.lessons.find(lesson => lesson.id===state.editingLessonId && lesson.package_id===pkg.id)
-        ? Number(state.lessons.find(lesson => lesson.id===state.editingLessonId)?.duration_minutes||0)*60000 : 0;
-      const reserved = Math.max(0,(state.packageReservations.get(pkg.id)||0)-ownReservationMs);
-      const remaining = balanceFor(pkg.id);
-      const available = Math.max(0,remaining-reserved);
-      return `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(remaining)} igjen · ${formatPackageTime(available)} ledig</option>`;
+  const studentId=$("lessonStudent").value;
+  const subject=$("lessonSubject").value;
+  const duration=Number($("lessonDuration").value);
+  const select=$("lessonPackage");
+  const current=select.value;
+  const list=packagesForStudent(studentId,subject,state.editingLessonId);
+  const owed=Math.max(0,state.fairBalances?.get(studentId+"|"+subject)||0);
+  const editingComp=state.lessons.find(l=>l.id===state.editingLessonId)?.fair_time_compensation;
+  select.innerHTML='<option value="">Ingen pakke · prøvetime / uten pakke</option>'+
+    list.map(pkg=>{
+      const {balance,available}=packageAvailability(pkg,state.editingLessonId);
+      const enough=available>=duration*60000;
+      return `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(balance)} igjen · ${formatPackageTime(available)} ${translateCalendar("tilgjengelig")}${enough?"":" · "+translateCalendar("ikke nok til valgt varighet")}</option>`;
     }).join("");
+  if(owed>0||editingComp)select.add(new Option(`${translateCalendar("Kompensasjon")} · ${fairTimeMinutes(owed)} min`,"fair-time"));
 
-  // Keep the teacher's explicit choice when it is still valid; otherwise
-  // automatically attach the first eligible package for this student/subject/duration.
-  const owed = state.fairBalances?.get(studentId+"|"+subject) || 0;
-  const editingComp = state.lessons.find(l=>l.id===state.editingLessonId)?.fair_time_compensation;
-  if(owed>0 || editingComp) select.add(new Option(`Kompensasjon · ${fairTimeMinutes(owed)} min`,"fair-time"));
-  const preferredPackage = list.find((pkg) => pkg.id === current) || list[0] || null;
-  select.value = (current==="fair-time" && (owed>0 || editingComp)) ? "fair-time" : preferredPackage?.id || "";
+  const currentPackage=list.find(pkg=>pkg.id===current);
+  const firstFunded=list.find(pkg=>packageAvailability(pkg,state.editingLessonId).available>=duration*60000);
+  const preferredPackage=currentPackage||firstFunded||list[0]||null;
+  select.value=(current==="fair-time"&&(owed>0||editingComp))?"fair-time":preferredPackage?.id||"";
 
-  const hint = $("lessonPackageHint");
-  if (hint) {
-    if (select.value==="fair-time") {
-      hint.textContent = "Kompensasjon uten ny betaling.";
-    } else if (preferredPackage) {
-      const remaining = balanceFor(preferredPackage.id);
-      const editingReservation = state.lessons.find(
-        lesson => lesson.id === state.editingLessonId && lesson.package_id === preferredPackage.id
-      );
-      const reserved = Math.max(0, (state.packageReservations.get(preferredPackage.id) || 0) -
-        (editingReservation ? Number(editingReservation.duration_minutes || 0) * 60000 : 0));
-      const available = Math.max(0, remaining - reserved);
-      const language = document.documentElement.lang;
-      const remainingLabel = formatPackageTime(remaining);
-      const availableLabel = formatPackageTime(available);
-      hint.textContent = language === "uk"
-        ? `Пакет вибрано автоматично: залишок ${remainingLabel}, доступно для планування ${availableLabel} після резервувань. Фактичний час списується після підтвердження заняття.`
-        : language === "ru"
-          ? `Пакет выбран автоматически: остаток ${remainingLabel}, доступно для планирования ${availableLabel} после резервирования. Фактическое время списывается после подтверждения занятия.`
-          : language === "en"
-            ? `Package selected automatically: ${remainingLabel} remaining, ${availableLabel} available after reservations. Actual time is deducted after the lesson is confirmed.`
-            : `Pakke valgt automatisk: ${remainingLabel} gjenstår, ${availableLabel} er tilgjengelig etter reservasjoner. Faktisk tid trekkes etter at timen er bekreftet.`;
-    } else {
-      hint.textContent = "Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.";
-    }
+  const hint=$("lessonPackageHint");
+  if(!hint)return;
+  if(select.value==="fair-time"){
+    hint.textContent=owed>0
+      ? translateCalendar("Kompensasjon:")+" "+formatPackageTime(owed)+". "+translateCalendar("Velg en duração que não ultrapasse o saldo devido.")
+      : translateCalendar("Kompensasjon uten ny betaling.");
+  }else if(preferredPackage){
+    const {balance,available}=packageAvailability(preferredPackage,state.editingLessonId);
+    const shortfall=Math.max(0,duration*60000-available);
+    hint.textContent=shortfall>0
+      ? translateCalendar("Pakken er valgt automatisk, men har bare")+" "+formatPackageTime(available)+" "+translateCalendar("tilgjengelig. Velg kortere varighet, en annen pakke eller kompensasjon.")
+      : translateCalendar("Pakke valgt automatisk:")+" "+formatPackageTime(balance)+" "+translateCalendar("igjen,")+" "+formatPackageTime(available)+" "+translateCalendar("ledig etter reservasjoner.");
+  }else if(owed>0){
+    hint.textContent=translateCalendar("Ingen aktiv betalt pakke med tid igjen. Du har")+" "+formatPackageTime(owed)+" "+translateCalendar("i utestående kompensasjon.");
+  }else{
+    hint.textContent=translateCalendar("Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.");
   }
 }
 
