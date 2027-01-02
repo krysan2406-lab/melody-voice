@@ -122,10 +122,17 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
               <label class="teacher-field">Visningsnavn<input name="displayName" data-setting value="" autocomplete="name"></label>
               <label class="teacher-field">Studio / virksomhet<input name="studioName" data-setting value="" placeholder="Navn på studio"></label>
               <label class="teacher-field">E-post for henvendelser<input name="contactEmail" data-setting type="email" value="" placeholder="navn@eksempel.no"></label>
-              <label class="teacher-field">Sted<input name="location" data-setting value=""></label>
-              <label class="teacher-field field-wide">Kort presentasjon<textarea name="bio" data-setting rows="3" placeholder="Fortell kort om din undervisning og erfaring."></textarea></label>
-              <label class="teacher-field">Instagram<input name="instagram" data-setting type="url" placeholder="https://instagram.com/..."></label>
-              <label class="teacher-field">Facebook<input name="facebook" data-setting type="url" placeholder="https://facebook.com/..."></label>
+              <div class="teacher-field field-wide" id="teacherLocationsManager">
+                <span>Undervisningssteder</span>
+                <p class="settings-footnote">Legg til flere steder du underviser fysisk. Velg deretter et av dem når du oppretter en fysisk time.</p>
+                <ul class="teacher-location-list" data-location-list aria-live="polite"><li class="teacher-location-empty">Laster undervisningssteder …</li></ul>
+                <div class="teacher-location-add">
+                  <label class="teacher-field">Navn<input name="locationName" maxlength="80" placeholder="F.eks. Studio Oslo"></label>
+                  <label class="teacher-field">Adresse<input name="locationAddress" maxlength="300" placeholder="Gateadresse, postnummer og sted"></label>
+                  <button type="button" class="teacher-location-add-button" data-location-add>Legg til sted</button>
+                </div>
+                <p class="teacher-location-status" data-location-status role="status" aria-live="polite"></p>
+              </div>
             </div>
           </section>
           <section class="teacher-settings-card" id="teaching">
@@ -366,6 +373,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
 </script>
 <script>(()=>{const shell=document.querySelector('.app-shell'),sidebar=document.getElementById('teacherSidebar'),toggle=document.querySelector('[data-sidebar-toggle]');if(!shell||!sidebar||!toggle)return;const key='melodyVoiceTeacherSidebarCollapsedV1';const mobile=()=>window.matchMedia('(max-width:720px)').matches;function apply(collapsed){shell.classList.toggle('sidebar-is-collapsed',collapsed&&!mobile());shell.classList.toggle('sidebar-is-expanded',!collapsed&&!mobile());document.documentElement.classList.toggle('teacher-sidebar-compact',collapsed&&!mobile());document.documentElement.classList.remove('teacher-sidebar-expanded');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Vis meny':'Skjul meny');toggle.title=collapsed?'Vis meny':'Skjul meny';toggle.innerHTML=collapsed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'}let saved=false;try{saved=localStorage.getItem(key)==='1'}catch{}apply(saved);toggle.addEventListener('click',()=>{const next=!shell.classList.contains('sidebar-is-collapsed');saved=next;try{localStorage.setItem(key,next?'1':'0')}catch{}apply(next)});window.addEventListener('resize',()=>apply(saved))})();</script>
 
+  <script type="module" src="./assets/js/teacher-locations-settings.js?v=20270102-locations1"></script>
   <script type="module" src="./assets/js/teacher-notification-preferences.js?v=20261215-audit1"></script>
   <script type="module" src="./assets/js/teacher-student-count.js?v=20261217-archive1"></script>
   <script type="module" src="./assets/js/teacher-message-count.js?v=20261217-archive1"></script>
