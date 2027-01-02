@@ -435,7 +435,6 @@ async function updateProfessionalAudioDiagnostics() {
       : null;
 
     const receiverDetails = [...state.remoteAudioLatencyDetails.values()].at(-1) || null;
-    const settings = state.microphoneStream?.getAudioTracks?.()[0]?.getSettings?.() || {};
     const mic = runtimeDiagnostics.microphone;
     const audioGraph = runtimeDiagnostics.audioContext;
     const micParts = [];
