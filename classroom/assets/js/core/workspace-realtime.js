@@ -1,4 +1,5 @@
 import { safeExternalUrl } from "./security.js";
+import { WORKSPACE_LAYOUT_IDS } from "./workspace-layout.js";
 // Validate untrusted collaboration payloads before touching the workspace.
 const uuid = v => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -6,7 +7,6 @@ const finite = (v,min,max) => typeof v === "number" && Number.isFinite(v) && v>=
 const midi = v => Number.isInteger(v) && v>=21 && v<=108;
 const page = v => Number.isInteger(v) && v>=1 && v<=100000;
 const role = v => v==="teacher" || v==="student";
-const layouts = new Set(["video","notes","piano","materials","video-notes","video-piano","notes-piano"]);
 const modes = new Set(["video","piano","pdf","link"]);
 const stamp = v => finite(v,0,Date.now()+300000);
 const resource = v => safeExternalUrl(v) !== null;
@@ -20,7 +20,7 @@ export function validWorkspaceStroke(s,p,lessonId) {
 export function validWorkspacePresence(p,localId,remoteId,remoteRole) {
   return record(p)&&uuid(p.userId)&&p.userId!==localId&&p.userId===remoteId&&p.role===remoteRole&&
     (p.audioMode===undefined||["mixed","separate"].includes(p.audioMode))&&
-    layouts.has(p.layout)&&stamp(p.layoutUpdatedAt)&&
+    WORKSPACE_LAYOUT_IDS.has(p.layout)&&stamp(p.layoutUpdatedAt)&&
     (p.mode===null||modes.has(p.mode))&&stamp(p.modeUpdatedAt);
 }
 export function validateWorkspacePayload(event,p,{localId,remoteId,remoteRole,lessonId}={}) {
@@ -34,7 +34,7 @@ export function validateWorkspacePayload(event,p,{localId,remoteId,remoteRole,le
     case "piano-state-request": case "materials-refresh": case "youtube-state-request": case "workspace-state-request": return true;
     case "pdf-state-request": return role(p.role)&&p.role===remoteRole;
     case "pdf-state": return role(p.role)&&p.role===remoteRole&&uuid(p.materialId)&&page(p.pageNumber);
-    case "workspace-layout": return role(p.role)&&layouts.has(p.layout)&&stamp(p.layoutUpdatedAt);
+    case "workspace-layout": return role(p.role)&&WORKSPACE_LAYOUT_IDS.has(p.layout)&&stamp(p.layoutUpdatedAt);
     case "workspace-mode": return role(p.role)&&modes.has(p.mode)&&stamp(p.modeUpdatedAt);
     case "material-file-open": return role(p.role)&&uuid(p.materialId);
     case "material-media-state": return remoteRole==="teacher"&&p.role==="teacher"&&uuid(p.materialId)&&finite(p.currentTime,0,86400)&&typeof p.paused==="boolean";
