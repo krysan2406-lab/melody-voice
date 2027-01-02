@@ -35,12 +35,17 @@ test("the shared materials library and YouTube resource have separate layouts",(
   assert.doesNotMatch(tools,/ROOM_FILE_PREVIEW_ENABLED/);
   assert.match(tools,/data-room-material-open/);
 });
-test("local YouTube and uploaded media playback notify the microphone echo controller",()=>{
+test("shared YouTube stays echo-cancel protected and uploaded media playback notifies the mic controller",()=>{
   const studio=readFileSync(new URL("../classroom/assets/js/lesson-studio-tools.js",import.meta.url),"utf8");
-  assert.match(studio,/YOUTUBE_SYNC_INTERVAL_MS = 1000/);
-  assert.match(studio,/YOUTUBE_SYNC_DRIFT_THRESHOLD_SECONDS = 0\.7/);
+  const sync=readFileSync(new URL("../classroom/assets/js/core/youtube-playback-sync.js",import.meta.url),"utf8");
+  assert.match(sync,/YOUTUBE_SYNC_INTERVAL_MS = 300/);
+  assert.match(sync,/YOUTUBE_SYNC_DRIFT_THRESHOLD_SECONDS = 0\.35/);
+  assert.match(studio,/setLocalPlaybackAudioActive\("youtube:" \+ videoId, true\)/);
+  assert.match(studio,/if \(event\.data === 1\)[\s\S]*?setLocalPlaybackAudioActive\("youtube:" \+ videoId, true\)/);
+  assert.match(studio,/if \(state\.youtubeVideoId\) setLocalPlaybackAudioActive\("youtube:" \+ state\.youtubeVideoId, false\)/);
+  assert.match(studio,/state\.youtubePlaybackOwner !== state\.userId/);
+  assert.match(studio,/payload\.videoId === state\.youtubeVideoId/);
   assert.match(studio,/MATERIAL_SYNC_INTERVAL_MS = 1000/);
-  assert.match(studio,/setLocalPlaybackAudioActive\("youtube:" \+ videoId, event\.data === 1\)/);
   assert.match(studio,/setLocalPlaybackAudioActive\(sourceId, !media\.paused && !media\.ended\)/);
   assert.match(studio,/setLocalPlaybackAudioActive\("material:" \+ state\.activeMediaId, false\)/);
 });
