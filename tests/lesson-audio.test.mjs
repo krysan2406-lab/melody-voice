@@ -30,7 +30,9 @@ test("lesson microphone capture preserves the selected device and applies the ri
   });
 
   const professional = createLessonMicrophoneConstraints("microphone-123", "separate");
-  assert.equal(professional.audio.echoCancellation, "remote-only");
+  assert.equal(professional.audio.echoCancellation, "all");
+  const professionalHeadphones = createLessonMicrophoneConstraints("microphone-123", "separate", true, {}, true);
+  assert.equal(professionalHeadphones.audio.echoCancellation, "remote-only");
   assert.equal(professional.audio.noiseSuppression, false);
   assert.equal(professional.audio.autoGainControl, false);
 
@@ -39,8 +41,9 @@ test("lesson microphone capture preserves the selected device and applies the ri
   assert.equal(defaultDevice.audio.echoCancellation, "remote-only");
 
   assert.equal(createLessonMicrophoneConstraints("", "mixed", true).audio.echoCancellation, "all");
-  assert.equal(createLessonMicrophoneConstraints("", "separate", false).audio.echoCancellation, "remote-only");
-  assert.equal(createLessonMicrophoneConstraints("", "separate", true).audio.echoCancellation, "remote-only");
+  assert.equal(createLessonMicrophoneConstraints("", "separate", false).audio.echoCancellation, "all");
+  assert.equal(createLessonMicrophoneConstraints("", "separate", true).audio.echoCancellation, "all");
+  assert.equal(createLessonMicrophoneConstraints("", "mixed", true, {}, true).audio.echoCancellation, "remote-only");
 
   const lowLatency = createLessonMicrophoneConstraints("", "mixed", false, { latency: true });
   assert.deepEqual(lowLatency.audio.latency, { ideal: 0.01 });
@@ -103,7 +106,7 @@ test("local synchronized playback switches microphone capture to all-system echo
   assert.equal(controller.isPlaybackActive(), false);
 });
 
-test("Professional Audio keeps remote-only echo cancellation for the direct microphone route", async () => {
+test("explicit headphone mode keeps remote-only echo cancellation in Standard and Professional", async () => {
   const calls = [];
   const track = {
     readyState: "live",
@@ -112,7 +115,8 @@ test("Professional Audio keeps remote-only echo cancellation for the direct micr
   };
   const controller = createLessonPlaybackEchoController({
     getTrack: () => track,
-    getAudioMode: () => "separate"
+    getAudioMode: () => "separate",
+    getEchoCancellationMode: () => "remote-only"
   });
   await controller.sync();
   assert.equal(calls[0].echoCancellation, "remote-only");
@@ -321,6 +325,16 @@ test("Professional Audio selector describes microphone-captured acoustic piano l
   assert.match(room, /Professional sends the microphone directly, bypassing the Web Audio mixer/);
   assert.match(room, /Professional передає мікрофон напряму, оминаючи аудіомікшер Web Audio/);
   assert.match(room, /Use headphones for the lowest latency/);
+});
+
+test("headphone output preference is exposed for both audio profiles", () => {
+  const html = readFileSync(new URL("../classroom/lesson.html", import.meta.url), "utf8");
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  assert.match(html, /id="prejoin-audio-output"/);
+  assert.match(html, /option value="headphones"/);
+  assert.match(room, /getEchoCancellationMode:\s*\(\) =>/);
+  assert.match(room, /\$\("prejoin-audio-output"\)\?\.value === "headphones"/);
+  assert.match(room, /getSupportedLessonMicrophoneConstraints\(\),\s*\$\("prejoin-audio-output"\)\?\.value === "headphones"/);
 });
 
 test("Professional Audio sends the native microphone track directly to Jitsi", () => {
