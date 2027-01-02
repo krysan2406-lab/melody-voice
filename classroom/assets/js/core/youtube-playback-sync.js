@@ -79,7 +79,7 @@ export function getYouTubePlaybackSyncPlan(
   }
 
   // Account for Realtime transit while playing. Do not advance a paused target.
-  const hasClockOffset = Number.isFinite(Number(clockOffsetMs));
+  const hasClockOffset = clockOffsetMs !== null && clockOffsetMs !== undefined && Number.isFinite(Number(clockOffsetMs));
   // When clock sync is unavailable, do not guess the age from two different system clocks.
   const transitMs = remoteState === 1 && hasClockOffset
     ? Math.min(YOUTUBE_SYNC_MAX_TRANSIT_MS, Math.max(0, Number(now) + Number(clockOffsetMs) - sentAt))
