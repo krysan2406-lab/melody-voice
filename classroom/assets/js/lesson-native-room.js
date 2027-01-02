@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270102
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, collectLessonAudioRuntimeDiagnostics, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency5";
+import { LESSON_AUDIO_MIX, LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, collectLessonAudioRuntimeDiagnostics, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency6";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 // The optional URL value preselects the profile; users can still choose before joining.
@@ -86,6 +86,12 @@ const playbackEchoController = createLessonPlaybackEchoController({
   getTrack: () => state.microphoneStream?.getAudioTracks?.()[0] || null,
   getAudioMode: () => state.audioMode,
   getAdditionalConstraints: () => getLessonMicrophoneLatencyConstraints(),
+  getEchoCancellationMode: () => {
+    const headphones = $("prejoin-audio-output")?.value === "headphones";
+    if (headphones) return "remote-only";
+    return state.audioMode === "separate" || playbackEchoController.isPlaybackActive()
+      ? "all" : "remote-only";
+  },
   onError: (error, mode) => console.warn("Could not update microphone echo cancellation", {
     requestedMode: mode,
     message: error?.message || "Unknown error"
@@ -149,17 +155,19 @@ function updateRoomAudioModeLabels() {
 function updateAudioProfileLabels() {
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
-    no: { label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional sender mikrofonen direkte utenom Web Audio-miksen. Pianoet sendes separat som MIDI. Bruk hodetelefoner for lavest forsinkelse og for å unngå at lokal musikk kommer inn i mikrofonen." },
-    uk: { label: "Аудіопрофіль", standard: "Стандартний", professional: "Professional Audio Mode", hint: "Professional передає мікрофон напряму, оминаючи аудіомікшер Web Audio. Піаніно передається окремо через MIDI. Для мінімальної затримки й уникнення потрапляння мінусовки в мікрофон використовуй навушники." },
-    ru: { label: "Аудиопрофиль", standard: "Стандартный", professional: "Professional Audio Mode", hint: "Professional передаёт микрофон напрямую, минуя аудиомикшер Web Audio. Пианино передаётся отдельно через MIDI. Для минимальной задержки и защиты от попадания минусовки в микрофон используйте наушники." },
-    en: { label: "Audio profile", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional sends the microphone directly, bypassing the Web Audio mixer. Piano is sent separately as MIDI. Use headphones for the lowest latency and to prevent local backing audio from leaking into the microphone." }
+    no: { label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", output: "Lydutgang", speakers: "Høyttalere", headphones: "Hodetelefoner (lavest forsinkelse)", hint: "Professional sender mikrofonen direkte utenom Web Audio-miksen. Pianoet sendes separat som MIDI. Velg hodetelefoner for lavere forsinkelse og for å unngå at lokal musikk kommer inn i mikrofonen." },
+    uk: { label: "Аудіопрофіль", standard: "Стандартний", professional: "Professional Audio Mode", output: "Виведення звуку", speakers: "Динаміки", headphones: "Навушники (мінімальна затримка)", hint: "Professional передає мікрофон напряму, оминаючи аудіомікшер Web Audio. Піаніно передається окремо через MIDI. Обери навушники для меншої затримки й щоб мінусовка не потрапляла в мікрофон." },
+    ru: { label: "Аудиопрофиль", standard: "Стандартный", professional: "Professional Audio Mode", output: "Вывод звука", speakers: "Динамики", headphones: "Наушники (минимальная задержка)", hint: "Professional передаёт микрофон напрямую, минуя аудиомикшер Web Audio. Пианино передаётся отдельно через MIDI. Выберите наушники для меньшей задержки и чтобы минусовка не попадала в микрофон." },
+    en: { label: "Audio profile", standard: "Standard", professional: "Professional Audio Mode", output: "Audio output", speakers: "Speakers", headphones: "Headphones (lowest latency)", hint: "Professional sends the microphone directly, bypassing the Web Audio mixer. Piano is sent separately as MIDI. Choose headphones for lower latency and to prevent local backing audio from leaking into the microphone." }
   }[language] || {
-    label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional sender mikrofonen direkte utenom Web Audio-miksen. Pianoet sendes separat som MIDI. Bruk hodetelefoner for lavest forsinkelse og for å unngå at lokal musikk kommer inn i mikrofonen."
+    label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", output: "Lydutgang", speakers: "Høyttalere", headphones: "Hodetelefoner (lavest forsinkelse)", hint: "Professional sender mikrofonen direkte utenom Web Audio-miksen. Pianoet sendes separat som MIDI. Velg hodetelefoner for lavere forsinkelse og for å unngå at lokal musikk kommer inn i mikrofonen."
   };
   const label = $("prejoin-audio-mode-label");
   const select = $("prejoin-audio-mode");
   const hint = $("prejoin-audio-mode-hint");
   const diagnosticsTitle = $("room-audio-diagnostics-title");
+  const outputLabel = $("prejoin-audio-output-label");
+  const outputSelect = $("prejoin-audio-output");
   const microphoneVolumeInput = $("room-microphone-volume");
   const microphoneVolumeDescription = $("room-microphone-volume-description");
   const standard = select?.querySelector('option[value="mixed"]');
@@ -168,6 +176,11 @@ function updateAudioProfileLabels() {
   if (standard) standard.textContent = copy.standard;
   if (professional) professional.textContent = copy.professional;
   if (hint) hint.textContent = copy.hint;
+  if (outputLabel) outputLabel.textContent = copy.output;
+  if (outputSelect?.options?.length >= 2) {
+    outputSelect.options[0].textContent = copy.speakers;
+    outputSelect.options[1].textContent = copy.headphones;
+  }
   const directMicrophone = state.audioMode === "separate";
   if (microphoneVolumeInput) microphoneVolumeInput.disabled = directMicrophone;
   if (microphoneVolumeDescription && directMicrophone) {
@@ -1146,7 +1159,8 @@ function buildLessonMicrophoneConstraints(deviceId) {
     deviceId,
     state.audioMode,
     playbackEchoController.isPlaybackActive(),
-    getSupportedLessonMicrophoneConstraints()
+    getSupportedLessonMicrophoneConstraints(),
+    $("prejoin-audio-output")?.value === "headphones"
   );
 }
 
