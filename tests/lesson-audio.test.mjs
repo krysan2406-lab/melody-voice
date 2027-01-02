@@ -30,7 +30,7 @@ test("lesson microphone capture preserves the selected device and applies the ri
   });
 
   const professional = createLessonMicrophoneConstraints("microphone-123", "separate");
-  assert.equal(professional.audio.echoCancellation, "all");
+  assert.equal(professional.audio.echoCancellation, "remote-only");
   assert.equal(professional.audio.noiseSuppression, false);
   assert.equal(professional.audio.autoGainControl, false);
 
@@ -102,7 +102,7 @@ test("local synchronized playback switches microphone capture to all-system echo
   assert.equal(controller.isPlaybackActive(), false);
 });
 
-test("local playback echo controller keeps all-system cancellation for Professional Audio", async () => {
+test("Professional Audio keeps remote-only echo cancellation for the direct microphone route", async () => {
   const calls = [];
   const track = {
     readyState: "live",
@@ -114,7 +114,7 @@ test("local playback echo controller keeps all-system cancellation for Professio
     getAudioMode: () => "separate"
   });
   await controller.sync();
-  assert.equal(calls[0].echoCancellation, "all");
+  assert.equal(calls[0].echoCancellation, "remote-only");
   await controller.setSource("material:audio", false);
   assert.equal(calls.length, 1);
 });
@@ -317,8 +317,20 @@ test("Professional Audio selector describes microphone-captured acoustic piano l
   const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
   const html = readFileSync(new URL("../classroom/lesson.html", import.meta.url), "utf8");
   assert.match(html, /id="prejoin-audio-mode-hint"/);
-  assert.match(room, /Acoustic piano captured by the microphone remains part of the microphone channel/);
-  assert.match(room, /Акустичний звук піаніно, захоплений мікрофоном/);
+  assert.match(room, /Professional sends the microphone directly, bypassing the Web Audio mixer/);
+  assert.match(room, /Professional передає мікрофон напряму, оминаючи аудіомікшер Web Audio/);
+  assert.match(room, /Use headphones for the lowest latency/);
+});
+
+test("Professional Audio sends the native microphone track directly to Jitsi", () => {
+  const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
+  assert.match(room, /createJitsiAudioTrackFromStream\(state\.microphoneStream, "microphone"\)/);
+  assert.match(room, /state\.audioMode === "separate"[\s\S]*?state\.microphoneStream\?\.getAudioTracks/);
+  assert.match(room, /await state\.conference\.replaceTrack\(previousTrack, nextTrack\)/);
+  assert.match(room, /state\.directMicrophoneTrack = true/);
+  assert.match(room, /state\.microphoneStream\?\.getAudioTracks\(\)\.forEach\(track => \{ track\.enabled = enabled; \}\)/);
+  assert.match(room, /Mic route \$\{outgoingRoute\}/);
+  assert.match(room, /microphoneVolumeInput\.disabled = directMicrophone/);
 });
 
 test("Professional Audio diagnostics use the active Jitsi peer connection stats and actual microphone settings", () => {
