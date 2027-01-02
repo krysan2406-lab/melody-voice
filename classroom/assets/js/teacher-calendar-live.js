@@ -535,8 +535,11 @@ function packagesForStudent(studentId, subject, exceptLessonId = null) {
   return state.packages.filter(pkg =>
     pkg.student_profile_id===studentId && pkg.subject===subject
     && pkg.status==="active" && pkg.payment_status==="paid"
-    && packageAvailability(pkg,exceptLessonId).available>0
   );
+}
+function packagesWithAvailableTime(studentId, subject, exceptLessonId = null) {
+  return packagesForStudent(studentId,subject,exceptLessonId)
+    .filter(pkg=>packageAvailability(pkg,exceptLessonId).available>0);
 }
 
 function matchingPackages(studentId, subject, duration, exceptLessonId = null) {
@@ -567,13 +570,18 @@ function refreshPackageOptions() {
     list.map(pkg=>{
       const {balance,available}=packageAvailability(pkg,state.editingLessonId);
       const enough=available>=duration*60000;
-      return `<option value="${escapeHtml(pkg.id)}">${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(balance)} igjen · ${formatPackageTime(available)} ${translateCalendar("tilgjengelig")}${enough?"":" · "+translateCalendar("ikke nok til valgt varighet")}</option>`;
+      const unavailable=available<=0;
+      const stateLabel=unavailable
+        ? (balance>0?translateCalendar("alt reservert i kalenderen"):translateCalendar("ingen tid igjen"))
+        : enough?"":translateCalendar("ikke nok til valgt varighet");
+      return `<option value="${escapeHtml(pkg.id)}" ${unavailable?"disabled":""}>${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(balance)} ${translateCalendar("igjen")} · ${formatPackageTime(available)} ${translateCalendar("ledig")}${stateLabel?" · "+stateLabel:""}</option>`;
     }).join("");
   if(owed>0||editingComp)select.add(new Option(`${translateCalendar("Kompensasjon")} · ${fairTimeMinutes(owed)} min`,"fair-time"));
 
-  const currentPackage=list.find(pkg=>pkg.id===current);
+  const currentPackage=list.find(pkg=>pkg.id===current&&packageAvailability(pkg,state.editingLessonId).available>0);
   const firstFunded=list.find(pkg=>packageAvailability(pkg,state.editingLessonId).available>=duration*60000);
-  const preferredPackage=currentPackage||firstFunded||list[0]||null;
+  const firstAvailable=list.find(pkg=>packageAvailability(pkg,state.editingLessonId).available>0);
+  const preferredPackage=currentPackage||firstFunded||firstAvailable||null;
   select.value=(current==="fair-time"&&(owed>0||editingComp))?"fair-time":preferredPackage?.id||(owed>0?"fair-time":"");
 
   const hint=$("lessonPackageHint");
@@ -590,9 +598,15 @@ function refreshPackageOptions() {
       ? translateCalendar("Pakken er valgt automatisk, men har bare")+" "+formatPackageTime(available)+" "+translateCalendar("tilgjengelig. Velg kortere varighet, en annen pakke eller kompensasjon.")
       : translateCalendar("Pakke valgt automatisk:")+" "+formatPackageTime(balance)+" "+translateCalendar("igjen,")+" "+formatPackageTime(available)+" "+translateCalendar("ledig etter reservasjoner."))+compensationNote;
   }else if(owed>0){
-    hint.textContent=translateCalendar("Ingen aktiv betalt pakke med tid igjen. Du har")+" "+formatPackageTime(owed)+" "+translateCalendar("i utestående kompensasjon.");
+    hint.textContent=translateCalendar("Ingen ledig pakketid for denne kombinasjonen. Eleven har")+" "+formatPackageTime(owed)+" "+translateCalendar("i utestående kompensasjon. Velg kompensasjon for å planlegge avspasering.");
+  }else if(list.length){
+    const totalBalance=list.reduce((sum,pkg)=>sum+packageAvailability(pkg,state.editingLessonId).balance,0);
+    const totalAvailable=list.reduce((sum,pkg)=>sum+packageAvailability(pkg,state.editingLessonId).available,0);
+    hint.textContent=totalAvailable<=0
+      ? translateCalendar("Eleven har en aktiv, betalt pakke, men ingen tid er ledig akkurat nå. Gjenstående tid er allerede reservert i kalenderen eller brukt.")
+      : translateCalendar("Aktiv pakke funnet. Tilgjengelig tid:")+" "+formatPackageTime(totalAvailable)+". "+translateCalendar("Velg en kortere varighet eller en annen pakke.");
   }else{
-    hint.textContent=translateCalendar("Ingen aktiv, betalt pakke med ledige timer for denne kombinasjonen. Du kan lagre timen uten pakke, f.eks. som prøvetime.");
+    hint.textContent=translateCalendar("Ingen aktiv, betalt pakke for dette faget. Du kan lagre timen uten pakke, f.eks. som prøvetime.");
   }
 }
 
@@ -647,7 +661,7 @@ function applyStudentPackageDefaults(studentId) {
   const student=studentFor(studentId);
   if(!student)return;
   let subject=$("lessonSubject").value;
-  let candidates=packagesForStudent(studentId,subject);
+  let candidates=packagesWithAvailableTime(studentId,subject);
   if(!candidates.length){
     const all=state.packages.filter(pkg=>pkg.student_profile_id===studentId&&pkg.status==="active"&&pkg.payment_status==="paid"&&packageAvailability(pkg).available>0);
     const registered=Array.isArray(student.subjects)?student.subjects:[];
