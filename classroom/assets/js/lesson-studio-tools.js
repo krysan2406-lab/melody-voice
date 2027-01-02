@@ -15,8 +15,6 @@ const PDFJS_VERSION = "6.5.438";
 const PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.mjs`;
 const PDFJS_WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.mjs`;
 const MATERIAL_BUCKET = "classroom-materials";
-const YOUTUBE_SYNC_INTERVAL_MS = 1000;
-const YOUTUBE_SYNC_DRIFT_THRESHOLD_SECONDS = 0.7;
 const MATERIAL_SYNC_INTERVAL_MS = 1000;
 const MATERIAL_SYNC_DRIFT_THRESHOLD_SECONDS = 0.7;
 
@@ -26,6 +24,7 @@ function setLocalPlaybackAudioActive(sourceId, active) {
   }));
 }
 import { WORKSPACE_LAYOUT_IDS, WORKSPACE_MODE_LAYOUTS, WORKSPACE_LAYOUTS } from "./core/workspace-layout.js?v=20270101-materials-room1";
+import { YOUTUBE_SYNC_INTERVAL_MS, getYouTubePlaybackSyncPlan } from "./core/youtube-playback-sync.js?v=20270102-youtube-drift-sync1";
 
 function hasNotesPane(layout = state.currentLayout) {
   return WORKSPACE_LAYOUTS[layout]?.notes === true;
@@ -96,6 +95,7 @@ const state = {
   youtubePlayerReady: false,
   youtubePlaybackOwner: null,
   youtubeSuppressUntil: 0,
+  youtubeRemoteSentAt: 0,
   pendingYoutubePlayback: null,
   youtubeSyncTimer: null,
   pianoScrollFrame: 0,
@@ -286,6 +286,7 @@ function clearYouTubePlayer() {
   state.youtubeVideoId = "";
   state.pendingYoutubePlayback = null;
   state.youtubeSuppressUntil = 0;
+  state.youtubeRemoteSentAt = 0;
 }
 
 function clearExternalResourceState() {
@@ -316,11 +317,11 @@ function youtubePlayerState() {
 }
 
 function publishYoutubePlayback() {
-  if (!state.youtubePlayerReady || !state.youtubePlayer || !state.youtubeVideoId || state.destroyed || Date.now() < state.youtubeSuppressUntil) return;
+  if (!state.youtubePlayerReady || !state.youtubePlayer || !state.youtubeVideoId || state.destroyed ||
+      state.youtubePlaybackOwner !== state.userId || Date.now() < state.youtubeSuppressUntil) return;
   const playerState = youtubePlayerState();
   if (![0, 1, 2].includes(playerState)) return;
 
-  state.youtubePlaybackOwner = state.userId;
   broadcast("youtube-playback", {
     videoId: state.youtubeVideoId,
     playerState,
@@ -341,32 +342,39 @@ function startYoutubePlaybackHeartbeat() {
 
 function applyRemoteYoutubePlayback(payload) {
   if (!payload || payload.userId === state.userId || payload.videoId !== state.youtubeVideoId) return;
+  const sentAt = Number(payload.sentAt);
+  if (!Number.isFinite(sentAt) || sentAt <= state.youtubeRemoteSentAt) return;
+  state.youtubeRemoteSentAt = sentAt;
   state.youtubePlaybackOwner = payload.userId;
 
   if (!state.youtubePlayerReady || !state.youtubePlayer) {
+    // Keep only the newest authoritative snapshot while the local iframe buffers.
     state.pendingYoutubePlayback = payload;
     return;
   }
 
   const player = state.youtubePlayer;
-  const remoteState = Number(payload.playerState);
-  const sentAt = Number(payload.sentAt) || Date.now();
-  const latencySeconds = Math.max(0, Math.min(5, (Date.now() - sentAt) / 1000));
-  const targetTime = Math.max(0, Number(payload.currentTime) + (remoteState === 1 ? latencySeconds : 0));
-  const currentTime = Math.max(0, Number(player.getCurrentTime?.()) || 0);
-  const localState = youtubePlayerState();
-  state.youtubeSuppressUntil = Date.now() + 2500;
+  const plan = getYouTubePlaybackSyncPlan(payload, {
+    now: Date.now(),
+    currentTime: Math.max(0, Number(player.getCurrentTime?.()) || 0),
+    localState: youtubePlayerState()
+  });
+  if (!plan) return;
+  state.youtubeSuppressUntil = Date.now() + 1800;
 
   try {
-    if (Math.abs(currentTime - targetTime) > YOUTUBE_SYNC_DRIFT_THRESHOLD_SECONDS) player.seekTo(targetTime, true);
-
-    if (remoteState === 1 && localState !== 1) {
-      player.playVideo();
-    } else if (remoteState === 2 && localState !== 2) {
-      player.pauseVideo();
-    } else if (remoteState === 0 && localState !== 0) {
-      player.pauseVideo();
+    // Pause first, then seek after the iframe has applied the pause command.
+    if (plan.shouldPause) player.pauseVideo();
+    if (plan.shouldSeek) {
+      if (plan.shouldPause && plan.remoteState !== 1) {
+        workspaceTimeout(() => {
+          if (!state.destroyed && state.youtubePlayer === player) player.seekTo(plan.targetTime, true);
+        }, 100);
+      } else {
+        player.seekTo(plan.targetTime, true);
+      }
     }
+    if (plan.shouldPlay) player.playVideo();
   } catch (error) {
     console.warn("Could not synchronize YouTube playback", {
       message: error?.message || "Unknown error"
@@ -395,7 +403,9 @@ async function initializeYouTubePlayer(frame, videoId) {
             if (state.destroyed || state.youtubeVideoId !== videoId) { event.target.destroy?.(); finish(false); return; }
             state.youtubePlayer = event.target;
             state.youtubePlayerReady = true;
-            setLocalPlaybackAudioActive("youtube:" + videoId, youtubePlayerState() === 1);
+            // Keep all-system echo cancellation prepared while this shared player is loaded,
+            // including the short interval between a Play click and YouTube's PLAYING event.
+            setLocalPlaybackAudioActive("youtube:" + videoId, true);
             $("studio-link-status").textContent = state.role === "teacher"
               ? "YouTube er klar. Avspillingen synkroniseres med eleven."
               : "YouTube er klar. Avspillingen synkroniseres med læreren.";
@@ -404,14 +414,22 @@ async function initializeYouTubePlayer(frame, videoId) {
               const pending = state.pendingYoutubePlayback;
               state.pendingYoutubePlayback = null;
               applyRemoteYoutubePlayback(pending);
+            }
+            if (state.role === "student" && state.youtubePlaybackOwner !== state.userId) {
+              void broadcast("youtube-state-request", {
+                userId: state.userId,
+                role: state.role,
+                videoId
+              }, { quiet: true });
             } else if (state.youtubePlaybackOwner === state.userId) {
               publishYoutubePlayback();
             }
             finish(true);
           },
           onStateChange: (event) => {
-            if ([0, 1, 2].includes(event.data)) {
-              setLocalPlaybackAudioActive("youtube:" + videoId, event.data === 1);
+            if (event.data === 1) {
+              // Do not drop echo cancellation on pause; the shared player may resume immediately.
+              setLocalPlaybackAudioActive("youtube:" + videoId, true);
             }
             if (Date.now() < state.youtubeSuppressUntil) return;
             if ([0, 1, 2].includes(event.data)) {
@@ -792,21 +810,37 @@ async function connectWorkspaceChannel() {
     .on("broadcast", { event: "youtube-state-request" }, incoming("youtube-state-request", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !state.currentResourceUrl || !hasVideoResourcePane()) return;
+      // A student that has finished loading the same video asks only for a fresh clock snapshot.
+      if (payload.videoId && payload.videoId === state.youtubeVideoId && state.youtubePlayerReady) {
+        publishYoutubePlayback();
+        return;
+      }
       broadcast("resource-link", {
         url: state.currentResourceUrl,
         userId: state.userId,
         role: state.role,
         materialId: state.activeMaterial?.resource_type === "link" ? state.activeMaterial.id : null
       });
-      workspaceTimeout(publishYoutubePlayback, 900);
+      workspaceTimeout(publishYoutubePlayback, 300);
     }))
     .on("broadcast", { event: "resource-link" }, incoming("resource-link", (message) => {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !payload.url) return;
       // Layout messages govern visibility; a resource state reply must not open a tool on entry.
-      try { resolveLessonVideoEmbed(payload.url); } catch { return; }
+      let resolved;
+      try { resolved = resolveLessonVideoEmbed(payload.url); } catch { return; }
       if (!hasVideoResourcePane() && state.role === "teacher") return;
       state.youtubePlaybackOwner = payload.userId || null;
+      if (resolved.type === "youtube" && state.currentResourceUrl === resolved.url &&
+          state.youtubeVideoId === resolved.videoId) {
+        // Do not destroy/recreate an already loaded iframe for a repeated state response.
+        if (state.youtubePlayerReady) {
+          void broadcast("youtube-state-request", {
+            userId: state.userId, role: state.role, videoId: resolved.videoId
+          }, { quiet: true });
+        }
+        return;
+      }
       state.activeMaterial = payload.materialId
         ? (state.materials.find((item) => item.id === payload.materialId) || null)
         : null;
