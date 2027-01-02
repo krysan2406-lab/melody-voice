@@ -350,3 +350,10 @@ test("mixed audio sender allows a higher Opus bitrate without replacing browser 
   assert.equal(await applyLessonAudioSenderBitrateLimit(alreadyHigher),true);
   assert.equal(await applyLessonAudioSenderBitrateLimit(null),false);
 });
+
+test("JaaS audio tuning unwraps TraceablePeerConnection to native RTP senders and receivers",()=>{
+  const room=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
+  assert.equal([...room.matchAll(/activePeerConnection\?\.peerconnection \|\| activePeerConnection/g)].length,2);
+  assert.match(room,/applyRemoteAudioLatencyTarget\(track\)/);
+  assert.match(room,/void applyMixedAudioSenderQuality\(\)/);
+});
