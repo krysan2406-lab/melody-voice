@@ -587,6 +587,31 @@ body.modal-open{overflow:hidden}
  .teacher-calendar-join{padding:5px 7px;font-size:8px}
  .teacher-calendar-lesson-duration{font-size:7px}
 }
+/* Keep the direct classroom action visible and tappable on narrow screens. */
+@media(max-width:650px){
+ .teacher-dashboard-calendar-column .teacher-calendar-lesson{
+   display:grid;
+   grid-template-columns:minmax(0,1fr);
+   align-items:stretch;
+   gap:8px;
+ }
+ .teacher-dashboard-calendar-column .teacher-calendar-lesson-main{
+   width:100%;
+   min-width:0;
+ }
+ .teacher-dashboard-calendar-column .teacher-calendar-lesson-duration{
+   display:none;
+ }
+ .teacher-dashboard-calendar-column .teacher-calendar-join{
+   display:flex;
+   width:100%;
+   min-height:40px;
+   box-sizing:border-box;
+   padding:10px 12px;
+   font-size:12px;
+   border-radius:6px;
+ }
+}
 @media(prefers-reduced-motion:reduce){
  .teacher-calendar-day,.teacher-calendar-nav,.teacher-calendar-today,.teacher-calendar-lesson{transition:none}
 }
