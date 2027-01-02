@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   LESSON_AUDIO_MIX,
+  LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS,
+  collectLessonAudioRuntimeDiagnostics,
   LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,
   LESSON_AUDIO_MAX_BITRATE_BPS,
   applyLessonAudioJitterBufferTarget,
@@ -394,7 +396,7 @@ test("live voice playout target is reapplied when Jitsi switches between JVB and
   assert.match(room,/state\.remoteAudioTracks\.set\(trackId, track\)/);
   assert.match(room,/state\.remoteAudioTracks\.delete\(trackId\)/);
   assert.match(room,/events\.P2P_STATUS[\s\S]*?applyRemoteAudioLatencyTarget\(track\)/);
-  assert.match(room,/latencyHint: "interactive"/);
+  assert.match(room,/latencyHint: LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS/);
 });
 
 test("live voice diagnostics expose actual, target and minimum jitter buffer plus microphone latency",()=>{
@@ -413,4 +415,71 @@ test("live voice diagnostics expose actual, target and minimum jitter buffer plu
   assert.match(room,/receiverDetails\.receivers/);
   assert.match(room,/receiver\.actualTargetMs/);
   assert.doesNotMatch(room,/if \(state\.audioMode === "separate"\) \{\s*void updateProfessionalAudioDiagnostics/);
+});
+
+
+test("AudioContext requests a bounded low-latency target and reports actual browser values", () => {
+  assert.equal(LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS, 0.01);
+  const snapshot = collectLessonAudioRuntimeDiagnostics({
+    navigatorLike: {
+      userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+      mediaDevices: { getSupportedConstraints: () => ({ latency: true, echoCancellation: true }) }
+    },
+    audioContext: {
+      state: "running",
+      sampleRate: 48000,
+      latencyHint: 0.01,
+      baseLatency: 0.012,
+      outputLatency: 0.024
+    },
+    microphoneTrack: {
+      getSettings: () => ({
+        latency: 0.01,
+        sampleRate: 48000,
+        channelCount: 1,
+        echoCancellation: "remote-only",
+        noiseSuppression: false,
+        autoGainControl: false
+      })
+    },
+    receiver: { jitterBufferTarget: 30 }
+  });
+  assert.equal(snapshot.browser, "Edge / Blink");
+  assert.equal(snapshot.microphone.latencyConstraintSupported, true);
+  assert.equal(snapshot.microphone.latencyMs, 10);
+  assert.equal(snapshot.microphone.sampleRate, 48000);
+  assert.equal(snapshot.audioContext.baseLatencyMs, 12);
+  assert.equal(snapshot.audioContext.outputLatencyMs, 24);
+  assert.equal(snapshot.receiver.jitterBufferTargetSupported, true);
+});
+
+test("audio diagnostics feature-detect Safari/WebKit and tolerate unavailable latency APIs", () => {
+  const safari = collectLessonAudioRuntimeDiagnostics({
+    navigatorLike: {
+      userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/605.1.15 Version/27.0 Safari/605.1.15",
+      mediaDevices: { getSupportedConstraints: () => ({ echoCancellation: true }) }
+    },
+    audioContext: { state: "running", sampleRate: 44100 },
+    microphoneTrack: { getSettings: () => ({ sampleRate: 44100 }) },
+    receiver: {}
+  });
+  assert.equal(safari.browser, "Safari / WebKit");
+  assert.equal(safari.microphone.latencyConstraintSupported, false);
+  assert.equal(safari.microphone.latencyMs, null);
+  assert.equal(safari.audioContext.baseLatencyMs, null);
+  assert.equal(safari.receiver.jitterBufferTargetSupported, false);
+  assert.equal(safari.receiver.playoutDelayHintSupported, false);
+
+  const iosEdge = collectLessonAudioRuntimeDiagnostics({
+    navigatorLike: { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1 EdgiOS/159.0 Safari/605.1" }
+  });
+  assert.equal(iosEdge.browser, "Edge / WebKit");
+});
+
+test("Playwright browser matrix covers Chromium, Firefox, desktop WebKit and mobile WebKit", () => {
+  const config = readFileSync(new URL("../playwright.config.mjs", import.meta.url), "utf8");
+  assert.match(config, /name: 'chromium'/);
+  assert.match(config, /name: 'firefox'/);
+  assert.match(config, /name: 'webkit-desktop'/);
+  assert.match(config, /name: 'webkit-mobile'/);
 });
