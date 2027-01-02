@@ -410,6 +410,7 @@ test("live voice diagnostics expose actual, target and minimum jitter buffer plu
   assert.match(room,/state\.conference\.isP2PActive\(\) \? "P2P" : "JVB"/);
   assert.match(room,/localCandidate\?\.candidateType/);
   assert.match(room,/remoteCandidate\?\.candidateType/);
-  assert.match(room,/receiverDetails\.applied/);
+  assert.match(room,/receiverDetails\.receivers/);
+  assert.match(room,/receiver\.actualTargetMs/);
   assert.doesNotMatch(room,/if \(state\.audioMode === "separate"\) \{\s*void updateProfessionalAudioDiagnostics/);
 });
