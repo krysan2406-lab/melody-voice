@@ -6027,6 +6027,27 @@
 
   // Mark only standalone decorative external-link arrows. Content and
   // directional controls retain their meaning and remain untouched.
+  Object.assign(dictionaries.no, {
+    "Audio output": "Lydutgang",
+    "Speakers": "Høyttalere",
+    "Headphones (lowest latency)": "Hodetelefoner (lavest forsinkelse)"
+  });
+  Object.assign(dictionaries.uk, {
+    "Audio output": "Виведення звуку",
+    "Speakers": "Динаміки",
+    "Headphones (lowest latency)": "Навушники (мінімальна затримка)"
+  });
+  Object.assign(dictionaries.ru, {
+    "Audio output": "Вывод звука",
+    "Speakers": "Динамики",
+    "Headphones (lowest latency)": "Наушники (минимальная задержка)"
+  });
+  Object.assign(dictionaries.en, {
+    "Audio output": "Audio output",
+    "Speakers": "Speakers",
+    "Headphones (lowest latency)": "Headphones (lowest latency)"
+  });
+
   function markMobileArrows(root) {
     const mark = el => {
       if (!el.matches('span,b') || el.children.length) return;
