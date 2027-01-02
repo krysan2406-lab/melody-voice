@@ -1825,3 +1825,47 @@ html[data-theme="dark"] .teacher-app-shell .topbar .teacher-theme-sun{opacity:1;
     display:none;
   }
 }
+
+/* Final mobile quick-join override: keep this after dashboard composition rules. */
+@media (max-width: 650px) {
+  #teacherCalendarSelectedLessons .teacher-calendar-lesson {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  #teacherCalendarSelectedLessons .teacher-calendar-lesson-main {
+    display: flex !important;
+    width: 100%;
+    min-width: 0;
+  }
+  #teacherCalendarSelectedLessons .teacher-calendar-lesson-duration {
+    display: none !important;
+  }
+  #teacherCalendarSelectedLessons a.teacher-calendar-join {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: relative;
+    z-index: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    border: 1px solid #d9c7a8;
+    border-radius: 7px;
+    background: #f2eadf;
+    color: #765f3d;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    pointer-events: auto;
+    touch-action: manipulation;
+  }
+}
