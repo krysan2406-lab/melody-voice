@@ -151,11 +151,11 @@ function updateAudioProfileLabels() {
   if (professional) professional.textContent = copy.professional;
   if (hint) hint.textContent = copy.hint;
   if (diagnosticsTitle) diagnosticsTitle.textContent = ({
-    no: "Lydanalyse",
-    uk: "Діагностика аудіо",
-    ru: "Диагностика аудио",
-    en: "Professional Audio diagnostics"
-  })[language] || "Lydanalyse";
+    no: "Lydforsinkelse",
+    uk: "Затримка аудіо",
+    ru: "Задержка аудио",
+    en: "Audio latency"
+  })[language] || "Lydforsinkelse";
 }
 
 
@@ -342,7 +342,7 @@ async function updateProfessionalAudioDiagnostics() {
   state.audioStatsInFlight = true;
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
-    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", graph: "lydgraf", receiver: "mottaker" },
+    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", receiver: "mottaker" },
     uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", jitterBuffer: "фактичний буфер", target: "ціль", minimum: "мінімум", rtt: "ICE RTT", mic: "мікрофон", capture: "затримка захоплення", graph: "аудіограф", receiver: "приймач" },
     ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", jitterBuffer: "фактический буфер", target: "цель", minimum: "минимум", rtt: "ICE RTT", mic: "микрофон", capture: "задержка захвата", graph: "аудиограф", receiver: "приёмник" },
     en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "packet loss", jitter: "jitter", jitterBuffer: "actual buffer", target: "target", minimum: "minimum", rtt: "ICE RTT", mic: "microphone", capture: "capture latency", graph: "audio graph", receiver: "receiver" }
@@ -365,15 +365,34 @@ async function updateProfessionalAudioDiagnostics() {
     const totalLost = inboundAudio.reduce((sum, item) => sum + Math.max(0, Number(item.packetsLost) || 0), 0);
     const jitterValues = inboundAudio.map(item => Number(item.jitter)).filter(Number.isFinite);
     const jitterMs = jitterValues.length ? Math.max(...jitterValues) * 1000 : null;
-    const jitterBufferDelay = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferDelay) || 0), 0);
-    const jitterBufferTargetDelay = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferTargetDelay) || 0), 0);
-    const jitterBufferMinimumDelay = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferMinimumDelay) || 0), 0);
-    const jitterBufferEmitted = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferEmittedCount) || 0), 0);
-    const jitterBufferMs = jitterBufferEmitted > 0 ? jitterBufferDelay / jitterBufferEmitted * 1000 : null;
-    const jitterBufferTargetMs = jitterBufferEmitted > 0 && inboundAudio.some(item => Number.isFinite(Number(item.jitterBufferTargetDelay)))
-      ? jitterBufferTargetDelay / jitterBufferEmitted * 1000 : null;
-    const jitterBufferMinimumMs = jitterBufferEmitted > 0 && inboundAudio.some(item => Number.isFinite(Number(item.jitterBufferMinimumDelay)))
-      ? jitterBufferMinimumDelay / jitterBufferEmitted * 1000 : null;
+    // Use interval deltas so the displayed averages show the current buffer behavior,
+    // not just a session-wide average that hides a recent change in target.
+    const bufferWindow = { actualDelay: 0, targetDelay: 0, minimumDelay: 0, emitted: 0, hasTarget: false, hasMinimum: false };
+    for (const item of inboundAudio) {
+      const emitted = Number(item.jitterBufferEmittedCount) || 0;
+      const actual = Number(item.jitterBufferDelay) || 0;
+      const target = Number(item.jitterBufferTargetDelay) || 0;
+      const minimum = Number(item.jitterBufferMinimumDelay) || 0;
+      const previous = state.audioStatsPrevious.get(item.id);
+      const reset = !previous || emitted < previous.emitted;
+      bufferWindow.emitted += reset ? emitted : Math.max(0, emitted - previous.emitted);
+      bufferWindow.actualDelay += reset ? actual : Math.max(0, actual - previous.actual);
+      if (Number.isFinite(Number(item.jitterBufferTargetDelay))) {
+        bufferWindow.hasTarget = true;
+        bufferWindow.targetDelay += reset ? target : Math.max(0, target - previous.target);
+      }
+      if (Number.isFinite(Number(item.jitterBufferMinimumDelay))) {
+        bufferWindow.hasMinimum = true;
+        bufferWindow.minimumDelay += reset ? minimum : Math.max(0, minimum - previous.minimum);
+      }
+      state.audioStatsPrevious.set(item.id, { emitted, actual, target, minimum });
+    }
+    const jitterBufferMs = bufferWindow.emitted > 0
+      ? bufferWindow.actualDelay / bufferWindow.emitted * 1000 : null;
+    const jitterBufferTargetMs = bufferWindow.emitted > 0 && bufferWindow.hasTarget
+      ? bufferWindow.targetDelay / bufferWindow.emitted * 1000 : null;
+    const jitterBufferMinimumMs = bufferWindow.emitted > 0 && bufferWindow.hasMinimum
+      ? bufferWindow.minimumDelay / bufferWindow.emitted * 1000 : null;
     const selectedPair = rows.find(item =>
       item?.type === "candidate-pair" && item.state === "succeeded" &&
       (item.selected === true || item.nominated === true)
@@ -396,9 +415,6 @@ async function updateProfessionalAudioDiagnostics() {
     }
     if (typeof settings.noiseSuppression === "boolean") micParts.push(`NS ${settings.noiseSuppression ? "on" : "off"}`);
     if (typeof settings.autoGainControl === "boolean") micParts.push(`AGC ${settings.autoGainControl ? "on" : "off"}`);
-    const graphLatencyMs = Number.isFinite(state.audioContext?.baseLatency)
-      ? state.audioContext.baseLatency * 1000 : null;
-
     const parts = [];
     if (packetLossPct !== null) parts.push(`${copy.packetLoss} ${packetLossPct.toFixed(2)}%`);
     else parts.push(copy.packetsUnavailable);
@@ -414,7 +430,6 @@ async function updateProfessionalAudioDiagnostics() {
     }
     if (rttMs !== null) parts.push(`${copy.rtt} ${Math.round(rttMs)} ms`);
     if (micParts.length) parts.push(`${copy.mic}: ${micParts.join(" · ")}`);
-    if (graphLatencyMs !== null) parts.push(`${copy.graph} ${graphLatencyMs.toFixed(1)} ms`);
     output.textContent = parts.join(" | ");
   } catch (error) {
     output.textContent = ({
@@ -1590,7 +1605,6 @@ function clearLocalTrackReferences() {
   state.mixedAudioTrack = null;
   state.remoteAudioTracks.clear();
   state.remoteAudioLatencyDetails.clear();
-  state.audioStatsPrevious.clear();
 }
 
 function disposeLocalTracks() {
