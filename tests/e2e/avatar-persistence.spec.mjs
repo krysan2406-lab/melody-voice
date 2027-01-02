@@ -42,10 +42,10 @@ test("teacher avatar uploads to DEV storage and survives a fresh sign-in", async
 
     const savedImage = page.locator("[data-teacher-avatar] img").first();
     await expect(savedImage).toBeVisible({ timeout: 30000 });
+    uploadStored = true;
     await expect.poll(() => savedImage.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
     const savedUrl = await savedImage.getAttribute("src");
     expect(savedUrl).toContain("/storage/v1/object/public/teacher-avatars/");
-    uploadStored = true;
 
     await expect(page.locator("#teacherAvatarStatus")).toContainText(/Profilbildet er oppdatert|profile picture updated|профільне фото оновлено|фото профиля обновлено/i);
 
