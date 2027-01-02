@@ -14,7 +14,9 @@ export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mi
       ...(selectedDevice ? { deviceId: { exact: selectedDevice } } : {}),
       // When local video/audio is playing, cancel the local system playout from
       // the mic. Each participant hears their own synchronized player instance.
-      echoCancellation: professionalAudio || localMediaPlayback ? "all" : "remote-only",
+      // Professional mode assumes headphones and prioritizes natural, low-latency capture.
+      // Standard mode cancels local system playback while synchronized lesson media is active.
+      echoCancellation: professionalAudio ? "remote-only" : localMediaPlayback ? "all" : "remote-only",
       // Ask for a short capture pipeline where the browser exposes this constraint.
       ...(supportedConstraints?.latency === true ? { latency: { ideal: 0.01 } } : {}),
       noiseSuppression: false,
@@ -69,7 +71,9 @@ export function createLessonPlaybackEchoController({
     queue = queue.catch(() => {}).then(async () => {
       const track = typeof getTrack === "function" ? getTrack() : null;
       if (!track || track.readyState === "ended") return false;
-      const mode = getAudioMode?.() === "separate" || activeSources.size > 0 ? "all" : "remote-only";
+      const mode = getAudioMode?.() === "separate"
+        ? "remote-only"
+        : activeSources.size > 0 ? "all" : "remote-only";
       if (track !== appliedTrack) {
         appliedTrack = track;
         appliedMode = null;
