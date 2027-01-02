@@ -71,6 +71,12 @@
 }
 
 
+/* Hide fallback initials when a cached portrait is already painted as the avatar background. */
+:root[style*="--teacher-avatar-preload"] .teacher-app-shell [data-teacher-avatar]{
+  color:transparent;
+  text-shadow:none;
+}
+
 /* First-paint cached teacher portrait, hydrated before profile refresh. */
 .teacher-app-shell [data-teacher-avatar]{
   background-image:var(--teacher-avatar-preload,none);
