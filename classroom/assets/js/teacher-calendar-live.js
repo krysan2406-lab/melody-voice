@@ -13,6 +13,7 @@ function modeIcon(mode) {
   return '<svg class="lesson-mode-icon '+(online?'mode-online':'mode-physical')+'" viewBox="0 0 24 24" role="img" aria-label="'+escapeHtml(label)+'"><title>'+escapeHtml(label)+'</title>'+(online?'<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>')+'</svg>';
 }
 import { supabase } from "./core/supabase-client.js";
+import { suggestPackageLessonDuration } from "./core/package-time.js?v=20270102-package-duration1";
 
 const $ = (id) => document.getElementById(id);
 
@@ -549,12 +550,11 @@ function matchingPackages(studentId, subject, duration, exceptLessonId = null) {
 }
 
 function choosePackageDuration(pkg, studentDuration, exceptLessonId = null) {
-  const availableMinutes=Math.floor(packageAvailability(pkg,exceptLessonId).available/60000/5)*5;
-  const nominal=Number(pkg.duration_minutes)||Number(studentDuration)||45;
-  if(availableMinutes<=0)return null;
-  if(availableMinutes>=nominal)return nominal;
-  if(availableMinutes>=5)return availableMinutes;
-  return null;
+  return suggestPackageLessonDuration(
+    packageAvailability(pkg,exceptLessonId).available,
+    pkg.duration_minutes,
+    studentDuration
+  );
 }
 
 function refreshPackageOptions() {
@@ -571,10 +571,13 @@ function refreshPackageOptions() {
       const {balance,available}=packageAvailability(pkg,state.editingLessonId);
       const enough=available>=duration*60000;
       const unavailable=available<=0;
+      const balanceLabel=balance<0
+        ? translateCalendar("overtrukket")+" "+formatPackageTime(-balance)
+        : formatPackageTime(balance)+" "+translateCalendar("igjen");
       const stateLabel=unavailable
         ? (balance>0?translateCalendar("alt reservert i kalenderen"):translateCalendar("ingen tid igjen"))
         : enough?"":translateCalendar("ikke nok til valgt varighet");
-      return `<option value="${escapeHtml(pkg.id)}" ${unavailable?"disabled":""}>${pkg.total_lessons} × ${pkg.duration_minutes} min · ${formatPackageTime(balance)} ${translateCalendar("igjen")} · ${formatPackageTime(available)} ${translateCalendar("ledig")}${stateLabel?" · "+stateLabel:""}</option>`;
+      return `<option value="${escapeHtml(pkg.id)}" ${unavailable?"disabled":""}>${pkg.total_lessons} × ${pkg.duration_minutes} min · ${balanceLabel} · ${formatPackageTime(available)} ${translateCalendar("ledig")}${stateLabel?" · "+stateLabel:""}</option>`;
     }).join("");
   if(owed>0||editingComp)select.add(new Option(`${translateCalendar("Kompensasjon")} · ${fairTimeMinutes(owed)} min`,"fair-time"));
 
