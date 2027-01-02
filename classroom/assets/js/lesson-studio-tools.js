@@ -343,15 +343,17 @@ function startYoutubePlaybackHeartbeat() {
 function applyRemoteYoutubePlayback(payload) {
   if (!payload || payload.userId === state.userId || payload.videoId !== state.youtubeVideoId) return;
   const sentAt = Number(payload.sentAt);
-  if (!Number.isFinite(sentAt) || sentAt <= state.youtubeRemoteSentAt) return;
-  state.youtubeRemoteSentAt = sentAt;
+  if (!Number.isFinite(sentAt)) return;
   state.youtubePlaybackOwner = payload.userId;
 
   if (!state.youtubePlayerReady || !state.youtubePlayer) {
     // Keep only the newest authoritative snapshot while the local iframe buffers.
-    state.pendingYoutubePlayback = payload;
+    const pendingSentAt = Number(state.pendingYoutubePlayback?.sentAt) || 0;
+    if (sentAt > pendingSentAt) state.pendingYoutubePlayback = payload;
     return;
   }
+  if (sentAt <= state.youtubeRemoteSentAt) return;
+  state.youtubeRemoteSentAt = sentAt;
 
   const player = state.youtubePlayer;
   const plan = getYouTubePlaybackSyncPlan(payload, {
@@ -811,8 +813,8 @@ async function connectWorkspaceChannel() {
       const payload = channelPayload(message);
       if (payload.userId === state.userId || !state.currentResourceUrl || !hasVideoResourcePane()) return;
       // A student that has finished loading the same video asks only for a fresh clock snapshot.
-      if (payload.videoId && payload.videoId === state.youtubeVideoId && state.youtubePlayerReady) {
-        publishYoutubePlayback();
+      if (payload.videoId && payload.videoId === state.youtubeVideoId) {
+        if (state.youtubePlayerReady) publishYoutubePlayback();
         return;
       }
       broadcast("resource-link", {
