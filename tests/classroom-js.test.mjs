@@ -554,7 +554,7 @@ test('student realtime fixes use fresh page and helper module cache keys', () =>
   assert.match(calendarModule, /student-calendar-realtime\.js\?v=20261220-realtime-split1/);
 });
 
-test('student and teacher workspace logos reload the current page instead of navigating to the public landing page', () => {
+test('student and teacher workspace logos route to the matching role dashboard', () => {
   const profilePages = [
     'classroom/dashboard.html',
     'classroom/student-calendar.html',
@@ -578,7 +578,10 @@ test('student and teacher workspace logos reload the current page instead of nav
     const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8');
     const brand = html.match(/<a\b[^>]*class=["'][^"']*\bbrand-mark\b[^"']*["'][^>]*>/);
     assert.ok(brand, page + ' must contain a workspace logo link');
-    assert.ok(brand[0].includes('href=""'), page + ' logo must point to the current page');
+    const expectedDashboard = page.includes('/teacher-')
+      ? 'href="./teacher-dashboard.html#overview"'
+      : 'href="./dashboard.html#overview"';
+    assert.ok(brand[0].includes(expectedDashboard), page + ' logo must return to the matching role dashboard');
     assert.doesNotMatch(brand[0], /data-classroom-logout|signout-link|teacher-profile-logout/);
   }
 
