@@ -324,7 +324,7 @@ test("Professional Audio selector describes microphone-captured acoustic piano l
   assert.match(html, /id="prejoin-audio-mode-hint"/);
   assert.match(room, /Professional sends the microphone directly, bypassing the Web Audio mixer/);
   assert.match(room, /Professional передає мікрофон напряму, оминаючи аудіомікшер Web Audio/);
-  assert.match(room, /Use headphones for the lowest latency/);
+  assert.match(room, /Choose headphones for lower latency/);
 });
 
 test("headphone output preference is exposed for both audio profiles", () => {
