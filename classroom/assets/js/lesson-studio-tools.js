@@ -2287,6 +2287,13 @@ export async function initializeLessonStudioTools({ lessonId, roomData, initialL
   // Resolve the expected peer from RLS-protected records, not broadcast claims.
   const {data:lesson,error:lessonError}=await supabase.from("lessons").select("teacher_user_id,student_profile_id,studio_id").eq("id",lessonId).single();
   if(lessonError||!lesson) throw lessonError||new Error("Lesson unavailable");
+  // The JaaS room-token response intentionally omits the student's profile ID.
+  // Resolve it from the RLS-protected lesson row before loading either participant's materials.
+  state.roomData = {
+    ...state.roomData,
+    studio_id: lesson.studio_id,
+    student_profile_id: lesson.student_profile_id
+  };
   state.remoteRole=state.role==="teacher"?"student":"teacher";
   if(state.role==="student") state.remoteId=lesson.teacher_user_id;
   else {
