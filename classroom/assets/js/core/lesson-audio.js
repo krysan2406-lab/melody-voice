@@ -98,6 +98,59 @@ export function createLessonPlaybackEchoController({
   };
 }
 
+// Keep incoming audio responsive without forcing an aggressively small playout buffer.
+export const LESSON_AUDIO_JITTER_BUFFER_TARGET_MS = 80;
+// A higher ceiling gives the mixed voice + sampled-piano track room for clearer Opus encoding.
+export const LESSON_AUDIO_MAX_BITRATE_BPS = 96000;
+
+export function applyLessonAudioJitterBufferTarget(receiver, targetMs = LESSON_AUDIO_JITTER_BUFFER_TARGET_MS) {
+  const target = Number(targetMs);
+  if (!receiver || !Number.isFinite(target) || target < 20 || target > 4000) return false;
+
+  try {
+    if ("jitterBufferTarget" in receiver) {
+      receiver.jitterBufferTarget = target;
+      return Number(receiver.jitterBufferTarget) === target;
+    }
+  } catch {
+    // Try the legacy browser hint below.
+  }
+
+  try {
+    if ("playoutDelayHint" in receiver) {
+      receiver.playoutDelayHint = target / 1000;
+      return Math.abs(Number(receiver.playoutDelayHint) - target / 1000) < 0.001;
+    }
+  } catch {
+    // This browser does not expose a writable playout-delay control.
+  }
+  return false;
+}
+
+export async function applyLessonAudioSenderBitrateLimit(sender, maxBitrate = LESSON_AUDIO_MAX_BITRATE_BPS) {
+  const bitrate = Number(maxBitrate);
+  if (!sender || typeof sender.getParameters !== "function" || typeof sender.setParameters !== "function" ||
+      !Number.isInteger(bitrate) || bitrate < 16000 || bitrate > 510000) return false;
+  try {
+    // setParameters must receive the exact object returned by getParameters().
+    const parameters = sender.getParameters();
+    if (!Array.isArray(parameters?.encodings) || parameters.encodings.length === 0) return false;
+    let changed = false;
+    for (const encoding of parameters.encodings) {
+      const current = Number(encoding.maxBitrate);
+      if (!Number.isFinite(current) || current < bitrate) {
+        encoding.maxBitrate = bitrate;
+        changed = true;
+      }
+    }
+    if (changed) await sender.setParameters(parameters);
+    return true;
+  } catch {
+    // Keep the existing Jitsi/browser bitrate policy if this sender rejects the hint.
+    return false;
+  }
+}
+
 export function setMusicContentHint(track) {
   if (!track || track.kind !== "audio") return false;
   try {
