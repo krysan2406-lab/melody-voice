@@ -6,7 +6,7 @@ export const LESSON_AUDIO_MIX = Object.freeze({
   piano: 0.62
 });
 
-export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mixed", localMediaPlayback = false, supportedConstraints = {}) {
+export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mixed", localMediaPlayback = false, supportedConstraints = {}, headphonesConnected = false) {
   const selectedDevice = typeof deviceId === "string" ? deviceId.trim() : "";
   const professionalAudio = audioMode === "separate";
   return {
@@ -16,7 +16,9 @@ export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mi
       // the mic. Each participant hears their own synchronized player instance.
       // Professional mode assumes headphones and prioritizes natural, low-latency capture.
       // Standard mode cancels local system playback while synchronized lesson media is active.
-      echoCancellation: professionalAudio ? "remote-only" : localMediaPlayback ? "all" : "remote-only",
+      echoCancellation: headphonesConnected === true
+        ? "remote-only"
+        : professionalAudio || localMediaPlayback ? "all" : "remote-only",
       // Ask for a short capture pipeline where the browser exposes this constraint.
       ...(supportedConstraints?.latency === true ? { latency: { ideal: 0.01 } } : {}),
       noiseSuppression: false,
@@ -30,6 +32,7 @@ export function createLessonPlaybackEchoController({
   getTrack,
   getAudioMode,
   getAdditionalConstraints = () => ({}),
+  getEchoCancellationMode = null,
   onError = () => {}
 } = {}) {
   const activeSources = new Set();
@@ -71,9 +74,17 @@ export function createLessonPlaybackEchoController({
     queue = queue.catch(() => {}).then(async () => {
       const track = typeof getTrack === "function" ? getTrack() : null;
       if (!track || track.readyState === "ended") return false;
-      const mode = getAudioMode?.() === "separate"
-        ? "remote-only"
-        : activeSources.size > 0 ? "all" : "remote-only";
+      let preferredMode = null;
+      try {
+        preferredMode = getEchoCancellationMode?.();
+      } catch {
+        // Use the safe legacy policy if the optional output-mode callback fails.
+      }
+      const mode = preferredMode === "all" || preferredMode === "remote-only"
+        ? preferredMode
+        : getAudioMode?.() === "separate"
+          ? "remote-only"
+          : activeSources.size > 0 ? "all" : "remote-only";
       if (track !== appliedTrack) {
         appliedTrack = track;
         appliedMode = null;
