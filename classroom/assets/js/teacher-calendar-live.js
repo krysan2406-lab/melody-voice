@@ -600,7 +600,6 @@ function refreshPackageOptions() {
   }else if(owed>0){
     hint.textContent=translateCalendar("Ingen ledig pakketid for denne kombinasjonen. Eleven har")+" "+formatPackageTime(owed)+" "+translateCalendar("i utestående kompensasjon. Velg kompensasjon for å planlegge avspasering.");
   }else if(list.length){
-    const totalBalance=list.reduce((sum,pkg)=>sum+packageAvailability(pkg,state.editingLessonId).balance,0);
     const totalAvailable=list.reduce((sum,pkg)=>sum+packageAvailability(pkg,state.editingLessonId).available,0);
     hint.textContent=totalAvailable<=0
       ? translateCalendar("Eleven har en aktiv, betalt pakke, men ingen tid er ledig akkurat nå. Gjenstående tid er allerede reservert i kalenderen eller brukt.")
