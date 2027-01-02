@@ -171,6 +171,7 @@ function clearFormError() {
 }
 
 function errorMessage(error) {
+  const code = String(error?.message || "");
   if(code.includes("TEACHER_AVAILABILITY_DAY_CLOSED"))return translateCalendar("Denne dagen er markert som fridag. Endre tilgjengeligheten i innstillingene for å planlegge en time.");
   if(code.includes("TEACHER_AVAILABILITY_OUTSIDE_HOURS"))return translateCalendar("Timen ligger utenfor lærerens tilgjengelige arbeidstid.");
   if(code.includes("TEACHER_AVAILABILITY_BOOKING_NOTICE"))return translateCalendar("Denne timen må bestilles tidligere i henhold til bookingfristen i innstillingene.");
@@ -179,7 +180,6 @@ function errorMessage(error) {
   if (error?.code === "23P01" || /lessons_(teacher|student)_no_overlap|exclusion constraint/i.test(error?.message || "")) {
     return "Tidspunktet overlapper med en annen time for læreren eller eleven. Velg et annet klokkeslett.";
   }
-  const code = String(error?.message || "");
   if(code.includes("PACKAGE_TIME_BALANCE_INSUFFICIENT")) return "Pakken har ikke nok ledig tid til å reservere denne undervisningen.";
   if(code.includes("FAIR_TIME") || code.includes("PACKAGE_TIME")) return "Kontroller at undervisningstiden er bekreftet før du fullfører timen.";
   if (code.includes("PACKAGE_BALANCE_EMPTY")) return "Denne pakken har ingen timer igjen. Opprett eller velg en ny betalt pakke.";
