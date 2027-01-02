@@ -34,6 +34,7 @@ const state = {
   selectedDate: "",
   selectedStudentId: "",
   editingLessonId: null,
+  editingOriginalStartsAt: null,
   busy: false,
   draggedLessonId: null,
   requestedPackageId: "",
@@ -658,16 +659,40 @@ function updateDatePickerValue() {
   $("datePickerTrigger").classList.toggle("has-value", Boolean(date));
 }
 
+function earliestBookableTime(dateKey, now = new Date()) {
+  if (dateKey !== localDateKey(now)) return 7 * 60;
+  const parts = localParts(now);
+  const currentMinute = Number(parts.hour) * 60 + Number(parts.minute);
+  // Always require a strictly future slot; round up to the next 15-minute boundary.
+  return Math.max(7 * 60, Math.floor(currentMinute / 15) * 15 + 15);
+}
+
 function renderTimeOptions() {
   const host = $("timePickerOptions");
-  const selected = $("lessonTime").value || "10:00";
-  let options = "";
-  for (let minute = 7 * 60; minute <= 21 * 60; minute += 15) {
-    const time = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
-    options += `<button type="button" class="time-picker-option ${time === selected ? "is-selected" : ""}" data-time="${time}">${time}<i>✓</i></button>`;
+  const dateKey = $("lessonDate").value;
+  const minimum = earliestBookableTime(dateKey);
+  const originalTime = state.editingOriginalStartsAt
+    ? localTimeValue(state.editingOriginalStartsAt)
+    : "";
+  const keepOriginalForEdit = Boolean(
+    state.editingLessonId &&
+    dateKey === localDateKey(state.editingOriginalStartsAt) &&
+    originalTime &&
+    Number(originalTime.slice(0, 2)) * 60 + Number(originalTime.slice(3)) < minimum
+  );
+  const available = [];
+  for (let minute = minimum; minute <= 21 * 60; minute += 15) {
+    available.push(`${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`);
   }
-  host.innerHTML = options;
-  setText("timePickerValue", selected);
+  if (keepOriginalForEdit && !available.includes(originalTime)) available.unshift(originalTime);
+  const current = $("lessonTime").value;
+  const selected = available.includes(current) ? current : (available[0] || "");
+  $("lessonTime").value = selected;
+  host.innerHTML = available.length
+    ? available.map(time => `<button type="button" class="time-picker-option ${time === selected ? "is-selected" : ""}" data-time="${time}">${time}<i>✓</i></button>`).join("")
+    : `<p class="time-picker-empty">${escapeHtml(translateCalendar("Ingen ledige starttider igjen i dag."))}</p>`;
+  setText("timePickerValue", selected || translateCalendar("Ingen ledige tider"));
+  $("timePickerTrigger").disabled = available.length === 0;
 }
 
 function closeFloatingPickers() {
@@ -687,6 +712,7 @@ function closeFloatingPickers() {
 function openLessonModal(lesson = null, dateKey = state.selectedDate) {
   clearFormError();
   state.editingLessonId = lesson?.id || null;
+  state.editingOriginalStartsAt = lesson?.starts_at || null;
   $("addLessonForm").reset();
   $("lessonId").value = lesson?.id || "";
   const joinRoom = $("teacherJoinLesson");
@@ -775,6 +801,12 @@ async function saveLesson(event) {
     startsAt = localDateTimeToUtc(date, time);
   } catch (error) {
     showFormError(error.message);
+    return;
+  }
+
+  if (new Date(startsAt).getTime() <= Date.now() && startsAt !== state.editingOriginalStartsAt) {
+    showFormError("Виберіть майбутній час початку уроку.");
+    renderTimeOptions();
     return;
   }
 
@@ -929,6 +961,7 @@ function bindDateAndTimePickers() {
   });
   $("datePickerToday").addEventListener("click", () => {
     $("lessonDate").value = localDateKey(new Date());
+    renderTimeOptions();
     updateDatePickerValue();
     const [year, month] = $("lessonDate").value.split("-").map(Number);
     state.dateCursor = new Date(Date.UTC(year, month - 1, 1, 12));
@@ -937,17 +970,20 @@ function bindDateAndTimePickers() {
   });
   $("datePickerClear").addEventListener("click", () => {
     $("lessonDate").value = "";
+    renderTimeOptions();
     updateDatePickerValue();
   });
   $("datePickerGrid").addEventListener("click", (event) => {
     const button = event.target.closest("[data-picker-date]");
     if (!button) return;
     $("lessonDate").value = button.dataset.pickerDate;
+    renderTimeOptions();
     updateDatePickerValue();
     closeFloatingPickers();
     refreshPackageOptions();
   });
   $("timePickerTrigger").addEventListener("click", () => {
+    renderTimeOptions();
     const menu = $("timePickerOptions");
     closeFloatingPickers();
     const open = menu.hidden;
