@@ -22,6 +22,7 @@ const state = {
   studio: null,
   studioId: null,
   timezone: "Europe/Oslo",
+  availability: { available_days:[1,2,3,4,5], available_from:"10:00", available_to:"18:00", booking_notice_hours:24, booking_window_days:60, buffer_minutes:10 },
   students: [],
   locations: [],
   packages: [],
@@ -170,6 +171,11 @@ function clearFormError() {
 }
 
 function errorMessage(error) {
+  if(code.includes("TEACHER_AVAILABILITY_DAY_CLOSED"))return translateCalendar("Denne dagen er markert som fridag. Endre tilgjengeligheten i innstillingene for å planlegge en time.");
+  if(code.includes("TEACHER_AVAILABILITY_OUTSIDE_HOURS"))return translateCalendar("Timen ligger utenfor lærerens tilgjengelige arbeidstid.");
+  if(code.includes("TEACHER_AVAILABILITY_BOOKING_NOTICE"))return translateCalendar("Denne timen må bestilles tidligere i henhold til bookingfristen i innstillingene.");
+  if(code.includes("TEACHER_AVAILABILITY_BOOKING_WINDOW"))return translateCalendar("Datoen ligger utenfor perioden som er tillatt i bookinginnstillingene.");
+  if(code.includes("TEACHER_AVAILABILITY_BUFFER_CONFLICT"))return translateCalendar("Det må være en pause mellom timene i henhold til bookinginnstillingene.");
   if (error?.code === "23P01" || /lessons_(teacher|student)_no_overlap|exclusion constraint/i.test(error?.message || "")) {
     return "Tidspunktet overlapper med en annen time for læreren eller eleven. Velg et annet klokkeslett.";
   }
@@ -217,6 +223,9 @@ async function loadStudioContext() {
   if (!studio) throw new Error("Studioet ble ikke funnet.");
   state.studio = studio;
   state.timezone = studio.timezone || "Europe/Oslo";
+  const {data:availability,error:availabilityError}=await supabase.from("teacher_availability").select("available_days,available_from,available_to,timezone,booking_notice_hours,booking_window_days,buffer_minutes").eq("studio_id",state.studioId).eq("teacher_user_id",session.user.id).maybeSingle();
+  if(availabilityError)throw availabilityError;
+  if(availability){state.availability={...state.availability,...availability,available_from:String(availability.available_from).slice(0,5),available_to:String(availability.available_to).slice(0,5)};state.timezone=availability.timezone||state.timezone;}
 
   const { data: locations, error: locationsError } = await supabase
     .from("teacher_locations")
@@ -294,6 +303,10 @@ async function loadCalendarData() {
   state.packageReservations = packageTime.reservations;
 }
 
+function availabilityDay(dateKey){const [y,m,d]=dateKey.split("-").map(Number);const day=new Date(Date.UTC(y,m-1,d,12)).getUTCDay();return day===0?7:day;}
+function isAvailableDay(dateKey){return (state.availability.available_days||[]).includes(availabilityDay(dateKey));}
+function availabilityErrorFor(dateKey,time,duration){if(!isAvailableDay(dateKey))return translateCalendar("Denne dagen er markert som fridag. Endre tilgjengeligheten i innstillingene for å planlegge en time.");const start=Number(time.slice(0,2))*60+Number(time.slice(3,5));const end=start+Number(duration);const from=Number(state.availability.available_from.slice(0,2))*60+Number(state.availability.available_from.slice(3));const to=Number(state.availability.available_to.slice(0,2))*60+Number(state.availability.available_to.slice(3));if(start<from||end>to)return translateCalendar("Timen må starte og avsluttes innenfor lærerens tilgjengelige arbeidstid.")+" "+translateCalendar("Tilgjengelig tid:")+" "+state.availability.available_from+"–"+state.availability.available_to+".";return "";}
+
 function lessonsFor(dateKey) {
   return state.lessons
     .filter((lesson) => {
@@ -354,7 +367,7 @@ function renderMonth() {
     date.setUTCDate(start.getUTCDate() + index);
     const key = date.toISOString().slice(0, 10);
     const entries = lessonsFor(key);
-    html += `<button type="button" class="calendar-day ${key === localDateKey(new Date()) ? "is-today" : ""} ${date.getUTCMonth() !== month - 1 ? "is-muted" : ""} ${key === state.selectedDate ? "is-selected" : ""}"
+    html += `<button type="button" class="calendar-day ${!isAvailableDay(key) ? "is-unavailable" : ""} ${key === localDateKey(new Date()) ? "is-today" : ""} ${date.getUTCMonth() !== month - 1 ? "is-muted" : ""} ${key === state.selectedDate ? "is-selected" : ""}"
       data-date="${key}">
       <span class="calendar-day-number">${date.getUTCDate()}</span>
       <span class="calendar-day-events">${entries.slice(0, 3).map((lesson) =>
@@ -377,7 +390,7 @@ function renderWeek() {
     date.setUTCDate(first.getUTCDate() + index);
     const key = date.toISOString().slice(0, 10);
     const entries = lessonsFor(key);
-    return `<section class="calendar-week-day ${key === localDateKey(new Date()) ? "is-today" : ""}" data-date="${key}">
+    return `<section class="calendar-week-day ${!isAvailableDay(key) ? "is-unavailable" : ""} ${key === localDateKey(new Date()) ? "is-today" : ""}" data-date="${key}">
       <div class="calendar-week-heading"><span>${escapeHtml(day)}</span><strong>${date.getUTCDate()}</strong></div>
       <div class="calendar-week-events">${entries.length ? entries.map((lesson) => eventCard(lesson)).join("") : '<p class="calendar-week-empty">—</p>'}</div>
     </section>`;
@@ -394,8 +407,9 @@ function renderDay() {
   }).format(new Date(`${escapeHtml(state.selectedDate)}T12:00:00Z`));
   const grid = $("teacherCalendarGrid");
   grid.className = "calendar-grid day-view";
-  grid.innerHTML = `<div class="calendar-day-focus" data-date="${escapeHtml(state.selectedDate)}">
+  grid.innerHTML = `<div class="calendar-day-focus ${!isAvailableDay(state.selectedDate) ? "is-unavailable" : ""}" data-date="${escapeHtml(state.selectedDate)}">
     <p class="eyebrow">${escapeHtml(heading)}</p>
+    ${!isAvailableDay(state.selectedDate) ? `<div class="calendar-availability-notice" role="status">${escapeHtml(translateCalendar("Dette er en fridag i lærerens tilgjengelighet."))} <a href="./teacher-settings.html#booking">${escapeHtml(translateCalendar("Endre i innstillinger"))}</a></div>` : ""}
     ${entries.length ? entries.map((lesson) => `<div class="calendar-day-detail">${eventCard(lesson)}<p>${escapeHtml(translateCalendar(lesson.topic || "Undervisningstime"))}</p></div>`).join("") : `<p class="calendar-empty">${escapeHtml(translateCalendar("Ingen timer denne dagen."))}</p>`}
   </div>`;
 }
@@ -625,7 +639,8 @@ function renderDatePicker() {
     date.setUTCDate(start.getUTCDate() + i);
     const key = date.toISOString().slice(0,10);
     const outside = date.getUTCMonth() !== month;
-    cells += `<button type="button" class="date-picker-day ${outside ? "is-outside" : ""} ${key === current ? "is-selected" : ""} ${key === localDateKey(new Date()) ? "is-today" : ""}" data-picker-date="${key}">${date.getUTCDate()}</button>`;
+    const unavailable=!isAvailableDay(key);
+    cells += `<button type="button" class="date-picker-day ${unavailable ? "is-unavailable" : ""} ${outside ? "is-outside" : ""} ${key === current ? "is-selected" : ""} ${key === localDateKey(new Date()) ? "is-today" : ""}" data-picker-date="${key}" ${unavailable ? `disabled title="${escapeHtml(translateCalendar("Fridag – endre tilgjengeligheten i innstillinger"))}"` : ""}>${date.getUTCDate()}</button>`;
   }
   $("datePickerGrid").innerHTML = cells;
 }
@@ -690,9 +705,9 @@ function renderTimeOptions() {
     Number(originalTime.slice(0, 2)) * 60 + Number(originalTime.slice(3)) < minimum
   );
   const available = [];
-  for (let minute = minimum; minute <= 21 * 60; minute += 15) {
-    available.push(`${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`);
-  }
+  const workFrom=Number(state.availability.available_from.slice(0,2))*60+Number(state.availability.available_from.slice(3));
+  const workTo=Number(state.availability.available_to.slice(0,2))*60+Number(state.availability.available_to.slice(3));
+  if(isAvailableDay(dateKey))for(let minute=Math.max(minimum,workFrom);minute+Number($("lessonDuration").value||45)<=workTo;minute+=15){available.push(`${String(Math.floor(minute/60)).padStart(2,"0")}:${String(minute%60).padStart(2,"0")}`);}
   if (keepOriginalForEdit && !available.includes(originalTime)) available.unshift(originalTime);
   const current = $("lessonTime").value;
   const selected = available.includes(current) ? current : (available[0] || "");
@@ -816,6 +831,8 @@ async function saveLesson(event) {
     showFormError("Velg elev, dato, starttid og varighet.");
     return;
   }
+  const availabilityError=availabilityErrorFor(date,time,duration);
+  if(availabilityError){showFormError(availabilityError);return;}
 
   let startsAt;
   try {
@@ -894,6 +911,8 @@ async function saveLesson(event) {
 async function updateLessonDate(lesson, dateKey) {
   if (!lesson || lesson.status !== "scheduled") return;
   const time = localTimeValue(lesson.starts_at);
+  const availabilityError=availabilityErrorFor(dateKey,time,lesson.duration_minutes);
+  if(availabilityError){alert(availabilityError);return;}
   let startsAt;
   try {
     startsAt = localDateTimeToUtc(dateKey, time);
