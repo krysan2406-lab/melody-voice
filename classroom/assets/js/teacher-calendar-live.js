@@ -23,6 +23,7 @@ const state = {
   studioId: null,
   timezone: "Europe/Oslo",
   students: [],
+  locations: [],
   packages: [],
   packageBalances: new Map(),
   packageReservations: new Map(),
@@ -216,6 +217,14 @@ async function loadStudioContext() {
   if (!studio) throw new Error("Studioet ble ikke funnet.");
   state.studio = studio;
   state.timezone = studio.timezone || "Europe/Oslo";
+
+  const { data: locations, error: locationsError } = await supabase
+    .from("teacher_locations")
+    .select("id, name, address")
+    .eq("studio_id", state.studioId)
+    .order("name", { ascending: true });
+  if (locationsError) throw locationsError;
+  state.locations = locations || [];
 
   const { data: members, error: membersError } = await supabase
     .from("studio_members")
@@ -734,7 +743,19 @@ function openLessonModal(lesson = null, dateKey = state.selectedDate) {
   $("lessonDuration").value = String(
     lesson?.duration_minutes || state.studio?.default_lesson_duration_minutes || 45
   );
-  $("lessonTopic").value = lesson?.topic || ""; $("lessonDeliveryMode").value = lesson?.delivery_mode || "online"; $("lessonLocation").value = lesson?.location || ""; $("lessonLocationField").hidden = $("lessonDeliveryMode").value !== "in_person";
+  $("lessonTopic").value = lesson?.topic || "";
+  $("lessonDeliveryMode").value = lesson?.delivery_mode || "online";
+  const locationSelect = $("lessonLocation");
+  const savedLocations = state.locations.map(item =>
+    `<option value="${escapeHtml(item.address)}">${escapeHtml(item.name)} — ${escapeHtml(item.address)}</option>`
+  ).join("");
+  const legacyLocation = lesson?.location && !state.locations.some(item => item.address === lesson.location)
+    ? `<option value="${escapeHtml(lesson.location)}">${escapeHtml(lesson.location)} (lagret på denne timen)</option>`
+    : "";
+  locationSelect.innerHTML = '<option value="">Velg undervisningssted</option>' + savedLocations + legacyLocation;
+  locationSelect.value = lesson?.location || "";
+  $("lessonLocationField").hidden = $("lessonDeliveryMode").value !== "in_person";
+  locationSelect.required = $("lessonDeliveryMode").value === "in_person";
   $("lessonDate").value = lesson ? localDateKey(lesson.starts_at) : (dateKey || localDateKey(new Date()));
   $("lessonTime").value = lesson ? localTimeValue(lesson.starts_at) : "10:00";
 
@@ -817,6 +838,12 @@ async function saveLesson(event) {
     return;
   }
 
+  if ($("lessonDeliveryMode").value === "in_person" && !$("lessonLocation").value.trim()) {
+    showFormError("Velg et undervisningssted for den fysiske timen.");
+    $("lessonLocation").focus();
+    return;
+  }
+
   const payload = {
     studio_id: state.studioId,
     student_profile_id: studentId,
@@ -827,7 +854,7 @@ async function saveLesson(event) {
     starts_at: startsAt,
     duration_minutes: duration,
     delivery_mode: $("lessonDeliveryMode").value,
-    location: $("lessonDeliveryMode").value === "in_person" ? $("lessonLocation").value.trim() || null : null,
+    location: $("lessonDeliveryMode").value === "in_person" ? $("lessonLocation").value.trim() : null,
     topic: $("lessonTopic").value.trim(),
     created_by: state.session.user.id
   };
@@ -1055,7 +1082,7 @@ function bindForm() {
     refreshPackageOptions();
   });
 
-  $("lessonDeliveryMode").addEventListener("change", () => { $("lessonLocationField").hidden = $("lessonDeliveryMode").value !== "in_person"; });
+  $("lessonDeliveryMode").addEventListener("change", () => { const physical = $("lessonDeliveryMode").value === "in_person"; $("lessonLocationField").hidden = !physical; $("lessonLocation").required = physical; });
   $("lessonSubject").addEventListener("change", refreshPackageOptions);
   $("lessonDuration").addEventListener("change", () => { updateDurationButtons(); refreshPackageOptions(); });
   document.querySelectorAll("[data-duration]").forEach((button) => button.addEventListener("click", () => {
