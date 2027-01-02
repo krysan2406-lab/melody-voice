@@ -6,7 +6,8 @@ select set_config('test.archive.teacher', gen_random_uuid()::text, true),
        set_config('test.archive.profile', gen_random_uuid()::text,true),
        set_config('test.archive.member', gen_random_uuid()::text,true),
        set_config('test.archive.account', gen_random_uuid()::text,true),
-       set_config('test.archive.completed_lesson', gen_random_uuid()::text,true);
+       set_config('test.archive.completed_lesson', gen_random_uuid()::text,true),
+       set_config('test.archive.stripe_package', gen_random_uuid()::text,true);
 insert into auth.users(id,email,raw_user_meta_data) values
  (current_setting('test.archive.teacher')::uuid, current_setting('test.archive.teacher')||'@example.invalid','{"display_name":"Archive fixture teacher"}'),
  (current_setting('test.archive.student')::uuid, current_setting('test.archive.student')||'@example.invalid','{"display_name":"Archive fixture student"}');
@@ -16,23 +17,28 @@ insert into public.studio_members(studio_id,user_id,role,status) values (current
 insert into public.studio_members(id,studio_id,user_id,role,status) values(current_setting('test.archive.member')::uuid,current_setting('test.archive.studio')::uuid,current_setting('test.archive.student')::uuid,'student','active');
 insert into public.student_profiles(id,studio_id,studio_member_id,preferred_name) values(current_setting('test.archive.profile')::uuid,current_setting('test.archive.studio')::uuid,current_setting('test.archive.member')::uuid,'Archive test');
 insert into public.lesson_packages(studio_id,student_profile_id,subject,duration_minutes,total_lessons,payment_status,price_amount,purchased_at,created_by) values(current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,'voice',30,4,'paid',1200,now(),auth.uid());
-insert into public.teacher_payment_accounts(id,studio_id,stripe_account_id)
-values(current_setting('test.archive.account')::uuid,current_setting('test.archive.studio')::uuid,'acct_archive_'||replace(current_setting('test.archive.studio'),'-',''));
+-- Stripe-originated packages are created by trusted server context and begin unpaid.
+select set_config('request.jwt.claim','{"role":"service_role"}',true);
+insert into public.lesson_packages(id,studio_id,student_profile_id,subject,duration_minutes,total_lessons,payment_status,price_amount,currency,payment_source,purchased_at,created_by)
+values(current_setting('test.archive.stripe_package')::uuid,current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,'voice',30,4,'unpaid',1200,'NOK','stripe',null,auth.uid());
+select set_config('request.jwt.claim','{"role":"authenticated"}',true);
+insert into public.teacher_payment_accounts(id,studio_id,stripe_account_id,charges_enabled,onboarding_status)
+values(current_setting('test.archive.account')::uuid,current_setting('test.archive.studio')::uuid,'acct_archive_'||replace(current_setting('test.archive.studio'),'-',''),true,'enabled');
 insert into public.lesson_payment_orders(studio_id,student_profile_id,lesson_package_id,teacher_payment_account_id,
   stripe_account_id,idempotency_key,status,amount_minor,currency,application_fee_minor,refunded_minor,payment_method_type,paid_at)
 select current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,lp.id,
   current_setting('test.archive.account')::uuid,'acct_archive_'||replace(current_setting('test.archive.studio'),'-',''),
-  'archive-regression-'||current_setting('test.archive.profile'),'paid',120000,'NOK',0,0,'card',now()
-from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid;
+  'archive-regression-'||current_setting('test.archive.profile'),'pending',120000,'NOK',0,0,'card',null
+from public.lesson_packages lp where lp.id=current_setting('test.archive.stripe_package')::uuid;
 insert into public.lessons(studio_id,student_profile_id,teacher_user_id,created_by,subject,duration_minutes,starts_at)
 values(current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,auth.uid(),auth.uid(),'voice',30,now()+interval '30 days');
 -- A completed, package-backed lesson exercises the real accounting RPC and history triggers.
 insert into public.lessons(id,studio_id,student_profile_id,teacher_user_id,package_id,created_by,subject,duration_minutes,starts_at)
 select current_setting('test.archive.completed_lesson')::uuid,lp.studio_id,lp.student_profile_id,auth.uid(),lp.id,auth.uid(),'voice',30,now()-interval '1 day'
-from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid;
+from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid and lp.payment_source='manual';
 insert into public.lesson_time_records(lesson_id,studio_id,student_profile_id,package_id,subject,planned_ms,actual_ms,source,state,finalized_at)
 select current_setting('test.archive.completed_lesson')::uuid,lp.studio_id,lp.student_profile_id,lp.id,'voice',1800000,1800000,'online','tracking',now()
-from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid;
+from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid and lp.payment_source='manual';
 insert into public.classroom_materials(studio_id,uploaded_by,uploader_role,title,resource_type,external_url,is_published,share_with_all) values(current_setting('test.archive.studio')::uuid,auth.uid(),'teacher','Archive material','link','https://example.invalid/archive',true,true);
 set local role authenticated;
 do $$
@@ -123,9 +129,11 @@ begin
   r:=public.manage_student_archive(p,'archive',true);
   if r->>'status'<>'suspended' then raise exception 'archive failed'; end if;
   if not exists(select 1 from public.student_profiles where id=p) then raise exception 'staff profile hidden'; end if;
-  if (select sum(price_amount) from public.lesson_packages where student_profile_id=p)<>1200
+  if (select sum(price_amount) from public.lesson_packages where student_profile_id=p and payment_source='manual')<>1200
     or not exists(select 1 from public.lesson_packages where student_profile_id=p
-      and payment_status='paid' and purchased_at is not null and payment_source='manual') then
+      and payment_status='paid' and purchased_at is not null and payment_source='manual')
+    or not exists(select 1 from public.lesson_packages where student_profile_id=p
+      and payment_status='unpaid' and payment_source='stripe' and id=current_setting('test.archive.stripe_package')::uuid) then
     raise exception 'package purchase/payment history lost';
   end if;
   if (select count(*) from public.lessons where student_profile_id=p)<>2
@@ -146,7 +154,7 @@ begin
   if not exists(select 1 from public.teacher_payment_records where id=current_setting('test.archive.manual_payment')::uuid and student_profile_id=p and amount=1200) then
     raise exception 'teacher payment log history lost';
   end if;
-  if not exists(select 1 from public.lesson_payment_orders where student_profile_id=p and status='paid' and amount_minor=120000) then
+  if not exists(select 1 from public.lesson_payment_orders where student_profile_id=p and status='pending' and amount_minor=120000) then
     raise exception 'payment order history lost';
   end if;
   if not exists(select 1 from public.classroom_materials where studio_id=current_setting('test.archive.studio')::uuid) then raise exception 'material lost'; end if;
@@ -168,8 +176,9 @@ begin
   if r->>'status'<>'active' then raise exception 'restore failed'; end if;
   perform set_config('request.jwt.claim.sub',current_setting('test.archive.student'),true);
   if not exists(select 1 from public.student_profiles where id=p)
-    or not exists(select 1 from public.lesson_packages where student_profile_id=p and price_amount=1200)
-    or not exists(select 1 from public.lesson_payment_orders where student_profile_id=p and status='paid' and amount_minor=120000)
+    or not exists(select 1 from public.lesson_packages where student_profile_id=p and price_amount=1200 and payment_source='manual')
+    or not exists(select 1 from public.lesson_packages where student_profile_id=p and id=current_setting('test.archive.stripe_package')::uuid and payment_source='stripe' and payment_status='unpaid')
+    or not exists(select 1 from public.lesson_payment_orders where student_profile_id=p and status='pending' and amount_minor=120000)
     or not exists(select 1 from public.lesson_package_ledger where lesson_id=current_setting('test.archive.completed_lesson')::uuid and entry_type='debit' and quantity_ms=1800000)
     or not exists(select 1 from public.lesson_time_records where lesson_id=current_setting('test.archive.completed_lesson')::uuid and state='settled' and actual_ms=1800000)
     or not exists(select 1 from public.lesson_history where lesson_id=current_setting('test.archive.completed_lesson')::uuid and event_type='completed') then
