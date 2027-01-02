@@ -49,6 +49,28 @@ test("lesson audio mix keeps microphone at unity and lowers piano without attenu
   assert.equal(LESSON_AUDIO_MIX.microphone, 1);
   assert.ok(LESSON_AUDIO_MIX.piano > 0.5 && LESSON_AUDIO_MIX.piano < 0.88);
 });
+test("echo cancellation updates retain the low-latency microphone capture constraint", async () => {
+  const calls = [];
+  const track = {
+    readyState: "live",
+    async applyConstraints(constraints) { calls.push(constraints); },
+    getSettings: () => ({ echoCancellation: "all" })
+  };
+  const controller = createLessonPlaybackEchoController({
+    getTrack: () => track,
+    getAudioMode: () => "mixed",
+    getAdditionalConstraints: () => ({ latency: { ideal: 0.01 } })
+  });
+
+  await controller.sync();
+  await controller.setSource("youtube:karaoke", true);
+  await controller.setSource("youtube:karaoke", false);
+
+  assert.equal(calls.length, 3);
+  assert.ok(calls.every(call => call.latency?.ideal === 0.01));
+  assert.deepEqual(calls.map(call => call.echoCancellation), ["remote-only", "all", "remote-only"]);
+});
+
 test("local synchronized playback switches microphone capture to all-system echo cancellation and restores the music mode", async () => {
   const calls = [];
   const track = {
