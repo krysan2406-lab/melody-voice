@@ -5,7 +5,8 @@ select set_config('test.archive.teacher', gen_random_uuid()::text, true),
        set_config('test.archive.studio', gen_random_uuid()::text,true),
        set_config('test.archive.profile', gen_random_uuid()::text,true),
        set_config('test.archive.member', gen_random_uuid()::text,true),
-       set_config('test.archive.account', gen_random_uuid()::text,true);
+       set_config('test.archive.account', gen_random_uuid()::text,true),
+       set_config('test.archive.completed_lesson', gen_random_uuid()::text,true);
 insert into auth.users(id,email,raw_user_meta_data) values
  (current_setting('test.archive.teacher')::uuid, current_setting('test.archive.teacher')||'@example.invalid','{"display_name":"Archive fixture teacher"}'),
  (current_setting('test.archive.student')::uuid, current_setting('test.archive.student')||'@example.invalid','{"display_name":"Archive fixture student"}');
@@ -23,7 +24,15 @@ select current_setting('test.archive.studio')::uuid,current_setting('test.archiv
   current_setting('test.archive.account')::uuid,'acct_archive_'||replace(current_setting('test.archive.studio'),'-',''),
   'archive-regression-'||current_setting('test.archive.profile'),'paid',120000,'NOK',0,0,'card',now()
 from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid;
-insert into public.lessons(studio_id,student_profile_id,teacher_user_id,created_by,subject,duration_minutes,starts_at) values(current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,auth.uid(),auth.uid(),'voice',30,now()+interval '30 days');
+insert into public.lessons(studio_id,student_profile_id,teacher_user_id,created_by,subject,duration_minutes,starts_at)
+values(current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,auth.uid(),auth.uid(),'voice',30,now()+interval '30 days');
+-- A completed, package-backed lesson exercises the real accounting RPC and history triggers.
+insert into public.lessons(id,studio_id,student_profile_id,teacher_user_id,package_id,created_by,subject,duration_minutes,starts_at)
+select current_setting('test.archive.completed_lesson')::uuid,lp.studio_id,lp.student_profile_id,auth.uid(),lp.id,auth.uid(),'voice',30,now()-interval '1 day'
+from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid;
+insert into public.lesson_time_records(lesson_id,studio_id,student_profile_id,package_id,subject,planned_ms,actual_ms,source,state,finalized_at)
+select current_setting('test.archive.completed_lesson')::uuid,lp.studio_id,lp.student_profile_id,lp.id,'voice',1800000,1800000,'online','tracking',now()
+from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid;
 insert into public.classroom_materials(studio_id,uploaded_by,uploader_role,title,resource_type,external_url,is_published,share_with_all) values(current_setting('test.archive.studio')::uuid,auth.uid(),'teacher','Archive material','link','https://example.invalid/archive',true,true);
 set local role authenticated;
 do $
@@ -31,6 +40,8 @@ declare
   p uuid:=current_setting('test.archive.profile')::uuid;
   r jsonb;
   original_name text;
+  manual_payment_id uuid;
+  completion jsonb;
 begin
   -- Students may read their own profile, but cannot edit staff-managed personal data.
   perform set_config('request.jwt.claim.sub',current_setting('test.archive.student'),true);
@@ -41,6 +52,7 @@ begin
   update public.student_profiles set preferred_name='Teacher approved update'
     where id=p;
   if not found then raise exception 'staff profile update blocked'; end if;
+  -- Preview is repeated after the completed historical lesson has been charged by the RPC.
   r:=public.manage_student_archive(p,'inspect');
   if (r->>'scheduled')::int<>1 or (r->>'future')::int<>1 or (r->>'unused_paid')::int<>4 then raise exception 'preview incorrect'; end if;
 
@@ -50,7 +62,7 @@ begin
   update public.student_profiles set preferred_name='Unauthorized change', phone='99999999',
     parent_contact='Unauthorized contact', email='changed@example.invalid'
     where id=p;
-  if not exists(select 1 from public.student_profiles where id=p and preferred_name='Archive test'
+  if not exists(select 1 from public.student_profiles where id=p and preferred_name='Teacher approved update'
       and phone is null and parent_contact is null
       and email=current_setting('test.archive.student')||'@example.invalid') then
     raise exception 'student changed staff-managed personal data';
@@ -84,10 +96,25 @@ begin
     null;
   end;
 
+  -- Create one staff-entered payment and then complete the historical lesson via the production RPC.
+  insert into public.teacher_payment_log_acceptances(studio_id,user_id,terms_version)
+    values(current_setting('test.archive.studio')::uuid,auth.uid(),'draft-2026-12-18-v1');
+  insert into public.teacher_payment_records(studio_id,student_profile_id,amount,currency,received_on,payment_method,note)
+    values(current_setting('test.archive.studio')::uuid,p,1200,'NOK',current_date,'bank_transfer','Archive regression fixture')
+    returning id into manual_payment_id;
+  perform set_config('test.archive.manual_payment',manual_payment_id::text,true);
+  completion:=public.complete_teacher_lesson(current_setting('test.archive.completed_lesson')::uuid);
+  if completion->>'status'<>'completed' or (completion->>'billable_ms')::bigint<>1800000 then
+    raise exception 'completed lesson accounting RPC failed';
+  end if;
+  r:=public.manage_student_archive(p,'inspect');
+  if (r->>'scheduled')::int<>1 or (r->>'future')::int<>1 or (r->>'unused_paid')::int<>3 then
+    raise exception 'preview incorrect after completed lesson accounting';
+  end if;
   begin perform public.manage_student_archive(p,'archive',true); raise exception 'future not blocked'; exception when check_violation then if sqlerrm<>'ARCHIVE_SCHEDULED_LESSONS' then raise; end if; end;
 end $$;
 reset role;
-update public.lessons set status='cancelled' where studio_id=current_setting('test.archive.studio')::uuid;
+update public.lessons set status='cancelled' where studio_id=current_setting('test.archive.studio')::uuid and status='scheduled';
 set local role authenticated;
 do $$
 declare p uuid:=current_setting('test.archive.profile')::uuid; r jsonb;
@@ -101,7 +128,24 @@ begin
       and payment_status='paid' and purchased_at is not null and payment_source='manual') then
     raise exception 'package purchase/payment history lost';
   end if;
-  if (select count(*) from public.lessons where student_profile_id=p)<>1 then raise exception 'lesson lost'; end if;
+  if (select count(*) from public.lessons where student_profile_id=p)<>2
+    or not exists(select 1 from public.lessons where student_profile_id=p and status='completed' and id=current_setting('test.archive.completed_lesson')::uuid)
+    or not exists(select 1 from public.lessons where student_profile_id=p and status='cancelled') then
+    raise exception 'completed/cancelled lesson history lost';
+  end if;
+  if not exists(select 1 from public.lesson_time_records where student_profile_id=p and lesson_id=current_setting('test.archive.completed_lesson')::uuid and state='settled' and actual_ms=1800000) then
+    raise exception 'verified lesson time record lost';
+  end if;
+  if not exists(select 1 from public.lesson_package_ledger where package_id in (select id from public.lesson_packages where student_profile_id=p) and lesson_id=current_setting('test.archive.completed_lesson')::uuid and entry_type='debit' and quantity_ms=1800000) then
+    raise exception 'package ledger debit history lost';
+  end if;
+  if not exists(select 1 from public.lesson_history where student_profile_id=p and lesson_id=current_setting('test.archive.completed_lesson')::uuid and event_type='completed')
+    or not exists(select 1 from public.lesson_history where student_profile_id=p and event_type='cancelled') then
+    raise exception 'lesson event history lost';
+  end if;
+  if not exists(select 1 from public.teacher_payment_records where id=current_setting('test.archive.manual_payment')::uuid and student_profile_id=p and amount=1200) then
+    raise exception 'teacher payment log history lost';
+  end if;
   if not exists(select 1 from public.lesson_payment_orders where student_profile_id=p and status='paid' and amount_minor=120000) then
     raise exception 'payment order history lost';
   end if;
@@ -111,6 +155,10 @@ begin
     or exists(select 1 from public.lesson_packages where student_profile_id=p)
     or exists(select 1 from public.lessons where student_profile_id=p)
     or exists(select 1 from public.lesson_payment_orders where student_profile_id=p)
+    or exists(select 1 from public.lesson_package_ledger where studio_id=current_setting('test.archive.studio')::uuid)
+    or exists(select 1 from public.lesson_time_records where student_profile_id=p)
+    or exists(select 1 from public.lesson_history where student_profile_id=p)
+    or exists(select 1 from public.teacher_payment_records where id=current_setting('test.archive.manual_payment')::uuid)
     or exists(select 1 from public.classroom_materials where studio_id=current_setting('test.archive.studio')::uuid) then
     raise exception 'archived student still has data access';
   end if;
@@ -121,11 +169,20 @@ begin
   perform set_config('request.jwt.claim.sub',current_setting('test.archive.student'),true);
   if not exists(select 1 from public.student_profiles where id=p)
     or not exists(select 1 from public.lesson_packages where student_profile_id=p and price_amount=1200)
-    or not exists(select 1 from public.lesson_payment_orders where student_profile_id=p and status='paid' and amount_minor=120000) then
+    or not exists(select 1 from public.lesson_payment_orders where student_profile_id=p and status='paid' and amount_minor=120000)
+    or not exists(select 1 from public.lesson_package_ledger where lesson_id=current_setting('test.archive.completed_lesson')::uuid and entry_type='debit' and quantity_ms=1800000)
+    or not exists(select 1 from public.lesson_time_records where lesson_id=current_setting('test.archive.completed_lesson')::uuid and state='settled' and actual_ms=1800000)
+    or not exists(select 1 from public.lesson_history where lesson_id=current_setting('test.archive.completed_lesson')::uuid and event_type='completed') then
     raise exception 'restore lost prior data';
   end if;
   if not exists(select 1 from public.classroom_materials where studio_id=current_setting('test.archive.studio')::uuid) then raise exception 'restore lost material'; end if;
 end $$;
 reset role;
+do $
+begin
+  if not exists(select 1 from public.teacher_payment_record_events where record_id=current_setting('test.archive.manual_payment')::uuid and operation='INSERT') then
+    raise exception 'teacher payment audit event lost after archive/restore';
+  end if;
+end $;
 rollback;
 select 'archive regression: passed (rolled back)' as result;
