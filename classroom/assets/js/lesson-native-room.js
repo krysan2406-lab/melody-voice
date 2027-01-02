@@ -448,7 +448,12 @@ async function updateProfessionalAudioDiagnostics() {
       parts.push(`${copy.jitterBuffer} ${jitterBufferMs.toFixed(0)} ms${extras.length ? " (" + extras.join(", ") + ")" : ""}`);
     }
     if (receiverDetails) {
-      parts.push(`${copy.receiver} ${receiverDetails.applied ? "applied" : "not applied"} ${receiverDetails.requestedMs} ms`);
+      const receiverValues = (receiverDetails.receivers || []).map(receiver => {
+        const actual = Number.isFinite(receiver.actualTargetMs)
+          ? `${Math.round(receiver.actualTargetMs)} ms` : "n/a";
+        return `${receiver.applied ? "applied" : "not applied"} ${receiver.property}: ${actual}`;
+      });
+      parts.push(`${copy.receiver} ${receiverValues.join(", ") || (receiverDetails.applied ? "applied" : "not applied")}`);
     }
     if (rttMs !== null) parts.push(`${copy.rtt} ${Math.round(rttMs)} ms`);
     parts.push(`${copy.route} ${route}`);
