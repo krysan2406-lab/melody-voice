@@ -585,9 +585,10 @@ function refreshPackageOptions() {
   }else if(preferredPackage){
     const {balance,available}=packageAvailability(preferredPackage,state.editingLessonId);
     const shortfall=Math.max(0,duration*60000-available);
-    hint.textContent=shortfall>0
+    const compensationNote=owed>0?" · "+formatPackageTime(owed)+" "+translateCalendar("kompensasjon til gode"):"";
+    hint.textContent=(shortfall>0
       ? translateCalendar("Pakken er valgt automatisk, men har bare")+" "+formatPackageTime(available)+" "+translateCalendar("tilgjengelig. Velg kortere varighet, en annen pakke eller kompensasjon.")
-      : translateCalendar("Pakke valgt automatisk:")+" "+formatPackageTime(balance)+" "+translateCalendar("igjen,")+" "+formatPackageTime(available)+" "+translateCalendar("ledig etter reservasjoner.");
+      : translateCalendar("Pakke valgt automatisk:")+" "+formatPackageTime(balance)+" "+translateCalendar("igjen,")+" "+formatPackageTime(available)+" "+translateCalendar("ledig etter reservasjoner."))+compensationNote;
   }else if(owed>0){
     hint.textContent=translateCalendar("Ingen aktiv betalt pakke med tid igjen. Du har")+" "+formatPackageTime(owed)+" "+translateCalendar("i utestående kompensasjon.");
   }else{
