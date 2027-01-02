@@ -342,10 +342,10 @@ async function updateProfessionalAudioDiagnostics() {
   state.audioStatsInFlight = true;
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
-    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", receiver: "mottaker" },
-    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", jitterBuffer: "фактичний буфер", target: "ціль", minimum: "мінімум", rtt: "ICE RTT", mic: "мікрофон", capture: "затримка захоплення", receiver: "приймач" },
-    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", jitterBuffer: "фактический буфер", target: "цель", minimum: "минимум", rtt: "ICE RTT", mic: "микрофон", capture: "задержка захвата", receiver: "приёмник" },
-    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "packet loss", jitter: "jitter", jitterBuffer: "actual buffer", target: "target", minimum: "minimum", rtt: "ICE RTT", mic: "microphone", capture: "capture latency", receiver: "receiver" }
+    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", receiver: "mottaker", route: "rute", ice: "ICE", route: "rute", ice: "ICE" },
+    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", jitterBuffer: "фактичний буфер", target: "ціль", minimum: "мінімум", rtt: "ICE RTT", mic: "мікрофон", capture: "затримка захоплення", receiver: "приймач", route: "маршрут", ice: "ICE" },
+    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", jitterBuffer: "фактический буфер", target: "цель", minimum: "минимум", rtt: "ICE RTT", mic: "микрофон", capture: "задержка захвата", receiver: "приёмник", route: "маршрут", ice: "ICE" },
+    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "packet loss", jitter: "jitter", jitterBuffer: "actual buffer", target: "target", minimum: "minimum", rtt: "ICE RTT", mic: "microphone", capture: "capture latency", receiver: "receiver", route: "route", ice: "ICE" }
   }[language] || {
     unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", graph: "lydgraf", receiver: "mottaker"
   };
@@ -400,6 +400,13 @@ async function updateProfessionalAudioDiagnostics() {
     const rttMs = Number.isFinite(Number(selectedPair?.currentRoundTripTime))
       ? Number(selectedPair.currentRoundTripTime) * 1000
       : null;
+    const localCandidate = selectedPair?.localCandidateId ? report.get(selectedPair.localCandidateId) : null;
+    const remoteCandidate = selectedPair?.remoteCandidateId ? report.get(selectedPair.remoteCandidateId) : null;
+    const route = typeof state.conference.isP2PActive === "function"
+      ? (state.conference.isP2PActive() ? "P2P" : "JVB") : "unknown";
+    const candidatePath = [localCandidate?.candidateType, remoteCandidate?.candidateType]
+      .filter(Boolean).join(" → ");
+    const relayProtocol = localCandidate?.relayProtocol || remoteCandidate?.relayProtocol || null;
     const packetLossPct = totalReceived + totalLost > 0
       ? totalLost / (totalReceived + totalLost) * 100
       : null;
@@ -429,6 +436,8 @@ async function updateProfessionalAudioDiagnostics() {
       parts.push(`${copy.receiver} ${receiverDetails.applied ? "applied" : "not applied"} ${receiverDetails.requestedMs} ms`);
     }
     if (rttMs !== null) parts.push(`${copy.rtt} ${Math.round(rttMs)} ms`);
+    parts.push(`${copy.route} ${route}`);
+    if (candidatePath) parts.push(`${copy.ice} ${candidatePath}${relayProtocol ? " / " + relayProtocol : ""}`);
     if (micParts.length) parts.push(`${copy.mic}: ${micParts.join(" · ")}`);
     output.textContent = parts.join(" | ");
   } catch (error) {
