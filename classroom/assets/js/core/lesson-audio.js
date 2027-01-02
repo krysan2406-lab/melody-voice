@@ -27,6 +27,7 @@ export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mi
 export function createLessonPlaybackEchoController({
   getTrack,
   getAudioMode,
+  getAdditionalConstraints = () => ({}),
   onError = () => {}
 } = {}) {
   const activeSources = new Set();
@@ -38,7 +39,15 @@ export function createLessonPlaybackEchoController({
     if (typeof track?.applyConstraints !== "function") {
       throw new Error("Microphone track does not support applyConstraints.");
     }
-    const base = { noiseSuppression: false, autoGainControl: false };
+    let additional = {};
+    try {
+      const requested = getAdditionalConstraints?.(track);
+      if (requested && typeof requested === "object" && !Array.isArray(requested)) additional = requested;
+    } catch {
+      // Optional capture hints must never prevent microphone echo processing.
+    }
+    // Preserve low-latency capture hints whenever echo cancellation is updated.
+    const base = { ...additional, noiseSuppression: false, autoGainControl: false };
     try {
       await track.applyConstraints({ ...base, echoCancellation: mode });
     } catch (error) {
