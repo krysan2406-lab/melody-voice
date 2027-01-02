@@ -6239,6 +6239,11 @@
     "Les foreløpig personvernerklæring": "Read the preliminary privacy notice"
   });
 
+  Object.assign(dictionaries.no, {"Supabase Auth":"Supabase Auth","Security Advisor":"Security Advisor"});
+  Object.assign(dictionaries.uk, {"Supabase Auth":"Supabase Auth","Security Advisor":"Security Advisor"});
+  Object.assign(dictionaries.ru, {"Supabase Auth":"Supabase Auth","Security Advisor":"Security Advisor"});
+  Object.assign(dictionaries.en, {"Supabase Auth":"Supabase Auth","Security Advisor":"Security Advisor"});
+
   function markMobileArrows(root) {
     const mark = el => {
       if (!el.matches('span,b') || el.children.length) return;
