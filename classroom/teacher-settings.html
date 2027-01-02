@@ -206,13 +206,12 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
 </div>
 <script type="module">
 import { supabase } from "./assets/js/core/supabase-client.js";
-import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=20270102-avatar-stable1";
+import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=20270102-avatar-cache2";
 (async () => {
  const { data, error } = await supabase.auth.getSession();
  if (error || !data?.session?.user?.id) { location.replace("./account.html"); return; }
  const user = data.session.user;
  const fallbackName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "";
- renderTeacherAvatar(null, fallbackName);
  const STORE='melodyVoiceTeacherSettingsV2:' + user.id;
  const profile = await supabase.from("profiles").select("display_name, avatar_path").eq("user_id",user.id).maybeSingle();
  let name = profile.data?.display_name || fallbackName;
