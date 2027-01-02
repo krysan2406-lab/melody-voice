@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { calculatePackageTimeBalances, formatPackageTime } from "../classroom/assets/js/core/package-time.js";
+import { calculatePackageTimeBalances, formatPackageTime, suggestPackageLessonDuration } from "../classroom/assets/js/core/package-time.js";
 
 test("package balances subtract actual milliseconds and reserve scheduled lesson durations", () => {
   const packages = [{ id: "p1", total_ms: 7_200_000 }];
@@ -93,4 +93,33 @@ test("student package view uses shared signed balances and keeps paid completed 
   assert.ok(teacher.includes("state.balances.has(pkg.id) ? Number(state.balances.get(pkg.id))"));
   assert.ok(student.includes("calculatePackageTimeBalances(packages, ledger, lessons)"));
   assert.ok(teacher.includes("calculatePackageTimeBalances(packages, ledger, plannedLessons)"));
+});
+
+
+test("package duration is suggested from unreserved time in five-minute increments",()=>{
+  assert.equal(suggestPackageLessonDuration(30*60_000,30,45),30);
+  assert.equal(suggestPackageLessonDuration(15*60_000,30,45),15);
+  assert.equal(suggestPackageLessonDuration(17*60_000,30,45),15);
+  assert.equal(suggestPackageLessonDuration(60*60_000,30,45),30);
+  assert.equal(suggestPackageLessonDuration(4*60_000,30,45),null);
+  assert.equal(suggestPackageLessonDuration(0,30,45),null);
+});
+
+test("teacher calendar exposes paid packages even when all remaining minutes are reserved",()=>{
+  const source=readFileSync(new URL("../classroom/assets/js/teacher-calendar-live.js",import.meta.url),"utf8");
+  const start=source.indexOf("function packagesForStudent");
+  const end=source.indexOf("function packagesWithAvailableTime",start);
+  const selector=source.slice(start,end);
+  assert.ok(selector.includes('pkg.status==="active" && pkg.payment_status==="paid"'));
+  assert.ok(!selector.includes("packageAvailability(pkg,exceptLessonId).available>0"));
+  assert.ok(source.includes('translateCalendar("alt reservert i kalenderen")'));
+  assert.ok(source.includes('const firstAvailable=list.find(pkg=>packageAvailability(pkg,state.editingLessonId).available>0)'));
+  assert.ok(source.includes("suggestPackageLessonDuration"));
+});
+
+test("student selection uses the package's available balance to suggest a custom lesson duration",()=>{
+  const source=readFileSync(new URL("../classroom/assets/js/teacher-calendar-live.js",import.meta.url),"utf8");
+  assert.ok(source.includes("const packageChoice=candidates.find(pkg=>choosePackageDuration(pkg,student.default_lesson_duration_minutes)!==null)"));
+  assert.ok(source.includes("const suggested=choosePackageDuration(packageChoice,student.default_lesson_duration_minutes)"));
+  assert.ok(source.includes('host?.querySelector("[data-duration-custom]")?.remove()'));
 });
