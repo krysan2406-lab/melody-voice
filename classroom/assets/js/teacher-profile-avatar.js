@@ -4,7 +4,7 @@ const BUCKET = "teacher-avatars";
 let renderRevision = 0;
 
 function initials(name) {
-  return String(name || "Teacher").trim().split(/\\s+/).filter(Boolean).slice(0, 2)
+  return String(name || "Teacher").trim().split(/\s+/).filter(Boolean).slice(0, 2)
     .map(part => part.charAt(0)).join("").toLocaleUpperCase("no") || "T";
 }
 
