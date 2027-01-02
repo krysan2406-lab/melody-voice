@@ -210,9 +210,11 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
  const { data, error } = await supabase.auth.getSession();
  if (error || !data?.session?.user?.id) { location.replace("./account.html"); return; }
  const user = data.session.user;
+ const fallbackName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "";
+ renderTeacherAvatar(null, fallbackName);
  const STORE='melodyVoiceTeacherSettingsV2:' + user.id;
  const profile = await supabase.from("profiles").select("display_name, avatar_path").eq("user_id",user.id).maybeSingle();
- let name = profile.data?.display_name || user.user_metadata?.full_name || user.email?.split("@")[0] || "";
+ let name = profile.data?.display_name || fallbackName;
  renderTeacherAvatar(profile.data?.avatar_path || null, name);
  document.querySelectorAll("[data-teacher-name]").forEach(node => { node.textContent = name || "—"; });
  document.querySelector('[name="displayName"]').value = name;
