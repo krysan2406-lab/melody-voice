@@ -215,7 +215,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
  const STORE='melodyVoiceTeacherSettingsV2:' + user.id;
  const profile = await supabase.from("profiles").select("display_name, avatar_path").eq("user_id",user.id).maybeSingle();
  let name = profile.data?.display_name || fallbackName;
- renderTeacherAvatar(profile.data?.avatar_path || null, name);
+ renderTeacherAvatar(profile.data?.avatar_path || null, name, { clearCache: !profile.data?.avatar_path });
  document.querySelectorAll("[data-teacher-name]").forEach(node => { node.textContent = name || "—"; });
  document.querySelector('[name="displayName"]').value = name;
  document.querySelector('[name="contactEmail"]').value = user.email || "";
