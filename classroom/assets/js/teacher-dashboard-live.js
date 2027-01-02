@@ -16,6 +16,13 @@ const activeCalendarLocale = () => {
 
 const translateDashboard = source => window.classroomTranslateText?.(source) || source;
 
+function lessonJoinActionLabel() {
+  const language = String(window.classroomCurrentLanguage?.() || "no").toLowerCase().split("-")[0];
+  if (language === "uk") return "Приєднатися";
+  if (language === "ru") return "Присоединиться";
+  return "Bli med";
+}
+
 function formatStudentTableCount(count) {
   const language = window.classroomCurrentLanguage?.() || "no";
   if (language === "uk") return `Активні учні: ${count}`;
@@ -224,11 +231,18 @@ function renderTeacherCalendar(host, lessons, students, timezone, state) {
       const end=formatLocalDateTime(new Date(new Date(lesson.starts_at).getTime()+Number(lesson.duration_minutes)*60000),timezone);
       const subject=lesson.subject==="piano"?"Piano":"Vokal";
       const href=`./teacher-calendar.html?student=${encodeURIComponent(student?.id||lesson.student_profile_id)}&date=${encodeURIComponent(selectedKey)}`;
-      return `<a class="teacher-calendar-lesson" href="${href}">
-        <time>${escapeHtml(start)}</time><span class="teacher-calendar-lesson-dot ${lesson.subject==="piano"?"is-piano":""}"></span>
-        <span class="teacher-calendar-lesson-copy"><strong>${escapeHtml(nameOf(student))}</strong><small>${subject} · ${escapeHtml(lesson.topic||"Undervisningstime")}</small></span>
-        <span class="teacher-calendar-lesson-duration">${escapeHtml(start)}–${escapeHtml(end)} <span class="teacher-link-arrow" aria-hidden="true">↗</span></span>
-      </a>`;
+      const canJoin = lesson.status === "scheduled" && lesson.delivery_mode === "online" && Boolean(lesson.id);
+      const joinHref = canJoin ? `./lesson.html?lesson_id=${encodeURIComponent(lesson.id)}` : "";
+      const joinLabel = lessonJoinActionLabel();
+      const joinAriaLabel = `${joinLabel} · ${nameOf(student)}`;
+      return `<article class="teacher-calendar-lesson">
+        <a class="teacher-calendar-lesson-main" href="${href}">
+          <time>${escapeHtml(start)}</time><span class="teacher-calendar-lesson-dot ${lesson.subject==="piano"?"is-piano":""}"></span>
+          <span class="teacher-calendar-lesson-copy"><strong>${escapeHtml(nameOf(student))}</strong><small>${subject} · ${escapeHtml(lesson.topic||"Undervisningstime")}</small></span>
+          <span class="teacher-calendar-lesson-duration">${escapeHtml(start)}–${escapeHtml(end)} <span class="teacher-link-arrow" aria-hidden="true">↗</span></span>
+        </a>
+        ${canJoin ? `<a class="teacher-calendar-join" href="${joinHref}" aria-label="${escapeHtml(joinAriaLabel)}" title="${escapeHtml(joinAriaLabel)}">${escapeHtml(joinLabel)} <span aria-hidden="true">↗</span></a>` : ""}
+      </article>`;
     }).join("");
   }
 }
@@ -249,7 +263,7 @@ async function fetchLessonsBetween(studioId, startDate, endDateExclusive, timezo
   const start = localDateTimeToUtc(startDate, "00:00", timezone);
   const end = localDateTimeToUtc(endDateExclusive, "00:00", timezone);
   return readPages(() => supabase.from("lessons")
-    .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status")
+    .select("id, student_profile_id, subject, starts_at, duration_minutes, package_id, topic, status, delivery_mode")
     .eq("studio_id", studioId)
     .gte("starts_at", start)
     .lt("starts_at", end)
