@@ -804,7 +804,8 @@ async function saveLesson(event) {
     return;
   }
 
-  if (new Date(startsAt).getTime() <= Date.now() && startsAt !== state.editingOriginalStartsAt) {
+  const isUnchangedExistingStart = state.editingOriginalStartsAt && new Date(startsAt).getTime() === new Date(state.editingOriginalStartsAt).getTime();
+  if (new Date(startsAt).getTime() <= Date.now() && !isUnchangedExistingStart) {
     showFormError("Виберіть майбутній час початку уроку.");
     renderTimeOptions();
     return;
