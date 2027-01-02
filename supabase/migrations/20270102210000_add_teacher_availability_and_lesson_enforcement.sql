@@ -113,12 +113,14 @@ begin
     raise exception using errcode = 'P0001', message = 'TEACHER_AVAILABILITY_OUTSIDE_HOURS';
   end if;
 
-  if new.starts_at < now() + make_interval(hours => v_notice) then
-    raise exception using errcode = 'P0001', message = 'TEACHER_AVAILABILITY_BOOKING_NOTICE';
-  end if;
+  if tg_op = 'INSERT' or new.starts_at is distinct from old.starts_at then
+    if new.starts_at < now() + make_interval(hours => v_notice) then
+      raise exception using errcode = 'P0001', message = 'TEACHER_AVAILABILITY_BOOKING_NOTICE';
+    end if;
 
-  if new.starts_at > now() + make_interval(days => v_window) then
-    raise exception using errcode = 'P0001', message = 'TEACHER_AVAILABILITY_BOOKING_WINDOW';
+    if new.starts_at > now() + make_interval(days => v_window) then
+      raise exception using errcode = 'P0001', message = 'TEACHER_AVAILABILITY_BOOKING_WINDOW';
+    end if;
   end if;
 
   if v_buffer > 0 and exists (
