@@ -6,7 +6,7 @@ export const LESSON_AUDIO_MIX = Object.freeze({
   piano: 0.62
 });
 
-export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mixed", localMediaPlayback = false) {
+export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mixed", localMediaPlayback = false, supportedConstraints = {}) {
   const selectedDevice = typeof deviceId === "string" ? deviceId.trim() : "";
   const professionalAudio = audioMode === "separate";
   return {
@@ -15,6 +15,8 @@ export function createLessonMicrophoneConstraints(deviceId = "", audioMode = "mi
       // When local video/audio is playing, cancel the local system playout from
       // the mic. Each participant hears their own synchronized player instance.
       echoCancellation: professionalAudio || localMediaPlayback ? "all" : "remote-only",
+      // Ask for a short capture pipeline where the browser exposes this constraint.
+      ...(supportedConstraints?.latency === true ? { latency: { ideal: 0.01 } } : {}),
       noiseSuppression: false,
       autoGainControl: false
     },
@@ -98,8 +100,8 @@ export function createLessonPlaybackEchoController({
   };
 }
 
-// Prefer a short incoming audio buffer for live voice while keeping a safety margin above low single-digit jitter.
-export const LESSON_AUDIO_JITTER_BUFFER_TARGET_MS = 50;
+// Prefer a short incoming voice buffer; the browser may raise this automatically if network jitter requires it.
+export const LESSON_AUDIO_JITTER_BUFFER_TARGET_MS = 30;
 // A higher ceiling gives the mixed voice + sampled-piano track room for clearer Opus encoding.
 export const LESSON_AUDIO_MAX_BITRATE_BPS = 96000;
 
