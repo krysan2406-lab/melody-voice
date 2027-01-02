@@ -229,7 +229,6 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
    .in('role',['owner','teacher']).limit(1).maybeSingle();
  if(membershipError)throw membershipError;
  if(!teacherMembership)throw new Error(translate('Fant ikke aktiv lærertilgang.'));
- const availabilityFields=['bookingNotice','bookingWindow','bufferTime','timezone','dayMon','dayTue','dayWed','dayThu','dayFri','daySat','daySun','availableFrom','availableTo'];
  const {data:storedAvailability,error:availabilityLoadError}=await supabase.from('teacher_availability')
    .select('available_days,available_from,available_to,timezone,booking_notice_hours,booking_window_days,buffer_minutes')
    .eq('studio_id',teacherMembership.studio_id).eq('teacher_user_id',user.id).maybeSingle();
