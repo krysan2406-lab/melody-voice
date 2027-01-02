@@ -1,9 +1,14 @@
 import { supabase } from "./core/supabase-client.js";
 
 const BUCKET = "teacher-avatars";
+const CACHE_PREFIX = "melodyVoiceTeacherAvatarV1:";
 let renderRevision = 0;
 let activeUserId = null;
-const CACHE_PREFIX = "melodyVoiceTeacherAvatarV1:";
+
+function initials(name) {
+  return String(name || "Teacher").trim().split(/\s+/).filter(Boolean).slice(0, 2)
+    .map(part => part.charAt(0)).join("").toLocaleUpperCase("no") || "T";
+}
 
 function saveAvatarCache(path, name = "") {
   if (!activeUserId) return;
@@ -15,16 +20,11 @@ function saveAvatarCache(path, name = "") {
     }
     const url = supabase.storage.from(BUCKET).getPublicUrl(path).data?.publicUrl;
     if (!url) return;
-    localStorage.setItem(CACHE_PREFIX + activeUserId, JSON.stringify({ path, url, name, savedAt: Date.now() }));
-    document.documentElement.style.setProperty("--teacher-avatar-preload", `url("${url.replace(/["\\]/g, "\\let renderRevision = 0;")}")`);
+    localStorage.setItem(CACHE_PREFIX + activeUserId, JSON.stringify({ path, url, name }));
+    document.documentElement.style.setProperty("--teacher-avatar-preload", "url(" + JSON.stringify(url) + ")");
   } catch (error) {
     console.warn("Could not cache teacher avatar", error?.message || error);
   }
-}
-
-function initials(name) {
-  return String(name || "Teacher").trim().split(/\s+/).filter(Boolean).slice(0, 2)
-    .map(part => part.charAt(0)).join("").toLocaleUpperCase("no") || "T";
 }
 
 function paintFallback(node, name) {
@@ -49,9 +49,10 @@ export function renderTeacherAvatar(path, displayName = "", options = {}) {
   }
 
   nodes.forEach(node => {
-    // Keep an already-rendered image visible while a replacement is loading.
     if (node.dataset.avatarUrl === url && node.querySelector("img")) return;
-    if (!node.querySelector("img")) paintFallback(node, displayName);
+    if (!node.querySelector("img") && !document.documentElement.style.getPropertyValue("--teacher-avatar-preload")) {
+      paintFallback(node, displayName);
+    }
 
     const img = new Image();
     img.alt = "";
@@ -67,7 +68,6 @@ export function renderTeacherAvatar(path, displayName = "", options = {}) {
     }, { once: true });
     img.addEventListener("error", () => {
       if (revision !== renderRevision || !node.isConnected) return;
-      // Keep the last good photo visible if a refresh of the same profile fails.
       if (node.querySelector("img")) {
         node.dataset.avatarState = "stale";
         return;
@@ -81,21 +81,27 @@ export function renderTeacherAvatar(path, displayName = "", options = {}) {
 
 export async function loadTeacherAvatar(userId, fallbackName = "") {
   if (!userId) {
-    try {
-    const cached = JSON.parse(localStorage.getItem(CACHE_PREFIX + userId) || "null");
-    if (cached?.url && cached?.path) renderTeacherAvatar(cached.path, cached.name || fallbackName);
-    else renderTeacherAvatar(null, fallbackName);
-  } catch {
     renderTeacherAvatar(null, fallbackName);
-  }
     return null;
   }
 
   activeUserId = userId;
-  // Reuse the last successful photo immediately; refresh it in the background.
-  renderTeacherAvatar(null, fallbackName);
+  let cached = null;
+  try {
+    cached = JSON.parse(localStorage.getItem(CACHE_PREFIX + userId) || "null");
+  } catch {
+    cached = null;
+  }
+
+  // Paint the last confirmed photo immediately; do not clear it while refreshing.
+  if (cached?.path && cached?.url) {
+    renderTeacherAvatar(cached.path, cached.name || fallbackName);
+  } else {
+    renderTeacherAvatar(null, fallbackName);
+  }
+
   document.querySelectorAll("[data-teacher-name]").forEach(node => {
-    node.textContent = fallbackName || "—";
+    node.textContent = cached?.name || fallbackName || "—";
   });
 
   const { data, error } = await supabase
@@ -104,17 +110,15 @@ export async function loadTeacherAvatar(userId, fallbackName = "") {
     .eq("user_id", userId)
     .maybeSingle();
 
+  if (error) {
+    console.warn("Could not refresh teacher profile details", error.message || error);
+    return null;
+  }
+
   const name = data?.display_name || fallbackName;
   document.querySelectorAll("[data-teacher-name]").forEach(node => {
     node.textContent = name || "—";
   });
-
-  // A temporary profile-query failure must not erase the authenticated user's
-  // fallback identity or prevent the rest of the teacher page from rendering.
-  if (error) {
-    console.warn("Could not load teacher profile details", error.message || error);
-    return null;
-  }
 
   renderTeacherAvatar(data?.avatar_path || null, name, { clearCache: !data?.avatar_path });
   return data || null;
@@ -132,8 +136,5 @@ export async function loadTeacherAvatar(userId, fallbackName = "") {
     await loadTeacherAvatar(user.id, fallback);
   } catch (error) {
     console.warn("Could not load teacher profile photo", error?.message || error);
-    document.querySelectorAll("[data-teacher-avatar]").forEach(node => {
-      if (!node.textContent.trim() && !node.querySelector("img")) paintFallback(node, "Teacher");
-    });
   }
 })();
