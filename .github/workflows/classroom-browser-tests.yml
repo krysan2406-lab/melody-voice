@@ -23,6 +23,9 @@ jobs:
       - run: npm install --no-save --package-lock=false @playwright/test@1.58.2
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npx playwright test
+        env:
+          E2E_TEACHER_EMAIL: ${{ secrets.E2E_TEACHER_EMAIL }}
+          E2E_TEACHER_PASSWORD: ${{ secrets.E2E_TEACHER_PASSWORD }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
