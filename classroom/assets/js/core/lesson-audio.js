@@ -98,8 +98,8 @@ export function createLessonPlaybackEchoController({
   };
 }
 
-// Keep incoming audio responsive without forcing an aggressively small playout buffer.
-export const LESSON_AUDIO_JITTER_BUFFER_TARGET_MS = 80;
+// Prefer a short incoming audio buffer for live voice while keeping a safety margin above low single-digit jitter.
+export const LESSON_AUDIO_JITTER_BUFFER_TARGET_MS = 50;
 // A higher ceiling gives the mixed voice + sampled-piano track room for clearer Opus encoding.
 export const LESSON_AUDIO_MAX_BITRATE_BPS = 96000;
 
