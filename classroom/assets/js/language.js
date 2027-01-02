@@ -4746,6 +4746,8 @@
   }
 
   // One delegated handler is reliable even when the button contents are replaced.
+  // Capture language-menu clicks before embedded meeting UI can stop bubbling.
+  // This keeps the header selector responsive after Jitsi mounts/re-renders its room UI.
   document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
@@ -4771,7 +4773,7 @@
     }
 
     if (!target.closest('.languages')) closeLanguageMenus();
-  });
+  }, true);
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeLanguageMenus();
