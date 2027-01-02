@@ -223,6 +223,29 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
  const menu=document.getElementById('teacherMobileMenu');
  const fields=[...document.querySelectorAll('[data-setting]')];
  const status=document.getElementById('settingsSaveStatus');
+ const {data:teacherMembership,error:membershipError}=await supabase.from('studio_members')
+   .select('studio_id,role').eq('user_id',user.id).eq('status','active')
+   .in('role',['owner','teacher']).limit(1).maybeSingle();
+ if(membershipError)throw membershipError;
+ if(!teacherMembership)throw new Error(translate('Fant ikke aktiv lærertilgang.'));
+ const availabilityFields=['bookingNotice','bookingWindow','bufferTime','timezone','dayMon','dayTue','dayWed','dayThu','dayFri','daySat','daySun','availableFrom','availableTo'];
+ const {data:storedAvailability,error:availabilityLoadError}=await supabase.from('teacher_availability')
+   .select('available_days,available_from,available_to,timezone,booking_notice_hours,booking_window_days,buffer_minutes')
+   .eq('studio_id',teacherMembership.studio_id).eq('teacher_user_id',user.id).maybeSingle();
+ if(availabilityLoadError)throw availabilityLoadError;
+ if(storedAvailability){
+   const days=new Set(storedAvailability.available_days||[]);
+   apply({
+     bookingNotice:String(storedAvailability.booking_notice_hours),
+     bookingWindow:String(storedAvailability.booking_window_days),
+     bufferTime:String(storedAvailability.buffer_minutes),
+     timezone:storedAvailability.timezone,
+     dayMon:days.has(1),dayTue:days.has(2),dayWed:days.has(3),dayThu:days.has(4),
+     dayFri:days.has(5),daySat:days.has(6),daySun:days.has(7),
+     availableFrom:String(storedAvailability.available_from).slice(0,5),
+     availableTo:String(storedAvailability.available_to).slice(0,5)
+   });
+ }
  const themeSelect=document.getElementById('teacherThemeSetting');
  const languageSelect=document.getElementById('teacherLanguageSetting');
  const translate=(value)=>window.classroomTranslateText?window.classroomTranslateText(value):value;
@@ -335,6 +358,17 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
    const previousLabel=button.textContent;
    button.textContent=translate('Lagrer …');
    try{
+     const values=collect();
+     const availableDays=[['dayMon',1],['dayTue',2],['dayWed',3],['dayThu',4],['dayFri',5],['daySat',6],['daySun',7]]
+       .filter(([field])=>values[field]).map(([,day])=>day);
+     if(values.availableFrom>=values.availableTo)throw new Error(translate('Sluttiden må være senere enn starttiden.'));
+     const {error:availabilitySaveError}=await supabase.from('teacher_availability').upsert({
+       studio_id:teacherMembership.studio_id,teacher_user_id:user.id,
+       available_days:availableDays,available_from:values.availableFrom,available_to:values.availableTo,
+       timezone:values.timezone,booking_notice_hours:Number(values.bookingNotice),
+       booking_window_days:Number(values.bookingWindow),buffer_minutes:Number(values.bufferTime)
+     },{onConflict:'studio_id,teacher_user_id'});
+     if(availabilitySaveError)throw availabilitySaveError;
      const {data:saved,error:profileError}=await supabase.from('profiles')
        .update({display_name:displayName})
        .eq('user_id',user.id)
@@ -346,7 +380,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
      document.querySelectorAll('[data-teacher-name]').forEach(node=>{node.textContent=name;});
      renderTeacherAvatar(avatarPath,name);
      save(false);
-     status.textContent=translate('Profilnavnet er lagret på kontoen din. Andre lokale innstillinger lagres i denne nettleseren.');
+     status.textContent=translate('Profil og tilgjengelighet er lagret på kontoen din og synkronisert med kalenderen.');
    }catch(error){
      status.textContent=error?.message||translate('Kunne ikke lagre profilnavnet. Prøv igjen.');
    }finally{
