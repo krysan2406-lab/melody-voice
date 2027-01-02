@@ -1038,7 +1038,7 @@ async function connectMicrophone() {
 
 async function switchMicrophoneDevice(deviceId) {
   if (!state.connected || !state.audioContext || !state.microphoneGain || !deviceId) return;
-  const stream = await navigator.mediaDevices.getUserMedia(createLessonMicrophoneConstraints(deviceId, state.audioMode, playbackEchoController.isPlaybackActive()));
+  const stream = await navigator.mediaDevices.getUserMedia(buildLessonMicrophoneConstraints(deviceId));
   stream.getAudioTracks().forEach(setMusicContentHint);
   const nextSource = state.audioContext.createMediaStreamSource(stream);
   const previousSource = state.microphoneSource;
