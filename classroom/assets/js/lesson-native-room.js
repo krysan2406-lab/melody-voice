@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270102
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, collectLessonAudioRuntimeDiagnostics, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency4";
+import { LESSON_AUDIO_MIX, LESSON_AUDIO_CONTEXT_LATENCY_HINT_SECONDS, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, collectLessonAudioRuntimeDiagnostics, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency5";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 // The optional URL value preselects the profile; users can still choose before joining.
@@ -1089,7 +1089,7 @@ function createJitsiAudioTrackFromStream(stream, sourceType = "microphone") {
     sourceType,
     stream
   }]);
-  if (!tracks?.length) throw new Error("Kunne not create the outgoing lesson audio track.");
+  if (!tracks?.length) throw new Error("Could not create the outgoing lesson audio track.");
   const jitsiTrack = tracks[0];
   const nativeTrack = jitsiTrack.getTrack?.();
   if (nativeTrack) setMusicContentHint(nativeTrack);
@@ -1801,6 +1801,7 @@ function disposeLocalTracks() {
   state.localTracks = [];
   state.videoTracks = [];
   state.mixedAudioTrack = null;
+  state.directMicrophoneTrack = false;
   state.remoteAudioTracks.clear();
 }
 
