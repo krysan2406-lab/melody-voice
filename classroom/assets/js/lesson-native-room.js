@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270102
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency2";
+import { LESSON_AUDIO_MIX, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency3";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 // The optional URL value preselects the profile; users can still choose before joining.
@@ -66,10 +66,25 @@ const state = {
   audioStatsPrevious: new Map()
 };
 
+function getSupportedLessonMicrophoneConstraints() {
+  try {
+    return navigator.mediaDevices?.getSupportedConstraints?.() || {};
+  } catch {
+    return {};
+  }
+}
+
+function getLessonMicrophoneLatencyConstraints() {
+  return getSupportedLessonMicrophoneConstraints().latency === true
+    ? { latency: { ideal: 0.01 } }
+    : {};
+}
+
 let lessonInitializationPromise = null;
 const playbackEchoController = createLessonPlaybackEchoController({
   getTrack: () => state.microphoneStream?.getAudioTracks?.()[0] || null,
   getAudioMode: () => state.audioMode,
+  getAdditionalConstraints: () => getLessonMicrophoneLatencyConstraints(),
   onError: (error, mode) => console.warn("Could not update microphone echo cancellation", {
     requestedMode: mode,
     message: error?.message || "Unknown error"
@@ -1031,17 +1046,11 @@ function createMixedAudioTrack() {
 }
 
 function buildLessonMicrophoneConstraints(deviceId) {
-  let supportedConstraints = {};
-  try {
-    supportedConstraints = navigator.mediaDevices?.getSupportedConstraints?.() || {};
-  } catch {
-    // A missing capability query must not block microphone capture.
-  }
   return createLessonMicrophoneConstraints(
     deviceId,
     state.audioMode,
     playbackEchoController.isPlaybackActive(),
-    supportedConstraints
+    getSupportedLessonMicrophoneConstraints()
   );
 }
 
