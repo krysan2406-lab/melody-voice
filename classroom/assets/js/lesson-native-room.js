@@ -4,7 +4,7 @@ import { initializeLessonStudioTools } from "./lesson-studio-tools.js?v=20270102
 import { createFairTimeSession, createFairTimeDisplayClock, createFairTimeFinalizer, formatFairTime } from "./core/fair-time.js?v=20261219-fair-final1";
 import { createLessonSessionClock, formatLessonElapsed } from "./core/lesson-session-clock.js?v=20261217-lesson-finish1";
 import { syncVideoTrackState } from "./core/video-track-state.js?v=20261220-camera-mute1";
-import { LESSON_AUDIO_MIX, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency1";
+import { LESSON_AUDIO_MIX, LESSON_AUDIO_JITTER_BUFFER_TARGET_MS, LESSON_AUDIO_MAX_BITRATE_BPS, applyLessonAudioJitterBufferTarget, applyLessonAudioSenderBitrateLimit, clampRoomVolume, createLessonMicrophoneConstraints, createLessonPlaybackEchoController, setMusicContentHint, readLessonAudioPreferences, writeLessonAudioPreferences } from "./core/lesson-audio.js?v=20270102-voice-latency2";
 
 const lessonId = new URLSearchParams(window.location.search).get("lesson_id");
 // The optional URL value preselects the profile; users can still choose before joining.
@@ -61,7 +61,9 @@ const state = {
   leaving: false,
   disposed: false,
   tiles: new Map(),
-  remoteAudioTracks: new Map()
+  remoteAudioTracks: new Map(),
+  remoteAudioLatencyDetails: new Map(),
+  audioStatsPrevious: new Map()
 };
 
 let lessonInitializationPromise = null;
@@ -336,19 +338,20 @@ function bindAudioProfileSelector() {
 
 async function updateProfessionalAudioDiagnostics() {
   const output = $("room-audio-diagnostics-status");
-  if (!output || state.audioMode !== "separate" || !state.connected || !state.conference || state.audioStatsInFlight) return;
+  if (!output || !state.connected || !state.conference || state.audioStatsInFlight) return;
   state.audioStatsInFlight = true;
   const language = (document.documentElement.lang || "no").split("-")[0];
   const copy = {
-    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Statistikk for innkommende lyd er ikke tilgjengelig", packetLoss: "pakketap inn", jitter: "jitter", jitterBuffer: "jitterbuffer", rtt: "ICE RTT", mic: "Mikrofonopptak" },
-    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", jitterBuffer: "буфер джитера", rtt: "ICE RTT", mic: "Захоплення мікрофона" },
-    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", jitterBuffer: "буфер джиттера", rtt: "ICE RTT", mic: "Захват микрофона" },
-    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "incoming packet loss", jitter: "jitter", jitterBuffer: "jitter buffer", rtt: "ICE RTT", mic: "Microphone capture" }
+    no: { unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", graph: "lydgraf", receiver: "mottaker" },
+    uk: { unavailable: "Статистика WebRTC недоступна в цій сесії JaaS.", packetsUnavailable: "Статистика вхідного аудіо недоступна", packetLoss: "втрата пакетів", jitter: "джитер", jitterBuffer: "фактичний буфер", target: "ціль", minimum: "мінімум", rtt: "ICE RTT", mic: "мікрофон", capture: "затримка захоплення", graph: "аудіограф", receiver: "приймач" },
+    ru: { unavailable: "Статистика WebRTC недоступна в этой сессии JaaS.", packetsUnavailable: "Статистика входящего аудио недоступна", packetLoss: "потеря пакетов", jitter: "джиттер", jitterBuffer: "фактический буфер", target: "цель", minimum: "минимум", rtt: "ICE RTT", mic: "микрофон", capture: "задержка захвата", graph: "аудиограф", receiver: "приёмник" },
+    en: { unavailable: "WebRTC statistics are not exposed by this JaaS session.", packetsUnavailable: "Incoming audio packet statistics unavailable", packetLoss: "packet loss", jitter: "jitter", jitterBuffer: "actual buffer", target: "target", minimum: "minimum", rtt: "ICE RTT", mic: "microphone", capture: "capture latency", graph: "audio graph", receiver: "receiver" }
   }[language] || {
-    unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Statistikk for innkommende lyd er ikke tilgjengelig", packetLoss: "pakketap inn", jitter: "jitter", rtt: "ICE RTT", mic: "Mikrofonopptak"
+    unavailable: "WebRTC-statistikk er ikke tilgjengelig i denne JaaS-økten.", packetsUnavailable: "Innkommende lydstatistikk ikke tilgjengelig", packetLoss: "pakketap", jitter: "jitter", jitterBuffer: "faktisk buffer", target: "mål", minimum: "minimum", rtt: "ICE RTT", mic: "mikrofon", capture: "mikrofonlatens", graph: "lydgraf", receiver: "mottaker"
   };
   try {
-    const peerConnection = state.conference.getActivePeerConnection?.();
+    const activePeerConnection = state.conference.getActivePeerConnection?.();
+    const peerConnection = activePeerConnection?.peerconnection || activePeerConnection;
     if (!peerConnection || typeof peerConnection.getStats !== "function") {
       output.textContent = copy.unavailable;
       return;
@@ -363,8 +366,14 @@ async function updateProfessionalAudioDiagnostics() {
     const jitterValues = inboundAudio.map(item => Number(item.jitter)).filter(Number.isFinite);
     const jitterMs = jitterValues.length ? Math.max(...jitterValues) * 1000 : null;
     const jitterBufferDelay = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferDelay) || 0), 0);
+    const jitterBufferTargetDelay = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferTargetDelay) || 0), 0);
+    const jitterBufferMinimumDelay = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferMinimumDelay) || 0), 0);
     const jitterBufferEmitted = inboundAudio.reduce((sum, item) => sum + (Number(item.jitterBufferEmittedCount) || 0), 0);
     const jitterBufferMs = jitterBufferEmitted > 0 ? jitterBufferDelay / jitterBufferEmitted * 1000 : null;
+    const jitterBufferTargetMs = jitterBufferEmitted > 0 && inboundAudio.some(item => Number.isFinite(Number(item.jitterBufferTargetDelay)))
+      ? jitterBufferTargetDelay / jitterBufferEmitted * 1000 : null;
+    const jitterBufferMinimumMs = jitterBufferEmitted > 0 && inboundAudio.some(item => Number.isFinite(Number(item.jitterBufferMinimumDelay)))
+      ? jitterBufferMinimumDelay / jitterBufferEmitted * 1000 : null;
     const selectedPair = rows.find(item =>
       item?.type === "candidate-pair" && item.state === "succeeded" &&
       (item.selected === true || item.nominated === true)
@@ -376,23 +385,36 @@ async function updateProfessionalAudioDiagnostics() {
       ? totalLost / (totalReceived + totalLost) * 100
       : null;
 
+    const receiverDetails = [...state.remoteAudioLatencyDetails.values()].at(-1) || null;
     const microphoneTrack = state.microphoneStream?.getAudioTracks?.()[0];
     const settings = microphoneTrack?.getSettings?.() || {};
     const micParts = [];
     if (Number.isFinite(settings.sampleRate)) micParts.push(`${settings.sampleRate} Hz`);
+    if (Number.isFinite(settings.latency)) micParts.push(`${copy.capture} ${Math.round(settings.latency * 1000)} ms`);
     if (typeof settings.echoCancellation === "boolean" || typeof settings.echoCancellation === "string") {
       micParts.push(`EC ${String(settings.echoCancellation)}`);
     }
     if (typeof settings.noiseSuppression === "boolean") micParts.push(`NS ${settings.noiseSuppression ? "on" : "off"}`);
     if (typeof settings.autoGainControl === "boolean") micParts.push(`AGC ${settings.autoGainControl ? "on" : "off"}`);
+    const graphLatencyMs = Number.isFinite(state.audioContext?.baseLatency)
+      ? state.audioContext.baseLatency * 1000 : null;
 
     const parts = [];
     if (packetLossPct !== null) parts.push(`${copy.packetLoss} ${packetLossPct.toFixed(2)}%`);
     else parts.push(copy.packetsUnavailable);
     if (jitterMs !== null) parts.push(`${copy.jitter} ${jitterMs.toFixed(1)} ms`);
-    if (jitterBufferMs !== null) parts.push(`${copy.jitterBuffer} ${jitterBufferMs.toFixed(1)} ms`);
+    if (jitterBufferMs !== null) {
+      const extras = [];
+      if (jitterBufferMinimumMs !== null) extras.push(`${copy.minimum} ${jitterBufferMinimumMs.toFixed(0)} ms`);
+      if (jitterBufferTargetMs !== null) extras.push(`${copy.target} ${jitterBufferTargetMs.toFixed(0)} ms`);
+      parts.push(`${copy.jitterBuffer} ${jitterBufferMs.toFixed(0)} ms${extras.length ? " (" + extras.join(", ") + ")" : ""}`);
+    }
+    if (receiverDetails) {
+      parts.push(`${copy.receiver} ${receiverDetails.applied ? "applied" : "not applied"} ${receiverDetails.requestedMs} ms`);
+    }
     if (rttMs !== null) parts.push(`${copy.rtt} ${Math.round(rttMs)} ms`);
     if (micParts.length) parts.push(`${copy.mic}: ${micParts.join(" · ")}`);
+    if (graphLatencyMs !== null) parts.push(`${copy.graph} ${graphLatencyMs.toFixed(1)} ms`);
     output.textContent = parts.join(" | ");
   } catch (error) {
     output.textContent = ({
@@ -400,13 +422,12 @@ async function updateProfessionalAudioDiagnostics() {
       uk: "Не вдалося отримати статистику аудіо WebRTC.",
       ru: "Не удалось получить статистику аудио WebRTC.",
       en: "WebRTC audio diagnostics are temporarily unavailable."
-    })[language] || "Kunne ikke hente WebRTC-lydstatistikk akkurat nå.";
+    })[language] || "Kunne ikke hente WebRTC-lyдstatistikk akkurat nå.";
     console.warn("Professional Audio diagnostics failed", { message: error?.message || "Unknown error" });
   } finally {
     state.audioStatsInFlight = false;
   }
 }
-
 function updateMidiLatencyDisplay(detail = null) {
   const node = $("room-midi-latency");
   if (!node) return;
@@ -985,13 +1006,28 @@ function createMixedAudioTrack() {
   return state.mixedAudioTrack;
 }
 
+function buildLessonMicrophoneConstraints(deviceId) {
+  let supportedConstraints = {};
+  try {
+    supportedConstraints = navigator.mediaDevices?.getSupportedConstraints?.() || {};
+  } catch {
+    // A missing capability query must not block microphone capture.
+  }
+  return createLessonMicrophoneConstraints(
+    deviceId,
+    state.audioMode,
+    playbackEchoController.isPlaybackActive(),
+    supportedConstraints
+  );
+}
+
 async function connectMicrophone() {
   if (state.microphoneSource) {
     setRoomGain(state.microphoneGain, state.microphoneVolume);
     return;
   }
   const deviceId = $("native-microphone-device")?.value || $("prejoin-microphone").value;
-  const constraints = createLessonMicrophoneConstraints(deviceId, state.audioMode, playbackEchoController.isPlaybackActive());
+  const constraints = buildLessonMicrophoneConstraints(deviceId);
   state.microphoneStream = await navigator.mediaDevices.getUserMedia(constraints);
   state.microphoneStream.getAudioTracks().forEach(setMusicContentHint);
   await playbackEchoController.sync();
@@ -1124,16 +1160,29 @@ function applyRemoteAudioLatencyTarget(track, attempt = 0) {
     : audioReceivers.length === 1 ? audioReceivers : [];
   if (targetReceivers.length) {
     let appliedCount = 0;
+    const receiverDetails = [];
     for (const receiver of targetReceivers) {
-      if (applyLessonAudioJitterBufferTarget(receiver)) appliedCount += 1;
-    }
-    if (appliedCount) {
-      console.info("Melody Voice incoming audio latency target applied", {
-        targetMs: LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,
-        receivers: appliedCount,
-        route: state.conference.isP2PActive?.() ? "p2p" : "jvb"
+      const applied = applyLessonAudioJitterBufferTarget(receiver);
+      if (applied) appliedCount += 1;
+      receiverDetails.push({
+        applied,
+        property: "jitterBufferTarget" in receiver ? "jitterBufferTarget"
+          : "playoutDelayHint" in receiver ? "playoutDelayHint" : "unsupported",
+        actualTargetMs: Number.isFinite(Number(receiver.jitterBufferTarget))
+          ? Number(receiver.jitterBufferTarget)
+          : Number.isFinite(Number(receiver.playoutDelayHint))
+            ? Number(receiver.playoutDelayHint) * 1000 : null
       });
     }
+    const details = {
+      applied: appliedCount > 0,
+      requestedMs: LESSON_AUDIO_JITTER_BUFFER_TARGET_MS,
+      receivers: receiverDetails,
+      route: state.conference.isP2PActive?.() ? "p2p" : "jvb",
+      updatedAt: Date.now()
+    };
+    state.remoteAudioLatencyDetails.set(track.getId(), details);
+    console.info("Melody Voice incoming voice playout target", details);
     return appliedCount > 0;
   }
   // Allow the active P2P/JVB receiver to appear after the remote track event.
@@ -1214,6 +1263,7 @@ function handleTrackRemoved(track) {
   }
   if (track.getType() === "audio" && !track.isLocal()) {
     state.remoteAudioTracks.delete(trackId);
+    state.remoteAudioLatencyDetails.delete(trackId);
   }
   if (track.getType() === "video") {
     const key = track.isLocal() ? "local" : String(track.getParticipantId());
@@ -1247,13 +1297,11 @@ function registerConferenceEvents(conference) {
     syncLessonCompletionControls();
     sessionClock.start();
     const audioDiagnostics = $("room-audio-diagnostics");
-    if (audioDiagnostics) audioDiagnostics.hidden = state.audioMode !== "separate";
+    if (audioDiagnostics) audioDiagnostics.hidden = false;
     window.clearInterval(state.audioStatsTimer);
     state.audioStatsTimer = 0;
-    if (state.audioMode === "separate") {
-      void updateProfessionalAudioDiagnostics();
-      state.audioStatsTimer = window.setInterval(() => { void updateProfessionalAudioDiagnostics(); }, 5000);
-    }
+    void updateProfessionalAudioDiagnostics();
+    state.audioStatsTimer = window.setInterval(() => { void updateProfessionalAudioDiagnostics(); }, 5000);
     const guideButton=document.querySelector("[data-onboarding-room]");
     if(guideButton&&["teacher","student"].includes(state.roomData?.role)){
       guideButton.dataset.role=state.roomData.role;
@@ -1541,6 +1589,8 @@ function clearLocalTrackReferences() {
   state.videoTracks = [];
   state.mixedAudioTrack = null;
   state.remoteAudioTracks.clear();
+  state.remoteAudioLatencyDetails.clear();
+  state.audioStatsPrevious.clear();
 }
 
 function disposeLocalTracks() {
@@ -1569,6 +1619,8 @@ function cleanupAudioGraph() {
   window.clearInterval(state.audioStatsTimer);
   state.audioStatsTimer = 0;
   state.audioStatsInFlight = false;
+  state.audioStatsPrevious.clear();
+  state.remoteAudioLatencyDetails.clear();
   state.audioContext = null;
 }
 
