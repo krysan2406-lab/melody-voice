@@ -35,7 +35,7 @@ select current_setting('test.archive.completed_lesson')::uuid,lp.studio_id,lp.st
 from public.lesson_packages lp where lp.student_profile_id=current_setting('test.archive.profile')::uuid;
 insert into public.classroom_materials(studio_id,uploaded_by,uploader_role,title,resource_type,external_url,is_published,share_with_all) values(current_setting('test.archive.studio')::uuid,auth.uid(),'teacher','Archive material','link','https://example.invalid/archive',true,true);
 set local role authenticated;
-do $
+do $$
 declare
   p uuid:=current_setting('test.archive.profile')::uuid;
   r jsonb;
@@ -178,11 +178,11 @@ begin
   if not exists(select 1 from public.classroom_materials where studio_id=current_setting('test.archive.studio')::uuid) then raise exception 'restore lost material'; end if;
 end $$;
 reset role;
-do $
+do $$
 begin
   if not exists(select 1 from public.teacher_payment_record_events where record_id=current_setting('test.archive.manual_payment')::uuid and operation='INSERT') then
     raise exception 'teacher payment audit event lost after archive/restore';
   end if;
-end $;
+end $$;
 rollback;
 select 'archive regression: passed (rolled back)' as result;
