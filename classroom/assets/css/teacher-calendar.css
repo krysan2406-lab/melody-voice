@@ -942,3 +942,12 @@
   .upcoming-action-group{gap:4px}
   .upcoming-action-group button{font-size:8px;padding-inline:2px}
 }
+
+
+/* Teacher availability: closed weekdays are visible but cannot be selected for booking. */
+.calendar-day.is-unavailable,.calendar-week-day.is-unavailable{background:rgba(150,132,105,.055);color:var(--muted)}
+.calendar-day.is-unavailable .calendar-day-number,.calendar-week-day.is-unavailable .calendar-week-heading{opacity:.58}
+.date-picker-day.is-unavailable{opacity:.28;text-decoration:line-through;cursor:not-allowed;pointer-events:none}
+.calendar-availability-notice{margin:12px 0;padding:13px 15px;border:1px solid #c9a36f;border-radius:12px;background:rgba(185,154,110,.10);color:var(--text);font-size:13px;line-height:1.5}
+.calendar-availability-notice a{display:inline-block;margin-left:5px;color:var(--accent,#a98453);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme="dark"] .calendar-day.is-unavailable,:root[data-theme="dark"] .calendar-week-day.is-unavailable{background:rgba(220,205,180,.045)}
