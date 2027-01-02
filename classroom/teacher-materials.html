@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="no">
 <head>
+  <script>(()=>{try{const auth=JSON.parse(localStorage.getItem("sb-ljnxozzpbbrtwhthjsdi-auth-token")||"null");const userId=auth?.user?.id||auth?.currentSession?.user?.id;if(!userId)return;const cached=JSON.parse(localStorage.getItem("melodyVoiceTeacherAvatarV1:"+userId)||"null");const url=cached?.url;if(!url||!url.startsWith("https://ljnxozzpbbrtwhthjsdi.supabase.co/storage/v1/object/public/teacher-avatars/"))return;document.documentElement.style.setProperty("--teacher-avatar-preload","url("+JSON.stringify(url)+")")}catch(e){}})();</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#292722">
 <title>Materiell | Melody Voice Lærerstudio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -8,7 +9,7 @@
 <script>(()=>{try{const root=document.documentElement,compact=localStorage.getItem("melodyVoiceTeacherSidebarCollapsedV1")==="1",desktop=window.matchMedia("(min-width:721px)").matches;root.classList.toggle("teacher-sidebar-compact",desktop&&compact);root.classList.toggle("teacher-sidebar-expanded",desktop&&!compact&&window.matchMedia("(max-width:960px)").matches)}catch(e){}})();</script>
 <link rel="stylesheet" href="./assets/css/dashboard.css?v=abbae11a3c3b"><link rel="stylesheet" href="./assets/css/theme.css?v=042fd00c592d"><link rel="stylesheet" href="./assets/css/language.css?v=04f59d724eb8"><link rel="stylesheet" href="./assets/css/teacher-dashboard.css?v=20261217-teachertheme1"><link rel="stylesheet" href="./assets/css/teacher-materials.css?v=33073421cef5">
 <script src="./assets/js/language.js?v=20261217-archive1" defer></script><script src="./assets/js/preferences.js?v=20261217-teachertheme1" defer></script>
-<link rel="stylesheet" href="./assets/css/account-menu.css?v=20270102-avatar-stable1">
+<link rel="stylesheet" href="./assets/css/account-menu.css?v=20270102-avatar-cache1">
 <script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
 <link rel="stylesheet" href="./assets/css/responsive.css?v=20261217-responsive1">
 </head>
