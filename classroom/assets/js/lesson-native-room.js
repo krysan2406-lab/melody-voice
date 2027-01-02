@@ -154,7 +154,7 @@ function updateAudioProfileLabels() {
     ru: { label: "Аудиопрофиль", standard: "Стандартный", professional: "Professional Audio Mode", hint: "Professional передаёт микрофон напрямую, минуя аудиомикшер Web Audio. Пианино передаётся отдельно через MIDI. Для минимальной задержки и защиты от попадания минусовки в микрофон используйте наушники." },
     en: { label: "Audio profile", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional sends the microphone directly, bypassing the Web Audio mixer. Piano is sent separately as MIDI. Use headphones for the lowest latency and to prevent local backing audio from leaking into the microphone." }
   }[language] || {
-    label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional skiller stemmen fra det innebygde pianoet. Pianoet sendes som MIDI og spilles lokalt hos mottakeren. Akustisk pianolyd som fanges av mikrofonen, forblir en del av mikrofonsporet."
+    label: "Lydprofil", standard: "Standard", professional: "Professional Audio Mode", hint: "Professional sender mikrofonen direkte utenom Web Audio-miksen. Pianoet sendes separat som MIDI. Bruk hodetelefoner for lavest forsinkelse og for å unngå at lokal musikk kommer inn i mikrofonen."
   };
   const label = $("prejoin-audio-mode-label");
   const select = $("prejoin-audio-mode");
@@ -455,6 +455,7 @@ async function updateProfessionalAudioDiagnostics() {
       : null;
 
     const receiverDetails = [...state.remoteAudioLatencyDetails.values()].at(-1) || null;
+    const microphoneTrack = state.microphoneStream?.getAudioTracks?.()[0] || null;
     const mic = runtimeDiagnostics.microphone;
     const audioGraph = runtimeDiagnostics.audioContext;
     const micParts = [];
@@ -1788,6 +1789,7 @@ function clearLocalTrackReferences() {
   state.localTracks = [];
   state.videoTracks = [];
   state.mixedAudioTrack = null;
+  state.directMicrophoneTrack = false;
   state.remoteAudioTracks.clear();
   state.remoteAudioLatencyDetails.clear();
 }
@@ -1807,6 +1809,7 @@ function cleanupAudioGraph() {
   state.mixDestination?.stream?.getTracks?.().forEach((track) => track.stop());
   state.audioContext?.close?.().catch(() => {});
   state.microphoneStream = null;
+  state.directMicrophoneTrack = false;
   state.microphoneSource = null;
   state.microphoneGain = null;
   void playbackEchoController.sync();
