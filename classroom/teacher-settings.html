@@ -221,6 +221,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
  document.querySelector('[name="contactEmail"]').value = user.email || "";
  const sidebar=document.getElementById('teacherSidebar');
  const menu=document.getElementById('teacherMobileMenu');
+ const translate=(value)=>window.classroomTranslateText?window.classroomTranslateText(value):value;
  const fields=[...document.querySelectorAll('[data-setting]')];
  const status=document.getElementById('settingsSaveStatus');
  const {data:teacherMembership,error:membershipError}=await supabase.from('studio_members')
@@ -248,8 +249,6 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
  }
  const themeSelect=document.getElementById('teacherThemeSetting');
  const languageSelect=document.getElementById('teacherLanguageSetting');
- const translate=(value)=>window.classroomTranslateText?window.classroomTranslateText(value):value;
-
  const avatarInput=document.getElementById("teacherAvatarFile");
  const avatarChoose=document.getElementById("teacherAvatarChoose");
  const avatarRemove=document.getElementById("teacherAvatarRemove");
@@ -324,7 +323,7 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
  function collect(){const values={};fields.forEach(field=>{values[field.name]=field.type==='checkbox'?field.checked:field.value});return values}
  function apply(values){fields.forEach(field=>{if(Object.prototype.hasOwnProperty.call(values,field.name)){if(field.type==='checkbox')field.checked=Boolean(values[field.name]);else field.value=values[field.name]}})}
  function save(show=true){try{localStorage.setItem(STORE,JSON.stringify(collect()));if(show)status.textContent=translate('Innstillingene er lagret i denne nettleseren.')}catch{status.textContent=translate('Kunne ikke lagre. Kontroller nettleserens lagringsinnstillinger.')}}
- apply(read());
+ if(!storedAvailability)apply(read());
  // The authenticated profile is authoritative; do not let stale browser settings overwrite it.
  document.querySelector('[name="displayName"]').value=name;
  const timeFields=fields.filter(field=>field.dataset.timeFormat==='24h');
