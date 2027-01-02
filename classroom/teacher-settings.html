@@ -323,7 +323,18 @@ import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=202
  function collect(){const values={};fields.forEach(field=>{values[field.name]=field.type==='checkbox'?field.checked:field.value});return values}
  function apply(values){fields.forEach(field=>{if(Object.prototype.hasOwnProperty.call(values,field.name)){if(field.type==='checkbox')field.checked=Boolean(values[field.name]);else field.value=values[field.name]}})}
  function save(show=true){try{localStorage.setItem(STORE,JSON.stringify(collect()));if(show)status.textContent=translate('Innstillingene er lagret i denne nettleseren.')}catch{status.textContent=translate('Kunne ikke lagre. Kontroller nettleserens lagringsinnstillinger.')}}
- if(!storedAvailability)apply(read());
+ if(!storedAvailability){
+   apply(read());
+   const values=collect();
+   const days=[['dayMon',1],['dayTue',2],['dayWed',3],['dayThu',4],['dayFri',5],['daySat',6],['daySun',7]].filter(([field])=>values[field]).map(([,day])=>day);
+   const {error:bootstrapError}=await supabase.from('teacher_availability').upsert({
+     studio_id:teacherMembership.studio_id,teacher_user_id:user.id,available_days:days,
+     available_from:values.availableFrom,available_to:values.availableTo,timezone:values.timezone,
+     booking_notice_hours:Number(values.bookingNotice),booking_window_days:Number(values.bookingWindow),
+     buffer_minutes:Number(values.bufferTime)
+   },{onConflict:'studio_id,teacher_user_id'});
+   if(bootstrapError)throw bootstrapError;
+ }
  // The authenticated profile is authoritative; do not let stale browser settings overwrite it.
  document.querySelector('[name="displayName"]').value=name;
  const timeFields=fields.filter(field=>field.dataset.timeFormat==='24h');
