@@ -46,6 +46,11 @@ export function renderTeacherAvatar(path, displayName = "") {
     }, { once: true });
     img.addEventListener("error", () => {
       if (revision !== renderRevision || !node.isConnected) return;
+      // Keep the last good photo visible if a refresh of the same profile fails.
+      if (node.querySelector("img")) {
+        node.dataset.avatarState = "stale";
+        return;
+      }
       node.dataset.avatarUrl = "";
       paintFallback(node, displayName);
     }, { once: true });
