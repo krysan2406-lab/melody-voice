@@ -951,3 +951,6 @@
 .calendar-availability-notice{margin:12px 0;padding:13px 15px;border:1px solid #c9a36f;border-radius:12px;background:rgba(185,154,110,.10);color:var(--text);font-size:13px;line-height:1.5}
 .calendar-availability-notice a{display:inline-block;margin-left:5px;color:var(--accent,#a98453);font-weight:650;text-decoration:underline;text-underline-offset:3px}
 :root[data-theme="dark"] .calendar-day.is-unavailable,:root[data-theme="dark"] .calendar-week-day.is-unavailable{background:rgba(220,205,180,.045)}
+
+.duration-options:has([data-duration-custom]){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:390px){.duration-options:has([data-duration-custom]){grid-template-columns:repeat(2,minmax(0,1fr))}}
