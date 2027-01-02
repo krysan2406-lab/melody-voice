@@ -77,12 +77,12 @@ test("student identity is loaded from persisted profiles after authentication", 
 
 test("teacher package history includes archived students and completed packages", () => {
   const packages = read("classroom/assets/js/teacher-packages-live.js");
-  assert.match(packages, /state\\.historicalStudents = await readPages/);
-  assert.match(packages, /from\\(["']student_profiles["']\\)[\\s\\S]*?eq\\(["']studio_id["'],\\s*state\\.studioId\\)/);
-  assert.match(packages, /const packages = await readPages[\\s\\S]*?from\\(["']lesson_packages["']\\)[\\s\\S]*?eq\\(["']studio_id["'],\\s*state\\.studioId\\)/);
+  assert.match(packages, /state\.historicalStudents = await readPages/);
+  assert.match(packages, /from\(["']student_profiles["']\)[\s\S]*?eq\(["']studio_id["'],\s*state\.studioId\)/);
+  assert.match(packages, /const packages = await readPages[\s\S]*?from\(["']lesson_packages["']\)[\s\S]*?eq\(["']studio_id["'],\s*state\.studioId\)/);
   const packageQuery = packages.slice(packages.indexOf('.from("lesson_packages")'), packages.indexOf("state.packages = packages"));
   assert.ok(packageQuery.length > 0, "package query must be present");
-  assert.doesNotMatch(packageQuery, /\\.eq\\(["']status["'],\\s*["']active["']\\)/);
-  assert.match(packages, /const archived = !isActiveStudent\\(pkg\\)/);
-  assert.match(packages, /statusFilter === ["']completed["'] && isCompleted\\(pkg\\)/);
+  assert.doesNotMatch(packageQuery, /\.eq\(["']status["'],\s*["']active["']\)/);
+  assert.match(packages, /const archived = !isActiveStudent\(pkg\)/);
+  assert.match(packages, /statusFilter === ["']completed["'] && isCompleted\(pkg\)/);
 });
