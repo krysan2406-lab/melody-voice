@@ -47,7 +47,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
 .settings-subscription-link:hover,.settings-subscription-link:focus-visible{border-color:#b69a72;outline:none}
 .settings-subscription-link:focus-visible{box-shadow:0 0 0 2px #b69a7255}
 </style>
-<link rel="stylesheet" href="./assets/css/account-menu.css?v=20261217-menu1">
+<link rel="stylesheet" href="./assets/css/account-menu.css?v=20270102-avatar-stable1">
 <script src="./assets/js/account-menu.js?v=20261217-menu1" defer></script>
   <link rel="stylesheet" href="./assets/css/onboarding-tour.css?v=20261217-tour1">
 <link rel="stylesheet" href="./assets/css/responsive.css?v=20261217-responsive1">
@@ -205,7 +205,7 @@ html[data-theme="dark"] .teacher-settings-card input[type="time"]::-webkit-calen
 </div>
 <script type="module">
 import { supabase } from "./assets/js/core/supabase-client.js";
-import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js";
+import { renderTeacherAvatar } from "./assets/js/teacher-profile-avatar.js?v=20270102-avatar-stable1";
 (async () => {
  const { data, error } = await supabase.auth.getSession();
  if (error || !data?.session?.user?.id) { location.replace("./account.html"); return; }
