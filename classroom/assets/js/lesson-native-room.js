@@ -1168,6 +1168,7 @@ async function applyMixedAudioSenderQuality(attempt = 0) {
 }
 
 function handleTrackAdded(track) {
+  const trackId = track.getId();
   if (track.getType() === "video") {
     const isLocal = track.isLocal();
     const id = isLocal ? "local" : track.getParticipantId();
@@ -1178,8 +1179,8 @@ function handleTrackAdded(track) {
       const oldTrack = document.getElementById(`native-track-${existing}`);
       oldTrack?.remove();
     }
-    tile.video.id = `native-track-${track.getId()}`;
-    tile.video.dataset.trackId = track.getId();
+    tile.video.id = `native-track-${trackId}`;
+    tile.video.dataset.trackId = trackId;
     track.attach(tile.video);
     tile.tile.classList.remove("is-audio-only");
     syncVideoTrackState(track, state.tiles);
