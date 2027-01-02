@@ -379,7 +379,10 @@ test("live voice diagnostics expose actual, target and minimum jitter buffer plu
   assert.match(room,/jitterBufferTargetDelay/);
   assert.match(room,/jitterBufferMinimumDelay/);
   assert.match(room,/settings\.latency/);
-  assert.match(room,/state\.audioContext\?\.baseLatency/);
+  assert.match(room,/state\.audioStatsPrevious\.get\(item\.id\)/);
+  assert.match(room,/state\.audioStatsPrevious\.set\(item\.id/);
   assert.match(room,/audioDiagnostics\.hidden = false/);
+  assert.match(room,/Lydforsinkelse/);
+  assert.match(room,/Audio latency/);
   assert.doesNotMatch(room,/if \(state\.audioMode === "separate"\) \{\s*void updateProfessionalAudioDiagnostics/);
 });
