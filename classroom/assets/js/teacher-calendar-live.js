@@ -580,7 +580,7 @@ function refreshPackageOptions() {
   if(!hint)return;
   if(select.value==="fair-time"){
     hint.textContent=owed>0
-      ? translateCalendar("Kompensasjon:")+" "+formatPackageTime(owed)+". "+translateCalendar("Velg en duração que não ultrapasse o saldo devido.")
+      ? translateCalendar("Kompensasjon:")+" "+formatPackageTime(owed)+". "+translateCalendar("Velg en varighet som ikke overstiger tiden eleven har til gode.")
       : translateCalendar("Kompensasjon uten ny betaling.");
   }else if(preferredPackage){
     const {balance,available}=packageAvailability(preferredPackage,state.editingLessonId);
@@ -619,12 +619,52 @@ function renderStudentOptions() {
 }
 
 function updateDurationButtons() {
-  const duration = String($("lessonDuration").value);
-  document.querySelectorAll("[data-duration]").forEach((button) => {
-    const selected = button.dataset.duration === duration;
-    button.classList.toggle("is-selected", selected);
-    button.setAttribute("aria-pressed", String(selected));
+  const duration=String($("lessonDuration").value);
+  const host=$("durationOptions");
+  host?.querySelector("[data-duration-custom]")?.remove();
+  if(!["30","45","60"].includes(duration)&&Number(duration)>=5&&Number(duration)<=240&&Number(duration)%5===0){
+    const custom=document.createElement("button");
+    custom.type="button";
+    custom.dataset.duration=duration;
+    custom.dataset.durationCustom="true";
+    custom.innerHTML=`${escapeHtml(duration)} <small>min</small>`;
+    host?.appendChild(custom);
+    custom.addEventListener("click",()=>{
+      $("lessonDuration").value=duration;
+      updateDurationButtons();
+      refreshPackageOptions();
+    });
+  }
+  document.querySelectorAll("[data-duration]").forEach(button=>{
+    const selected=button.dataset.duration===duration;
+    button.classList.toggle("is-selected",selected);
+    button.setAttribute("aria-pressed",String(selected));
   });
+}
+
+function applyStudentPackageDefaults(studentId) {
+  const student=studentFor(studentId);
+  if(!student)return;
+  let subject=$("lessonSubject").value;
+  let candidates=packagesForStudent(studentId,subject);
+  if(!candidates.length){
+    const all=state.packages.filter(pkg=>pkg.student_profile_id===studentId&&pkg.status==="active"&&pkg.payment_status==="paid"&&packageAvailability(pkg).available>0);
+    const registered=Array.isArray(student.subjects)?student.subjects:[];
+    const alternate=all.find(pkg=>!registered.length||registered.includes(pkg.subject));
+    if(alternate){subject=alternate.subject;$("lessonSubject").value=subject;candidates=packagesForStudent(studentId,subject);}
+  }
+  const packageChoice=candidates[0];
+  if(packageChoice){
+    const suggested=choosePackageDuration(packageChoice,student.default_lesson_duration_minutes);
+    if(suggested){$("lessonDuration").value=String(suggested);updateDurationButtons();}
+  }else{
+    const owed=Math.max(0,state.fairBalances?.get(studentId+"|"+subject)||0);
+    if(owed>0){
+      const defaultDuration=Number(student.default_lesson_duration_minutes)||45;
+      const compensationMinutes=Math.floor(owed/60000/5)*5;
+      if(compensationMinutes>0){$("lessonDuration").value=String(Math.min(defaultDuration,compensationMinutes));updateDurationButtons();}
+    }
+  }
 }
 
 function renderDatePicker() {
@@ -1099,6 +1139,7 @@ function bindForm() {
       $("lessonDuration").value = String(studentDuration);
       updateDurationButtons();
     }
+    applyStudentPackageDefaults(button.dataset.studentId);
     renderStudentOptions();
     $("studentPickerOptions").hidden = true;
     $("studentPicker").classList.remove("is-open");
