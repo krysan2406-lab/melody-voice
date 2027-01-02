@@ -1102,7 +1102,9 @@ function applyRemoteAudioLatencyTarget(track, attempt = 0) {
   if (!track || track.getType?.() !== "audio" || track.isLocal?.() ||
       state.disposed || state.leaving || !state.conference) return false;
   const nativeTrack = track.getTrack?.();
-  const peerConnection = state.conference.getActivePeerConnection?.();
+  const activePeerConnection = state.conference.getActivePeerConnection?.();
+  // Jitsi returns a TraceablePeerConnection wrapper; native WebRTC methods live on .peerconnection.
+  const peerConnection = activePeerConnection?.peerconnection || activePeerConnection;
   const receivers = peerConnection?.getReceivers?.() || [];
   const audioReceivers = receivers.filter(receiver => receiver?.track?.kind === "audio");
   const receiver = audioReceivers.find(item => nativeTrack?.id && item.track?.id === nativeTrack.id) ||
@@ -1125,7 +1127,9 @@ function applyRemoteAudioLatencyTarget(track, attempt = 0) {
 async function applyMixedAudioSenderQuality(attempt = 0) {
   if (state.audioMode !== "mixed" || state.disposed || state.leaving || !state.conference) return false;
   const mediaTrack = state.mixedAudioTrack?.getTrack?.();
-  const peerConnection = state.conference.getActivePeerConnection?.();
+  const activePeerConnection = state.conference.getActivePeerConnection?.();
+  // Jitsi returns a TraceablePeerConnection wrapper; native WebRTC methods live on .peerconnection.
+  const peerConnection = activePeerConnection?.peerconnection || activePeerConnection;
   const audioSenders = peerConnection?.getSenders?.().filter(sender => sender?.track?.kind === "audio") || [];
   const sender = audioSenders.find(item => mediaTrack?.id && item.track?.id === mediaTrack.id) ||
     (audioSenders.length === 1 ? audioSenders[0] : null);
