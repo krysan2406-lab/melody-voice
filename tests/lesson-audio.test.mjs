@@ -325,7 +325,9 @@ test("Professional Audio diagnostics use the active Jitsi peer connection stats 
   const room = readFileSync(new URL("../classroom/assets/js/lesson-native-room.js", import.meta.url), "utf8");
   assert.match(room, /getActivePeerConnection\?\.\(\)/);
   assert.match(room, /peerConnection\.getStats/);
-  assert.match(room, /microphoneTrack\?\.getSettings\?\.\(\)/);
+  assert.match(room, /microphoneTrack:\s*state\.microphoneStream/);
+  const audio = readFileSync(new URL("../classroom/assets/js/core/lesson-audio.js", import.meta.url), "utf8");
+  assert.match(audio, /microphoneTrack\?\.getSettings\?\.\(\)/);
   assert.match(room, /packetsLost/);
   assert.match(room, /currentRoundTripTime/);
   assert.match(room, /MIDI rundturstid|MIDI round-trip/);
@@ -403,7 +405,8 @@ test("live voice diagnostics expose actual, target and minimum jitter buffer plu
   const room=readFileSync(new URL("../classroom/assets/js/lesson-native-room.js",import.meta.url),"utf8");
   assert.match(room,/jitterBufferTargetDelay/);
   assert.match(room,/jitterBufferMinimumDelay/);
-  assert.match(room,/settings\.latency/);
+  const audio = readFileSync(new URL("../classroom/assets/js/core/lesson-audio.js", import.meta.url), "utf8");
+  assert.match(audio,/microphoneSettings\.latency/);
   assert.match(room,/state\.audioStatsPrevious\.get\(item\.id\)/);
   assert.match(room,/state\.audioStatsPrevious\.set\(item\.id/);
   assert.match(room,/audioDiagnostics\.hidden = false/);
