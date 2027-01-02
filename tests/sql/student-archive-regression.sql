@@ -15,7 +15,7 @@ select set_config('request.jwt.claim.sub',current_setting('test.archive.teacher'
 insert into public.studios(id,name,created_by) values (current_setting('test.archive.studio')::uuid,'Archive regression fixture',auth.uid());
 insert into public.studio_members(studio_id,user_id,role,status) values (current_setting('test.archive.studio')::uuid,auth.uid(),'owner','active');
 insert into public.studio_members(id,studio_id,user_id,role,status) values(current_setting('test.archive.member')::uuid,current_setting('test.archive.studio')::uuid,current_setting('test.archive.student')::uuid,'student','active');
-insert into public.student_profiles(id,studio_id,studio_member_id,preferred_name) values(current_setting('test.archive.profile')::uuid,current_setting('test.archive.studio')::uuid,current_setting('test.archive.member')::uuid,'Archive test');
+insert into public.student_profiles(id,studio_id,studio_member_id,preferred_name,email) values(current_setting('test.archive.profile')::uuid,current_setting('test.archive.studio')::uuid,current_setting('test.archive.member')::uuid,'Archive test',current_setting('test.archive.student')||'@example.invalid');
 insert into public.lesson_packages(studio_id,student_profile_id,subject,duration_minutes,total_lessons,payment_status,price_amount,purchased_at,created_by) values(current_setting('test.archive.studio')::uuid,current_setting('test.archive.profile')::uuid,'voice',30,4,'paid',1200,now(),auth.uid());
 -- Stripe-originated packages are created by trusted server context and begin unpaid.
 select set_config('request.jwt.claim','{"role":"service_role"}',true);
